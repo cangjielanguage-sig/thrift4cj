@@ -1,6 +1,6 @@
 package thrift4cj
 
-interface TProtocol {
+public interface TProtocol {
 
     // Reading Methods
     func readMessageBegin(): (String, TMessageType, Int32)
@@ -15,17 +15,9 @@ interface TProtocol {
     func readSetEnd(): Unit
     func readListBegin(): (TType, Int32)
     func readListEnd(): Unit
-    
-    func readString(): String
-    func readBool(): Bool
-    func readByte(): UInt8
-    func readI16(): Int16
-    func readI32(): Int32
-    func readI64(): Int64
-    func readF64(): Float64
-    func readBytes(): Array<Byte>
-    func readUUID(): UUID
-    
+
+    func read<T>(): T
+
     // Writing methods
     func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit
     func writeMessageEnd(): Unit
@@ -40,14 +32,6 @@ interface TProtocol {
     func writeSetEnd(): Unit
     func writeListBegin(elementType: TType, size: Int32): Unit
     func writeListEnd(): Unit
-    
-    func writeString(value: String): Unit
-    func writeBool(value: Bool): Unit
-    func writeByte(value: UInt8): Unit
-    func writeI16(value: Int16): Unit
-    func writeI32(value: Int32): Unit
-    func writeI64(value: Int64): Unit
-    func writeF64(value: Float64): Unit
-    func writeBytes(value: Array<Byte>): Unit
-    func writeUUID(value: UUID): Unit
+
+    func write<T>(value: T): Unit
 }

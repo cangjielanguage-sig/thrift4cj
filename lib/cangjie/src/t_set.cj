@@ -5,7 +5,7 @@ import std.collection.HashSet
 /**
  * TSet
  */
-class TSet<E> where E <: TSerializable<E> & Hashable & Equatable<E> {
+class TSet<E> <: TSerializable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     private var storage: HashSet<E>
 
     /**
@@ -32,6 +32,10 @@ class TSet<E> where E <: TSerializable<E> & Hashable & Equatable<E> {
      */
     init(elements: Collection<E>) {
         storage = HashSet<E>(elements)
+    }
+
+    public static func thriftType(): TType {
+        TType.SET
     }
 
     /**
@@ -96,7 +100,7 @@ class TSet<E> where E <: TSerializable<E> & Hashable & Equatable<E> {
      * @param proto protocol to read from
      * @throws TException if the element thrift type mismatches `E`
      */
-    static func read(proto: TProtocol): TSet<E> {
+    public static func read(proto: TProtocol): TSet<E> {
         let (elementType, size) = proto.readSetBegin()
         if (elementType.toByte() != E.thriftType().toByte()) {
             throw TException("Unexpected TSet Element Type")
@@ -117,10 +121,10 @@ class TSet<E> where E <: TSerializable<E> & Hashable & Equatable<E> {
      * @param value set to write
      * @param proto target protocol
      */
-    static func write(value: TSet<E>, proto: TProtocol): Unit {
-        proto.writeSetBegin(E.thriftType(), Int32(value.size))
-        for (e in value.storage) {
-            E.write(e, proto)
+    public func write(proto: TProtocol): Unit {
+        proto.writeSetBegin(E.thriftType(), Int32(size))
+        for (e in storage) {
+            e.write(proto)
         }
         proto.writeSetEnd()
     }

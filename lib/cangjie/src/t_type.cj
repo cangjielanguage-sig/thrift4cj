@@ -1,10 +1,23 @@
 package thrift4cj
 
-enum TType {
-    STOP | VOID | BOOL | BYTE | DOUBLE | I16 | I32 | I64 | STRING | STRUCT | MAP | SET | LIST | UUID
-    
+public enum TType <: Equatable<TType> & Hashable {
+    STOP
+    | VOID
+    | BOOL
+    | BYTE
+    | DOUBLE
+    | I16
+    | I32
+    | I64
+    | STRING
+    | STRUCT
+    | MAP
+    | SET
+    | LIST
+    | TUUID
+
     public func toByte(): Byte {
-        return match(this) {
+        match (this) {
             case STOP => 0
             case VOID => 1
             case BOOL => 2
@@ -18,7 +31,30 @@ enum TType {
             case MAP => 13
             case SET => 14
             case LIST => 15
-            case UUID => 16
+            case TUUID => 16
         }
+    }
+
+    public operator func ==(other: TType): Bool {
+        match ((this, other)) {
+            case (STOP, STOP) => true
+            case (VOID, VOID) => true
+            case (BOOL, BOOL) => true
+            case (BYTE, BYTE) => true
+            case (DOUBLE, DOUBLE) => true
+            case (I16, I16) => true
+            case (I32, I32) => true
+            case (I64, I64) => true
+            case (STRING, STRING) => true
+            case (STRUCT, STRUCT) => true
+            case (MAP, MAP) => true
+            case (SET, SET) => true
+            case (LIST, LIST) => true
+            case (TUUID, TUUID) => true
+            case _ => false
+        }
+    }
+    public func hashCode(): Int64 {
+        toByte().hashCode()
     }
 }

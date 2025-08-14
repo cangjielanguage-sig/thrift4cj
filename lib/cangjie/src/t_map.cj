@@ -5,7 +5,8 @@ import std.collection.HashMap
 /**
  * TMap
  */
-class TMap<K, V> where K <: TSerializable<K> & Hashable & Equatable<K>, V <: TSerializable<V> {
+class TMap<K, V> <: TSerializable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
+    V <: TSerializable<V> & Hashable & Equatable<V> {
     private var storage: HashMap<K, V>
 
     /**
@@ -32,6 +33,10 @@ class TMap<K, V> where K <: TSerializable<K> & Hashable & Equatable<K>, V <: TSe
      */
     init(elements: Collection<(K, V)>) {
         storage = HashMap<K, V>(elements)
+    }
+
+    public static func thriftType(): TType {
+        TType.MAP
     }
 
     /**
@@ -106,7 +111,7 @@ class TMap<K, V> where K <: TSerializable<K> & Hashable & Equatable<K>, V <: TSe
      * @param proto protocol to read from
      * @throws TException if key or value thrift types mismatch `K`/`V`
      */
-    static func read(proto: TProtocol): TMap<K, V> {
+    public static func read(proto: TProtocol): TMap<K, V> {
         let (keyType, valueType, size) = proto.readMapBegin()
         if (keyType.toByte() != K.thriftType().toByte()) {
             throw TException("Unexpected TMap Key Type")
@@ -131,11 +136,11 @@ class TMap<K, V> where K <: TSerializable<K> & Hashable & Equatable<K>, V <: TSe
      * @param value map to write
      * @param proto target protocol
      */
-    static func write(value: TMap<K, V>, proto: TProtocol): Unit {
-        proto.writeMapBegin(K.thriftType(), V.thriftType(), Int32(value.size))
-        for ((k, v) in value.storage) {
-            K.write(k, proto)
-            V.write(v, proto)
+    public func write(proto: TProtocol): Unit {
+        proto.writeMapBegin(K.thriftType(), V.thriftType(), Int32(size))
+        for ((k, v) in storage) {
+            k.write(proto)
+            v.write(proto)
         }
         proto.writeMapEnd()
     }
