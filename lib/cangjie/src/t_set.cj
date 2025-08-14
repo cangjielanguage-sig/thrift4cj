@@ -1,0 +1,127 @@
+package thrift4cj
+
+import std.collection.HashSet
+
+/**
+ * TSet
+ */
+class TSet<E> where E <: TSerializable<E> & Hashable & Equatable<E> {
+    private var storage: HashSet<E>
+
+    /**
+     * Create an empty set with default capacity.
+     */
+    init() {
+        storage = HashSet<E>()
+    }
+
+    /**
+     * Create an empty set with a specified initial capacity.
+     *
+     * @param capacity initial storage capacity
+     */
+    init(capacity: Int64) {
+        storage = HashSet<E>(capacity)
+    }
+
+    /**
+     * Create a set from a collection.
+     * Duplicate elements are ignored according to set semantics.
+     *
+     * @param elements initial elements to insert
+     */
+    init(elements: Collection<E>) {
+        storage = HashSet<E>(elements)
+    }
+
+    /**
+     * Number of elements in the set.
+     */
+    prop size: Int64 {
+        get() {
+            storage.size
+        }
+    }
+
+    /**
+     * Check if the set contains an element.
+     */
+    func contains(element: E): Bool {
+        storage.contains(element)
+    }
+
+    /**
+     * Add an element to the set.
+     *
+     * @return true if the element was not present and was added; false otherwise
+     */
+    func add(element: E): Bool {
+        storage.add(element)
+    }
+
+    /**
+     * Add all elements from a collection to the set.
+     */
+    func add(all!: Collection<E>): Unit {
+        storage.add(all: all)
+    }
+
+    /**
+     * Remove an element from the set.
+     *
+     * @return true if the element existed and was removed; false otherwise
+     */
+    func remove(element: E): Bool {
+        storage.remove(element)
+    }
+
+    /**
+     * Remove all elements from the set.
+     */
+    func clear(): Unit {
+        storage.clear()
+    }
+
+    /**
+     * Iterator over elements in the set.
+     */
+    func iterator(): Iterator<E> {
+        storage.iterator()
+    }
+
+    /**
+     * Read a `TSet<E>` from a Thrift protocol.
+     * Validates element thrift type against `E`.
+     *
+     * @param proto protocol to read from
+     * @throws TException if the element thrift type mismatches `E`
+     */
+    static func read(proto: TProtocol): TSet<E> {
+        let (elementType, size) = proto.readSetBegin()
+        if (elementType.toByte() != E.thriftType().toByte()) {
+            throw TException("Unexpected TSet Element Type")
+        }
+
+        let set = TSet<E>()
+        for (_ in 0..size) {
+            let element = E.read(proto)
+            set.storage.add(element)
+        }
+        proto.readSetEnd()
+        set
+    }
+
+    /**
+     * Write the set to a Thrift protocol.
+     *
+     * @param value set to write
+     * @param proto target protocol
+     */
+    static func write(value: TSet<E>, proto: TProtocol): Unit {
+        proto.writeSetBegin(E.thriftType(), Int32(value.size))
+        for (e in value.storage) {
+            E.write(e, proto)
+        }
+        proto.writeSetEnd()
+    }
+}
