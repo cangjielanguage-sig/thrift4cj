@@ -1,0 +1,142 @@
+package thrift4cj
+
+import std.collection.HashMap
+
+/**
+ * TMap
+ */
+class TMap<K, V> where K <: TSerializable<K> & Hashable & Equatable<K>, V <: TSerializable<V> {
+    private var storage: HashMap<K, V>
+
+    /**
+     * Create an empty map with default capacity.
+     */
+    init() {
+        storage = HashMap<K, V>()
+    }
+
+    /**
+     * Create an empty map with a specified initial capacity.
+     *
+     * @param capacity initial storage capacity
+     */
+    init(capacity: Int64) {
+        storage = HashMap<K, V>(capacity)
+    }
+
+    /**
+     * Create a map from a collection of `(key, value)` pairs.
+     * If duplicate keys exist, the last value wins.
+     *
+     * @param elements initial pairs to insert
+     */
+    init(elements: Collection<(K, V)>) {
+        storage = HashMap<K, V>(elements)
+    }
+
+    /**
+     * Number of entries in the map.
+     */
+    prop size: Int64 {
+        get() {
+            storage.size
+        }
+    }
+
+    /**
+     * Get the value associated with a key.
+     *
+     * @return `Some(value)` if present, otherwise `None`
+     */
+    func get(key: K): ?V {
+        storage.get(key)
+    }
+
+    /**
+     * Check if the map contains a key.
+     */
+    func contains(key: K): Bool {
+        storage.contains(key)
+    }
+
+    /**
+     * Add a key-value pair.
+     *
+     * @return previous value as `?V` if the key existed, otherwise `None`
+     */
+    func add(key: K, value: V): ?V {
+        storage.add(key, value)
+    }
+
+    /**
+     * Add all key-value pairs from a collection.
+     * If duplicate keys exist, the last value wins.
+     */
+    func add(all!: Collection<(K, V)>): Unit {
+        storage.add(all: all)
+    }
+
+    /**
+     * Remove a key if present.
+     *
+     * @return `Option.Some(value)` if the key existed, otherwise `Option.None`
+     */
+    func remove(key: K): Option<V> {
+        storage.remove(key)
+    }
+
+    /**
+     * Remove all entries.
+     */
+    func clear(): Unit {
+        storage.clear()
+    }
+
+    /**
+     * Iterator over `(key, value)` pairs.
+     */
+    func iterator(): Iterator<(K, V)> {
+        storage.iterator()
+    }
+
+    /**
+     * Read a `TMap<K, V>` from a Thrift protocol.
+     * Validates key/value thrift types when `size > 0`.
+     *
+     * @param proto protocol to read from
+     * @throws TException if key or value thrift types mismatch `K`/`V`
+     */
+    static func read(proto: TProtocol): TMap<K, V> {
+        let (keyType, valueType, size) = proto.readMapBegin()
+        if (keyType.toByte() != K.thriftType().toByte()) {
+            throw TException("Unexpected TMap Key Type")
+        }
+        if (valueType.toByte() != V.thriftType().toByte()) {
+            throw TException("Unexpected TMap Value Type")
+        }
+
+        let map = TMap<K, V>()
+        for (_ in 0..size) {
+            let key = K.read(proto)
+            let value = V.read(proto)
+            map.storage.add(key, value)
+        }
+        proto.readMapEnd()
+        map
+    }
+
+    /**
+     * Write the map to a Thrift protocol.
+     *
+     * @param value map to write
+     * @param proto target protocol
+     */
+    static func write(value: TMap<K, V>, proto: TProtocol): Unit {
+        proto.writeMapBegin(K.thriftType(), V.thriftType(), Int32(value.size))
+        for ((k, v) in value.storage) {
+            K.write(k, proto)
+            V.write(v, proto)
+        }
+        proto.writeMapEnd()
+    }
+}
