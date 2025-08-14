@@ -1,0 +1,138 @@
+package thrift4cj
+
+/**
+ * Thrift-serializable contract for value types used with {@link TProtocol}.
+ *
+ * A type implementing this interface must provide static methods to:
+ * - report its Thrift wire type ({@link TType})
+ * - read an instance from a {@link TProtocol}
+ * - write an instance to a {@link TProtocol}
+ */
+sealed interface TSerializable<T> where T <: TSerializable<T> {
+    /**
+     * The Thrift {@link TType} used to encode values of {@code T}
+     */
+    static func thriftType(): TType
+
+    /**
+     * Read a value of type {@code T} from {@link TProtocol}.
+     */
+    static func read(proto: TProtocol): T
+
+    /**
+     * Write the given {@code value} to {@link TProtocol}.
+     */
+    func write(proto: TProtocol): Unit
+}
+
+extend Bool <: TSerializable<Bool> {
+    public static func thriftType(): TType {
+        TType.BOOL
+    }
+
+    public static func read(proto: TProtocol): Bool {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend Byte <: TSerializable<Byte> {
+    public static func thriftType(): TType {
+        TType.BYTE
+    }
+
+    public static func read(proto: TProtocol): Byte {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend Int16 <: TSerializable<Int16> {
+    public static func thriftType(): TType {
+        TType.I16
+    }
+
+    public static func read(proto: TProtocol): Int16 {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend Int32 <: TSerializable<Int32> {
+    public static func thriftType(): TType {
+        TType.I32
+    }
+
+    public static func read(proto: TProtocol): Int32 {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend Int64 <: TSerializable<Int64> {
+    public static func thriftType(): TType {
+        TType.I64
+    }
+
+    public static func read(proto: TProtocol): Int64 {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend Float64 <: TSerializable<Float64> {
+    public static func thriftType(): TType {
+        TType.DOUBLE
+    }
+
+    public static func read(proto: TProtocol): Float64 {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend String <: TSerializable<String> {
+    public static func thriftType(): TType {
+        TType.STRING
+    }
+
+    public static func read(proto: TProtocol): String {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}
+
+extend UUID <: TSerializable<UUID> {
+    public static func thriftType(): TType {
+        TType.TUUID
+    }
+
+    public static func read(proto: TProtocol): UUID {
+        proto.read()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.write(this)
+    }
+}

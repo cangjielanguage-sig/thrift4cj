@@ -1,6 +1,6 @@
 package thrift4cj
 
-enum TMessageType {
+public enum TMessageType {
     CALL | REPLY | EXCEPTION | ONEWAY
     
     public func toInt32(): Int32 {

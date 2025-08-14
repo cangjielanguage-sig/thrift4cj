@@ -27,12 +27,13 @@ import std.unittest.testmacro.Fail
 class TMapTest {
     @TestCase
     func basicCrud(): Unit {
-        let map = TMap<TestKey, TestVal>()
+        let map = TMap<Int32, String>()
+        @Expect(TType.MAP, TMap<Int32, String>.thriftType())
         @Assert(0, map.size)
 
-        let k1 = TestKey(1)
-        let v1 = TestVal("a")
-        let v2 = TestVal("b")
+        let k1 = 1_i32
+        let v1 = "a"
+        let v2 = "b"
 
         let prev = map.add(k1, v1)
         @Expect(true, prev.isNone())
@@ -55,9 +56,9 @@ class TMapTest {
 
     @TestCase
     func clearAndIterate(): Unit {
-        let map = TMap<TestKey, TestVal>()
+        let map = TMap<Int32, String>()
         for (i in 0..5) {
-            map.add(TestKey(Int32(i)), TestVal("v${i}"))
+            map.add(Int32(i), "v${i}")
         }
         @Assert(5, map.size)
 
@@ -65,7 +66,7 @@ class TMapTest {
         var seenSum: Int32 = 0
         for ((k, _v) in map.iterator()) {
             count += 1
-            seenSum += k.id
+            seenSum += k
         }
         @Assert(map.size, count)
         // 0 + 1 + 2 + 3 + 4 = 10
@@ -77,26 +78,26 @@ class TMapTest {
 
     @TestCase
     func constructorsAndBulkAdd(): Unit {
-        let pairs: Array<(TestKey, TestVal)> = [
-            (TestKey(1), TestVal("a")),
-            (TestKey(2), TestVal("b"))
+        let pairs: Array<(Int32, String)> = [
+            (1, "a"),
+            (2, "b")
         ]
-        let fromElements = TMap<TestKey, TestVal>(pairs)
+        let fromElements = TMap<Int32, String>(pairs)
         @Assert(2, fromElements.size)
-        @Expect(true, fromElements.contains(TestKey(1)))
+        @Expect(true, fromElements.contains(1))
 
-        var withCapacity = TMap<TestKey, TestVal>(Int64(16))
+        var withCapacity = TMap<Int32, String>(Int64(16))
         @Assert(0, withCapacity.size)
         withCapacity.add(all: pairs)
         @Assert(2, withCapacity.size)
-        @Expect(false, withCapacity.get(TestKey(2)).isNone())
+        @Expect(false, withCapacity.get(2).isNone())
     }
 
     @TestCase
     func thriftReadWriteRoundtrip(): Unit {
-        let original = TMap<TestKey, TestVal>()
-        original.add(TestKey(10), TestVal("x"))
-        original.add(TestKey(20), TestVal("y"))
+        let original = TMap<Int32, String>()
+        original.add(10, "x")
+        original.add(20, "y")
 
         let proto = mock<TProtocol>()
 
@@ -107,17 +108,17 @@ class TMapTest {
         @On(proto.write(Matchers.eq("y"))).returns()
         @On(proto.writeMapEnd()).returns()
 
-        TMap<TestKey, TestVal>.write(original, proto)
+        original.write(proto)
 
         @On(proto.readMapBegin()).returns((TType.I32, TType.STRING, Int32(2)))
-        @On(proto.readInt32()).returnsConsecutively([Int32(10), Int32(20)])
-        @On(proto.readString()).returnsConsecutively(["x", "y"])
+        @On(proto.read<Int32>()).returnsConsecutively([Int32(10), Int32(20)])
+        @On(proto.read<String>()).returnsConsecutively(["x", "y"])
         @On(proto.readMapEnd()).returns()
 
-        let decoded = TMap<TestKey, TestVal>.read(proto)
+        let decoded = TMap<Int32, String>.read(proto)
         @Assert(2, decoded.size)
-        @Expect(true, decoded.contains(TestKey(10)))
-        @Expect(true, decoded.contains(TestKey(20)))
+        @Expect(true, decoded.contains(10))
+        @Expect(true, decoded.contains(20))
     }
 
     @TestCase
@@ -125,7 +126,7 @@ class TMapTest {
         let proto = mock<TProtocol>()
         @On(proto.readMapBegin()).returns((TType.STRING, TType.STRING, Int32(1)))
 
-        let e = @ExpectThrows[TException]({ TMap<TestKey, TestVal>.read(proto) })
+        let e = @ExpectThrows[TException]({ TMap<Int32, String>.read(proto) })
         @Assert("Unexpected TMap Key Type", e.getOrThrow().message)
     }
 
@@ -134,55 +135,7 @@ class TMapTest {
         let proto = mock<TProtocol>()
         @On(proto.readMapBegin()).returns((TType.I32, TType.I32, Int32(1)))
 
-        let e = @ExpectThrows[TException]({ TMap<TestKey, TestVal>.read(proto) })
+        let e = @ExpectThrows[TException]({ TMap<Int32, String>.read(proto) })
         @Assert("Unexpected TMap Value Type", e.getOrThrow().message)
-    }
-}
-
-private class TestKey <: Equatable<TestKey> & Hashable & TSerializable<TestKey> {
-    let id: Int32
-
-    init(id: Int32) {
-        this.id = id
-    }
-
-    public operator func ==(rhs: TestKey): Bool {
-        this.id == rhs.id
-    }
-
-    public func hashCode(): Int64 {
-        Int64(this.id)
-    }
-
-    public static func thriftType(): TType {
-        TType.I32
-    }
-    public static func read(proto: TProtocol): TestKey {
-        TestKey(proto.readInt32())
-    }
-    public static func write(value: TestKey, proto: TProtocol): Unit {
-        proto.write(value.id)
-    }
-}
-
-private class TestVal <: Equatable<TestVal> & TSerializable<TestVal> {
-    let data: String
-
-    init(data: String) {
-        this.data = data
-    }
-
-    public operator func ==(rhs: TestVal): Bool {
-        this.data == rhs.data
-    }
-
-    public static func thriftType(): TType {
-        TType.STRING
-    }
-    public static func read(proto: TProtocol): TestVal {
-        TestVal(proto.readString())
-    }
-    public static func write(value: TestVal, proto: TProtocol): Unit {
-        proto.write(value.data)
     }
 }

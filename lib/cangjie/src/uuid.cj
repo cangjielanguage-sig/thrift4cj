@@ -3,14 +3,14 @@ package thrift4cj
 import std.random.Random
 import std.convert.RadixConvertible
 
-class UUID {
+public class UUID <: Hashable & Equatable<UUID> & ToString {
     private let bytes: Array<Byte>
-    
+
     init() {
         // Generate random UUID
         this(generateRandomBytes(16))
     }
-    
+
     init(bytes: Array<Byte>) {
         if (bytes.size != 16) {
             // Handle invalid UUID size
@@ -19,60 +19,74 @@ class UUID {
             this.bytes = bytes
         }
     }
-    
+
     init(uuidString: String) {
         // Parse UUID string format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-        this.bytes = parseUUIDString(uuidString)
+        bytes = parseUUIDString(uuidString)
     }
-    
+
+    public operator func ==(other: UUID): Bool {
+        bytes == other.bytes
+    }
+
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher()
+        for (b in bytes) {
+            hasher.write(b)
+        }
+        hasher.finish()
+    }
+
     public func getBytes(): Array<Byte> {
-        return this.bytes
+        bytes
     }
-    
+
     public func toString(): String {
-        if (this.bytes.size != 16) {
+        if (bytes.size != 16) {
             return ""
         }
-        
+
         // Convert to standard UUID string format
         let result = StringBuilder()
-        for (i in 0 .. 16) {
+        for (i in 0..16) {
             if (i == 4 || i == 6 || i == 8 || i == 10) {
                 result.append("-")
             }
-            result.append(byteToHex(this.bytes[i]))
+            result.append(byteToHex(bytes[i]))
         }
-        return result.toString()
+        result.toString()
     }
-    
-    private static func generateRandomBytes(count: Int): Array<Byte> {
+
+    private static func generateRandomBytes(count: Int32): Array<Byte> {
         // Placeholder for random byte generation
-        let random = Random()
-        return random.nextBytes(16)
+        Random().nextBytes(count)
     }
-    
+
     private static func parseUUIDString(uuidString: String): Array<Byte> {
-        // Remove hyphens and convert hex to bytes
-        let cleanString = uuidString.replace("-", "")
-        if (cleanString.size != 32) {
+        // Remove hyphens and normalize
+        let clean = uuidString.replace("-", "").toAsciiLower()
+        if (clean.size != 32) {
             return Array<Byte>()
         }
-        
-        let bytes = Array<Byte>()
-        for (i in 0 .. 16) {
+
+        var out = Array<Byte>(16, repeat: 0)
+        for (i in 0..16) {
             let start = i * 2
-            let end = start + 2
-            let hexByte = cleanString[start .. end]
-            bytes[i] = hexToByte(hexByte)
+            let hexByte = clean[start..(start + 2)]
+            out[i] = hexToByte(hexByte)
         }
-        return bytes
+        out
     }
-    
+
     private static func byteToHex(byte: Byte): String {
-        return byte.toString(radix: 16)
+        var s = Int32(byte & 0xFF).toString(radix: 16)
+        if (s.size == 1) {
+            s = "0" + s
+        }
+        s
     }
-    
+
     private static func hexToByte(hex: String): Byte {
-        return Byte.parse(hex, radix: 16)
+        Byte.parse(hex, radix: 16)
     }
 }
