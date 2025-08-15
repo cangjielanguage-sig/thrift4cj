@@ -1,0 +1,183 @@
+package thrift4cj
+
+import std.fs.File
+import std.fs.OpenMode
+import std.fs.Path
+import std.io.SeekPosition
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertCaughtUnexpectedE
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.expectEqual
+import std.unittest.failExpect
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AssertThrows
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+
+@Test
+class TFileTransportTest {
+    @TestCase
+    func writeThenReadRoundtrip(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            let data = "hello".toArray()
+            tr.write(data)
+            // rewind and read back
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            let read = tr.read(5)
+            @Expect(data, read)
+        }
+    }
+
+    @TestCase
+    func readAllThrowsOnShortFile(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("abc".toArray())
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            @AssertThrows[TTransportError]({
+                _ = tr.readAll(5)
+            })
+        }
+    }
+
+    @TestCase
+    func readOnEmptyReturnsEmpty(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            let read = tr.read(1)
+            @Assert(0, read.size)
+        }
+    }
+
+    @TestCase
+    func closeClosesUnderlying(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.close()
+            @Expect(true, !tr.isOpen())
+        }
+    }
+
+    @TestCase
+    func constructorWithFilename(): Unit {
+        @AssertThrows[TTransportError]({
+            let tr = TFileTransport(filename: "/tmp/nonexistent/path/file.txt")
+        })
+    }
+
+    @TestCase
+    func constructorWithFilenameSuccess(): Unit {
+        // Test successful filename constructor
+        let filename = "./target/test_file_transport.tmp"
+        let tr = TFileTransport(filename: filename)
+        @Expect(true, tr.isOpen())
+        tr.close()
+        // Clean up the test file
+        try {
+            let cleanupFile = File(filename, OpenMode.ReadWrite)
+            cleanupFile.close()
+        } catch (_: Exception) {}
+    }
+
+    @TestCase
+    func readWithZeroSize(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("hello".toArray())
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            let read = tr.read(0)
+            @Assert(0, read.size)
+        }
+    }
+
+    @TestCase
+    func readWithNegativeSize(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("hello".toArray())
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            let read = tr.read(-1)
+            @Assert(0, read.size)
+        }
+    }
+
+    @TestCase
+    func writeEmptyData(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write(Data())
+            // Should not throw, just return
+            @Expect(true, tr.isOpen())
+        }
+    }
+
+    @TestCase
+    func flushMethod(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("hello".toArray())
+            tr.flush()
+            // flush should not throw, just complete
+            @Expect(true, tr.isOpen())
+        }
+    }
+
+    @TestCase
+    func readWithExceptionHandling(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("hello".toArray())
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            // Close the file to cause read exception
+            tmp.close()
+            let read = tr.read(5)
+            @Assert(0, read.size)
+        }
+    }
+
+    @TestCase
+    func writeWithExceptionHandling(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            // Close the file to cause write exception
+            tmp.close()
+            @AssertThrows[TTransportError]({
+                tr.write("hello".toArray())
+            })
+        }
+    }
+
+    @TestCase
+    func flushWithExceptionHandling(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            // Close the file to cause flush exception
+            tmp.close()
+            tr.flush()
+            // Should not throw, just silently handle exception
+            @Expect(true, !tr.isOpen())
+        }
+    }
+
+    @TestCase
+    func readPartialData(): Unit {
+        try (tmp = File.createTemp(Path("target"))) {
+            let tr = TFileTransport(file: tmp)
+            tr.write("hello".toArray())
+            _ = tmp.seek(SeekPosition.Begin(0_i64))
+            let read = tr.read(3)
+            @Assert(3, read.size)
+            @Expect("hel".toArray(), read)
+        }
+    }
+}

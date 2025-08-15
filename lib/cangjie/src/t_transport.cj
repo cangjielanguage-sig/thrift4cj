@@ -1,10 +1,9 @@
 package thrift4cj
 
-interface TTransport {
+public interface TTransport {
 
-    // Required
-    func read(size: Int): Array<Byte>
-    func write(data: Array<Byte>): Unit
+    func read(size: Int): Data
+    func write(data: Data): Unit
     func flush(): Unit
 
     func isOpen(): Bool {
@@ -19,16 +18,16 @@ interface TTransport {
      * @param size The number of bytes to read.
      * @return A buffer containing the read data.
      * @throws TTransportException If there is an error reading from the transport.
-    */
-    func readAll(size: Int): Array<Byte> {
-        var buff = Array<Byte>()
+     */
+    func readAll(size: Int): Data {
+        var buff = Data()
         var have = 0
         while (have < size) {
             let chunk = this.read(size - have)
             have += chunk.size
-            buff.concat(chunk)
+            buff = buff.concat(chunk)
             if (chunk.size == 0) {
-                throw TTransportError(ErrorCode.EndOfFile)
+                throw TTransportError(errorCode: ErrorCode.EndOfFile)
             }
         }
         buff

@@ -1,0 +1,92 @@
+package thrift4cj
+
+import std.fs.File
+import std.fs.OpenMode
+
+/**
+ * File-backed transport.
+ */
+public class TFileTransport <: TTransport {
+    private var file: File
+
+    /**
+     * Create transport from an existing File.
+     */
+    public init(file!: File) {
+        this.file = file
+    }
+
+    /**
+     * Open file by name using ReadWrite mode (create if absent).
+     * @param filename path to the file
+     * @throws TTransportError(NotOpen) if the file cannot be opened
+     */
+    public init(filename!: String) {
+        try {
+            file = File(filename, OpenMode.ReadWrite)
+        } catch (_: Exception) {
+            throw TTransportError(errorCode: ErrorCode.NotOpen)
+        }
+    }
+
+    /**
+     * Whether the underlying file is open.
+     */
+    public override func isOpen(): Bool {
+        !file.isClosed()
+    }
+
+    /**
+     * Close the file if open.
+     */
+    public override func close(): Unit {
+        if (!file.isClosed()) {
+            file.close()
+        }
+    }
+
+    /**
+     * Read up to size bytes; returns empty on EOF.
+     */
+    public override func read(size: Int): Data {
+        if (size <= 0) {
+            return Data()
+        }
+        var buf = Data(Int64(size), repeat: 0)
+        var readBytes: Int64 = 0
+        try {
+            readBytes = file.read(buf)
+        } catch (_: Exception) {
+            return Data()
+        }
+        if (readBytes <= 0) {
+            return Data()
+        }
+        if (readBytes == buf.size) {
+            return buf
+        }
+        buf[0..readBytes]
+    }
+
+    /**
+     * Write provided bytes; no-op for empty input.
+     * @throws TTransportError(Unknown) if the file cannot be written
+     */
+    public override func write(data: Data): Unit {
+        if (data.size == 0) {
+            return
+        }
+        try {
+            file.write(data)
+        } catch (_: Exception) {
+            throw TTransportError(errorCode: ErrorCode.Unknown)
+        }
+    }
+
+    /**
+     * Flush underlying buffers (std.fs.File flush is a no-op).
+     */
+    public override func flush(): Unit {
+        file.flush()
+    }
+}

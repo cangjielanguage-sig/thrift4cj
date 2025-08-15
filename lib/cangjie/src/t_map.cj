@@ -5,7 +5,7 @@ import std.collection.HashMap
 /**
  * TMap
  */
-class TMap<K, V> <: TSerializable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
+class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
     V <: TSerializable<V> & Hashable & Equatable<V> {
     private var storage: HashMap<K, V>
 
@@ -143,5 +143,29 @@ class TMap<K, V> <: TSerializable<TMap<K, V>> where K <: TSerializable<K> & Hash
             v.write(proto)
         }
         proto.writeMapEnd()
+    }
+
+    @OverflowWrapping
+    public func hashCode(): Int64 {
+        if (storage.size == 0) {
+            return 0
+        }
+        var acc: Int64 = 0
+
+        // Has been stolen from hashable.cj: private func hashCombine(seed: Int64, hashV: Int64): Int64
+        let a: Int64 = -7046029254386353131
+        for ((k, v) in storage) {
+            let kh = k.hashCode()
+            let kv = v.hashCode()
+            // Order-independent: XOR per-entry mixed hashes (key and value),
+            // so the result does not depend on iteration order over the map.
+            acc = acc ^ (kh + a + (kh << 6) + (kh >> 2))
+            acc = acc ^ (kv + a + (kv << 6) + (kv >> 2))
+        }
+        acc
+    }
+
+    public operator func ==(other: TMap<K, V>): Bool {
+        storage == other.storage
     }
 }

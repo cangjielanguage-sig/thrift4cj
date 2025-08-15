@@ -5,10 +5,19 @@ public interface TErrorCode {
 }
 
 public open class TError <: Exception {
-    private var error: TErrorCode
+    private var _errorCode: TErrorCode = ErrorCode.Unknown
 
-    public init(error: TErrorCode, message!: String = String.empty) {
+    public mut prop errorCode: TErrorCode {
+        get() {
+            _errorCode
+        }
+        set(value) {
+            _errorCode = value
+        }
+    }
+
+    public init(errorCode: TErrorCode, message!: String = String.empty) {
         super(message)
-        this.error = error
+        _errorCode = errorCode
     }
 }
