@@ -1,0 +1,100 @@
+package thrift4cj
+
+import std.collection.ArrayList
+import std.core.Iterator
+import std.core.Collection
+import std.core.Hashable
+
+
+type Storage<E> = ArrayList<E>
+
+/**
+ * TList
+ */
+public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
+    
+    let storage: Storage<E>
+
+    init() {
+        storage = ArrayList<E>()
+    }
+
+    init(capacity: Int64) {
+        storage = ArrayList<E>(capacity)
+    }
+
+    init(elements: Collection<E>) {
+        storage = ArrayList<E>(elements)
+    }
+
+    func contains(element: E): Bool {
+        return storage.contains(element)
+    }
+
+    func add(element: E): Unit {
+        storage.add(element)
+    }
+
+    func add(all!: Collection<E>): Unit {
+        storage.add(all: all)
+    }
+
+    func clear(): Unit {
+        storage.clear()
+    }
+
+    prop size: Int64 {
+        get() {
+            return storage.size
+        }
+    }
+    
+    func iterator(): Iterator<E> {
+        return storage.iterator()
+    }
+
+    public operator func ==(other: TList<E>): Bool {
+        return this.storage == other.storage
+    }
+    
+    public static func thriftType(): TType {
+        TType.LIST
+    }
+
+    /*
+     * @throws TException
+     */
+    public static func read(proto: TProtocol): TList<E> {
+        let (elementType, size) = proto.readListBegin()
+        if (elementType.toByte() != E.thriftType().toByte()) {
+            throw TException("Unexpected TList Element Type")
+        }
+
+        var list = TList<E>()
+        for (_ in 0..size) {
+            let element = E.read(proto)
+            list.storage.add(element)
+        }
+        proto.readListEnd()
+        return list
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.writeListBegin(E.thriftType(), Int32(storage.size))
+        for (element in storage) {
+            element.write(proto)
+        }
+        proto.writeListEnd()
+    }
+
+    public func hashCode() : Int64 {
+        var hasher = DefaultHasher()
+
+        var itemHash: Int64 = 0
+        for (item in storage.iterator()) {
+            itemHash = itemHash ^ item.hashCode()
+        }
+        hasher.write(itemHash)
+        return hasher.finish()
+    }
+}
