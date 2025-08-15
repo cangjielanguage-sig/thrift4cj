@@ -1,13 +1,13 @@
 package thrift4cj
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
 import std.unittest.assertEqual
-import std.unittest.AssertException
-import std.unittest.AssertIntermediateException
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
 import std.unittest.fail
@@ -16,12 +16,12 @@ import std.unittest.mock.ConfigureMock
 import std.unittest.mock.Matchers
 import std.unittest.mock.mock
 import std.unittest.mock.mockmacro.On
-import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 class TSetTest {
@@ -116,6 +116,43 @@ class TSetTest {
         @Assert(2, decoded.size)
         @Expect(true, decoded.contains(7))
         @Expect(true, decoded.contains(9))
+    }
+
+    @TestCase
+    func hashCodeAndEquality(): Unit {
+        // empty hashCode branch
+        let empty = TSet<Int32>()
+        @Assert(0, empty.hashCode())
+
+        // non-empty hashCode branch
+        let s1 = TSet<Int32>()
+        s1.add(1)
+        s1.add(2)
+        let h = s1.hashCode()
+        @Expect(true, h == h)
+
+        // equality true (same elements)
+        let s2 = TSet<Int32>()
+        s2.add(2)
+        s2.add(1)
+        @Expect(true, s1 == s2)
+
+        // equality false (same size, different contents)
+        let s3 = TSet<Int32>()
+        s3.add(1)
+        s3.add(3)
+        @Expect(false, s1 == s3)
+
+        // equality false (different sizes)
+        let s4 = TSet<Int32>()
+        s4.add(1)
+        @Expect(false, s1 == s4)
+
+        // order-independence for hashCode
+        let s5 = TSet<Int32>()
+        s5.add(2)
+        s5.add(1)
+        @Assert(h, s5.hashCode())
     }
 
     @TestCase

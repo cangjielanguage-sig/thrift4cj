@@ -49,7 +49,7 @@ class UUIDTest {
 
     @TestCase
     func invalidBytesProduceEmptyState(): Unit {
-        let bad = Array<Byte>(15, repeat: 0)
+        let bad = Data(15, repeat: 0)
         let u = UUID(bad)
         @Assert(0, u.getBytes().size)
         @Expect(true, u.toString().isEmpty())
@@ -88,7 +88,7 @@ class UUIDTest {
         let u = UUID(s)
         let b = u.getBytes()
         @Assert(16, b.size)
-        var exp = Array<Byte>(16, repeat: 0)
+        var exp = Data(16, repeat: 0)
         exp[0] = 0
         exp[1] = 17
         exp[2] = 34
@@ -115,4 +115,16 @@ class UUIDTest {
         @Assert(16, u.getBytes().size)
     }
     // cjlint-ignore -end !G.OTH.02
+
+    @TestCase
+    func toStringPadsSingleHexDigits(): Unit {
+        // Ensure byteToHex branches into the zero-padding path
+        var b = Data(16, repeat: 0)
+        b[0] = 10 // 0x0A -> should render as "0a"
+        b[1] = 1 // 0x01 -> should render as "01"
+        let u = UUID(b)
+        let s = u.toString()
+        @Assert("0a", s[0..2])
+        @Assert("01", s[2..4])
+    }
 }

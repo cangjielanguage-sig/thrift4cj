@@ -5,7 +5,7 @@ import std.collection.HashSet
 /**
  * TSet
  */
-class TSet<E> <: TSerializable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
+class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     private var storage: HashSet<E>
 
     /**
@@ -127,5 +127,27 @@ class TSet<E> <: TSerializable<TSet<E>> where E <: TSerializable<E> & Hashable &
             e.write(proto)
         }
         proto.writeSetEnd()
+    }
+
+    @OverflowWrapping
+    public func hashCode(): Int64 {
+        if (storage.size == 0) {
+            return 0
+        }
+        var acc: Int64 = 0
+
+        // Has been stolen from hashable.cj: private func hashCombine(seed: Int64, hashV: Int64): Int64
+        let a: Int64 = -7046029254386353131
+        for (e in storage) {
+            let h = e.hashCode()
+            // Order-independent: XOR accumulate per-element mixed hash so the result
+            // does not depend on iteration order over the set.
+            acc = acc ^ (h + a + (h << 6) + (h >> 2))
+        }
+        acc
+    }
+
+    public operator func ==(other: TSet<E>): Bool {
+        storage == other.storage
     }
 }

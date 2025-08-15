@@ -4,17 +4,17 @@ import std.random.Random
 import std.convert.RadixConvertible
 
 public class UUID <: Hashable & Equatable<UUID> & ToString {
-    private let bytes: Array<Byte>
+    private let bytes: Data
 
     init() {
         // Generate random UUID
         this(generateRandomBytes(16))
     }
 
-    init(bytes: Array<Byte>) {
+    init(bytes: Data) {
         if (bytes.size != 16) {
             // Handle invalid UUID size
-            this.bytes = Array<Byte>()
+            this.bytes = Data()
         } else {
             this.bytes = bytes
         }
@@ -37,7 +37,7 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
         hasher.finish()
     }
 
-    public func getBytes(): Array<Byte> {
+    public func getBytes(): Data {
         bytes
     }
 
@@ -57,19 +57,19 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
         result.toString()
     }
 
-    private static func generateRandomBytes(count: Int32): Array<Byte> {
+    private static func generateRandomBytes(count: Int32): Data {
         // Placeholder for random byte generation
         Random().nextBytes(count)
     }
 
-    private static func parseUUIDString(uuidString: String): Array<Byte> {
+    private static func parseUUIDString(uuidString: String): Data {
         // Remove hyphens and normalize
         let clean = uuidString.replace("-", "").toAsciiLower()
         if (clean.size != 32) {
-            return Array<Byte>()
+            return Data()
         }
 
-        var out = Array<Byte>(16, repeat: 0)
+        var out = Data(16, repeat: 0)
         for (i in 0..16) {
             let start = i * 2
             let hexByte = clean[start..(start + 2)]

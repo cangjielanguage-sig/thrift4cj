@@ -39,19 +39,8 @@ public enum ErrorCode <: TErrorCode {
 }
 
 public class TTransportError <: TError {
-    private var _errorCode: TErrorCode = ErrorCode.Unknown
-
-    public mut prop errorCode: TErrorCode {
-        get() {
-            _errorCode
-        }
-        set(value) {
-            _errorCode = value
-        }
-    }
-
-    init(error: ErrorCode, message!: ?String = None) {
-        super(error, message: message ?? String.empty)
+    init(errorCode!: ?ErrorCode, message!: ?String = None) {
+        super(errorCode ?? ErrorCode.Unknown, message: message ?? String.empty)
     }
 }
 
@@ -78,18 +67,7 @@ public enum HTTPErrorCode <: TErrorCode {
 }
 
 public class THTTPTransportError <: TError {
-    private var _errorCode: TErrorCode = HTTPErrorCode.InvalidResponse
-
-    public mut prop errorCode: TErrorCode {
-        get() {
-            _errorCode
-        }
-        set(value) {
-            _errorCode = value
-        }
-    }
-
-    init(error: TErrorCode, message!: ?String = None) {
-        super(error, message: message ?? String.empty)
+    init(errorCode!: ?HTTPErrorCode, message!: ?String = None) {
+        super(errorCode ?? HTTPErrorCode.InvalidResponse, message: message ?? String.empty)
     }
 }

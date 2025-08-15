@@ -1,13 +1,13 @@
 package thrift4cj
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
 import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
 import std.unittest.assertEqual
-import std.unittest.AssertException
-import std.unittest.AssertIntermediateException
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
 import std.unittest.fail
@@ -16,12 +16,12 @@ import std.unittest.mock.ConfigureMock
 import std.unittest.mock.Matchers
 import std.unittest.mock.mock
 import std.unittest.mock.mockmacro.On
-import std.unittest.testmacro.TestCase
-import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 class TMapTest {
@@ -119,6 +119,43 @@ class TMapTest {
         @Assert(2, decoded.size)
         @Expect(true, decoded.contains(10))
         @Expect(true, decoded.contains(20))
+    }
+
+    @TestCase
+    func hashCodeAndEquality(): Unit {
+        // empty hashCode branch
+        let empty = TMap<Int32, String>()
+        @Assert(0, empty.hashCode())
+
+        // non-empty hashCode branch
+        let m1 = TMap<Int32, String>()
+        m1.add(1, "a")
+        m1.add(2, "b")
+        let h = m1.hashCode()
+        @Expect(true, h == h)
+
+        // equality true (same entries)
+        let m2 = TMap<Int32, String>()
+        m2.add(2, "b")
+        m2.add(1, "a")
+        @Expect(true, m1 == m2)
+
+        // equality false (same size, different values)
+        let m3 = TMap<Int32, String>()
+        m3.add(1, "x")
+        m3.add(2, "b")
+        @Expect(false, m1 == m3)
+
+        // equality false (different sizes)
+        let m4 = TMap<Int32, String>()
+        m4.add(1, "a")
+        @Expect(false, m1 == m4)
+
+        // order-independence for hashCode
+        let m5 = TMap<Int32, String>()
+        m5.add(2, "b")
+        m5.add(1, "a")
+        @Assert(h, m5.hashCode())
     }
 
     @TestCase
