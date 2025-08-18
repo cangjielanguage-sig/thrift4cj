@@ -1,6 +1,6 @@
 package thrift4cj
 
-public enum TType <: Equatable<TType> & Hashable {
+public enum TType <: Equatable<TType> & Hashable & ToString {
     STOP
     | VOID
     | BOOL
@@ -56,5 +56,24 @@ public enum TType <: Equatable<TType> & Hashable {
     }
     public func hashCode(): Int64 {
         toByte().hashCode()
+    }
+
+    public func toString(): String {
+        match (this) {
+            case STOP => "STOP"
+            case VOID => "VOID"
+            case BOOL => "BOOL"
+            case BYTE => "BYTE"
+            case DOUBLE => "DOUBLE"
+            case I16 => "I16"
+            case I32 => "I32"
+            case I64 => "I64"
+            case STRING => "STRING"
+            case STRUCT => "STRUCT"
+            case MAP => "MAP"
+            case SET => "SET"
+            case LIST => "LIST"
+            case TUUID => "TUUID"
+        }
     }
 }

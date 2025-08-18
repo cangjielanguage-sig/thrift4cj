@@ -7,7 +7,7 @@ public interface TProtocol {
     func readMessageEnd(): Unit
     func readStructBegin(): String
     func readStructEnd(): Unit
-    func readFieldBegin(): (String, TType, Int32)
+    func readFieldBegin(): TField
     func readFieldEnd(): Unit
     func readMapBegin(): (TType, TType, Int32)
     func readMapEnd(): Unit
@@ -23,7 +23,7 @@ public interface TProtocol {
     func writeMessageEnd(): Unit
     func writeStructBegin(name: String): Unit
     func writeStructEnd(): Unit
-    func writeFieldBegin(name: String, fieldType: TType, fieldID: Int32): Unit
+    func writeFieldBegin(field: TField): Unit
     func writeFieldStop(): Unit
     func writeFieldEnd(): Unit
     func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit
@@ -34,4 +34,12 @@ public interface TProtocol {
     func writeListEnd(): Unit
 
     func write<T>(value: T): Unit
+
+    /**
+     * Get the underlying transport associated with this protocol.
+     * This allows access to transport-specific operations like flush().
+     *
+     * @return the underlying TTransport instance
+     */
+    func getTransport(): TTransport
 }
