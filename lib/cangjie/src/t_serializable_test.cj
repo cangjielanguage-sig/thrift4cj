@@ -35,21 +35,21 @@ public class TSerializableTest {
         @Expect(TType.I64, Int64.thriftType())
         @Expect(TType.DOUBLE, Float64.thriftType())
         @Expect(TType.STRING, String.thriftType())
-        @Expect(TType.TUUID, UUID.thriftType())
+        @Expect(TType.UUID, UUID.thriftType())
     }
 
     @TestCase
     func readDelegatesToProtocol(): Unit {
         let proto = mock<TProtocol>()
-        @On(proto.read<Bool>()).returns(true)
-        @On(proto.read<Byte>()).returns(7_u8)
-        @On(proto.read<Int16>()).returns(Int16(123))
-        @On(proto.read<Int32>()).returns(Int32(456))
-        @On(proto.read<Int64>()).returns(789_i64)
-        @On(proto.read<Float64>()).returns(1.5)
-        @On(proto.read<String>()).returns("abc")
+        @On(proto.readBool()).returns(true)
+        @On(proto.readByte()).returns(7_u8)
+        @On(proto.readInt16()).returns(Int16(123))
+        @On(proto.readInt32()).returns(Int32(456))
+        @On(proto.readInt64()).returns(789_i64)
+        @On(proto.readFloat64()).returns(1.5)
+        @On(proto.readString()).returns("abc")
         // cjlint-ignore -start !G.OTH.02
-        @On(proto.read<UUID>()).returns(UUID("00112233-4455-6677-8899-aabbccddeeff"))
+        @On(proto.readBinary()).returns(UUID("00112233-4455-6677-8899-aabbccddeeff").getBytes())
         // cjlint-ignore -end !G.OTH.02
 
         @Expect(true, Bool.read(proto))
@@ -67,18 +67,18 @@ public class TSerializableTest {
     @TestCase
     func writeDelegatesToProtocol(): Unit {
         let proto = mock<TProtocol>()
-        @On(proto.write(Matchers.eq(true))).returns()
-        @On(proto.write(Matchers.eq(7_u8))).returns()
-        @On(proto.write(Matchers.eq(Int16(123)))).returns()
-        @On(proto.write(Matchers.eq(Int32(456)))).returns()
-        @On(proto.write(Matchers.eq(789_i64))).returns()
-        @On(proto.write(Matchers.eq(1.5))).returns()
-        @On(proto.write(Matchers.eq("abc"))).returns()
+        @On(proto.writeBool(Matchers.eq(true))).returns()
+        @On(proto.writeByte(Matchers.eq(7_u8))).returns()
+        @On(proto.writeInt16(Matchers.eq(Int16(123)))).returns()
+        @On(proto.writeInt32(Matchers.eq(Int32(456)))).returns()
+        @On(proto.writeInt64(Matchers.eq(789_i64))).returns()
+        @On(proto.writeFloat64(Matchers.eq(1.5))).returns()
+        @On(proto.writeString(Matchers.eq("abc"))).returns()
 
         // cjlint-ignore -start !G.OTH.02
         let u = UUID("00112233-4455-6677-8899-aabbccddeeff")
         // cjlint-ignore -end !G.OTH.02
-        @On(proto.write(Matchers.eq(u))).returns()
+        @On(proto.writeBinary(Matchers.eq(u.getBytes()))).returns()
 
         true.write(proto)
         let b: Byte = 7_u8
@@ -90,13 +90,13 @@ public class TSerializableTest {
         "abc".write(proto)
         u.write(proto)
 
-        Verify.that(@Called(proto.write(Matchers.eq(true))))
-        Verify.that(@Called(proto.write(Matchers.eq(b))))
-        Verify.that(@Called(proto.write(Matchers.eq(Int16(123)))))
-        Verify.that(@Called(proto.write(Matchers.eq(Int32(456)))))
-        Verify.that(@Called(proto.write(Matchers.eq(789_i64))))
-        Verify.that(@Called(proto.write(Matchers.eq(1.5))))
-        Verify.that(@Called(proto.write(Matchers.eq("abc"))))
-        Verify.that(@Called(proto.write(Matchers.eq(u))))
+        Verify.that(@Called(proto.writeBool(Matchers.eq(true))))
+        Verify.that(@Called(proto.writeByte(Matchers.eq(b))))
+        Verify.that(@Called(proto.writeInt16(Matchers.eq(Int16(123)))))
+        Verify.that(@Called(proto.writeInt32(Matchers.eq(Int32(456)))))
+        Verify.that(@Called(proto.writeInt64(Matchers.eq(789_i64))))
+        Verify.that(@Called(proto.writeFloat64(Matchers.eq(1.5))))
+        Verify.that(@Called(proto.writeString(Matchers.eq("abc"))))
+        Verify.that(@Called(proto.writeBinary(Matchers.eq(u.getBytes()))))
     }
 }

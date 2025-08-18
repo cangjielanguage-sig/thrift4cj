@@ -48,24 +48,24 @@ public class TFileTransport <: TTransport {
     /**
      * Read up to size bytes; returns empty on EOF.
      */
-    public override func read(size: Int): Data {
+    public override func read(size: Int32): Data {
         if (size <= 0) {
             return Data()
         }
         var buf = Data(Int64(size), repeat: 0)
-        var readBytes: Int64 = 0
+        var readBytes: Int32 = 0
         try {
-            readBytes = file.read(buf)
+            readBytes = Int32(file.read(buf))
         } catch (_: Exception) {
             return Data()
         }
         if (readBytes <= 0) {
             return Data()
         }
-        if (readBytes == buf.size) {
+        if (readBytes == Int32(buf.size)) {
             return buf
         }
-        buf[0..readBytes]
+        buf[0..Int64(readBytes)]
     }
 
     /**

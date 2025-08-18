@@ -69,27 +69,27 @@ public class TTransportTest {
 
 class StubTransport <: TTransport {
     private var source: Data
-    private var offset: Int64 = 0
+    private var offset: Int32 = 0
     private var plan: Data
-    private var planIndex: Int64 = 0
+    private var planIndex: Int32 = 0
 
     public init(source!: Data, plan!: Data = Data()) {
         this.source = source
         this.plan = plan
     }
 
-    public func read(size: Int): Data {
-        if (offset >= source.size) {
+    public func read(size: Int32): Data {
+        if (offset >= Int32(source.size)) {
             return Data()
         }
-        var toRead: Int64 = min(source.size - offset, Int64(size))
-        if (plan.size > planIndex) {
-            let planned: Int64 = Int64(plan[planIndex])
+        var toRead = min(Int32(source.size) - offset, size)
+        if (Int32(plan.size) > planIndex) {
+            let planned = Int32(plan[Int64(planIndex)])
             planIndex += 1
             toRead = min(toRead, planned)
         }
-        let res = source[offset..(offset + toRead)]
-        offset += res.size
+        let res = source[Int64(offset)..(Int64(offset) + Int64(toRead))]
+        offset += Int32(res.size)
         res
     }
 

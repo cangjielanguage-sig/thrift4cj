@@ -8,10 +8,10 @@ extend Data <: TSerializable<Data> {
     }
 
     public static func read(proto: TProtocol): Data {
-        proto.read<Data>()
+        proto.readBinary()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeBinary(this)
     }
 }

@@ -52,14 +52,14 @@ public class TProtocolUtil {
         }
 
         match (dataType) {
-            case 2 => prot.read<Bool>() // TType.BOOL
-            case 3 => prot.read<Byte>() // TType.BYTE
-            case 6 => prot.read<Int16>() // TType.I16
-            case 8 => prot.read<Int32>() // TType.I32
-            case 10 => prot.read<Int64>() // TType.I64
-            case 16 => prot.read<UUID>() // TType.TUUID
-            case 4 => prot.read<Float64>() // TType.DOUBLE
-            case 11 => prot.read<String>() // TType.STRING
+            case 2 => prot.readBool() // TType.BOOL
+            case 3 => prot.readByte() // TType.BYTE
+            case 6 => prot.readInt16() // TType.I16
+            case 8 => prot.readInt32() // TType.I32
+            case 10 => prot.readInt64() // TType.I64
+            case 16 => prot.readBinary() // TType.UUID
+            case 4 => prot.readFloat64() // TType.DOUBLE
+            case 11 => prot.readString() // TType.STRING
             case 12 => // TType.STRUCT
                 prot.readStructBegin()
                 while (true) {

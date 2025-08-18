@@ -14,7 +14,6 @@ import std.unittest.testmacro.TestCase
 
 @Test
 class TTypeTest {
-    
     @TestCase
     func toByteMapping(): Unit {
         @Assert(0_u8, TType.STOP.toByte())
@@ -30,7 +29,7 @@ class TTypeTest {
         @Assert(13_u8, TType.MAP.toByte())
         @Assert(14_u8, TType.SET.toByte())
         @Assert(15_u8, TType.LIST.toByte())
-        @Assert(16_u8, TType.TUUID.toByte())
+        @Assert(16_u8, TType.UUID.toByte())
     }
 
     @TestCase
@@ -49,7 +48,7 @@ class TTypeTest {
         @Expect(true, TType.MAP == TType.MAP)
         @Expect(true, TType.SET == TType.SET)
         @Expect(true, TType.LIST == TType.LIST)
-        @Expect(true, TType.TUUID == TType.TUUID)
+        @Expect(true, TType.UUID == TType.UUID)
 
         // Test different types
         @Expect(false, TType.STOP == TType.VOID)
@@ -57,7 +56,7 @@ class TTypeTest {
         @Expect(false, TType.I16 == TType.I32)
         @Expect(false, TType.STRING == TType.STRUCT)
         @Expect(false, TType.MAP == TType.SET)
-        @Expect(false, TType.LIST == TType.TUUID)
+        @Expect(false, TType.LIST == TType.UUID)
     }
 
     @TestCase
@@ -76,7 +75,7 @@ class TTypeTest {
         @Assert(TType.MAP.toByte().hashCode(), TType.MAP.hashCode())
         @Assert(TType.SET.toByte().hashCode(), TType.SET.hashCode())
         @Assert(TType.LIST.toByte().hashCode(), TType.LIST.hashCode())
-        @Assert(TType.TUUID.toByte().hashCode(), TType.TUUID.hashCode())
+        @Assert(TType.UUID.toByte().hashCode(), TType.UUID.hashCode())
 
         // Test that different types have different hash codes
         @Expect(true, TType.STOP.hashCode() != TType.VOID.hashCode())
@@ -100,6 +99,25 @@ class TTypeTest {
         @Expect(true, TType.STRUCT.toByte() != TType.MAP.toByte())
         @Expect(true, TType.MAP.toByte() != TType.SET.toByte())
         @Expect(true, TType.SET.toByte() != TType.LIST.toByte())
-        @Expect(true, TType.LIST.toByte() != TType.TUUID.toByte())
+        @Expect(true, TType.LIST.toByte() != TType.UUID.toByte())
+    }
+
+    @TestCase
+    func testToString(): Unit {
+        // Test all TType values have correct string representations
+        @Expect("STOP", TType.STOP.toString())
+        @Expect("VOID", TType.VOID.toString())
+        @Expect("BOOL", TType.BOOL.toString())
+        @Expect("BYTE", TType.BYTE.toString())
+        @Expect("DOUBLE", TType.DOUBLE.toString())
+        @Expect("I16", TType.I16.toString())
+        @Expect("I32", TType.I32.toString())
+        @Expect("I64", TType.I64.toString())
+        @Expect("STRING", TType.STRING.toString())
+        @Expect("STRUCT", TType.STRUCT.toString())
+        @Expect("MAP", TType.MAP.toString())
+        @Expect("SET", TType.SET.toString())
+        @Expect("LIST", TType.LIST.toString())
+        @Expect("UUID", TType.UUID.toString())
     }
 }

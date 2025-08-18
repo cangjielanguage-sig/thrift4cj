@@ -4,7 +4,7 @@ package thrift4cj
  * In-memory transport with independent read and write buffers.
  */
 public class TMemoryBufferTransport <: TTransport {
-    private var _position: Int64 = 0
+    private var _position: Int32 = 0
     private var _readBuffer: Data = Data()
     private var _writeBuffer: Data = Data()
 
@@ -14,7 +14,7 @@ public class TMemoryBufferTransport <: TTransport {
      * Current read position (index) within the read buffer.
      * @return current position, in bytes from the start of {@code readBuffer}
      */
-    public prop position: Int64 {
+    public prop position: Int32 {
         get() {
             _position
         }
@@ -47,11 +47,11 @@ public class TMemoryBufferTransport <: TTransport {
      * Never negative; values less than zero are clamped to 0.
      * @return number of bytes available to read
      */
-    public prop bytesRemainingInBuffer: Int64 {
+    public prop bytesRemainingInBuffer: Int32 {
         get() {
-            let remain = readBuffer.size - _position
+            let remain = Int32(readBuffer.size) - _position
             if (remain < 0) {
-                0_i64
+                0_i32
             } else {
                 remain
             }
@@ -63,7 +63,7 @@ public class TMemoryBufferTransport <: TTransport {
      * The advance is clamped to the current {@link #bytesRemainingInBuffer}.
      * @param size desired number of bytes to consume
      */
-    public func consumeBuffer(size: Int64): Unit {
+    public func consumeBuffer(size: Int32): Unit {
         let advance = min(size, bytesRemainingInBuffer)
         _position += advance
     }
@@ -112,11 +112,11 @@ public class TMemoryBufferTransport <: TTransport {
      * @param size maximum number of bytes to read
      * @return a buffer with the bytes read; empty if nothing available
      */
-    public func read(size: Int64): Data {
+    public func read(size: Int32): Data {
         let amountToRead = min(bytesRemainingInBuffer, size)
         if (amountToRead > 0) {
-            let ret = readBuffer[position..position + amountToRead]
-            _position += ret.size
+            let ret = readBuffer[Int64(position)..Int64(position + amountToRead)]
+            _position += Int32(ret.size)
             return ret
         }
         Data()

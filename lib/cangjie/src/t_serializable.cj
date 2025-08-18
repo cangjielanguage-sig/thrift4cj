@@ -31,11 +31,11 @@ extend Bool <: TSerializable<Bool> {
     }
 
     public static func read(proto: TProtocol): Bool {
-        proto.read()
+        proto.readBool()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeBool(this)
     }
 }
 
@@ -45,11 +45,11 @@ extend Byte <: TSerializable<Byte> {
     }
 
     public static func read(proto: TProtocol): Byte {
-        proto.read()
+        proto.readByte()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeByte(this)
     }
 }
 
@@ -59,11 +59,11 @@ extend Int16 <: TSerializable<Int16> {
     }
 
     public static func read(proto: TProtocol): Int16 {
-        proto.read()
+        proto.readInt16()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeInt16(this)
     }
 }
 
@@ -73,11 +73,11 @@ extend Int32 <: TSerializable<Int32> {
     }
 
     public static func read(proto: TProtocol): Int32 {
-        proto.read()
+        proto.readInt32()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeInt32(this)
     }
 }
 
@@ -87,11 +87,11 @@ extend Int64 <: TSerializable<Int64> {
     }
 
     public static func read(proto: TProtocol): Int64 {
-        proto.read()
+        proto.readInt64()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeInt64(this)
     }
 }
 
@@ -101,11 +101,11 @@ extend Float64 <: TSerializable<Float64> {
     }
 
     public static func read(proto: TProtocol): Float64 {
-        proto.read()
+        proto.readFloat64()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeFloat64(this)
     }
 }
 
@@ -115,24 +115,24 @@ extend String <: TSerializable<String> {
     }
 
     public static func read(proto: TProtocol): String {
-        proto.read()
+        proto.readString()
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeString(this)
     }
 }
 
 extend UUID <: TSerializable<UUID> {
     public static func thriftType(): TType {
-        TType.TUUID
+        TType.UUID
     }
 
     public static func read(proto: TProtocol): UUID {
-        proto.read()
+        UUID(proto.readBinary())
     }
 
     public func write(proto: TProtocol): Unit {
-        proto.write(this)
+        proto.writeBinary(this.getBytes())
     }
 }
