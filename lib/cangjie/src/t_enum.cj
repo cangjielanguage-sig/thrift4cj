@@ -12,6 +12,6 @@ public interface TEnum <: TSerializable<TEnum> & Hashable {
     }
 
     func write(proto: TProtocol): Unit {
-        proto.write(rawValue)
+        proto.writeInt32(rawValue)
     }
 }

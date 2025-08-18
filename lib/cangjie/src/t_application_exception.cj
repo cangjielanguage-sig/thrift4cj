@@ -59,9 +59,9 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
                 break
             }
             if (field.id == 1) {
-                message = proto.read<String>()
+                message = proto.readString()
             } else if (field.id == 2) {
-                fieldType = proto.read<Int32>()
+                fieldType = proto.readInt32()
             }
             proto.readFieldEnd()
         }
@@ -87,11 +87,11 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
         let message = super.message
         if (!message.isEmpty()) {
             proto.writeFieldBegin(MESSAGE_FIELD)
-            proto.write<String>(message)
+            proto.writeString(message)
             proto.writeFieldEnd()
         }
         proto.writeFieldBegin(TYPE_FIELD)
-        proto.write(this.exceptionType)
+        proto.writeInt32(this.exceptionType)
         proto.writeFieldEnd()
         proto.writeFieldStop()
         proto.writeStructEnd()

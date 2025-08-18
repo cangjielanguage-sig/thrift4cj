@@ -30,7 +30,7 @@ class TFramedTransportTest {
 
         let expected = concat(bytes([0, 0, 0, 5]), payload)
         @Expect(expected, underlying.written())
-        @Assert(1_i64, underlying.flushCount)
+        @Assert(1_i32, underlying.flushCount)
     }
 
     @TestCase
@@ -40,15 +40,15 @@ class TFramedTransportTest {
 
         ft.flush()
 
-        @Assert(4_i64, underlying.written().size)
+        @Assert(4_i32, Int32(underlying.written().size))
         @Expect(bytes([0, 0, 0, 0]), underlying.written())
-        @Assert(1_i64, underlying.flushCount)
+        @Assert(1_i32, underlying.flushCount)
     }
 
     @TestCase
     func flushExceedsLimitThrows(): Unit {
         let underlying = CapturingTransport()
-        let ft = TFramedTransport(transport: underlying, maxSize: 2_i64)
+        let ft = TFramedTransport(transport: underlying, maxSize: 2_i32)
 
         let payload = bytes([1, 2, 3])
         ft.write(payload)
@@ -56,13 +56,13 @@ class TFramedTransportTest {
             ft.flush()
         })
         // No writes performed on error
-        @Assert(0_i64, underlying.written().size)
+        @Assert(0_i32, Int32(underlying.written().size))
     }
 
     @TestCase
     func flushAtExactLimitAllowed(): Unit {
         let underlying = CapturingTransport()
-        let ft = TFramedTransport(transport: underlying, maxSize: 3_i64)
+        let ft = TFramedTransport(transport: underlying, maxSize: 3_i32)
 
         let payload = bytes([10, 20, 30])
         ft.write(payload)
@@ -124,7 +124,7 @@ class TFramedTransportTest {
         // Header says 100, limit is 50 -> should throw and close underlying
         let src = bytes([0, 0, 0, 100])
         let underlying = CapturingTransport(source: src)
-        let ft = TFramedTransport(transport: underlying, maxSize: 50_i64)
+        let ft = TFramedTransport(transport: underlying, maxSize: 50_i32)
 
         @AssertThrows[TTransportError]({
             ft.read(1)
@@ -162,7 +162,7 @@ class TFramedTransportTest {
         let ft = TFramedTransport(transport: underlying)
 
         let out = ft.read(0)
-        @Assert(0_i64, out.size)
+        @Assert(0_i32, Int32(out.size))
     }
 
     @TestCase
@@ -208,9 +208,9 @@ class TFramedTransportTest {
 
 class CapturingTransport <: TTransport {
     private var _source: Data
-    private var _offset: Int64 = 0
+    private var _offset: Int32 = 0
     private var _written: Data = Data()
-    public var flushCount: Int64 = 0
+    public var flushCount: Int32 = 0
     private var _open: Bool = true
     public var closed: Bool = false
 
@@ -218,13 +218,13 @@ class CapturingTransport <: TTransport {
         _source = source
     }
 
-    public func read(size: Int): Data {
-        if (_offset >= _source.size || size <= 0) {
+    public func read(size: Int32): Data {
+        if (_offset >= Int32(_source.size) || size <= 0) {
             return Data()
         }
-        let toRead = min(Int64(size), _source.size - _offset)
-        let res = _source[_offset..(_offset + toRead)]
-        _offset += res.size
+        let toRead = min(size, Int32(_source.size) - _offset)
+        let res = _source[Int64(_offset)..(Int64(_offset) + Int64(toRead))]
+        _offset += Int32(res.size)
         res
     }
 

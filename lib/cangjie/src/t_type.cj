@@ -14,7 +14,7 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
     | MAP
     | SET
     | LIST
-    | TUUID
+    | UUID
 
     public func toByte(): Byte {
         match (this) {
@@ -31,7 +31,7 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
             case MAP => 13
             case SET => 14
             case LIST => 15
-            case TUUID => 16
+            case UUID => 16
         }
     }
 
@@ -50,7 +50,7 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
             case (MAP, MAP) => true
             case (SET, SET) => true
             case (LIST, LIST) => true
-            case (TUUID, TUUID) => true
+            case (UUID, UUID) => true
             case _ => false
         }
     }
@@ -73,7 +73,27 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
             case MAP => "MAP"
             case SET => "SET"
             case LIST => "LIST"
-            case TUUID => "TUUID"
+            case UUID => "UUID"
+        }
+    }
+
+    public static func fromByte(byte: Byte): TType {
+        match (byte) {
+            case 0 => STOP
+            case 1 => VOID
+            case 2 => BOOL
+            case 3 => BYTE
+            case 4 => DOUBLE
+            case 6 => I16
+            case 8 => I32
+            case 10 => I64
+            case 11 => STRING
+            case 12 => STRUCT
+            case 13 => MAP
+            case 14 => SET
+            case 15 => LIST
+            case 16 => UUID
+            case _ => throw TProtocolException(TProtocolException.NOT_IMPLEMENTED, "Invalid type byte ${byte}")
         }
     }
 }

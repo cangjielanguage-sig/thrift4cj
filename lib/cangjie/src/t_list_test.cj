@@ -25,7 +25,6 @@ import std.unittest.testmacro.Fail
 
 @Test
 class TListTest {
-    
     @TestCase
     func testThriftType(): Unit {
         @Expect(TType.LIST, TList<Int32>.thriftType())
@@ -72,7 +71,7 @@ class TListTest {
         @Expect(false, list.contains(e1))
         @Expect(false, list.contains(e2))
         @Expect(false, list.contains(e3))
-    }    
+    }
 
     @TestCase
     func constructorsAndBulkAdd(): Unit {
@@ -97,14 +96,14 @@ class TListTest {
         let proto = mock<TProtocol>()
 
         @On(proto.writeListBegin(Matchers.any(), Matchers.eq(3_i32))).returns()
-        @On(proto.write(Matchers.eq(7_i32))).returns()
-        @On(proto.write(Matchers.eq(9_i32))).returns()
+        @On(proto.writeInt32(Matchers.eq(7_i32))).returns()
+        @On(proto.writeInt32(Matchers.eq(9_i32))).returns()
         @On(proto.writeListEnd()).returns()
 
         original.write(proto)
 
         @On(proto.readListBegin()).returns((TType.I32, Int32(3)))
-        @On(proto.read<Int32>()).returnsConsecutively([Int32(7), Int32(9), Int32(7)])
+        @On(proto.readInt32()).returnsConsecutively([Int32(7), Int32(9), Int32(7)])
         @On(proto.readListEnd()).returns()
 
         let decoded = TList<Int32>.read(proto)

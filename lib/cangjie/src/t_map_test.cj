@@ -102,17 +102,17 @@ class TMapTest {
         let proto = mock<TProtocol>()
 
         @On(proto.writeMapBegin(Matchers.any(), Matchers.any(), Matchers.eq(2_i32))).returns()
-        @On(proto.write(Matchers.eq(10_i32))).returns()
-        @On(proto.write(Matchers.eq("x"))).returns()
-        @On(proto.write(Matchers.eq(20_i32))).returns()
-        @On(proto.write(Matchers.eq("y"))).returns()
+        @On(proto.writeInt32(Matchers.eq(10_i32))).returns()
+        @On(proto.writeString(Matchers.eq("x"))).returns()
+        @On(proto.writeInt32(Matchers.eq(20_i32))).returns()
+        @On(proto.writeString(Matchers.eq("y"))).returns()
         @On(proto.writeMapEnd()).returns()
 
         original.write(proto)
 
         @On(proto.readMapBegin()).returns((TType.I32, TType.STRING, Int32(2)))
-        @On(proto.read<Int32>()).returnsConsecutively([Int32(10), Int32(20)])
-        @On(proto.read<String>()).returnsConsecutively(["x", "y"])
+        @On(proto.readInt32()).returnsConsecutively([Int32(10), Int32(20)])
+        @On(proto.readString()).returnsConsecutively(["x", "y"])
         @On(proto.readMapEnd()).returns()
 
         let decoded = TMap<Int32, String>.read(proto)

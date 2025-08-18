@@ -5,14 +5,12 @@ import std.core.Iterator
 import std.core.Collection
 import std.core.Hashable
 
-
 type Storage<E> = ArrayList<E>
 
 /**
  * TList
  */
 public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
-    
     let storage: Storage<E>
 
     init() {
@@ -48,7 +46,7 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <
             return storage.size
         }
     }
-    
+
     func iterator(): Iterator<E> {
         return storage.iterator()
     }
@@ -56,7 +54,7 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <
     public operator func ==(other: TList<E>): Bool {
         return this.storage == other.storage
     }
-    
+
     public static func thriftType(): TType {
         TType.LIST
     }
@@ -87,7 +85,7 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <
         proto.writeListEnd()
     }
 
-    public func hashCode() : Int64 {
+    public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
         var itemHash: Int64 = 0

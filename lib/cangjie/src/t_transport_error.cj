@@ -7,9 +7,9 @@ public enum ErrorCode <: TErrorCode {
     | TimedOut
     | EndOfFile
     | NegativeSize
-    | SizeLimit(Int64, Int64)
+    | SizeLimit(Int32, Int32)
 
-    public prop thriftErrorCode: Int64 {
+    public prop thriftErrorCode: Int32 {
         get() {
             match (this) {
                 case Unknown => 0
@@ -46,7 +46,7 @@ public class TTransportError <: TError {
 
 public enum HTTPErrorCode <: TErrorCode {
     | InvalidResponse
-    | InvalidStatus(Int64)
+    | InvalidStatus(Int32)
     | Authentication
 
     public prop description: String {
@@ -59,7 +59,7 @@ public enum HTTPErrorCode <: TErrorCode {
         }
     }
 
-    public prop thriftErrorCode: Int64 {
+    public prop thriftErrorCode: Int32 {
         get() {
             0
         }

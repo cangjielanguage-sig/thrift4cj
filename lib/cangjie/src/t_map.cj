@@ -5,7 +5,7 @@ import std.collection.HashMap
 /**
  * TMap
  */
-class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
+public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
     V <: TSerializable<V> & Hashable & Equatable<V> {
     private var storage: HashMap<K, V>
 

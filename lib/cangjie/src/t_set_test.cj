@@ -102,14 +102,14 @@ class TSetTest {
         let proto = mock<TProtocol>()
 
         @On(proto.writeSetBegin(Matchers.any(), Matchers.eq(2_i32))).returns()
-        @On(proto.write(Matchers.eq(7_i32))).returns()
-        @On(proto.write(Matchers.eq(9_i32))).returns()
+        @On(proto.writeInt32(Matchers.eq(7_i32))).returns()
+        @On(proto.writeInt32(Matchers.eq(9_i32))).returns()
         @On(proto.writeSetEnd()).returns()
 
         original.write(proto)
 
         @On(proto.readSetBegin()).returns((TType.I32, Int32(2)))
-        @On(proto.read<Int32>()).returnsConsecutively([Int32(7), Int32(9)])
+        @On(proto.readInt32()).returnsConsecutively([Int32(7), Int32(9)])
         @On(proto.readSetEnd()).returns()
 
         let decoded = TSet<Int32>.read(proto)

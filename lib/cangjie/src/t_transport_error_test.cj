@@ -16,13 +16,13 @@ import std.unittest.testmacro.TestCase
 class TTransportErrorTest {
     @TestCase
     func errorCodeNumericMapping(): Unit {
-        @Assert(0_i64, ErrorCode.Unknown.thriftErrorCode)
-        @Assert(1_i64, ErrorCode.NotOpen.thriftErrorCode)
-        @Assert(2_i64, ErrorCode.AlreadyOpen.thriftErrorCode)
-        @Assert(3_i64, ErrorCode.TimedOut.thriftErrorCode)
-        @Assert(4_i64, ErrorCode.EndOfFile.thriftErrorCode)
-        @Assert(5_i64, ErrorCode.NegativeSize.thriftErrorCode)
-        @Assert(6_i64, ErrorCode.SizeLimit(128_i64, 256_i64).thriftErrorCode)
+        @Assert(0_i32, ErrorCode.Unknown.thriftErrorCode)
+        @Assert(1_i32, ErrorCode.NotOpen.thriftErrorCode)
+        @Assert(2_i32, ErrorCode.AlreadyOpen.thriftErrorCode)
+        @Assert(3_i32, ErrorCode.TimedOut.thriftErrorCode)
+        @Assert(4_i32, ErrorCode.EndOfFile.thriftErrorCode)
+        @Assert(5_i32, ErrorCode.NegativeSize.thriftErrorCode)
+        @Assert(6_i32, ErrorCode.SizeLimit(128_i32, 256_i32).thriftErrorCode)
     }
 
     @TestCase
@@ -33,15 +33,15 @@ class TTransportErrorTest {
         @Assert("Timed Out", ErrorCode.TimedOut.description)
         @Assert("End Of File", ErrorCode.EndOfFile.description)
         @Assert("Negative Size", ErrorCode.NegativeSize.description)
-        @Assert("Message exceeds size limit of 10 (received 12)", ErrorCode.SizeLimit(10_i64, 12_i64).description)
+        @Assert("Message exceeds size limit of 10 (received 12)", ErrorCode.SizeLimit(10_i32, 12_i32).description)
     }
 
     @TestCase
     func httpErrorDescriptionsAndCode(): Unit {
         @Assert("Invalid HTTP Response", HTTPErrorCode.InvalidResponse.description)
-        @Assert("Invalid HTTP Status Code 404", HTTPErrorCode.InvalidStatus(404_i64).description)
+        @Assert("Invalid HTTP Status Code 404", HTTPErrorCode.InvalidStatus(404_i32).description)
         @Assert("Authentication Error", HTTPErrorCode.Authentication.description)
-        @Assert(0_i64, HTTPErrorCode.InvalidResponse.thriftErrorCode)
+        @Assert(0_i32, HTTPErrorCode.InvalidResponse.thriftErrorCode)
     }
 
     @TestCase

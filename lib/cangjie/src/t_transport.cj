@@ -1,8 +1,7 @@
 package thrift4cj
 
 public interface TTransport {
-
-    func read(size: Int): Data
+    func read(size: Int32): Data
     func write(data: Data): Unit
     func flush(): Unit
 
@@ -19,14 +18,14 @@ public interface TTransport {
      * @return A buffer containing the read data.
      * @throws TTransportException If there is an error reading from the transport.
      */
-    func readAll(size: Int): Data {
+    func readAll(size: Int32): Data {
         var buff = Data()
-        var have = 0
+        var have: Int32 = 0
         while (have < size) {
             let chunk = this.read(size - have)
-            have += chunk.size
+            have += Int32(chunk.size)
             buff = buff.concat(chunk)
-            if (chunk.size == 0) {
+            if (Int32(chunk.size) == 0) {
                 throw TTransportError(errorCode: ErrorCode.EndOfFile)
             }
         }

@@ -21,4 +21,23 @@ public enum TMessageType <: Equatable<TMessageType> {
             case _ => false
         }
     }
+
+    public func toByte(): Byte {
+        match (this) {
+            case CALL => 1u8
+            case REPLY => 2u8
+            case EXCEPTION => 3u8
+            case ONEWAY => 4u8
+        }
+    }
+
+    public static func fromByte(byte: Byte): TMessageType {
+        match (byte) {
+            case 1 => CALL
+            case 2 => REPLY
+            case 3 => EXCEPTION
+            case 4 => ONEWAY
+            case _ => throw TProtocolException(TProtocolException.NOT_IMPLEMENTED, "Invalid message type byte ${byte}")
+        }
+    }
 }

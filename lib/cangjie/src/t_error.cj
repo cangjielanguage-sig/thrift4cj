@@ -1,7 +1,7 @@
 package thrift4cj
 
 public interface TErrorCode {
-    prop thriftErrorCode: Int64
+    prop thriftErrorCode: Int32
 }
 
 public open class TError <: Exception {
