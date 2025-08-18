@@ -162,7 +162,7 @@ lint_cangjie_project() {
 
     echo "$project_name: running cjlint..."
     echo ""
-    /mnt/data/thrift/thrift4cj/
+    
     echo "Following cjlint rules are removed from cjlint config file: scripts/cangjie/cjlint/config/cjlint_rule_list.json"
     echo -e "${Y}[G.OTH.02]${N} error: G.OTH.02: 127:0:0:1, is sensitive information is hard-coded in the program"
     echo -e "${Y}[G.OTH.03]${N} error: G.OTH.03: https://qwerty.tld is public url, hard-coded in the program"
