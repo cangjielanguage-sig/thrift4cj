@@ -8,7 +8,6 @@ package thrift4cj
  * Note: Not used by servers. On the server, use TMultiplexedProcessor.
  */
 open class TMultiplexedProtocol <: TWrappedProtocol {
-
     public var serviceName: String
 
     public init(concreteProtocol: TProtocol, serviceName: String) {
@@ -21,7 +20,7 @@ open class TMultiplexedProtocol <: TWrappedProtocol {
         this.serviceName = ""
     }
 
-    override public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
+    public override func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         match (messageType) {
             case TMessageType.CALL | TMessageType.ONEWAY =>
                 var serviceFunction = this.serviceName
@@ -30,11 +29,8 @@ open class TMultiplexedProtocol <: TWrappedProtocol {
                 }
                 serviceFunction += name
                 super.writeMessageBegin(serviceFunction, messageType, sequenceID)
-            
-            case _ =>
-                super.writeMessageBegin(name, messageType, sequenceID)
+
+            case _ => super.writeMessageBegin(name, messageType, sequenceID)
         }
     }
 }
-
-

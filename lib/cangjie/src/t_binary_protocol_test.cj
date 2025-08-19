@@ -739,4 +739,30 @@ class TBinaryProtocolTest {
         this.protocol.readStructEnd()
         this.protocol.readMessageEnd()
     }
+
+    @TestCase
+    func testWriteAndReadUUIDMethods(): Unit {
+        // Test the new UUID methods
+        this.transport.clear()
+
+        // Create a test UUID with known bytes
+        let uuidBytes: Data = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]
+        let testUuid = UUID(uuidBytes)
+
+        // Write UUID using writeUuid method
+        this.protocol.writeUuid(testUuid)
+
+        // Verify transport has 16 bytes (no length prefix for UUID)
+        @Assert(16, Int64(this.transport.getSize()))
+
+        // Read UUID using readUuid method
+        let resultUuid = this.protocol.readUuid()
+
+        // Verify the UUID was read correctly
+        let resultBytes = resultUuid.getBytes()
+        @Assert(16, resultBytes.size)
+        for (i in 0..16) {
+            @Assert(uuidBytes[i], resultBytes[i])
+        }
+    }
 }

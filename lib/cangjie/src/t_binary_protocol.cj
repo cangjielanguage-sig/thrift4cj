@@ -186,6 +186,9 @@ public class TBinaryProtocol <: TProtocol {
 
     public func readBinary(): Data {
         let size = this.readInt32()
+        if (size == 0) {
+            return []
+        }
 
         // Check for negative size (invalid)
         if (size < 0) {
@@ -273,6 +276,30 @@ public class TBinaryProtocol <: TProtocol {
         TMessageType.fromByte(byte)
     }
 
+    public func readUuid(): UUID {
+        // Read 16 bytes for UUID
+        let bytes = this.transport.read(16)
+        if (bytes.size < 16) {
+            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
+        }
+
+        // Reconstruct UUID bytes in correct order
+        let uuidBytes = Array<Byte>(16, repeat: 0u8)
+
+        // Copy least significant bits (first 8 bytes read)
+        for (i in 0..8) {
+            uuidBytes[8 + i] = bytes[i]
+        }
+
+        // Copy most significant bits (last 8 bytes read)
+        for (i in 0..8) {
+            uuidBytes[i] = bytes[8 + i]
+        }
+
+        // Create UUID from reconstructed bytes
+        UUID(uuidBytes)
+    }
+
     public func writeBool(value: Bool): Unit {
         let byteValue = if (value) {
             1u8
@@ -326,6 +353,27 @@ public class TBinaryProtocol <: TProtocol {
         let length = Int32(data.size)
         this.writeInt32(length)
         this.transport.write(data)
+    }
+
+    public func writeUuid(uuid: UUID): Unit {
+        // Get UUID bytes
+        let uuidBytes = uuid.getBytes()
+
+        // Create temporary buffer for UUID bytes
+        let inoutTemp = Array<Byte>(16, repeat: 0u8)
+
+        // Extract least significant bits (last 8 bytes)
+        for (i in 0..8) {
+            inoutTemp[i] = uuidBytes[8 + i]
+        }
+
+        // Extract most significant bits (first 8 bytes)
+        for (i in 0..8) {
+            inoutTemp[8 + i] = uuidBytes[i]
+        }
+
+        // Write the 16 bytes to transport
+        this.transport.write(inoutTemp)
     }
 
     public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
