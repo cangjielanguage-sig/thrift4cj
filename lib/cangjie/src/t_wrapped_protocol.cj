@@ -5,7 +5,6 @@ package thrift4cj
  * Useful for subclassing protocols and overriding selected methods.
  */
 open class TWrappedProtocol <: TProtocol {
-
     private var concreteProtocol: TProtocol
 
     /**
@@ -105,8 +104,12 @@ open class TWrappedProtocol <: TProtocol {
         this.concreteProtocol.readMessageType()
     }
 
+    public func readUuid(): UUID {
+        this.concreteProtocol.readUuid()
+    }
+
     // Write methods
-    open public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
+    public open func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         this.concreteProtocol.writeMessageBegin(name, messageType, sequenceID)
     }
 
@@ -191,8 +194,13 @@ open class TWrappedProtocol <: TProtocol {
         this.concreteProtocol.writeBinary(data)
     }
 
+    public func writeUuid(uuid: UUID): Unit {
+        this.concreteProtocol.writeUuid(uuid)
+    }
+
     // Utility methods
-    public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>, VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {
+    public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
+        VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {
         this.concreteProtocol.checkReadBytesAvailable(map)
     }
 
@@ -208,5 +216,3 @@ open class TWrappedProtocol <: TProtocol {
         this.concreteProtocol.getMinSerializedSize(dataType)
     }
 }
-
-

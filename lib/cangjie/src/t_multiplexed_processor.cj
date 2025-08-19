@@ -8,7 +8,6 @@ import std.collection.HashMap
  * embedded in the message name for CALL and ONEWAY messages.
  */
 public class MultiplexedProcessor <: TProcessor {
-
     private var processors: HashMap<String, TProcessor>
     private var defaultProcessor: ?TProcessor
 
@@ -49,7 +48,8 @@ public class MultiplexedProcessor <: TProcessor {
             let messageName = fullName[(sepIndex + 1)..n]
 
             match (this.processors.get(serviceName)) {
-                case Some(proc) => proc.process(StoredMessage((messageName, messageType, sequenceID), inProtocol), outProtocol)
+                case Some(proc) => proc.process(StoredMessage((messageName, messageType, sequenceID), inProtocol),
+                    outProtocol)
                 case None => throw TException("Missing processor for service '${serviceName}'")
             }
         } else {
@@ -74,9 +74,7 @@ class StoredMessage <: TWrappedProtocol {
     }
 
     // Reading Methods
-    public func readMessageBegin(): (String, TMessageType, Int32) { 
-        this.message 
+    public func readMessageBegin(): (String, TMessageType, Int32) {
+        this.message
     }
 }
-
-

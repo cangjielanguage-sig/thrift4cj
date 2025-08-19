@@ -36,6 +36,7 @@ public interface TProtocol {
     func readFloat64(): Float64
     func readString(): String
     func readMessageType(): TMessageType
+    func readUuid(): UUID
 
     // Writing methods
     func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit
@@ -61,6 +62,7 @@ public interface TProtocol {
     func writeFloat64(value: Float64): Unit
     func writeString(value: String): Unit
     func writeBinary(data: Data): Unit
+    func writeUuid(uuid: UUID): Unit
 
     /**
      * Get the underlying transport associated with this protocol.
