@@ -4,19 +4,23 @@ package thrift4cj
  * Generic wrapper that implements {@link TProtocol} by delegating to a concrete protocol instance.
  * Useful for subclassing protocols and overriding selected methods.
  */
-open class TWrappedProtocol<Protocol> <: TProtocol where Protocol <: TProtocol {
+open class TWrappedProtocol <: TProtocol {
 
-    private var concreteProtocol: Protocol
+    private var concreteProtocol: TProtocol
 
     /**
      * Create a wrapper around an existing concrete {@link TProtocol} implementation.
      */
-    public init(concreteProtocol: Protocol) {
+    public init(concreteProtocol: TProtocol) {
         this.concreteProtocol = concreteProtocol
     }
 
+    public func getTransport(): TTransport {
+        this.concreteProtocol.getTransport()
+    }
+
     // Read methods
-    public func readMessageBegin(): (String, TMessageType, Int32) {
+    public open func readMessageBegin(): (String, TMessageType, Int32) {
         this.concreteProtocol.readMessageBegin()
     }
 
@@ -32,7 +36,7 @@ open class TWrappedProtocol<Protocol> <: TProtocol where Protocol <: TProtocol {
         this.concreteProtocol.readStructEnd()
     }
 
-    public func readFieldBegin(): (String, TType, Int32) {
+    public func readFieldBegin(): TField {
         this.concreteProtocol.readFieldBegin()
     }
 
@@ -64,8 +68,41 @@ open class TWrappedProtocol<Protocol> <: TProtocol where Protocol <: TProtocol {
         this.concreteProtocol.readListEnd()
     }
 
-    public func read<T>(): T {
-        this.concreteProtocol.read()
+    // Basic type reading methods
+    public func readBool(): Bool {
+        this.concreteProtocol.readBool()
+    }
+
+    public func readByte(): Byte {
+        this.concreteProtocol.readByte()
+    }
+
+    public func readInt16(): Int16 {
+        this.concreteProtocol.readInt16()
+    }
+
+    public func readInt32(): Int32 {
+        this.concreteProtocol.readInt32()
+    }
+
+    public func readInt64(): Int64 {
+        this.concreteProtocol.readInt64()
+    }
+
+    public func readFloat64(): Float64 {
+        this.concreteProtocol.readFloat64()
+    }
+
+    public func readString(): String {
+        this.concreteProtocol.readString()
+    }
+
+    public func readBinary(): Data {
+        this.concreteProtocol.readBinary()
+    }
+
+    public func readMessageType(): TMessageType {
+        this.concreteProtocol.readMessageType()
     }
 
     // Write methods
@@ -85,8 +122,8 @@ open class TWrappedProtocol<Protocol> <: TProtocol where Protocol <: TProtocol {
         this.concreteProtocol.writeStructEnd()
     }
 
-    public func writeFieldBegin(name: String, fieldType: TType, fieldID: Int32): Unit {
-        this.concreteProtocol.writeFieldBegin(name, fieldType, fieldID)
+    public func writeFieldBegin(field: TField): Unit {
+        this.concreteProtocol.writeFieldBegin(field)
     }
 
     public func writeFieldStop(): Unit {
@@ -121,8 +158,54 @@ open class TWrappedProtocol<Protocol> <: TProtocol where Protocol <: TProtocol {
         this.concreteProtocol.writeListEnd()
     }
 
-    public func write<T>(value: T): Unit {
-        this.concreteProtocol.write(value)
+    // Basic type writing methods
+    public func writeBool(value: Bool): Unit {
+        this.concreteProtocol.writeBool(value)
+    }
+
+    public func writeByte(value: Byte): Unit {
+        this.concreteProtocol.writeByte(value)
+    }
+
+    public func writeInt16(value: Int16): Unit {
+        this.concreteProtocol.writeInt16(value)
+    }
+
+    public func writeInt32(value: Int32): Unit {
+        this.concreteProtocol.writeInt32(value)
+    }
+
+    public func writeInt64(value: Int64): Unit {
+        this.concreteProtocol.writeInt64(value)
+    }
+
+    public func writeFloat64(value: Float64): Unit {
+        this.concreteProtocol.writeFloat64(value)
+    }
+
+    public func writeString(value: String): Unit {
+        this.concreteProtocol.writeString(value)
+    }
+
+    public func writeBinary(data: Data): Unit {
+        this.concreteProtocol.writeBinary(data)
+    }
+
+    // Utility methods
+    public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>, VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {
+        this.concreteProtocol.checkReadBytesAvailable(map)
+    }
+
+    public func checkReadBytesAvailable<T>(list: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
+        this.concreteProtocol.checkReadBytesAvailable(list)
+    }
+
+    public func checkReadBytesAvailable<T>(set: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
+        this.concreteProtocol.checkReadBytesAvailable(set)
+    }
+
+    public func getMinSerializedSize(dataType: Byte): Int32 {
+        this.concreteProtocol.getMinSerializedSize(dataType)
     }
 }
 

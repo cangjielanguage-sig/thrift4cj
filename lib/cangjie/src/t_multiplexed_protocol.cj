@@ -7,16 +7,16 @@ package thrift4cj
  *
  * Note: Not used by servers. On the server, use TMultiplexedProcessor.
  */
-open class TMultiplexedProtocol<P> <: TWrappedProtocol<P> where P <: TProtocol {
+open class TMultiplexedProtocol <: TWrappedProtocol {
 
     public var serviceName: String
 
-    public init(concreteProtocol: P, serviceName: String) {
+    public init(concreteProtocol: TProtocol, serviceName: String) {
         super(concreteProtocol)
         this.serviceName = serviceName
     }
 
-    public init(concreteProtocol: P) {
+    public init(concreteProtocol: TProtocol) {
         super(concreteProtocol)
         this.serviceName = ""
     }
