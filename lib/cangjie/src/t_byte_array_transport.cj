@@ -84,7 +84,8 @@ public class TByteArrayTransport <: TTransport {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
         }
 
-        let data = this.buffer.slice(Int64(this.readPosition), Int64(this.readPosition) + Int64(size))
+        // slice expects (start, length)
+        let data = this.buffer.slice(Int64(this.readPosition), Int64(size))
         this.readPosition += Int32(size)
         data
     }

@@ -376,34 +376,8 @@ public class TBinaryProtocol <: TProtocol {
         this.transport.write(inoutTemp)
     }
 
-    public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
-        VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {
-        // For TMap, we need to check based on the generic types K and V
-        // Since we can't access the generic types at runtime, we'll use a conservative estimate
-        let elemSize = this.getMinSerializedSize(TType.STRING.toByte()) + this.getMinSerializedSize(
-            TType.STRING.toByte())
-        // TODO: Implement proper byte availability checking when transport supports it
-        // this.transport.checkReadBytesAvailable(map.size * elemSize)
-    }
-
-    public func checkReadBytesAvailable<T>(list: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
-        // For TList, we need to check based on the generic type E
-        // Since we can't access the generic types at runtime, we'll use a conservative estimate
-        let elemSize = this.getMinSerializedSize(TType.STRING.toByte())
-        // TODO: Implement proper byte availability checking when transport supports it
-        // this.transport.checkReadBytesAvailable(list.size * elemSize)
-    }
-
-    public func checkReadBytesAvailable<T>(set: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
-        // For TSet, we need to check based on the generic type E
-        // Since we can't access the generic types at runtime, we'll use a conservative estimate
-        let elemSize = this.getMinSerializedSize(TType.STRING.toByte())
-        // TODO: Implement proper byte availability checking when transport supports it
-        // this.transport.checkReadBytesAvailable(set.size * elemSize)
-    }
-
-    public func getMinSerializedSize(dataType: Byte): Int32 {
-        match (dataType) {
+    public func getMinSerializedSize(dataType: TType): Int32 {
+        match (dataType.toByte()) {
             case 0 => 0 // TType.STOP
             case 1 => 0 // TType.VOID
             case 2 => 1 // TType.BOOL

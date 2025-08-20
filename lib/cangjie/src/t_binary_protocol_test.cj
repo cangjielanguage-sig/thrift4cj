@@ -182,33 +182,33 @@ class TBinaryProtocolTest {
     @TestCase
     func testGetMinSerializedSize(): Unit {
         // Test getMinSerializedSize for different types
-        @Assert(this.protocol.getMinSerializedSize(0u8), 0) // STOP
-        @Assert(this.protocol.getMinSerializedSize(1u8), 0) // VOID
-        @Assert(this.protocol.getMinSerializedSize(2u8), 1) // BOOL
-        @Assert(this.protocol.getMinSerializedSize(3u8), 1) // BYTE
-        @Assert(this.protocol.getMinSerializedSize(4u8), 8) // DOUBLE
-        @Assert(this.protocol.getMinSerializedSize(6u8), 2) // I16
-        @Assert(this.protocol.getMinSerializedSize(8u8), 4) // I32
-        @Assert(this.protocol.getMinSerializedSize(10u8), 8) // I64
-        @Assert(this.protocol.getMinSerializedSize(11u8), 4) // STRING
-        @Assert(this.protocol.getMinSerializedSize(12u8), 1) // STRUCT
-        @Assert(this.protocol.getMinSerializedSize(13u8), 6) // MAP
-        @Assert(this.protocol.getMinSerializedSize(14u8), 5) // SET
-        @Assert(this.protocol.getMinSerializedSize(15u8), 5) // LIST
-        @Assert(this.protocol.getMinSerializedSize(16u8), 16) // TUUID
+        @Assert(this.protocol.getMinSerializedSize(TType.STOP), 0) // STOP
+        @Assert(this.protocol.getMinSerializedSize(TType.VOID), 0) // VOID
+        @Assert(this.protocol.getMinSerializedSize(TType.BOOL), 1) // BOOL
+        @Assert(this.protocol.getMinSerializedSize(TType.BYTE), 1) // BYTE
+        @Assert(this.protocol.getMinSerializedSize(TType.DOUBLE), 8) // DOUBLE
+        @Assert(this.protocol.getMinSerializedSize(TType.I16), 2) // I16
+        @Assert(this.protocol.getMinSerializedSize(TType.I32), 4) // I32
+        @Assert(this.protocol.getMinSerializedSize(TType.I64), 8) // I64
+        @Assert(this.protocol.getMinSerializedSize(TType.STRING), 4) // STRING
+        @Assert(this.protocol.getMinSerializedSize(TType.STRUCT), 1) // STRUCT
+        @Assert(this.protocol.getMinSerializedSize(TType.MAP), 6) // MAP
+        @Assert(this.protocol.getMinSerializedSize(TType.SET), 5) // SET
+        @Assert(this.protocol.getMinSerializedSize(TType.LIST), 5) // LIST
+        @Assert(this.protocol.getMinSerializedSize(TType.UUID), 16) // TUUID
     }
 
     @TestCase
-    func testCheckReadBytesAvailable(): Unit {
-        // Test checkReadBytesAvailable methods (they should not throw)
+    func testEnsureReadBytesAvailable(): Unit {
+        // Test ensureReadBytesAvailable methods (they should not throw)
         let map = TMap<Int32, String>()
         let list = TList<String>()
         let set = TSet<String>()
 
         // These should not throw exceptions
-        this.protocol.checkReadBytesAvailable(map)
-        this.protocol.checkReadBytesAvailable(list)
-        this.protocol.checkReadBytesAvailable(set)
+        this.protocol.ensureReadBytesAvailable(TType.MAP, map.size)
+        this.protocol.ensureReadBytesAvailable(TType.LIST, list.size)
+        this.protocol.ensureReadBytesAvailable(TType.SET, set.size)
 
         @Assert(true) // If we get here, no exceptions were thrown
     }

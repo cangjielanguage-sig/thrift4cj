@@ -75,7 +75,6 @@ class UUIDTest {
 
     @TestCase
     func parseInvalidLongStringReturnsEmpty(): Unit {
-        // 8+4+4 = 16 символов после удаления дефисов → зайдём на line 69, затем clean.size != 32
         let u = UUID("00000000-0000-0000")
         @Assert(0, u.getBytes().size)
         @Expect(true, u.toString().isEmpty())

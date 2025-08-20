@@ -24,11 +24,11 @@ class TConfiguration {
         return maxFrameSize
     }
 
-    public func setMaxMessageSize(maxMessageSize: Int) {
+    public func setMaxMessageSize(maxMessageSize: Int): Unit {
         this.maxMessageSize = maxMessageSize
     }
 
-    public func setMaxFrameSize(maxFrameSize: Int) {
+    public func setMaxFrameSize(maxFrameSize: Int): Unit {
         this.maxFrameSize = maxFrameSize
     }
 }

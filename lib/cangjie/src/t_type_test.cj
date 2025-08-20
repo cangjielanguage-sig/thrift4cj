@@ -6,11 +6,21 @@ import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
 import std.unittest.assertEqual
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
+import std.unittest.fail
+import std.unittest.failExpect
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Matchers
+import std.unittest.mock.mock
+import std.unittest.mock.mockmacro.On
+import std.unittest.testmacro.TestCase
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.TestCase
+import std.unittest.testmacro.ExpectThrows
 
 @Test
 class TTypeTest {
@@ -119,5 +129,11 @@ class TTypeTest {
         @Expect("SET", TType.SET.toString())
         @Expect("LIST", TType.LIST.toString())
         @Expect("UUID", TType.UUID.toString())
+    }
+
+    @TestCase
+    func fromByteInvalidThrows(): Unit {
+        let ex = @ExpectThrows[TProtocolException]({ TType.fromByte(255u8) })
+        @Expect(true, ex.getOrThrow().message.contains("Invalid type byte"))
     }
 }

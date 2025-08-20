@@ -16,7 +16,7 @@ public interface TTransport {
      *
      * @param size The number of bytes to read.
      * @return A buffer containing the read data.
-     * @throws TTransportException If there is an error reading from the transport.
+     * @throws TTransportError If there is an error reading from the transport.
      */
     func readAll(size: Int32): Data {
         var buff = Data()
@@ -31,6 +31,8 @@ public interface TTransport {
         }
         buff
     }
+
+    func ensureReadBytesAvailable(size: Int64): Unit {}
 }
 
 interface TAsyncTransport <: TTransport {

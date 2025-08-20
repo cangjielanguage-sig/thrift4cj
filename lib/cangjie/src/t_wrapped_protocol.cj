@@ -198,21 +198,7 @@ open class TWrappedProtocol <: TProtocol {
         this.concreteProtocol.writeUuid(uuid)
     }
 
-    // Utility methods
-    public func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
-        VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {
-        this.concreteProtocol.checkReadBytesAvailable(map)
-    }
-
-    public func checkReadBytesAvailable<T>(list: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
-        this.concreteProtocol.checkReadBytesAvailable(list)
-    }
-
-    public func checkReadBytesAvailable<T>(set: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {
-        this.concreteProtocol.checkReadBytesAvailable(set)
-    }
-
-    public func getMinSerializedSize(dataType: Byte): Int32 {
+    public func getMinSerializedSize(dataType: TType): Int32 {
         this.concreteProtocol.getMinSerializedSize(dataType)
     }
 }

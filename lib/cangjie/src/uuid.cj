@@ -3,7 +3,9 @@ package thrift4cj
 import std.random.Random
 import std.convert.RadixConvertible
 
+// cjlint-ignore -start !G.ENU.01
 public class UUID <: Hashable & Equatable<UUID> & ToString {
+    // cjlint-ignore -end !G.ENU.01
     private let bytes: Data
 
     init() {
