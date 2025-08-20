@@ -14,7 +14,9 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
     | MAP
     | SET
     | LIST
+    // cjlint-ignore -start !G.ENU.01
     | UUID
+    // cjlint-ignore -end !G.ENU.01
 
     public func toByte(): Byte {
         match (this) {

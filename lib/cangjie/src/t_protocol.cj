@@ -75,18 +75,19 @@ public interface TProtocol {
     /**
      * Check if there are enough bytes available to read a map
      */
-    func checkReadBytesAvailable<KEY, VALUE>(map: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
-        VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE>
+    func ensureReadBytesAvailable(keyType: TType, valueType: TType, count: Int64): Unit {
+        let elemSize = getMinSerializedSize(keyType) + getMinSerializedSize(valueType)
+        let size = Int64(elemSize) * count
+        getTransport().ensureReadBytesAvailable(size)
+    }
 
     /**
-     * Check if there are enough bytes available to read a list
+     * Check if there are enough bytes available to read a set or a list
      */
-    func checkReadBytesAvailable<T>(list: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T>
-
-    /**
-     * Check if there are enough bytes available to read a set
-     */
-    func checkReadBytesAvailable<T>(set: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T>
+    func ensureReadBytesAvailable(elementType: TType, count: Int64): Unit {
+        let size = Int64(getMinSerializedSize(elementType)) * count
+        getTransport().ensureReadBytesAvailable(size)
+    }
 
     /**
      * Return min serialized size in bytes
@@ -96,5 +97,5 @@ public interface TProtocol {
      * @return min serialized size
      * @throws TException when error happens
      */
-    func getMinSerializedSize(dataType: Byte): Int32
+    func getMinSerializedSize(dataType: TType): Int32
 }
