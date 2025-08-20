@@ -70,6 +70,15 @@ thrift_SOURCES = src/thrift/audit/t_audit.cpp \
 
 # Specific client generator source
 thrift_SOURCES += src/thrift/generate/t_c_glib_generator.cc \
+                  src/thrift/generate/t_cangjie_generator.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_init_close.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_consts.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_enum.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_service.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_struct.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_typedef.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_types.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_xception.cc \
                   src/thrift/generate/t_cl_generator.cc \
                   src/thrift/generate/t_cpp_generator.cc \
                   src/thrift/generate/t_d_generator.cc \
