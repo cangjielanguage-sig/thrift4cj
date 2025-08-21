@@ -28,6 +28,8 @@ public class TByteArrayTransport <: TTransport {
      * Read data from the transport
      */
     public func read(size: Int32): Data {
+        ensureReadBytesAvailable(Int64(size))
+
         if (this.readPosition >= Int32(this.buffer.size)) {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
         }

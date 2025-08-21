@@ -1,5 +1,16 @@
 package thrift4cj
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.expectEqual
+import std.unittest.failExpect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -370,7 +381,7 @@ class TBinaryProtocolTest {
         this.protocol.writeInt32(-5i32)
 
         let exception = @ExpectThrows[TProtocolException]({ this.protocol.readBinary() })
-        @Assert(exception.getOrThrow().message.contains("Negative binary size"))
+        @Assert(exception.getOrThrow().message.contains("Negative length"))
     }
 
     @TestCase
@@ -380,7 +391,7 @@ class TBinaryProtocolTest {
         this.protocol.writeInt32(-10i32)
 
         let exception = @ExpectThrows[TProtocolException]({ this.protocol.readString() })
-        @Assert(exception.getOrThrow().message.contains("Negative string length"))
+        @Assert(exception.getOrThrow().message.contains("Negative length"))
     }
 
     @TestCase

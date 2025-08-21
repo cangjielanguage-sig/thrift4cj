@@ -113,6 +113,7 @@ public class TMemoryBufferTransport <: TTransport {
      * @return a buffer with the bytes read; empty if nothing available
      */
     public func read(size: Int32): Data {
+        ensureReadBytesAvailable(Int64(size))
         let amountToRead = min(bytesRemainingInBuffer, size)
         if (amountToRead > 0) {
             let ret = readBuffer[Int64(position)..Int64(position + amountToRead)]

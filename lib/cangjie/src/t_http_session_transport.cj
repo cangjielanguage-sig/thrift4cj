@@ -10,7 +10,7 @@ import stdx.net.http.HttpRequestBuilder
 /**
  * HTTP Session transport.
  */
-public class THTTPSessionTransport <: TAsyncTransport {
+public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
     private let factory: THTTPSessionFactory
     private var requestData: Data = Data()
     private var responseData: Data = Data()
@@ -36,6 +36,8 @@ public class THTTPSessionTransport <: TAsyncTransport {
      * Reads up to size bytes from the last HTTP response body.
      */
     public func read(size: Int32): Data {
+        ensureReadBytesAvailable(Int64(size))
+
         let avail = Int32(responseData.size) - responseDataOffset
         if (size <= 0 || avail <= 0) {
             return Data()
@@ -90,6 +92,7 @@ public class THTTPSessionTransport <: TAsyncTransport {
             } else {
                 selfRef.responseData = body
             }
+            selfRef.resetConsumedMessageSize(-1)
             completion(selfRef, error)
         }
     }
@@ -120,6 +123,8 @@ public class THTTPSessionTransport <: TAsyncTransport {
         if (let Some(e) <- errOpt.value) {
             throw e
         }
+        // reset budget post-flush
+        resetConsumedMessageSize(-1)
     }
 }
 

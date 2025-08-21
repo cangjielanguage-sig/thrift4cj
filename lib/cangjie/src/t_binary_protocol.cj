@@ -1,6 +1,6 @@
 package thrift4cj
 
-import std.convert.*
+import std.convert.Parsable
 
 /**
  * TBinaryProtocol implements the Thrift binary protocol.
@@ -176,23 +176,20 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     public func getTransport(): TTransport {
-        this.transport
+        transport
     }
 
     public func readBool(): Bool {
-        let byte = this.readByte()
+        let byte = readByte()
         byte != 0u8
     }
 
     public func readBinary(): Data {
-        let size = this.readInt32()
+        let size = readInt32()
+        // Centralized checks (negative and availability)
+        checkStringReadLength(size)
         if (size == 0) {
             return []
-        }
-
-        // Check for negative size (invalid)
-        if (size < 0) {
-            throw TProtocolException(TProtocolException.NEGATIVE_SIZE, "Negative binary size")
         }
 
         // Read the binary data
@@ -201,7 +198,7 @@ public class TBinaryProtocol <: TProtocol {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
 
-        return data
+        data
     }
 
     public func readByte(): Byte {
@@ -253,20 +250,18 @@ public class TBinaryProtocol <: TProtocol {
 
     public func readString(): String {
         let length = this.readInt32()
-        if (length < 0) {
-            throw TProtocolException(TProtocolException.NEGATIVE_SIZE, "Negative string length")
-        }
-        this.readStringBody(length)
+        readStringBody(length)
     }
 
     private func readStringBody(size: Int32): String {
+        checkStringReadLength(size)
+
         if (size == 0) {
             return String.empty
         }
-        let bytes = this.transport.read(size)
-        if (Int32(bytes.size) < size) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+
+        let bytes = transport.read(size)
+
         // Convert bytes to string (assuming UTF-8 encoding)
         String.fromUtf8(bytes)
     }
@@ -394,5 +389,18 @@ public class TBinaryProtocol <: TProtocol {
             case 16 => 16 // TType.UUID
             case _ => 0
         }
+    }
+
+    /**
+     * Check if the string read length is valid.
+     *
+     * @param size The length of the string to read.
+     * @throws TProtocolException if the string read length is invalid.
+     */
+    private func checkStringReadLength(size: Int32): Unit {
+        if (size < 0) {
+            throw TProtocolException(TProtocolException.NEGATIVE_SIZE, "Negative length: ${size}")
+        }
+        transport.ensureReadBytesAvailable(Int64(size))
     }
 }

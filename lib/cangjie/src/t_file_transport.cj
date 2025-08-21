@@ -6,7 +6,7 @@ import std.fs.OpenMode
 /**
  * File-backed transport.
  */
-public class TFileTransport <: TTransport {
+public class TFileTransport <: TEndpointTransport {
     private var file: File
 
     /**
@@ -52,6 +52,7 @@ public class TFileTransport <: TTransport {
         if (size <= 0) {
             return Data()
         }
+        ensureReadBytesAvailable(Int64(size))
         var buf = Data(Int64(size), repeat: 0)
         var readBytes: Int32 = 0
         try {
