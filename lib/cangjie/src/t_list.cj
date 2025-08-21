@@ -10,7 +10,7 @@ type Storage<E> = ArrayList<E>
 /**
  * TList
  */
-public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
+public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashable where E <: TSerializable<E> & Hashable & Equatable<E> {
     let storage: Storage<E>
 
     init() {
