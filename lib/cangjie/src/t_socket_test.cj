@@ -1,0 +1,252 @@
+package thrift4cj
+
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+import std.net.TcpSocket
+import std.net.TcpServerSocket
+import std.net.SocketAddress
+import std.net.IPSocketAddress
+
+@Test
+public class TSocketTest {
+    private static let TEST_PORT: UInt16 = 20000_u16
+    private static let TEST_HOST: String = "127.0.0.1"
+    private var serverSocket: ?TcpServerSocket = None
+
+    private func getServerSocket(): TcpServerSocket {
+        return serverSocket.getOrThrow()
+    }
+
+    @BeforeAll
+    func setup() {
+        spawn {
+            serverSocket = TcpServerSocket(bindAt: TEST_PORT)
+            getServerSocket().bind()
+        }
+    }
+
+    @AfterAll
+    func teardown() {
+        getServerSocket().close()
+    }
+
+    @TestCase
+    func defaultConstructorSetsDefaultTimeout(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let socket = TSocket(clientSocket)
+
+        @Assert(0_i32, socket.getTimeout())
+        @Assert(true, socket.isOpen())
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func constructorWithTimeoutSetsTimeout(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let timeout = 5000_i32
+        let socket = TSocket(clientSocket, timeout)
+
+        @Assert(timeout, socket.getTimeout())
+        @Assert(true, socket.isOpen())
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func isOpenAlwaysReturnsTrue(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let socket = TSocket(clientSocket)
+
+        @Assert(true, socket.isOpen())
+
+        // Even after operations, should still return true
+        socket.open()
+        socket.flush()
+
+        @Assert(true, socket.isOpen())
+
+        // Cleanup
+        socket.close()
+    }
+
+    @TestCase
+    func openIsNoOp(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let socket = TSocket(clientSocket)
+
+        // Should not throw any exception
+        socket.open()
+
+        // State should remain unchanged
+        @Assert(true, socket.isOpen())
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func closeClosesUnderlyingSocket(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let socket = TSocket(clientSocket)
+
+        // Socket should be initially "open" from TSocket perspective
+        @Assert(true, socket.isOpen())
+
+        socket.close()
+
+        @Assert(false, socket.isOpen())
+    }
+
+    @TestCase
+    func writeWithEmptyDataIsOK(): Unit {
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+            // Should not throw any exception
+            socket.write(Data())
+            socket.flush()
+        }
+        let clientSocket = getServerSocket().accept()
+        let clientTSocket = TSocket(clientSocket)
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func readMoreDataThanAvailable(): Unit {
+        let testData = dataOf([1, 2, 3, 4, 5])
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+            socket.write(testData)
+            socket.flush()
+        }
+        let clientSocket = getServerSocket().accept()
+        let clientTSocket = TSocket(clientSocket)
+
+        // Read all data on server
+        @ExpectThrows[TTransportException]({
+            clientTSocket.read(10)
+        })
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func readAllReadsCompleteData(): Unit {
+        let testData = dataOf([1, 2, 3, 4, 5])
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+            socket.write(testData)
+            socket.flush()
+        }
+        let clientSocket = getServerSocket().accept()
+        let clientTSocket = TSocket(clientSocket)
+
+        // Read all data on server
+        let result = clientTSocket.readAll(2_i32)
+
+        @Expect(testData[0..2], result)
+        @Expect(testData[2..], clientTSocket.readAll(3_i32))
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func largeDataTransfer(): Unit {
+        // Create larger test data
+        let largeData = createLargeData(1000)
+
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+            socket.write(largeData)
+            socket.flush()
+        }
+        let clientSocket = getServerSocket().accept()
+        let clientTSocket = TSocket(clientSocket)
+
+        // Read data on server
+        let result = clientTSocket.read(1000_i32)
+
+        @Expect(largeData, result)
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func bidirectionalCommunication(): Unit {
+        let clientData = dataOf([1, 2, 3, 4])
+        let serverData = dataOf([4, 5, 6])
+        let socket = TcpSocket(TEST_HOST, TEST_PORT)
+        socket.connect()
+        socket.write(clientData)
+        socket.flush()
+        let clientSocket = getServerSocket().accept()
+        let clientTSocket = TSocket(clientSocket)
+
+        // Client receives from server
+        let receivedFromClient = clientTSocket.read(4_i32)
+        @Expect(clientData, receivedFromClient)
+
+        // Client sends to server
+        clientTSocket.write(serverData)
+        clientTSocket.flush()
+
+        // Server receives from client
+        let receivedFromServer = Array<UInt8>(3) {_ => 0_u8}
+        socket.read(receivedFromServer)
+        @Expect(serverData, receivedFromServer)
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    /**
+     * Creates test data from an array of integers
+     */
+    private func dataOf(bytes: Array<Int32>): Data {
+        var data = Data()
+        for (byte in bytes) {
+            let byteValue = UInt8(byte % 256)
+            let singleByte = Data(1) {_ => byteValue}
+            data = data.concat(singleByte)
+        }
+        data
+    }
+
+    /**
+     * Creates large test data for testing
+     */
+    private func createLargeData(size: Int32): Data {
+        var data = Data()
+        for (i in 0..size) {
+            let byteValue = UInt8(i % 256)
+            let singleByte = Data(1) {_ => byteValue}
+            data = data.concat(singleByte)
+        }
+        data
+    }
+}
