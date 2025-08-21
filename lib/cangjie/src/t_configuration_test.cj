@@ -1,10 +1,21 @@
 package thrift4cj
 
-import std.unittest.testmacro.Test
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.expectEqual
+import std.unittest.failExpect
 import std.unittest.testmacro.Assert
-import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 class TConfigurationTest {
@@ -26,6 +37,7 @@ class TConfigurationTest {
     public func testStaticConstants(): Unit {
         @Assert(100 * 1024 * 1024, TConfiguration.DEFAULT_MAX_MESSAGE_SIZE)
         @Assert(16384000, TConfiguration.DEFAULT_MAX_FRAME_SIZE)
+        @Assert(64, TConfiguration.DEFAULT_RECURSION_DEPTH)
     }
 
     @TestCase
@@ -42,6 +54,14 @@ class TConfigurationTest {
         let maxFrameSize = config.getMaxFrameSize()
         @Assert(TConfiguration.DEFAULT_MAX_FRAME_SIZE, maxFrameSize)
         @Assert(16384000, maxFrameSize)
+    }
+
+    @TestCase
+    public func testGetRecursionLimitAndSetters(): Unit {
+        let config = TConfiguration()
+        @Assert(TConfiguration.DEFAULT_RECURSION_DEPTH, config.getRecursionLimit())
+        config.setRecursionLimit(128)
+        @Assert(128, config.getRecursionLimit())
     }
 
     @TestCase
@@ -164,10 +184,32 @@ class TConfigurationTest {
         let config = TConfiguration()
         @Assert(TConfiguration.DEFAULT_MAX_MESSAGE_SIZE, config.getMaxMessageSize())
         @Assert(TConfiguration.DEFAULT_MAX_FRAME_SIZE, config.getMaxFrameSize())
+        @Assert(TConfiguration.DEFAULT_RECURSION_DEPTH, config.getRecursionLimit())
 
         // Verify the actual values
         @Assert(100 * 1024 * 1024, config.getMaxMessageSize())
         @Assert(16384000, config.getMaxFrameSize())
+    }
+
+    @TestCase
+    public func testDefaultStaticInstanceAndBuilder(): Unit {
+        // DEFAULT should be equivalent to builder().build()
+        let def = TConfiguration.DEFAULT
+        let viaBuilder = TConfiguration.custom().build()
+        @Assert(def.getMaxMessageSize(), viaBuilder.getMaxMessageSize())
+        @Assert(def.getMaxFrameSize(), viaBuilder.getMaxFrameSize())
+        @Assert(def.getRecursionLimit(), viaBuilder.getRecursionLimit())
+
+        // Custom builder values propagate
+        let custom = TConfiguration
+            .custom()
+            .setMaxMessageSize(1234)
+            .setMaxFrameSize(5678)
+            .setRecursionLimit(42)
+            .build()
+        @Assert(1234, custom.getMaxMessageSize())
+        @Assert(5678, custom.getMaxFrameSize())
+        @Assert(42, custom.getRecursionLimit())
     }
 
     @TestCase
