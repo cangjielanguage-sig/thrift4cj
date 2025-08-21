@@ -14,4 +14,12 @@ extend Data <: TSerializable<Data> {
     public func write(proto: TProtocol): Unit {
         proto.writeBinary(this)
     }
+
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher(res: 19)
+        for (b in this) {
+            hasher.write(b)
+        }
+        return hasher.finish()
+    }
 }

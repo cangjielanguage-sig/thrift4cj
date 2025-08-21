@@ -96,4 +96,10 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
         proto.writeFieldStop()
         proto.writeStructEnd()
     }
+
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher()
+        hasher.write(this.exceptionType)
+        return hasher.finish()
+    }
 }
