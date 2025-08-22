@@ -26,6 +26,7 @@ public class TSocketTest {
             serverSocket = TcpServerSocket(bindAt: TEST_PORT)
             getServerSocket().bind()
         }
+        sleep(50 * Duration.millisecond)
     }
 
     @AfterAll
