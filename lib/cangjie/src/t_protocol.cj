@@ -98,4 +98,112 @@ public interface TProtocol {
      * @throws TException when error happens
      */
     func getMinSerializedSize(dataType: TType): Int32
+
+    func writeFieldBool(id: Int16, name: String, value: Bool): Unit {
+        this.writeFieldBegin(TField(name, TType.BOOL, id))
+        this.writeBool(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldBool(id: Int16, name: String, value: ?Bool): Unit {
+        if (let Some(value) <- value) {
+            writeFieldBool(id, name, value)
+        }
+    }
+
+    func writeFieldByte(id: Int16, name: String, value: Byte): Unit {
+        this.writeFieldBegin(TField(name, TType.BYTE, id))
+        this.writeByte(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldByte(id: Int16, name: String, value: ?Byte): Unit {
+        if (let Some(value) <- value) {
+            writeFieldByte(id, name, value)
+        }
+    }
+
+    func writeFieldInt16(id: Int16, name: String, value: Int16): Unit {
+        this.writeFieldBegin(TField(name, TType.I16, id))
+        this.writeInt16(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldInt16(id: Int16, name: String, value: ?Int16): Unit {
+        if (let Some(value) <- value) {
+            writeFieldInt16(id, name, value)
+        }
+    }
+
+    func writeFieldInt32(id: Int16, name: String, value: Int32): Unit {
+        this.writeFieldBegin(TField(name, TType.I32, id))
+        this.writeInt32(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldInt32(id: Int16, name: String, value: ?Int32): Unit {
+        if (let Some(value) <- value) {
+            writeFieldInt32(id, name, value)
+        }
+    }
+
+    func writeFieldInt64(id: Int16, name: String, value: Int64): Unit {
+        this.writeFieldBegin(TField(name, TType.I64, id))
+        this.writeInt64(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldInt64(id: Int16, name: String, value: ?Int64): Unit {
+        if (let Some(value) <- value) {
+            writeFieldInt64(id, name, value)
+        }
+    }
+
+    func writeFieldFloat64(id: Int16, name: String, value: Float64): Unit {
+        this.writeFieldBegin(TField(name, TType.DOUBLE, id))
+        this.writeFloat64(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldFloat64(id: Int16, name: String, value: ?Float64): Unit {
+        if (let Some(value) <- value) {
+            writeFieldFloat64(id, name, value)
+        }
+    }
+
+    func writeFieldString(id: Int16, name: String, value: String): Unit {
+        this.writeFieldBegin(TField(name, TType.STRING, id))
+        this.writeString(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldString(id: Int16, name: String, value: ?String): Unit {
+        if (let Some(value) <- value) {
+            writeFieldString(id, name, value)
+        }
+    }
+
+    func writeFieldBinary(id: Int16, name: String, value: Data): Unit {
+        this.writeFieldBegin(TField(name, TType.STRING, id))
+        this.writeBinary(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldBinary(id: Int16, name: String, value: ?Data): Unit {
+        if (let Some(value) <- value) {
+            writeFieldBinary(id, name, value)
+        }
+    }
+
+    func writeFieldUuid(id: Int16, name: String, value: UUID): Unit {
+        this.writeFieldBegin(TField(name, TType.UUID, id))
+        this.writeUuid(value)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldUuid(id: Int16, name: String, value: ?UUID): Unit {
+        if (let Some(value) <- value) {
+            writeFieldUuid(id, name, value)
+        }
+    }
 }
