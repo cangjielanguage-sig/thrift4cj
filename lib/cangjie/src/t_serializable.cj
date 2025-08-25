@@ -8,7 +8,7 @@ package thrift4cj
  * - read an instance from a {@link TProtocol}
  * - write an instance to a {@link TProtocol}
  */
-sealed interface TSerializable<T> where T <: TSerializable<T> {
+public interface TSerializable<T> where T <: TSerializable<T> {
     /**
      * The Thrift {@link TType} used to encode values of {@code T}
      */
