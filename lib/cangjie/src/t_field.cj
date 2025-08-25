@@ -15,13 +15,13 @@ public class TField <: Hashable & Equatable<TField> & ToString {
     public let fieldType: TType
     public let id: Int16
 
-    init() {
+    public init() {
         this.name = String.empty
         this.fieldType = TType.STOP
         this.id = 0
     }
 
-    init(name: String, fieldType: TType, id: Int16) {
+    public init(name: String, fieldType: TType, id: Int16) {
         this.name = name
         this.fieldType = fieldType
         this.id = id

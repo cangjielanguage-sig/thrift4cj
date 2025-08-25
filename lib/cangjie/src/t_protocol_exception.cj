@@ -28,7 +28,7 @@ public class TProtocolException <: TException {
         this.exceptionType = exceptionType
     }
 
-    init(message: String) {
+    public init(message: String) {
         super(message)
     }
 
