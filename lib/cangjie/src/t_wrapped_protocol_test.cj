@@ -22,11 +22,8 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
 
-
-
 @Test
 class TWrappedProtocolTest {
-
     @TestCase
     public func testReadMessageBegin(): Unit {
         let concreteProtocol = mock<TProtocol>()

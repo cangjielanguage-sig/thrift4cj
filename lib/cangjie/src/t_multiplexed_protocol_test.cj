@@ -24,7 +24,6 @@ import std.unittest.testmacro.Fail
 
 @Test
 class TMultiplexedProtocolTest {
-
     @TestCase
     public func testPrefixesServiceOnCall(): Unit {
         let proto = mock<TProtocol>()
@@ -121,5 +120,3 @@ class TMultiplexedProtocolTest {
         @Expect("", mp2.serviceName)
     }
 }
-
-

@@ -2,6 +2,7 @@ package thrift4cj
 
 import std.fs.File
 import std.fs.OpenMode
+import std.fs.Path
 
 /**
  * File-backed transport.
@@ -22,8 +23,17 @@ public class TFileTransport <: TEndpointTransport {
      * @throws TTransportError(NotOpen) if the file cannot be opened
      */
     public init(filename: String) {
+        this(Path(filename))
+    }
+
+    /**
+     * Open file by path using ReadWrite mode (create if absent).
+     * @param path filesystem path
+     * @throws TTransportException.NOT_OPEN if the file cannot be opened
+     */
+    public init(path: Path) {
         try {
-            file = File(filename, OpenMode.ReadWrite)
+            file = File(path, OpenMode.ReadWrite)
         } catch (_: Exception) {
             throw TTransportException(TTransportException.NOT_OPEN, "Failed to open file")
         }
@@ -44,9 +54,19 @@ public class TFileTransport <: TEndpointTransport {
      * @throws TTransportError(NotOpen) if the file cannot be opened
      */
     public init(config: TConfiguration, filename: String) {
+        this(config, Path(filename))
+    }
+
+    /**
+     * Open file by path using ReadWrite mode with configuration.
+     * @param path filesystem path
+     * @param config configuration for the transport
+     * @throws TTransportException.NOT_OPEN if the file cannot be opened
+     */
+    public init(config: TConfiguration, path: Path) {
         super(config: config)
         try {
-            file = File(filename, OpenMode.ReadWrite)
+            file = File(path, OpenMode.ReadWrite)
         } catch (_: Exception) {
             throw TTransportException(TTransportException.NOT_OPEN, "Failed to open file")
         }
