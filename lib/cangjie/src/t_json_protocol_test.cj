@@ -740,10 +740,10 @@ class TJSONProtocolTest {
         // Verify raw JSON
         let raw = String.fromUtf8(transport.getBuffer())
         // cjlint-ignore -start !G.OTH.02
-        let expectedPretty = 
-        // cjlint-ignore -end !G.OTH.02
+        let expectedPretty =
+            // cjlint-ignore -end !G.OTH.02
 
-        @Assert(raw, ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP8="},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"##)
+            @Assert(raw, ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP8="},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"##)
 
         // Now read back and verify values
         let (mname, mtype, mseq) = protocol.readMessageBegin()

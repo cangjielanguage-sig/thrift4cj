@@ -9,7 +9,6 @@ import std.unittest.testmacro.ExpectThrows
 
 @Test
 class TProcessorTest {
-    
     @TestCase
     public func testTProcessor(): Unit {
         let tprocessor = TProcessorImpl()
@@ -17,12 +16,10 @@ class TProcessorTest {
         let tprotocolOut = mock<TProtocol>()
         tprocessor.process(tprotocolIn, tprotocolOut)
     }
-
-    
 }
 
 class TProcessorImpl <: TProcessor {
-    
+
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
     public func process(input: TProtocol, output: TProtocol): Unit {

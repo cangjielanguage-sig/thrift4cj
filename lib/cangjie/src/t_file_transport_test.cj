@@ -15,6 +15,7 @@ import std.unittest.assertCaughtUnexpectedE
 import std.unittest.assertEqual
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
+import std.unittest.fail
 import std.unittest.failExpect
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.AssertThrows
@@ -22,12 +23,13 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import std.env.getTempDirectory
 
 @Test
 class TFileTransportTest {
     @TestCase
     func writeThenReadRoundtrip(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             let data = "hello".toArray()
             tr.write(data)
@@ -40,7 +42,7 @@ class TFileTransportTest {
 
     @TestCase
     func readAllThrowsOnShortFile(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("abc".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -52,7 +54,7 @@ class TFileTransportTest {
 
     @TestCase
     func readOnEmptyReturnsEmpty(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             let read = tr.read(1)
             @Assert(0, read.size)
@@ -61,7 +63,7 @@ class TFileTransportTest {
 
     @TestCase
     func closeClosesUnderlying(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.close()
             @Expect(true, !tr.isOpen())
@@ -69,29 +71,60 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func constructorWithFilename(): Unit {
-        @AssertThrows[TTransportException]({
-            let tr = TFileTransport("/tmp/nonexistent/path/file.txt")
+    func constructorWithFilenameThrows(): Unit {
+        let ex = @ExpectThrows[TTransportException]({
+            TFileTransport("/tmp/nonexistent/path/file.txt")
         })
+        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Expect("Failed to open file", ex.getOrThrow().message)
+    }
+
+    @TestCase
+    func constructorWithFilenameAndConfigThrows(): Unit {
+        let ex = @ExpectThrows[TTransportException]({
+            TFileTransport(TConfiguration(), "/tmp/nonexistent/path/with/config.txt")
+        })
+        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Expect("Failed to open file", ex.getOrThrow().message)
+    }
+    @TestCase
+    func constructorWithPathThrows(): Unit {
+        let ex = @ExpectThrows[TTransportException]({
+            TFileTransport(Path("/tmp/nonexistent/path/file.txt"))
+        })
+        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Expect("Failed to open file", ex.getOrThrow().message)
+    }
+
+    @TestCase
+    func constructorWithPathAndConfigThrows(): Unit {
+        let ex = @ExpectThrows[TTransportException]({
+            TFileTransport(TConfiguration(), Path("/tmp/nonexistent/path/with/config.txt"))
+        })
+        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Expect("Failed to open file", ex.getOrThrow().message)
     }
 
     @TestCase
     func constructorWithFilenameSuccess(): Unit {
         // Test successful filename constructor
-        let filename = "./target/test_file_transport.tmp"
+        let filename = getTempDirectory().join("test_file_transport.tmp")
         let tr = TFileTransport(filename)
         @Expect(true, tr.isOpen())
         tr.close()
-        // Clean up the test file
-        try {
-            let cleanupFile = File(filename, OpenMode.ReadWrite)
-            cleanupFile.close()
-        } catch (_: Exception) {}
+    }
+
+    @TestCase
+    func constructorWithPathSuccess(): Unit {
+        let p = getTempDirectory().join("tft_path_success.tmp")
+        let tr = TFileTransport(p)
+        @Expect(true, tr.isOpen())
+        tr.close()
     }
 
     @TestCase
     func readWithZeroSize(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("hello".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -102,7 +135,7 @@ class TFileTransportTest {
 
     @TestCase
     func readWithNegativeSize(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("hello".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -112,8 +145,8 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func writeEmptyData(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+    func writeEmptyIsNoop(): Unit {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write(Data())
             // Should not throw, just return
@@ -122,8 +155,8 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func flushMethod(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+    func flushKeepsTransportOpen(): Unit {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("hello".toArray())
             tr.flush()
@@ -133,8 +166,8 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func readWithExceptionHandling(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+    func readAfterFileCloseReturnsEmpty(): Unit {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("hello".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -146,8 +179,8 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func writeWithExceptionHandling(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+    func writeAfterFileCloseThrows(): Unit {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             // Close the file to cause write exception
             tmp.close()
@@ -158,8 +191,8 @@ class TFileTransportTest {
     }
 
     @TestCase
-    func flushWithExceptionHandling(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+    func flushAfterFileCloseClosesTransport(): Unit {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             // Close the file to cause flush exception
             tmp.close()
@@ -171,7 +204,7 @@ class TFileTransportTest {
 
     @TestCase
     func readPartialData(): Unit {
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
             tr.write("hello".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -187,7 +220,7 @@ class TFileTransportTest {
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
 
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let transport = TFileTransport(config, tmp)
             let maxSize = transport.getConfiguration().getMaxMessageSize()
             @Assert(maxSize, 1000)
@@ -211,7 +244,7 @@ class TFileTransportTest {
         config.setMaxMessageSize(500)
         config.setMaxFrameSize(100)
 
-        try (tmp = File.createTemp(Path("target"))) {
+        try (tmp = File.createTemp(getTempDirectory())) {
             let transport = TFileTransport(config, tmp)
             @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
             @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
@@ -225,19 +258,10 @@ class TFileTransportTest {
         config.setMaxMessageSize(1000)
         config.setMaxFrameSize(200)
 
-        let filename = "test_config_file.tmp"
-        try {
-            let transport = TFileTransport(config, filename)
-            @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
-            @Assert(transport.getConfiguration().getMaxFrameSize(), 200)
-            @Assert(transport.isOpen(), true)
-
-            // Clean up
-            transport.close()
-            let cleanupFile = File(filename, OpenMode.ReadWrite)
-            cleanupFile.close()
-        } catch (_: Exception) {
-            // File might not exist, that's OK for this test
-        }
+        let filename = getTempDirectory().join("test_config_file.tmp")
+        let transport = TFileTransport(config, filename)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 200)
+        @Assert(transport.isOpen(), true)
     }
 }

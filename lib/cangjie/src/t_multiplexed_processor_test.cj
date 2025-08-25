@@ -22,11 +22,8 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
 
-
-
 @Test
 class TMultiplexedProcessorTest {
-
     @TestCase
     public func testDispatchesToRegisteredService(): Unit {
         let inProto = mock<TProtocol>()
@@ -94,5 +91,3 @@ class TMultiplexedProcessorTest {
         @Assert("Missing default processor", e.getOrThrow().message)
     }
 }
-
-
