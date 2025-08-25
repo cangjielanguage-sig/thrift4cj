@@ -42,8 +42,8 @@ class TStreamTransportTest {
     @TestCase
     func readWithoutInputThrowsNotOpen(): Unit {
         let t = TStreamTransport()
-        let e = @ExpectThrows[TTransportError]({ _ = t.read(1_i32) })
-        @Assert(ErrorCode.NotOpen.thriftErrorCode, e.getOrThrow().errorCode.thriftErrorCode)
+        let e = @ExpectThrows[TTransportException]({ _ = t.read(1_i32) })
+        @Assert(TTransportException.NOT_OPEN, e.getOrThrow().getType())
     }
 
     @TestCase
@@ -64,8 +64,8 @@ class TStreamTransportTest {
     @TestCase
     func writeWithoutOutputThrowsNotOpen(): Unit {
         let t = TStreamTransport()
-        let e = @ExpectThrows[TTransportError]({ t.write("x".toArray()) })
-        @Assert(ErrorCode.NotOpen.thriftErrorCode, e.getOrThrow().errorCode.thriftErrorCode)
+        let e = @ExpectThrows[TTransportException]({ t.write("x".toArray()) })
+        @Assert(TTransportException.NOT_OPEN, e.getOrThrow().getType())
     }
 
     @TestCase

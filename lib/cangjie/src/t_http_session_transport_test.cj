@@ -72,7 +72,7 @@ class THTTPSessionTransportTest {
                     lock1.condition()
                 }
                 let done = Box<Bool>(false)
-                let errOpt: Box<?TError> = Box(None)
+                let errOpt: Box<?TTransportException> = Box(None)
                 transport.flush({
                     _, e => synchronized(lock1) {
                         errOpt.value = e
@@ -88,10 +88,10 @@ class THTTPSessionTransportTest {
 
                 @Assert(called.value, true)
                 @Assert(
-                    errOpt.value.getOrThrow().errorCode.thriftErrorCode,
-                    HTTPErrorCode.Authentication.thriftErrorCode
+                    errOpt.value.getOrThrow().getType(),
+                    0
                 )
-                @ExpectThrows[TTransportError]({ _ = transport.readAll(1_i32) })
+                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
             }
         )
     }
@@ -109,7 +109,7 @@ class THTTPSessionTransportTest {
                     lock2.condition()
                 }
                 let done = Box<Bool>(false)
-                let errOpt: Box<?TError> = Box(None)
+                let errOpt: Box<?TTransportException> = Box(None)
                 transport.flush({
                     _, e => synchronized(lock2) {
                         errOpt.value = e
@@ -123,8 +123,8 @@ class THTTPSessionTransportTest {
                     }
                 }
                 @Assert(
-                    errOpt.value.getOrThrow().errorCode.thriftErrorCode,
-                    HTTPErrorCode.InvalidStatus(500_i32).thriftErrorCode
+                    errOpt.value.getOrThrow().getType(),
+                    0
                 )
             }
         )
@@ -139,7 +139,7 @@ class THTTPSessionTransportTest {
                 =>
                 let transport = THTTPSessionTransport(newFactory())
                 transport.write("PING".toArray())
-                @ExpectThrows[THTTPTransportError]({ transport.flush() })
+                @ExpectThrows[THTTPTransportException]({ transport.flush() })
             }
         )
     }
@@ -157,7 +157,7 @@ class THTTPSessionTransportTest {
                 @Assert(String.fromUtf8(d1), "AB")
                 let d2 = transport.read(5_i32)
                 @Assert(String.fromUtf8(d2), "C")
-                @ExpectThrows[TTransportError]({ _ = transport.readAll(1_i32) })
+                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
             }
         )
     }

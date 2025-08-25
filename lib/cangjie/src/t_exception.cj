@@ -1,6 +1,6 @@
 package thrift4cj
 
-open class TException <: Exception {
+public open class TException <: Exception {
     init() {
         super()
     }

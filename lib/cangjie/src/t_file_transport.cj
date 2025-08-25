@@ -25,7 +25,7 @@ public class TFileTransport <: TEndpointTransport {
         try {
             file = File(filename, OpenMode.ReadWrite)
         } catch (_: Exception) {
-            throw TTransportError(errorCode: ErrorCode.NotOpen)
+            throw TTransportException(TTransportException.NOT_OPEN, "Failed to open file")
         }
     }
 
@@ -48,7 +48,7 @@ public class TFileTransport <: TEndpointTransport {
         try {
             file = File(filename, OpenMode.ReadWrite)
         } catch (_: Exception) {
-            throw TTransportError(errorCode: ErrorCode.NotOpen)
+            throw TTransportException(TTransportException.NOT_OPEN, "Failed to open file")
         }
     }
 
@@ -103,7 +103,7 @@ public class TFileTransport <: TEndpointTransport {
         try {
             file.write(data)
         } catch (_: Exception) {
-            throw TTransportError(errorCode: ErrorCode.Unknown)
+            throw TTransportException(TTransportException.UNKNOWN, "Failed to write to file")
         }
     }
 

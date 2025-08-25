@@ -44,7 +44,7 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             tr.write("abc".toArray())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            @AssertThrows[TTransportError]({
+            @AssertThrows[TTransportException]({
                 _ = tr.readAll(5)
             })
         }
@@ -70,7 +70,7 @@ class TFileTransportTest {
 
     @TestCase
     func constructorWithFilename(): Unit {
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             let tr = TFileTransport("/tmp/nonexistent/path/file.txt")
         })
     }
@@ -151,7 +151,7 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             // Close the file to cause write exception
             tmp.close()
-            @AssertThrows[TTransportError]({
+            @AssertThrows[TTransportException]({
                 tr.write("hello".toArray())
             })
         }

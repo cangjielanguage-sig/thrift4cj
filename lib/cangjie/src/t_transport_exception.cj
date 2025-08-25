@@ -1,6 +1,6 @@
 package thrift4cj
 
-class TTransportException <: TException {
+public open class TTransportException <: TException {
     public static let UNKNOWN: Int = 0
     public static let NOT_OPEN: Int = 1
     public static let ALREADY_OPEN: Int = 2
@@ -31,5 +31,11 @@ class TTransportException <: TException {
 
     public func getType(): Int {
         return exceptionType
+    }
+}
+
+public class THTTPTransportException <: TTransportException {
+    init(message: String) {
+        super(TTransportException.UNKNOWN, message)
     }
 }

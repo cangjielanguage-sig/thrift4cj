@@ -35,7 +35,7 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
     public func readAll(size: Int32): Data {
         let d = read(size)
         if (Int32(d.size) != size) {
-            throw TTransportError(errorCode: ErrorCode.EndOfFile)
+            throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
         }
         d
     }
@@ -76,19 +76,19 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
      * Sends buffered request via the factory client and stages the response for reads.
      * Calls completion with optional transport error when status != 200.
      */
-    public override func flush(completion: (TAsyncTransport, ?TError) -> Unit): Unit {
+    public override func flush(completion: (TAsyncTransport, ?TTransportException) -> Unit): Unit {
         let payload = requestData
         requestData = Data()
         let selfRef = this
         spawn {
-            var error: ?TError = None
+            var error: ?TTransportException = None
             let (status, body) = selfRef.factory.post(payload)
 
             if (status != 200_i32) {
                 error = if (status == 401_i32) {
-                    THTTPTransportError(errorCode: HTTPErrorCode.Authentication)
+                    THTTPTransportException("Authentication Error")
                 } else {
-                    THTTPTransportError(errorCode: HTTPErrorCode.InvalidStatus(status))
+                    THTTPTransportException("Invalid HTTP Status Code ${status}")
                 }
             }
 
@@ -115,7 +115,7 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
             lock.condition()
         }
         let done = Box<Bool>(false)
-        let errOpt: Box<?TError> = Box(None)
+        let errOpt: Box<?TTransportException> = Box(None)
         flush({
             _, e => synchronized(lock) {
                 errOpt.value = e
