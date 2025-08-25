@@ -36,8 +36,7 @@ std::string t_cangjie_generator::get_package_name(const t_program* program) {
 
 string t_cangjie_generator::get_package_declaration() {
   ostringstream includes;
-  includes << "package " << get_package_name(program_) << '\n';
-  includes << '\n';
+  includes << "package " << get_package_name(program_) << "\n\n";
   return includes.str();
 }
 
@@ -61,7 +60,9 @@ std::string t_cangjie_generator::get_toml_file_content() {
   link-option = ""
   [package.package-configuration]
 
+# TODO: fix this with URL to git repository when the Cangjie dependency issue is resolved
 [dependencies]
+  thrift4cj = { path="../../../../../lib/cangjie" }
 
 [target]
   [target.aarch64-unknown-linux]
