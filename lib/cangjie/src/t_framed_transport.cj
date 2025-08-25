@@ -55,7 +55,8 @@ public class TFramedTransport <: TTransport {
         remainingBytesInFrame = decodeFrameSize(header)
         if (remainingBytesInFrame > maxFrameSize) {
             close()
-            throw TTransportError(errorCode: ErrorCode.SizeLimit(maxFrameSize, remainingBytesInFrame))
+            throw TTransportException(TTransportException.MESSAGE_SIZE_LIMIT,
+                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${remainingBytesInFrame})")
         }
     }
 
@@ -104,7 +105,8 @@ public class TFramedTransport <: TTransport {
         writeBuffer = Data()
 
         if (Int32(buff.size) > maxFrameSize) {
-            throw TTransportError(errorCode: ErrorCode.SizeLimit(maxFrameSize, Int32(buff.size)))
+            throw TTransportException(TTransportException.MESSAGE_SIZE_LIMIT,
+                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${buff.size})")
         }
 
         let header = encodeFrameSize(Int32(buff.size))

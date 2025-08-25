@@ -26,7 +26,7 @@ public interface TTransport {
             have += Int32(chunk.size)
             buff = buff.concat(chunk)
             if (Int32(chunk.size) == 0) {
-                throw TTransportError(errorCode: ErrorCode.EndOfFile)
+                throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
             }
         }
         buff
@@ -36,7 +36,7 @@ public interface TTransport {
 }
 
 public interface TAsyncTransport <: TTransport {
-    func flush(completion: (TAsyncTransport, ?TError) -> Unit): Unit
+    func flush(completion: (TAsyncTransport, ?TTransportException) -> Unit): Unit
 }
 
 public interface TAsyncTransportFactory {

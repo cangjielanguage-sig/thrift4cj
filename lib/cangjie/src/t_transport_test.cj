@@ -40,7 +40,7 @@ public class TTransportTest {
         plan[0] = 2
         plan[1] = 2
         let tr = StubTransport(source: src, plan: plan)
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             tr.readAll(4)
         })
     }

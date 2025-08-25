@@ -63,7 +63,7 @@ public class TStreamTransport <: TEndpointTransport {
             }
             return buf.slice(0, n)
         }
-        throw TTransportError(errorCode: ErrorCode.NotOpen)
+        throw TTransportException(TTransportException.NOT_OPEN, "Input stream not available")
     }
 
     /**
@@ -81,7 +81,7 @@ public class TStreamTransport <: TEndpointTransport {
             output.write(data)
             return
         }
-        throw TTransportError(errorCode: ErrorCode.NotOpen)
+        throw TTransportException(TTransportException.NOT_OPEN, "Output stream not available")
     }
 
     /**

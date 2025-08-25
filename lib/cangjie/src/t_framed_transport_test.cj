@@ -52,7 +52,7 @@ class TFramedTransportTest {
 
         let payload = bytes([1, 2, 3])
         ft.write(payload)
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             ft.flush()
         })
         // No writes performed on error
@@ -126,7 +126,7 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying, maxSize: 50_i32)
 
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             ft.read(1)
         })
         @Assert(true, underlying.closed)
@@ -139,7 +139,7 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying)
 
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             ft.read(1)
         })
     }
@@ -151,7 +151,7 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying)
 
-        @AssertThrows[TTransportError]({
+        @AssertThrows[TTransportException]({
             ft.read(5)
         })
     }
