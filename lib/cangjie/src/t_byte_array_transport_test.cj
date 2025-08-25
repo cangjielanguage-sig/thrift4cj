@@ -266,4 +266,51 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 4)
         @Assert(transport.getReadPosition(), 4)
     }
+
+    @TestCase
+    func testMaxMessageSize(): Unit {
+        // Test with custom configuration
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let transport = TByteArrayTransport(config)
+        let maxSize = transport.getConfiguration().getMaxMessageSize()
+        @Assert(maxSize, 1000)
+
+        // Test that we can write data up to max size
+        let largeData = Array<UInt8>(maxSize) {i => UInt8(i % 256)}
+        transport.write(largeData)
+        @Assert(transport.getSize(), Int32(maxSize))
+
+        // Test that reading beyond max size throws exception
+        let exception = @ExpectThrows[TTransportException]({ 
+            transport.read(Int32(maxSize + 1)) 
+        })
+        @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
+    }
+
+    @TestCase
+    func testConstructorWithConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(500)
+        config.setMaxFrameSize(100)
+
+        let transport = TByteArrayTransport(config)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
+        @Assert(transport.getSize(), 0)
+        @Assert(transport.getReadPosition(), 0)
+    }
+
+    @TestCase
+    func testConstructorWithDataAndConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+
+        let transport = TByteArrayTransport(config, testData)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
+        @Assert(transport.getSize(), 5)
+        @Assert(transport.getReadPosition(), 0)
+        @Assert(transport.getBuffer(), testData)
+    }
 }

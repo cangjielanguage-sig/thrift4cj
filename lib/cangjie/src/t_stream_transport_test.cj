@@ -3,6 +3,7 @@ package thrift4cj
 import std.collection.ArrayList
 import std.io.InputStream
 import std.io.OutputStream
+import std.io.ByteBuffer
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
@@ -90,6 +91,66 @@ class TStreamTransportTest {
         let t = TStreamTransport()
         let r = t.read(0_i32)
         @Assert(0, r.size)
+    }
+
+    @TestCase
+    func testMaxMessageSize(): Unit {
+        // Test with custom configuration
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let buffer = ByteBuffer(1100)
+        buffer.write(Array<UInt8>(1100) {i => UInt8(i % 256)})
+        let transport = TStreamTransport(config, inputStream: buffer)
+        let maxSize = transport.getConfiguration().getMaxMessageSize()
+        @Assert(maxSize, 1000)
+
+        // Test that reading beyond max size throws exception
+        let exception = @ExpectThrows[TTransportException]({ 
+            transport.read(Int32(maxSize + 1)) 
+        })
+        @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
+        transport.close()
+    }
+
+    @TestCase
+    func testConstructorWithConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(500)
+        config.setMaxFrameSize(100)
+
+        let transport = TStreamTransport(config)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
+        @Assert(transport.isOpen(), false)
+        @Assert(transport.inputStream.isNone(), true)
+        @Assert(transport.outputStream.isNone(), true)
+    }
+
+    @TestCase
+    func testConstructorWithConfigurationAndStreams(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let input = FakeInputStream("test".toArray())
+        let output = FakeOutputStream()
+
+        let transport = TStreamTransport(config, inputStream: input, outputStream: output)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
+        @Assert(transport.isOpen(), true)
+        @Assert(transport.inputStream.isSome(), true)
+        @Assert(transport.outputStream.isSome(), true)
+    }
+
+    @TestCase
+    func testConstructorWithConfigurationAndInputStreamOnly(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(750)
+        let input = FakeInputStream("hello".toArray())
+
+        let transport = TStreamTransport(config, inputStream: input)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 750)
+        @Assert(transport.isOpen(), true)
+        @Assert(transport.inputStream.isSome(), true)
+        @Assert(transport.outputStream.isNone(), true)
     }
 }
 

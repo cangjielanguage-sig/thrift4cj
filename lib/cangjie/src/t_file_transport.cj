@@ -12,7 +12,7 @@ public class TFileTransport <: TEndpointTransport {
     /**
      * Create transport from an existing File.
      */
-    public init(file!: File) {
+    public init(file: File) {
         this.file = file
     }
 
@@ -21,7 +21,30 @@ public class TFileTransport <: TEndpointTransport {
      * @param filename path to the file
      * @throws TTransportError(NotOpen) if the file cannot be opened
      */
-    public init(filename!: String) {
+    public init(filename: String) {
+        try {
+            file = File(filename, OpenMode.ReadWrite)
+        } catch (_: Exception) {
+            throw TTransportError(errorCode: ErrorCode.NotOpen)
+        }
+    }
+
+    /**
+     * Create transport from an existing File with configuration.
+     */
+    public init(config: TConfiguration, file: File) {
+        super(config: config)
+        this.file = file
+    }
+
+    /**
+     * Open file by name using ReadWrite mode with configuration.
+     * @param filename path to the file
+     * @param config configuration for the transport
+     * @throws TTransportError(NotOpen) if the file cannot be opened
+     */
+    public init(config: TConfiguration, filename: String) {
+        super(config: config)
         try {
             file = File(filename, OpenMode.ReadWrite)
         } catch (_: Exception) {
@@ -89,5 +112,6 @@ public class TFileTransport <: TEndpointTransport {
      */
     public override func flush(): Unit {
         file.flush()
+        super.flush()
     }
 }

@@ -30,6 +30,19 @@ public class TStreamTransport <: TEndpointTransport {
     }
 
     /**
+     * Creates a stream transport with configuration and optional input and output streams.
+     *
+     * @param config configuration for the transport
+     * @param input optional input stream for reading
+     * @param output optional output stream for writing
+     */
+    public init(config: TConfiguration, inputStream!: ?InputStream = None, outputStream!: ?OutputStream = None) {
+        super(config: config)
+        this.inputStream = inputStream
+        this.outputStream = outputStream
+    }
+
+    /**
      * Reads up to size bytes from the input stream.
      * Returns empty data on EOF. Throws if input stream is not set.
      *
@@ -44,6 +57,7 @@ public class TStreamTransport <: TEndpointTransport {
         if (let Some(input) <- inputStream) {
             var buf = Data(Int64(size), repeat: 0)
             let n = input.read(buf)
+            countConsumedMessageBytes(n)
             if (n <= 0) {
                 return Data()
             }
@@ -76,9 +90,8 @@ public class TStreamTransport <: TEndpointTransport {
     public override func flush(): Unit {
         if (let Some(output) <- outputStream) {
             output.flush()
-            // align with Java TIOStreamTransport: reset message budget after flush
-            resetConsumedMessageSize(-1)
         }
+        super.flush()
     }
 
     /**

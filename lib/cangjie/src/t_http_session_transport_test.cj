@@ -297,6 +297,48 @@ class THTTPSessionTransportTest {
         )
     }
 
+    @TestCase
+    func testMaxMessageSize(): Unit {
+        // Test with custom configuration
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let transport = THTTPSessionTransport(config, newFactory())
+        let maxSize = transport.getConfiguration().getMaxMessageSize()
+        @Assert(maxSize, 1000)
+
+        // Test that reading beyond max size throws exception
+        let exception = @ExpectThrows[TTransportException]({ 
+            transport.read(Int32(maxSize + 1)) 
+        })
+        @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
+    }
+
+    @TestCase
+    func testConstructorWithFactoryAndConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(500)
+        config.setMaxFrameSize(100)
+
+        let transport = THTTPSessionTransport(config, newFactory())
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
+    }
+
+    @TestCase
+    func testConstructorWithConfigurationPreservesFactory(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        let factory = newFactory(protocolName: "json")
+
+        let transport = THTTPSessionTransport(config, factory)
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
+
+        // Test that the transport still works with the factory
+        transport.write("test".toArray())
+        // Should not throw when using the configured transport
+        @Assert(transport.getConfiguration().getMaxFrameSize() > 0, true)
+    }
+
     private func withServer(
         responseStatus!: Int32,
         responseBody!: Data,

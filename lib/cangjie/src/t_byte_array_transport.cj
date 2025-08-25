@@ -4,7 +4,7 @@ package thrift4cj
  * TByteArrayTransport implements TTransport using Data as storage.
  * This is a simple in-memory transport for testing and small data operations.
  */
-public class TByteArrayTransport <: TTransport {
+public class TByteArrayTransport <: TEndpointTransport {
     private var buffer: Data
     private var readPosition: Int32
 
@@ -25,6 +25,24 @@ public class TByteArrayTransport <: TTransport {
     }
 
     /**
+     * Constructor with configuration
+     */
+    public init(config: TConfiguration) {
+        super(config: config)
+        this.buffer = Data()
+        this.readPosition = 0
+    }
+
+    /**
+     * Constructor with initial data and configuration
+     */
+    public init(config: TConfiguration, data: Data) {
+        super(config: config)
+        this.buffer = data
+        this.readPosition = 0
+    }
+
+    /**
      * Read data from the transport
      */
     public func read(size: Int32): Data {
@@ -36,6 +54,7 @@ public class TByteArrayTransport <: TTransport {
 
         let endPos = min(this.readPosition + size, Int32(this.buffer.size))
         let data = this.buffer.slice(Int64(this.readPosition), Int64(endPos - this.readPosition))
+        this.countConsumedMessageBytes(data.size)
         this.readPosition = endPos
         if (Int32(data.size) != size) {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
@@ -48,13 +67,6 @@ public class TByteArrayTransport <: TTransport {
      */
     public func write(data: Data): Unit {
         this.buffer = this.buffer.concat(data)
-    }
-
-    /**
-     * Flush the transport (no-op for in-memory transport)
-     */
-    public func flush(): Unit {
-        // No-op for in-memory transport
     }
 
     /**
