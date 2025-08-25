@@ -4,7 +4,7 @@ package thrift4cj
  * Base transport with endpoint-oriented message size tracking and configuration.
  */
 public abstract class TEndpointTransport <: TTransport {
-    private var configuration: TConfiguration
+    private let configuration: TConfiguration
 
     protected var knownMessageSize: Int64 = 0
 
@@ -98,6 +98,10 @@ public abstract class TEndpointTransport <: TTransport {
                 "Message size exceeds limit: ${getMaxMessageSize()}"
             )
         }
+    }
+
+    public open override func flush(): Unit {
+        this.resetConsumedMessageSize(-1)
     }
 
     /**

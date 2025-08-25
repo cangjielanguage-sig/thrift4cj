@@ -7,7 +7,7 @@ import std.net.IPSocketAddress
  * TSocket implements TTransport using a network socket.
  * This is a simple socket transport for network communication.
  */
-public class TSocket <: TTransport {
+public class TSocket <: TEndpointTransport {
     private let socket: TcpSocket
     private let timeout: Int32
 
@@ -23,6 +23,24 @@ public class TSocket <: TTransport {
      * Constructor with socket and timeout
      */
     public init(socket: TcpSocket, timeout: Int32) {
+        this.socket = socket
+        this.timeout = timeout
+    }
+
+    /**
+     * Constructor with socket and configuration
+     */
+    public init(config: TConfiguration, socket: TcpSocket) {
+        super(config: config)
+        this.socket = socket
+        this.timeout = 0
+    }
+
+    /**
+     * Constructor with socket, timeout, and configuration
+     */
+    public init(config: TConfiguration, socket: TcpSocket, timeout: Int32) {
+        super(config: config)
         this.socket = socket
         this.timeout = timeout
     }
@@ -77,6 +95,7 @@ public class TSocket <: TTransport {
             remaining -= Int32(bytesRead)
             offset += bytesRead
         }
+        countConsumedMessageBytes(data.size)
         return data
     }
 
@@ -90,7 +109,8 @@ public class TSocket <: TTransport {
     /**
      * Flush the transport
      */
-    public func flush(): Unit {
+    public override func flush(): Unit {
         socket.flush()
+        super.flush()
     }
 }

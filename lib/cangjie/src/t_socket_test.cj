@@ -250,4 +250,73 @@ public class TSocketTest {
         }
         data
     }
+
+    @TestCase
+    func testMaxMessageSize(): Unit {
+        // Test with custom configuration
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+            socket.write(createLargeData(1100))
+            socket.flush()
+        }
+        let clientSocket = getServerSocket().accept()
+        let transport = TSocket(config, clientSocket)
+        let maxSize = transport.getConfiguration().getMaxMessageSize()
+        @Assert(maxSize, 1000)
+
+        // Test that reading beyond max size throws exception
+        let exception = @ExpectThrows[TTransportException]({ 
+            transport.read(Int32(maxSize + 1)) 
+        })
+        @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func testConstructorWithSocketAndConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(500)
+        config.setMaxFrameSize(100)
+
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let transport = TSocket(config, clientSocket)
+
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
+        @Assert(transport.getTimeout(), 0)
+        @Assert(transport.isOpen(), true)
+
+        // Cleanup
+        clientSocket.close()
+    }
+
+    @TestCase
+    func testConstructorWithSocketTimeoutAndConfiguration(): Unit {
+        let config = TConfiguration()
+        config.setMaxMessageSize(1000)
+        config.setMaxFrameSize(200)
+        let timeout: Int32 = 5000
+
+        try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
+            socket.connect()
+        }
+        let clientSocket = getServerSocket().accept()
+        let transport = TSocket(config, clientSocket, timeout)
+
+        @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
+        @Assert(transport.getConfiguration().getMaxFrameSize(), 200)
+        @Assert(transport.getTimeout(), timeout)
+        @Assert(transport.isOpen(), true)
+
+        // Cleanup
+        clientSocket.close()
+    }
 }

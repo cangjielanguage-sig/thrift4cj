@@ -63,8 +63,8 @@ public abstract class ProcessFunction<SERVICEINTERFACE, INARG, OUTARG> where INA
                 r.write(oprot)
             }
             oprot.writeMessageEnd()
-            oprot.getTransport().flush()
         }
+        oprot.getTransport().flush()
     }
 
     protected func rethrowUnhandledExceptions(): Bool {

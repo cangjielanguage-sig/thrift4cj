@@ -3,7 +3,7 @@ package thrift4cj
 /**
  * In-memory transport with independent read and write buffers.
  */
-public class TMemoryBufferTransport <: TTransport {
+public class TMemoryBufferTransport <: TEndpointTransport {
     private var _position: Int32 = 0
     private var _readBuffer: Data = Data()
     private var _writeBuffer: Data = Data()
@@ -90,7 +90,29 @@ public class TMemoryBufferTransport <: TTransport {
      * @param readBuffer initial contents of the read buffer
      * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
      */
-    public init(readBuffer!: Data, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
+    public init(readBuffer: Data, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
+        this.flushHandler = flushHandler
+        _readBuffer = readBuffer
+    }
+
+    /**
+     * Create transport with configuration and optional flush handler.
+     * @param config configuration for the transport
+     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     */
+    public init(config: TConfiguration, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
+        super(config: config)
+        this.flushHandler = flushHandler
+    }
+
+    /**
+     * Create transport with predefined read buffer, configuration, and optional flush handler.
+     * @param readBuffer initial contents of the read buffer
+     * @param config configuration for the transport
+     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     */
+    public init(config: TConfiguration, readBuffer: Data, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
+        super(config: config)
         this.flushHandler = flushHandler
         _readBuffer = readBuffer
     }
@@ -139,7 +161,8 @@ public class TMemoryBufferTransport <: TTransport {
      * Invoke the flush handler with the current write buffer.
      * This method does not clear or modify the {@link #writeBuffer}.
      */
-    public func flush(): Unit {
+    public override func flush(): Unit {
         flushHandler?(this, writeBuffer)
+        super.flush()
     }
 }

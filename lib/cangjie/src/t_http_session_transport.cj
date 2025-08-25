@@ -21,6 +21,14 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
     }
 
     /**
+     * Constructor with factory and configuration
+     */
+    public init(config: TConfiguration, factory: THTTPSessionFactory) {
+        super(config: config)
+        this.factory = factory
+    }
+
+    /**
      * Reads exactly size bytes or throws EndOfFile if not enough data available.
      * @throws TTransportError when not enough bytes are available
      */
@@ -123,8 +131,7 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
         if (let Some(e) <- errOpt.value) {
             throw e
         }
-        // reset budget post-flush
-        resetConsumedMessageSize(-1)
+        super.flush()
     }
 }
 
