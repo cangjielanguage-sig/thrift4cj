@@ -69,6 +69,7 @@ clean_cangjie_project_directory() {
     # Usage: clean_cangjie_project_directory --directory PROJECT_DIRECTORY --name PROJECT_NAME
     local project_name=""
     local project_directory=""
+    local original_directory=$(pwd)
 
     # Parse named parameters
     while [[ $# -gt 0 ]]; do
@@ -84,6 +85,7 @@ clean_cangjie_project_directory() {
             *)
                 echo "Unknown parameter: $1"
                 echo "Usage: clean_cangjie_project_directory --name PROJECT_NAME --directory PROJECT_DIRECTORY"
+                cd "$original_directory"
                 return 1
                 ;;
         esac
@@ -93,6 +95,7 @@ clean_cangjie_project_directory() {
     if [[ -z "$project_name" || -z "$project_directory" ]]; then
         echo "Error: both project name and directory must be specified"
         echo "Usage: clean_cangjie_project_directory --name PROJECT_NAME --directory PROJECT_DIRECTORY"
+        cd "$original_directory"
         return 1
     fi
 
@@ -117,6 +120,7 @@ clean_cangjie_project_directory() {
     remove_files_by_pattern "*.macrocall" "$project_name macrocall files"
 
     print_status "$project_name: cleanup succeeded"
+    cd "$original_directory"
 }
 
 lint_cangjie_project() {
@@ -124,6 +128,7 @@ lint_cangjie_project() {
     local project_name=""
     local project_directory=""
     local script_home_directory=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+    local original_directory=$(pwd)
 
     # Parse named parameters
     while [[ $# -gt 0 ]]; do
@@ -138,7 +143,8 @@ lint_cangjie_project() {
                 ;;
             *)
                 echo "Unknown parameter: $1"
-                echo "Usage: clean_cangjie_project_directory --name PROJECT_NAME --directory PROJECT_DIRECTORY"
+                echo "Usage: lint_cangjie_project --name PROJECT_NAME --directory PROJECT_DIRECTORY"
+                cd "$original_directory"
                 return 1
                 ;;
         esac
@@ -148,6 +154,7 @@ lint_cangjie_project() {
     if [[ -z "$project_name" || -z "$project_directory" ]]; then
         echo "Error: both project name and directory must be specified"
         echo "Usage: lint_cangjie_project --name PROJECT_NAME --directory PROJECT_DIRECTORY"
+        cd "$original_directory"
         return 1
     fi
 
@@ -190,10 +197,12 @@ lint_cangjie_project() {
         echo ""
         echo -e "${R}[FAIL] $project_name: cjlint errors detected${N}"
         echo ""
+        cd "$original_directory"
         exit 1
     fi
 
     print_status "$project_name: cjlint succeeded"
+    cd "$original_directory"
 }
 
 # Setup OpenSSL library path for TLS tests

@@ -66,6 +66,13 @@ public:
    */
   void close_generator() override;
 
+  /**
+   * @brief Setup indent string.
+   *
+   * @details Setup indent string to 4 characters for Cangjie.
+   */
+	std::string indent_str() const override;
+
   void generate_consts(vector<t_const*> consts) override;
 
   /**
@@ -112,7 +119,7 @@ public:
   string async_function_signature(t_function* tfunction);
 
   string argument_list(t_struct* tstruct, string protocol_name, bool is_internal);
-  string type_to_enum(t_type* ttype, bool qualified = false);
+  string get_type_enum_value(t_type* ttype);
   string maybe_escape_identifier(const string& identifier);
 
 private:
@@ -120,6 +127,9 @@ private:
   void generate_cjpm_toml_file(const string& module_path);
   std::string get_toml_file_content();
 
+  void create_new_source_file(
+    ofstream_with_content_based_conditional_update& file_stream,
+    string name);
   void generate_interface_file(const string& module_src_path);
   void generate_implementation_file(const string& module_src_path);
 
@@ -142,8 +152,24 @@ private:
   string scope_up();
   string scope_down();
   string normalize_name(string name);
+  string camel_case_to_snake_case(const string& camel_case);
 
-  void generate_enum(ostream& out, t_enum* tenum);
+  void generate_enum_imports(ostream& out, t_enum* tenum);
+  void generate_enum_declaration(ostream& out, t_enum* tenum);
+  void generate_enum_values(ostream& out, t_enum* tenum);
+  void generate_enum_methods(ostream& out, t_enum* tenum);
+
+  void generate_package_declaration(ostream& out);
+  void generate_struct_imports(ostream& out, t_struct* tstruct);
+  void generate_struct_declaration(ostream& out, t_struct* tstruct);
+  void generate_struct_fields(ostream& out, t_struct* tstruct);
+  void generate_struct_constructor(ostream& out, t_struct* tstruct);
+  void generate_struct_equals_operator(ostream& out, t_struct* tstruct);
+  void generate_struct_hashcode_method(ostream& out, t_struct* tstruct);
+  void generate_struct_read_method(ostream& out, t_struct* tstruct);
+  void generate_struct_write_method(ostream& out, t_struct* tstruct);
+  string get_struct_read_method_name(t_type* type);
+  string get_struct_write_method_name(t_type* type);
 
   string constants_declarations_;
 

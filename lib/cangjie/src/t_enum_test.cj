@@ -431,7 +431,7 @@ class TEnumTest {
         let readEnum = TestEnum.read(this.protocol)
 
         // Verify it's a TEnum (can be assigned to TEnum variable)
-        let enumVar: TEnum = readEnum
+        let enumVar: TEnum<TestEnum> = readEnum
         @Assert(123, enumVar.rawValue)
 
         // Verify it has the correct methods
@@ -443,7 +443,7 @@ class TEnumTest {
 /**
  * Test implementation of TEnum interface
  */
-class TestEnum <: TEnum {
+class TestEnum <: TEnum<TestEnum> {
     private var value: Int32
 
     init(value: Int32) {
@@ -468,7 +468,7 @@ class TestEnum <: TEnum {
         proto.writeInt32(this.value)
     }
 
-    public static func read(proto: TProtocol): TEnum {
+    public static func read(proto: TProtocol): TEnum<TestEnum> {
         let value = proto.readInt32()
         TestEnum(value)
     }
