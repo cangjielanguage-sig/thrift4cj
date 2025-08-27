@@ -13,6 +13,8 @@ public class TServerSocket <: TServerTransport {
      */
     private let serverSocket: TcpServerSocket
 
+    private let args: ServerSocketTransportArgs
+
     /**
      * Timeout for client sockets from accept
      */
@@ -64,6 +66,7 @@ public class TServerSocket <: TServerTransport {
      * Creates a server socket from transport arguments
      */
     public init(args: ServerSocketTransportArgs) {
+        this.args = args
         clientTimeout = args.getClientTimeout()
         if (let Some(socket) <- args.getServerSocket()) {
             this.serverSocket = socket
@@ -87,6 +90,7 @@ public class TServerSocket <: TServerTransport {
     public func accept(): TTransport {
         try {
             let result = serverSocket.accept()
+            configureSocket(result)
             let socket = TSocket(result, clientTimeout)
             return socket
         } catch (e: Exception) {
@@ -111,5 +115,27 @@ public class TServerSocket <: TServerTransport {
      */
     public func getServerSocket(): TcpServerSocket {
         serverSocket
+    }
+
+    private func configureSocket(socket: TcpSocket) {
+        if (let Some(keepAliveConfig) <- args.getSocketKeepAliveConfig()) {
+            socket.keepAlive = keepAliveConfig
+        }
+        if (let Some(linger) <- args.getSocketLinger()) {
+            socket.linger = linger
+        }
+        socket.noDelay = args.getSocketNoDelay()
+        if (let Some(readTimeout) <- args.getSocketReadTimeout()) {
+            socket.readTimeout = readTimeout
+        }
+        if (let Some(writeTimeout) <- args.getSocketWriteTimeout()) {
+            socket.writeTimeout = writeTimeout
+        }
+        if (let Some(receiveBufferSize) <- args.getSocketReceiveBufferSize()) {
+            socket.receiveBufferSize = receiveBufferSize
+        }
+        if (let Some(sendBufferSize) <- args.getSocketSendBufferSize()) {
+            socket.sendBufferSize = sendBufferSize
+        }
     }
 }
