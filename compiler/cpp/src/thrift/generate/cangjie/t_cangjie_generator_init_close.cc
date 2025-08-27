@@ -11,8 +11,10 @@ void t_cangjie_generator::init_generator() {
   auto module_src_path = module_path + "/src";
   MKDIR(module_src_path.c_str());
 
+	indent_count();
+
   generate_cjpm_toml_file(module_path);
-  generate_interface_file(module_src_path);
+  // generate_interface_file(module_src_path);
   // generate_implementation_file(module_src_path);
 }
 
@@ -31,13 +33,16 @@ std::string t_cangjie_generator::get_module_name(const t_program* program) {
 }
 
 std::string t_cangjie_generator::get_package_name(const t_program* program) {
+  std::string cangjie_namespace = program->get_namespace("cangjie");
+  if (!cangjie_namespace.empty()) {
+    return lowercase(cangjie_namespace);
+  }
   return lowercase(program->get_name());
 }
 
 string t_cangjie_generator::get_package_declaration() {
   ostringstream includes;
-  includes << "package " << get_package_name(program_) << '\n';
-  includes << '\n';
+  includes << "package " << get_package_name(program_) << "\n\n";
   return includes.str();
 }
 
@@ -61,7 +66,9 @@ std::string t_cangjie_generator::get_toml_file_content() {
   link-option = ""
   [package.package-configuration]
 
+# TODO: fix this with URL to git repository when the Cangjie dependency issue is resolved
 [dependencies]
+  thrift4cj = { path="../../../../../lib/cangjie" }
 
 [target]
   [target.aarch64-unknown-linux]

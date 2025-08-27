@@ -183,6 +183,18 @@ public interface TProtocol {
         }
     }
 
+    func writeFieldEnum<T>(id: Int16, name: String, value: T): Unit where T <: TEnum<T> {
+        this.writeFieldBegin(TField(name, TType.I32, id))
+        this.writeInt32(value.rawValue)
+        this.writeFieldEnd()
+    }
+
+    func writeFieldEnum<T>(id: Int16, name: String, value: ?T): Unit where T <: TEnum<T> {
+        if (let Some(value) <- value) {
+            writeFieldEnum(id, name, value)
+        }
+    }
+
     func writeFieldBinary(id: Int16, name: String, value: Data): Unit {
         this.writeFieldBegin(TField(name, TType.STRING, id))
         this.writeBinary(value)
