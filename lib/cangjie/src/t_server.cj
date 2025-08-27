@@ -50,8 +50,8 @@ public class ServerArgs {
         this.processor = {
             _ => throw TApplicationException(TApplicationException.INTERNAL_ERROR, "No processor configured")
         }
-        this.inputTransport = { transport => transport }
-        this.outputTransport = { transport => transport }
+        this.inputTransport = {transport => transport}
+        this.outputTransport = {transport => transport}
         this.inputProtocol = {
             transport => throw TProtocolException(TProtocolException.UNKNOWN, "No input protocol configured")
         }

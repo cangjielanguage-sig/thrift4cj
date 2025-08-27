@@ -7,29 +7,8 @@ import thrift4cj.TType
 /**
  * Operation enum implementing TEnum for Thrift serialization
  */
-public class Operation <: TEnum {
-    // Private constructor - enums are singleton instances
-    private let value: Int32
-
-    private init(value: Int32) {
-        this.value = value
-    }
-
-    // Static factory methods for enum values
-    public static let ADD = Operation(1)
-
-    public static let SUBTRACT = Operation(2)
-
-    public static let MULTIPLY = Operation(3)
-
-    public static let DIVIDE = Operation(4)
-
-    /**
-     * Get the integer value of this enum value, as defined in the Thrift IDL.
-     */
-    public func getValue(): Int32 {
-        return this.value
-    }
+public enum Operation <: TEnum<Operation> {
+    ADD | SUBTRACT | MULTIPLY | DIVIDE
 
     /**
      * Find the enum type by its integer value, as defined in the Thrift IDL.
@@ -48,7 +27,12 @@ public class Operation <: TEnum {
     // TEnum implementation
     public override prop rawValue: Int32 {
         get() {
-            this.value
+            match (this) {
+                case ADD => 1
+                case SUBTRACT => 2
+                case MULTIPLY => 3
+                case DIVIDE => 4
+            }
         }
     }
 
@@ -66,32 +50,29 @@ public class Operation <: TEnum {
     }
 
     public override func write(proto: TProtocol): Unit {
-        proto.writeInt32(this.value)
+        proto.writeInt32(this.rawValue)
     }
 
     // toString method for debugging
     public func toString(): String {
-        match (this.value) {
+        match (this.rawValue) {
             case 1 => "ADD"
             case 2 => "SUBTRACT"
             case 3 => "MULTIPLY"
             case 4 => "DIVIDE"
-            case _ => "UNKNOWN(${this.value})"
+            case _ => "UNKNOWN(${this.rawValue})"
         }
     }
 
     // equals method
     public func equals(other: Operation): Bool {
-        if (refEq(this, other)) {
-            return true
-        }
-        this.value == other.value
+        this.rawValue == other.rawValue
     }
 
     // hashCode method
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.value)
+        hasher.write(this.rawValue)
         hasher.finish()
     }
 }

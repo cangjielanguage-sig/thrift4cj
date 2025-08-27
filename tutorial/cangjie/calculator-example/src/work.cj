@@ -167,7 +167,7 @@ public class Work <: TSerializable<Work> {
         if (this.op.isSome()) {
             if (let Some(opValue) <- this.op) {
                 oprot.writeFieldBegin(TField("op", TType.I32, 3i16))
-                oprot.writeInt32(opValue.getValue())
+                oprot.writeInt32(opValue.rawValue)
                 oprot.writeFieldEnd()
             }
         }
@@ -277,7 +277,7 @@ public class Work <: TSerializable<Work> {
 
         if (this.op.isSome()) {
             if (let Some(opValue) <- this.op) {
-                hasher.write(opValue.getValue())
+                hasher.write(opValue.rawValue)
             }
         }
 

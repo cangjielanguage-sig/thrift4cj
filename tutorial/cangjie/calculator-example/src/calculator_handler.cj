@@ -31,7 +31,7 @@ public class CalculatorHandler <: Calculator {
             let num1 = w.getNum1()
             let num2 = w.getNum2()
 
-            match (op.getValue()) {
+            match (op.rawValue) {
                 case 1 => // ADD
                     let result = num1 + num2
                     println("${num1} + ${num2} = ${result}")
@@ -46,14 +46,14 @@ public class CalculatorHandler <: Calculator {
                     result
                 case 4 => // DIVIDE
                     if (w.getNum2() == 0) {
-                        let io = InvalidOperation(op.getValue(), "Cannot divide by 0")
+                        let io = InvalidOperation(op.rawValue, "Cannot divide by 0")
                         throw io
                     }
                     let result = w.getNum1() / w.getNum2()
                     println("${num1} / ${num2} = ${result}")
                     result
                 case _ =>
-                    let io = InvalidOperation(op.getValue(), "Unknown operation")
+                    let io = InvalidOperation(op.rawValue, "Unknown operation")
                     throw io
             }
         } else {
