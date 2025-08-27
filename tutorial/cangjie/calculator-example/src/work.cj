@@ -8,7 +8,6 @@ import thrift4cj.TProtocolUtil
 
 /**
  * Work class implementing TSerializable for Thrift serialization
- * Migrated from Java Thrift Work class
  */
 public class Work <: TSerializable<Work> {
     public var num1: Int32 = 0
@@ -275,19 +274,19 @@ public class Work <: TSerializable<Work> {
         var hasher = DefaultHasher()
         hasher.write(this.num1)
         hasher.write(this.num2)
-        
+
         if (this.op.isSome()) {
             if (let Some(opValue) <- this.op) {
                 hasher.write(opValue.getValue())
             }
         }
-        
+
         if (this.comment.isSome()) {
             if (let Some(commentValue) <- this.comment) {
                 hasher.write(commentValue.hashCode())
             }
         }
-        
+
         hasher.finish()
     }
 }

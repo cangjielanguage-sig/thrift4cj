@@ -8,35 +8,29 @@ import thrift4cj.TProtocolUtil
 
 /**
  * InvalidOperation exception implementing TSerializable for Thrift serialization
- * Migrated from Java Thrift InvalidOperation class
  */
-public class InvalidOperation <: TSerializable<InvalidOperation> {
+public class InvalidOperation <: Exception & TSerializable<InvalidOperation> {
     public var whatOp: Int32 = 0
     public var why: ?String = None
-    public var message: String = ""
 
     public init() {
-        // Default constructor
+        super("Invalid operation")
     }
 
     public init(whatOp: Int32, why: String) {
+        super("Invalid operation: ${whatOp} - ${why}")
         this.whatOp = whatOp
         this.why = Some(why)
-        this.message = "Invalid operation: ${whatOp} - ${why}"
     }
 
     public init(message: String) {
-        this.message = message
+        super(message)
     }
 
     public init(other: InvalidOperation) {
+        super(other.message)
         this.whatOp = other.whatOp
-        this.message = other.message
-        if (other.isSetWhy()) {
-            if (let Some(otherWhy) <- other.why) {
-                this.why = Some(otherWhy)
-            }
-        }
+        this.why = other.why
     }
 
     public func deepCopy(): InvalidOperation {
@@ -46,7 +40,6 @@ public class InvalidOperation <: TSerializable<InvalidOperation> {
     public func clear(): Unit {
         this.whatOp = 0
         this.why = None
-        this.message = ""
     }
 
     // Getters and setters
@@ -200,13 +193,13 @@ public class InvalidOperation <: TSerializable<InvalidOperation> {
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         hasher.write(this.whatOp)
-        
+
         if (this.why.isSome()) {
             if (let Some(whyValue) <- this.why) {
                 hasher.write(whyValue.hashCode())
             }
         }
-        
+
         hasher.finish()
     }
 }

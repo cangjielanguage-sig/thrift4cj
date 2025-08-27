@@ -21,21 +21,21 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
 
     protected var exceptionType: Int32 = UNKNOWN
 
-    init() {
+    public init() {
         super()
     }
 
-    init(exceptionType: Int32) {
+    public init(exceptionType: Int32) {
         super()
         this.exceptionType = exceptionType
     }
 
-    init(exceptionType: Int32, message: String) {
+    public init(exceptionType: Int32, message: String) {
         super(message)
         this.exceptionType = exceptionType
     }
 
-    init(message: String) {
+    public init(message: String) {
         super(message)
     }
 

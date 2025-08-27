@@ -39,8 +39,8 @@ public interface TServer {
 public class ServerArgs {
     public let serverTransport: TServerTransport
     public var processor: (TTransport) -> TProcessor
-    public var inputTransport: () -> TTransport
-    public var outputTransport: () -> TTransport
+    public var inputTransport: (TTransport) -> TTransport
+    public var outputTransport: (TTransport) -> TTransport
     public var inputProtocol: (TTransport) -> TProtocol
     public var outputProtocol: (TTransport) -> TProtocol
 
@@ -50,12 +50,8 @@ public class ServerArgs {
         this.processor = {
             _ => throw TApplicationException(TApplicationException.INTERNAL_ERROR, "No processor configured")
         }
-        this.inputTransport = {
-            => throw TTransportException(TTransportException.NOT_OPEN, "No input transport configured")
-        }
-        this.outputTransport = {
-            => throw TTransportException(TTransportException.NOT_OPEN, "No output transport configured")
-        }
+        this.inputTransport = { transport => transport }
+        this.outputTransport = { transport => transport }
         this.inputProtocol = {
             transport => throw TProtocolException(TProtocolException.UNKNOWN, "No input protocol configured")
         }
@@ -75,7 +71,7 @@ public class ServerArgs {
     /**
      * Set the transport function for both input and output.
      */
-    public func setTransport(transportFunc: () -> TTransport): ServerArgs {
+    public func setTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         this.inputTransport = transportFunc
         this.outputTransport = transportFunc
         return this
@@ -84,7 +80,7 @@ public class ServerArgs {
     /**
      * Set the input transport function.
      */
-    public func setInputTransport(transportFunc: () -> TTransport): ServerArgs {
+    public func setInputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         this.inputTransport = transportFunc
         return this
     }
@@ -92,7 +88,7 @@ public class ServerArgs {
     /**
      * Set the output transport function.
      */
-    public func setOutputTransport(transportFunc: () -> TTransport): ServerArgs {
+    public func setOutputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         this.outputTransport = transportFunc
         return this
     }

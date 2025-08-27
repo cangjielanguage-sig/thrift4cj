@@ -29,8 +29,8 @@ public class TSimpleServer <: TServer {
             try {
                 let client = this.serverTransport.accept()
                 let processor = args.processor(client)
-                let inputTransport = args.inputTransport()
-                let outputTransport = args.outputTransport()
+                let inputTransport = args.inputTransport(client)
+                let outputTransport = args.outputTransport(client)
                 let inputProtocol = args.inputProtocol(inputTransport)
                 let outputProtocol = args.outputProtocol(outputTransport)
                 // Process requests until client disconnects

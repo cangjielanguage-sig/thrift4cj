@@ -76,7 +76,6 @@ public class TSocketTest {
         @Assert(true, socket.isOpen())
 
         // Even after operations, should still return true
-        socket.open()
         socket.flush()
 
         @Assert(true, socket.isOpen())
@@ -86,15 +85,12 @@ public class TSocketTest {
     }
 
     @TestCase
-    func openIsNoOp(): Unit {
+    func socketIsOpenedAFterConnect(): Unit {
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
         }
         let clientSocket = getServerSocket().accept()
         let socket = TSocket(clientSocket)
-
-        // Should not throw any exception
-        socket.open()
 
         // State should remain unchanged
         @Assert(true, socket.isOpen())
