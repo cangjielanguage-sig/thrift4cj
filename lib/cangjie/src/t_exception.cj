@@ -1,11 +1,11 @@
 package thrift4cj
 
 public open class TException <: Exception {
-    init() {
+    public init() {
         super()
     }
 
-    init(message: String) {
+    public init(message: String) {
         super(message)
     }
 }

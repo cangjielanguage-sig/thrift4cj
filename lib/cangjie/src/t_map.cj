@@ -12,7 +12,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
     /**
      * Create an empty map with default capacity.
      */
-    init() {
+    public init() {
         storage = HashMap<K, V>()
     }
 
@@ -21,7 +21,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      *
      * @param capacity initial storage capacity
      */
-    init(capacity: Int64) {
+    public init(capacity: Int64) {
         storage = HashMap<K, V>(capacity)
     }
 
@@ -31,7 +31,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      *
      * @param elements initial pairs to insert
      */
-    init(elements: Collection<(K, V)>) {
+    public init(elements: Collection<(K, V)>) {
         storage = HashMap<K, V>(elements)
     }
 
@@ -42,7 +42,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
     /**
      * Number of entries in the map.
      */
-    prop size: Int64 {
+    public prop size: Int64 {
         get() {
             storage.size
         }
@@ -53,14 +53,14 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      *
      * @return `Some(value)` if present, otherwise `None`
      */
-    func get(key: K): ?V {
+    public func get(key: K): ?V {
         storage.get(key)
     }
 
     /**
      * Check if the map contains a key.
      */
-    func contains(key: K): Bool {
+    public func contains(key: K): Bool {
         storage.contains(key)
     }
 
@@ -69,7 +69,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      *
      * @return previous value as `?V` if the key existed, otherwise `None`
      */
-    func add(key: K, value: V): ?V {
+    public func add(key: K, value: V): ?V {
         storage.add(key, value)
     }
 
@@ -77,7 +77,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      * Add all key-value pairs from a collection.
      * If duplicate keys exist, the last value wins.
      */
-    func add(all!: Collection<(K, V)>): Unit {
+    public func add(all!: Collection<(K, V)>): Unit {
         storage.add(all: all)
     }
 
@@ -86,21 +86,21 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
      *
      * @return `Option.Some(value)` if the key existed, otherwise `Option.None`
      */
-    func remove(key: K): Option<V> {
+    public func remove(key: K): Option<V> {
         storage.remove(key)
     }
 
     /**
      * Remove all entries.
      */
-    func clear(): Unit {
+    public func clear(): Unit {
         storage.clear()
     }
 
     /**
      * Iterator over `(key, value)` pairs.
      */
-    func iterator(): Iterator<(K, V)> {
+    public func iterator(): Iterator<(K, V)> {
         storage.iterator()
     }
 

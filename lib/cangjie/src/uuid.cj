@@ -8,12 +8,12 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
     // cjlint-ignore -end !G.ENU.01
     private let bytes: Data
 
-    init() {
+    public init() {
         // Generate random UUID
         this(generateRandomBytes(16))
     }
 
-    init(bytes: Data) {
+    public init(bytes: Data) {
         if (bytes.size != 16) {
             // Handle invalid UUID size
             this.bytes = Data()
@@ -22,7 +22,7 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
         }
     }
 
-    init(uuidString: String) {
+    public init(uuidString: String) {
         // Parse UUID string format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
         bytes = parseUUIDString(uuidString)
     }
