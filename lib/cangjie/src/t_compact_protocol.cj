@@ -1,0 +1,604 @@
+package thrift4cj
+
+import std.collection.ArrayList
+import std.collection.ArrayStack
+import std.binary.LittleEndianOrder
+import std.binary.BigEndianOrder
+
+public enum TCType {
+    STOP
+    | TRUE
+    | FALSE
+    | I8
+    | I16
+    | I32
+    | I64
+    | DOUBLE
+    | BINARY
+    | LIST
+    | SET
+    | MAP
+    | STRUCT
+    | TUUID
+
+    public prop value: Int32 {
+        get() {
+            match (this) {
+                case STOP => 0x00
+                case TRUE => 0x01
+                case FALSE => 0x02
+                case I8 => 0x03
+                case I16 => 0x04
+                case I32 => 0x05
+                case I64 => 0x06
+                case DOUBLE => 0x07
+                case BINARY => 0x08
+                case LIST => 0x09
+                case SET => 0x0A
+                case MAP => 0x0B
+                case STRUCT => 0x0C
+                case TUUID => 0x0D
+            }
+        }
+    }
+}
+
+/**
+ * This class defines the full API matching {@link TProtocol}.
+ */
+class TCompactProtocol <: TProtocol {
+    public static let PROTOCOL_ID: Byte = 0x82_u8
+    public static let VERSION: Byte = 1_u8
+    public static let VERSION_MASK: Byte = 0x1F_u8
+    public static let TYPE_MASK: Byte = 0xE0_u8
+    public static let TYPE_BITS: Byte = 0x07_u8
+    public static let TYPE_SHIFT_AMOUNT: Int32 = 5_i32
+
+    private let transport: TTransport
+
+    // State
+    private var lastField = ArrayStack<Byte>()
+    private var lastFieldId: Byte = 0_u8
+    private var boolFieldType: ?TType = None
+    private var boolFieldId: ?Int32 = None
+    private var boolFieldName: ?String = None
+    private var booleanValue: ?Bool = None
+
+    private var currentMessageName: ?String = None
+
+    private static let INVERTED_7F: UInt64 = !0x7F_u64
+    private static let INVERTED_7F_32: UInt32 = !0x7F_u32
+
+    init(transport: TTransport) {
+        this.transport = transport
+    }
+
+    public func getMinSerializedSize(dataType: TType): Int32 {
+        match (dataType.toByte()) {
+            case 0 => 0 // TType.STOP
+            case 1 => 0 // TType.VOID
+            case 2 => 1 // TType.BOOL
+            case 3 => 1 // TType.BYTE
+            case 4 => 8 // TType.DOUBLE
+            case 6 => 2 // TType.I16
+            case 8 => 4 // TType.I32
+            case 10 => 8 // TType.I64
+            case 11 => 4 // TType.STRING (length prefix)
+            case 12 => 1 // TType.STRUCT (variable size)
+            case 13 => 6 // TType.MAP (key type + value type + size)
+            case 14 => 5 // TType.SET (element type + size)
+            case 15 => 5 // TType.LIST (element type + size)
+            case 16 => 16 // TType.UUID
+            case _ => 0
+        }
+    }
+
+    /// ZigZag encoding maps signed integers to unsigned integers so that
+    /// numbers with a small absolute value (for instance, -1) have
+    /// a small varint encoded value too. It does this in a way that
+    /// "zig-zags" back and forth through the positive and negative integers,
+    /// so that -1 is encoded as 1, 1 is encoded as 2, -2 is encoded as 3, and so on
+
+    private func i32ToZigZag(n: Int32): UInt32 {
+        UInt32((n << 1) ^ (n >> 31))
+    }
+
+    private func i64ToZigZag(n: Int64): UInt64 {
+        UInt64((n << 1) ^ (n >> 63))
+    }
+
+    private func zigZagToI32(u: UInt32): Int32 {
+        Int32(u >> 1) ^ -Int32(u & 1)
+    }
+
+    private func zigZagToI64(u: UInt64): Int64 {
+        Int64(u >> 1) ^ -Int64(u & 1)
+    }
+
+    private func writeByteDirect(b: Byte): Unit {
+        let one = Array<Byte>(1, repeat: 0_u8)
+        let tmp = one
+        tmp[0] = b
+        transport.write(tmp)
+    }
+
+    private func readByteDirect(): Byte {
+        transport.read(1)[0]
+    }
+
+    private func writeVarint32(value: UInt32): Unit {
+        var v = value // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+        var buf = ArrayList<Byte>()
+        while (true) {
+            if ((v & INVERTED_7F_32) == 0) {
+                buf.add(UInt8(v))
+                break
+            } else {
+                buf.add(UInt8((v & 0x7F_u32) | 0x80_u32))
+                v >>= 7
+            }
+        }
+        transport.write(buf.toArray())
+    }
+
+    private func writeVarint64(value: UInt64): Unit {
+        var v = value // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+        var buf = ArrayList<Byte>()
+        while (true) {
+            if ((v & INVERTED_7F) == 0) {
+                buf.add(UInt8(v))
+                break
+            } else {
+                buf.add(UInt8((v & 0x7F_u64) | 0x80_u64))
+                v >>= 7
+            }
+        }
+        transport.write(buf.toArray())
+    }
+
+    private func readVarint32(): UInt32 {
+        var result: UInt32 = 0
+        var shift: UInt32 = 0 // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+        while (true) {
+            let bbyte: UInt8 = readByteDirect()
+            result |= UInt32(bbyte & 0x7F) << shift
+            if ((bbyte & 0x80) == 0) {
+                break
+            }
+            shift += 7
+        }
+
+        return result
+    }
+
+    private func readVarint64(): UInt64 {
+        var result: UInt64 = 0
+        var shift: UInt64 = 0 // cjlint-ignore !G.VAR.02 Predere variable to follow principle of minimizing scope
+        while (true) {
+            let bbyte: UInt8 = readByteDirect()
+            result |= UInt64(bbyte & 0x7F) << shift
+            if ((bbyte & 0x80) == 0) {
+                break
+            }
+            shift += 7
+        }
+
+        return result
+    }
+
+    private func ttype(compactTypeVal: Byte): TType {
+        match (compactTypeVal) {
+            case 0x00_u8 => TType.STOP
+            case 0x01_u8 | 0x02_u8 => TType.BOOL
+            case 0x03_u8 => TType.BYTE
+            case 0x04_u8 => TType.I16
+            case 0x05_u8 => TType.I32
+            case 0x06_u8 => TType.I64
+            case 0x07_u8 => TType.DOUBLE
+            case 0x08_u8 => TType.STRING
+            case 0x09_u8 => TType.LIST
+            case 0x0A_u8 => TType.SET
+            case 0x0B_u8 => TType.MAP
+            case 0x0C_u8 => TType.STRUCT
+            case 0x0D_u8 => TType.UUID
+            case _ => TType.VOID
+        }
+    }
+
+    private func compactType(ttype: TType): Byte {
+        match (ttype) {
+            case TType.STOP => 0x00_u8
+            case TType.VOID => 0x03_u8
+            case TType.BOOL => 0x02_u8
+            case TType.BYTE => 0x03_u8
+            case TType.DOUBLE => 0x07_u8
+            case TType.I16 => 0x04_u8
+            case TType.I32 => 0x05_u8
+            case TType.I64 => 0x06_u8
+            case TType.STRING => 0x08_u8
+            case TType.STRUCT => 0x0C_u8
+            case TType.MAP => 0x0B_u8
+            case TType.SET => 0x0A_u8
+            case TType.LIST => 0x09_u8
+            case TType.UUID => 0x0D_u8
+        }
+    }
+
+    /**
+     * @throws TException
+     */
+    public func readMessageBegin(): (String, TMessageType, Int32) {
+        let protoId = readByteDirect()
+        if (protoId != TCompactProtocol.PROTOCOL_ID) {
+            throw TException("Wrong Protocol ID")
+        }
+
+        let versionAndType = readByteDirect()
+        let version = versionAndType & TCompactProtocol.VERSION_MASK
+        if (version != TCompactProtocol.VERSION) {
+            throw TException("Bad Protocol Version")
+        }
+        let typeBits = (Int32(versionAndType) >> TCompactProtocol.TYPE_SHIFT_AMOUNT) & Int32(TCompactProtocol.TYPE_BITS)
+        let messageType = match (typeBits) {
+            case 1_i32 => TMessageType.CALL
+            case 2_i32 => TMessageType.REPLY
+            case 3_i32 => TMessageType.EXCEPTION
+            case 4_i32 => TMessageType.ONEWAY
+            case _ => TMessageType.CALL
+        }
+        let seq = zigZagToI32(readVarint32())
+        let name = this.readString()
+        (name, messageType, seq)
+    }
+    public func readMessageEnd(): Unit {}
+
+    public func readStructBegin(): String {
+        lastField.add(lastFieldId)
+        lastFieldId = 0
+        return ""
+    }
+
+    public func readStructEnd(): Unit {
+        lastFieldId = lastField.remove() ?? 0
+    }
+
+    /**
+     * @throws TException
+     */
+    public func readFieldBegin(): TField {
+        let header = readByteDirect()
+        let typeNibble = header & 0x0F_u8
+        if (typeNibble == 0_u8) {
+            return TField(String.empty, TType.STOP, 0)
+        }
+
+        var fieldId: Int32 = 0
+        let modifier = (header & 0xF0_u8) >> 4
+        if (modifier == 0_u8) {
+            fieldId = Int32(zigZagToI32(readVarint32()))
+        } else {
+            fieldId = Int32(Int32(lastFieldId) + Int32(modifier))
+        }
+
+        let fieldType = ttype(typeNibble)
+        if (typeNibble == UInt8(TCType.TRUE.value) || typeNibble == UInt8(TCType.FALSE.value)) {
+            booleanValue = (typeNibble == UInt8(TCType.TRUE.value))
+        }
+        lastFieldId = UInt8(fieldId)
+        TField(String.empty, fieldType, Int16(fieldId))
+    }
+    public func readFieldEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func readMapBegin(): (TType, TType, Int32) {
+        var keyAndValueType: Byte = 0x08_u8 // default BINARY
+        let size = readVarint32()
+        if (size != 0) {
+            keyAndValueType = readByteDirect()
+        }
+        let keyType = ttype((keyAndValueType >> 4))
+        let valueType = ttype(keyAndValueType & 0x0F_u8)
+        return (keyType, valueType, Int32(size))
+    }
+
+    public func readMapEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func readSetBegin(): (TType, Int32) {
+        readListBegin()
+    }
+
+    public func readSetEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func readListBegin(): (TType, Int32) {
+        let sizeAndType = readByteDirect()
+        var size: UInt32 = UInt32(sizeAndType >> 4) & 0x0F
+        if (size == 15) {
+            size = readVarint32()
+        }
+        let elementType = ttype(sizeAndType & 0x0F)
+        return (elementType, Int32(size))
+    }
+
+    public func readListEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func readString(): String {
+        let length = readVarint32()
+        if (length == 0) {
+            return String.empty
+        }
+        let data = transport.readAll(Int32(length))
+        return String.fromUtf8(data)
+    }
+
+    public func readBool(): Bool {
+        match (booleanValue) {
+            case Some(v) =>
+                booleanValue = None
+                return v
+            case None =>
+                let b = readByteDirect()
+                Int32(b) == TCType.TRUE.value
+        }
+    }
+
+    public func readByte(): Byte {
+        readByteDirect()
+    }
+    public func readInt16(): Int16 {
+        Int16(zigZagToI32(readVarint32()))
+    }
+    public func readInt32(): Int32 {
+        zigZagToI32(readVarint32())
+    }
+    public func readInt64(): Int64 {
+        zigZagToI64(readVarint64())
+    }
+
+    public func readFloat64(): Float64 {
+        return littleEndianBytesToFloat64(transport.readAll(8))
+    }
+
+    public func readBinary(): Data {
+        let length = readVarint32()
+        return transport.readAll(Int32(length))
+    }
+
+    public func readUuid(): UUID {
+        let b = transport.readAll(16)
+        UUID(b)
+    }
+
+    public func readMessageType(): TMessageType {
+        let b = this.readByte()
+        TMessageType.fromByte(b)
+    }
+
+    /**
+     * @throws TException
+     */
+    public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
+        writeByteDirect(TCompactProtocol.PROTOCOL_ID)
+        let typeBits = UInt8((messageType.toInt32()) << TCompactProtocol.TYPE_SHIFT_AMOUNT) & TCompactProtocol.TYPE_MASK
+        let next: UInt8 = (TCompactProtocol.VERSION & TCompactProtocol.VERSION_MASK) | typeBits
+        writeByteDirect(next)
+        writeVarint32(i32ToZigZag(sequenceID))
+        this.writeString(name)
+        this.currentMessageName = Some(name)
+    }
+
+    public func writeMessageEnd(): Unit {}
+
+    public func writeStructBegin(_: String): Unit {
+        lastField.add(lastFieldId)
+        lastFieldId = 0
+    }
+
+    public func writeStructEnd(): Unit {
+        lastFieldId = lastField.remove() ?? 0
+    }
+
+    /**
+     * @throws TException
+     */
+    public func writeFieldBegin(name: String, fieldType: TType, fieldID: Int32): Unit {
+        if (fieldType == TType.BOOL) {
+            boolFieldName = Some(name)
+            boolFieldType = Some(fieldType)
+            boolFieldId = Some(fieldID)
+            return
+        }
+        writeFieldBeginInternal(fieldType, UInt8(fieldID), 0xFF)
+    }
+
+    private func writeFieldBeginInternal(fieldType: TType, fieldID: UInt8, typeOverride: Byte): Unit {
+        let typeToWrite: Byte = if (typeOverride == 0xFF_u8) { // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+            compactType(fieldType)
+        } else {
+            typeOverride
+        }
+
+        let diff: UInt8 = fieldID - lastFieldId
+
+        if (fieldID > lastFieldId && diff <= 15) {
+            writeByteDirect(diff << 4 | typeToWrite)
+        } else {
+            writeByteDirect(typeToWrite)
+            writeInt16(Int16(fieldID))
+        }
+
+        lastFieldId = fieldID
+    }
+
+    public func writeFieldStop(): Unit {
+        writeByteDirect(UInt8(TCType.STOP.value))
+    }
+
+    public func writeFieldEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
+        if (size == 0) {
+            writeByteDirect(0_u8)
+        } else {
+            writeVarint32(UInt32(size))
+        }
+        let compactedTypes: UInt8 = compactType(keyType) << 4 | compactType(valueType)
+        writeByteDirect(compactedTypes)
+    }
+
+    public func writeMapEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func writeSetBegin(elementType: TType, size: Int32): Unit {
+        writeCollectionBegin(elementType, size)
+    }
+
+    public func writeSetEnd(): Unit {}
+
+    /**
+     * @throws TException
+     */
+    public func writeListBegin(elementType: TType, size: Int32): Unit {
+        writeCollectionBegin(elementType, size)
+    }
+
+    private func writeCollectionBegin(elementType: TType, size: Int32): Unit {
+        let ctype: Byte = compactType(elementType) // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+        if (size <= 14) {
+            writeByteDirect(UInt8(size << 4_i32) | ctype)
+        } else {
+            writeByteDirect(0xF0_u8 | ctype)
+            writeVarint32(UInt32(size))
+        }
+    }
+
+    public func writeListEnd(): Unit {}
+
+    private func getUtf8Bytes(s: String): Array<Byte> {
+        s.toArray()
+    }
+
+    public func writeString(value: String): Unit {
+        let bytes = getUtf8Bytes(value)
+        writeVarint32(UInt32(bytes.size))
+        if (bytes.size > 0) {
+            transport.write(bytes)
+        }
+    }
+
+    public func writeBool(value: Bool): Unit {
+        match (boolFieldId) {
+            case Some(fid) => match (boolFieldType) { // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
+                case Some(ft) =>
+                    let tOverride = if (value) {
+                        TCType.TRUE.value
+                    } else {
+                        TCType.FALSE.value
+                    }
+                    writeFieldBeginInternal(ft, UInt8(fid), UInt8(tOverride))
+                    boolFieldId = None
+                    boolFieldType = None
+                    boolFieldName = None
+
+                case None =>
+                    let tOverride = if (value) {
+                        TCType.TRUE.value
+                    } else {
+                        TCType.FALSE.value
+                    }
+                    writeByteDirect(UInt8(tOverride))
+            }
+
+            case None =>
+                let tOverride = if (value) {
+                    TCType.TRUE.value
+                } else {
+                    TCType.FALSE.value
+                }
+                writeByteDirect(UInt8(tOverride))
+        }
+    }
+
+    public func writeByte(value: Byte): Unit {
+        writeByteDirect(value)
+    }
+    public func writeInt16(value: Int16): Unit {
+        writeVarint32(i32ToZigZag(Int32(value)))
+    }
+    public func writeInt32(value: Int32): Unit {
+        writeVarint32(i32ToZigZag(value))
+    }
+    public func writeInt64(value: Int64): Unit {
+        writeVarint64(i64ToZigZag(value))
+    }
+
+    public func writeFloat64(value: Float64): Unit {
+        transport.write(float64ToLittleEndianBytes(value))
+    }
+
+    public func writeBinary(data: Data): Unit {
+        writeVarint32(UInt32(data.size))
+        if (data.size > 0) {
+            transport.write(data)
+        }
+    }
+
+    public func writeUuid(uuid: UUID): Unit {
+        let b = uuid.getBytes()
+        transport.write(b)
+    }
+
+    public func writeFieldBegin(field: TField): Unit {
+        this.writeFieldBegin(field.name, field.fieldType, Int32(field.id))
+    }
+
+    public func getTransport(): TTransport {
+        this.transport
+    }
+
+    public func checkReadBytesAvailable<KEY, VALUE>(_: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
+        VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {}
+
+    public func checkReadBytesAvailable<T>(_: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {}
+
+    public func checkReadBytesAvailable<T>(_: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {}
+
+    public func getMinSerializedSize(_: Byte): Int32 {
+        0
+    }
+
+    /**
+     * @throws IllegalArgumentException if littleEndianBytes has size less than 8 bytes
+     */
+    private func littleEndianBytesToFloat64(littleEndianBytes: Array<UInt8>): Float64 {
+        return match (Endian.Platform) {
+            case Big => Float64.readBigEndian(littleEndianBytes)
+            case Little => Float64.readLittleEndian(littleEndianBytes)
+        }
+    }
+
+    private func float64ToLittleEndianBytes(littleOrBigEndianValue: Float64): Data {
+        let buffer = Array<Byte>(8, repeat: 0)
+        match (Endian.Platform) {
+            case Big => littleOrBigEndianValue.writeBigEndian(buffer)
+            case Little => littleOrBigEndianValue.writeLittleEndian(buffer)
+        }
+
+        return buffer
+    }
+}
