@@ -11,7 +11,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
     /**
      * Create an empty set with default capacity.
      */
-    init() {
+    public init() {
         storage = HashSet<E>()
     }
 
@@ -20,7 +20,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
      *
      * @param capacity initial storage capacity
      */
-    init(capacity: Int64) {
+    public init(capacity: Int64) {
         storage = HashSet<E>(capacity)
     }
 
@@ -30,7 +30,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
      *
      * @param elements initial elements to insert
      */
-    init(elements: Collection<E>) {
+    public init(elements: Collection<E>) {
         storage = HashSet<E>(elements)
     }
 
@@ -41,7 +41,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
     /**
      * Number of elements in the set.
      */
-    prop size: Int64 {
+    public prop size: Int64 {
         get() {
             storage.size
         }
@@ -50,7 +50,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
     /**
      * Check if the set contains an element.
      */
-    func contains(element: E): Bool {
+    public func contains(element: E): Bool {
         storage.contains(element)
     }
 
@@ -59,14 +59,14 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
      *
      * @return true if the element was not present and was added; false otherwise
      */
-    func add(element: E): Bool {
+    public func add(element: E): Bool {
         storage.add(element)
     }
 
     /**
      * Add all elements from a collection to the set.
      */
-    func add(all!: Collection<E>): Unit {
+    public func add(all!: Collection<E>): Unit {
         storage.add(all: all)
     }
 
@@ -75,21 +75,21 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
      *
      * @return true if the element existed and was removed; false otherwise
      */
-    func remove(element: E): Bool {
+    public func remove(element: E): Bool {
         storage.remove(element)
     }
 
     /**
      * Remove all elements from the set.
      */
-    func clear(): Unit {
+    public func clear(): Unit {
         storage.clear()
     }
 
     /**
      * Iterator over elements in the set.
      */
-    func iterator(): Iterator<E> {
+    public func iterator(): Iterator<E> {
         storage.iterator()
     }
 

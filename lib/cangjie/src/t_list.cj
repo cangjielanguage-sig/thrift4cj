@@ -13,41 +13,41 @@ type Storage<E> = ArrayList<E>
 public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashable where E <: TSerializable<E> & Hashable & Equatable<E> {
     let storage: Storage<E>
 
-    init() {
+    public init() {
         storage = ArrayList<E>()
     }
 
-    init(capacity: Int64) {
+    public init(capacity: Int64) {
         storage = ArrayList<E>(capacity)
     }
 
-    init(elements: Collection<E>) {
+    public init(elements: Collection<E>) {
         storage = ArrayList<E>(elements)
     }
 
-    func contains(element: E): Bool {
+    public func contains(element: E): Bool {
         return storage.contains(element)
     }
 
-    func add(element: E): Unit {
+    public func add(element: E): Unit {
         storage.add(element)
     }
 
-    func add(all!: Collection<E>): Unit {
+    public func add(all!: Collection<E>): Unit {
         storage.add(all: all)
     }
 
-    func clear(): Unit {
+    public func clear(): Unit {
         storage.clear()
     }
 
-    prop size: Int64 {
+    public prop size: Int64 {
         get() {
             return storage.size
         }
     }
 
-    func iterator(): Iterator<E> {
+    public func iterator(): Iterator<E> {
         return storage.iterator()
     }
 
