@@ -1,6 +1,7 @@
 package thrift4cj_tutorial
 
 import thrift4cj.TSerializable
+import thrift4cj.TServiceClient
 import thrift4cj.TProtocol
 import thrift4cj.TType
 import thrift4cj.TField
@@ -22,19 +23,13 @@ public interface SharedService {
 /**
  * SharedService client implementation
  */
-public class SharedServiceClient <: SharedService {
-    private let iprot: TProtocol
-    private let oprot: TProtocol
-    private var seqid: Int32 = 0
-
+open public class SharedServiceClient <: TServiceClient & SharedService {
     public init(prot: TProtocol) {
-        this.iprot = prot
-        this.oprot = prot
+        super(prot)
     }
 
     public init(iprot: TProtocol, oprot: TProtocol) {
-        this.iprot = iprot
-        this.oprot = oprot
+        super(iprot, oprot)
     }
 
     public func getStruct(key: Int32): SharedStruct {
@@ -44,26 +39,11 @@ public class SharedServiceClient <: SharedService {
 
     private func send_getStruct(key: Int32): Unit {
         let args = GetStructArgs(key)
-        this.seqid++
-        this.oprot.writeMessageBegin("getStruct", TMessageType.CALL, this.seqid)
-        args.write(this.oprot)
-        this.oprot.writeMessageEnd()
-        this.oprot.getTransport().flush()
+        sendBase("getStruct", args)
     }
 
     private func recv_getStruct(): SharedStruct {
-        let (name, messageType, sequenceID) = this.iprot.readMessageBegin()
-        if (messageType == TMessageType.EXCEPTION) {
-            let ex = TApplicationException.read(this.iprot)
-            this.iprot.readMessageEnd()
-            throw ex
-        }
-        if (sequenceID != this.seqid) {
-            throw Exception("getStruct failed: out of sequence response: expected ${this.seqid} but got ${sequenceID}")
-        }
-
-        let result = GetStructResult.read(this.iprot)
-        this.iprot.readMessageEnd()
+        let result = receiveBase(GetStructResult.read, "getStruct")
 
         if (result.isSetSuccess()) {
             if (let Some(successValue) <- result.getSuccess()) {
@@ -77,11 +57,10 @@ public class SharedServiceClient <: SharedService {
 /**
  * SharedService processor implementation
  */
-public class SharedServiceProcessor <: TBaseProcessor<SharedService> {
-    public init(service: SharedService) {
-        super(service, HashMap<String, (Int32, TProtocol, TProtocol, SharedService) -> Unit>())
-        let processMap = this.getProcessMapView()
-        processMap.add("getStruct", GetStructProcessFunction().process)
+open public class SharedServiceProcessor<SERVICE_INTERFACE> <: TBaseProcessor<SERVICE_INTERFACE> where SERVICE_INTERFACE <: SharedService {
+    public init(service: SERVICE_INTERFACE) {
+        super(service)
+        this.processMap.add("getStruct", GetStructProcessFunction().process)
     }
 }
 

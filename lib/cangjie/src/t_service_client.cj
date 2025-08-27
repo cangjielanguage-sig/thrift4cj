@@ -4,17 +4,17 @@ package thrift4cj
  * A TServiceClient is used to communicate with a TService implementation across protocols and
  * transports.
  */
-abstract class TServiceClient {
+public abstract class TServiceClient {
     protected let iprot: TProtocol
     protected let oprot: TProtocol
     protected var seqid: Int32 = 0
 
-    init(prot: TProtocol) {
+    public init(prot: TProtocol) {
         this.iprot = prot
         this.oprot = prot
     }
 
-    init(iprot: TProtocol, oprot: TProtocol) {
+    public init(iprot: TProtocol, oprot: TProtocol) {
         this.iprot = iprot
         this.oprot = oprot
     }

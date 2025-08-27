@@ -8,7 +8,8 @@ public class CalculatorHandler <: Calculator {
 
     // SharedService implementation
     public func getStruct(key: Int32): SharedStruct {
-        SharedStruct(key, Some("Value for key ${key}"))
+        println("getStruct(${key}) called")
+        SharedStruct(key, "Value for key ${key}")
     }
 
     // Calculator methods

@@ -145,12 +145,12 @@ func runClient(host: String, port: UInt16) {
             }
         }
 
-        // let log = client.getStruct(1)
-        // if (let Some(value) <- log.getValue()) {
-        //     println("Check log: ${value}")
-        // } else {
-        //     println("Check log: no value")
-        // }
+        println("Testing getStruct()...")
+        let structure = client.getStruct(1)
+        println("Struct: ${structure.toString()}")
+
+        println("Testing zip()...")
+        client.zip()
 
         transport.close()
     } catch (ex: TException) {
