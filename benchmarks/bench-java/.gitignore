@@ -4,4 +4,5 @@ build/
 gen-java/
 src/main/java/thrift4cj_cangjie_benchmarks/jobs/CountryCode.java
 src/main/java/thrift4cj_cangjie_benchmarks/jobs/GeoLocation.java
-
+gen-java/thrift4cj_cangjie_benchmarks/jobs/CountryCode.java
+gen-java/thrift4cj_cangjie_benchmarks/jobs/GeoLocation.java
