@@ -97,15 +97,15 @@ public class SharedStruct <: TSerializable<SharedStruct> {
                     if (field.fieldType == TType.I32) {
                         result.key = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 2i16 => // VALUE
                     if (field.fieldType == TType.STRING) {
                         result.value = Some(iprot.readString())
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()

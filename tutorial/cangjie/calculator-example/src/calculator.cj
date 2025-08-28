@@ -105,10 +105,10 @@ public class CalculatorClient <: SharedServiceClient & Calculator {
 public class CalculatorProcessor <: SharedServiceProcessor<Calculator> {
     public init(service: Calculator) {
         super(service)
-        this.processMap.add("ping", PingProcessFunction().process)
-        this.processMap.add("add", AddProcessFunction().process)
-        this.processMap.add("calculate", CalculateProcessFunction().process)
-        this.processMap.add("zip", ZipProcessFunction().process)
+        processMap.add("ping", PingProcessFunction().process)
+        processMap.add("add", AddProcessFunction().process)
+        processMap.add("calculate", CalculateProcessFunction().process)
+        processMap.add("zip", ZipProcessFunction().process)
     }
 }
 

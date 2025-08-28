@@ -135,9 +135,9 @@ public class GetStructArgs <: TSerializable<GetStructArgs> {
                     if (field.fieldType == TType.I32) {
                         result.key = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
@@ -244,9 +244,9 @@ public class GetStructResult <: TSerializable<GetStructResult> {
                     if (field.fieldType == TType.STRUCT) {
                         result.success = Some(SharedStruct.read(iprot))
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()

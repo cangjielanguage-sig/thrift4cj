@@ -173,7 +173,8 @@ class TSimpleServerTest {
 
     private var serverTransport: TServerSocket = TServerSocket(TcpServerSocket(bindAt: TEST_PORT))
     private var simpleServerTestService: SimpleServerTestService = SimpleServerTestService()
-    private var simpleServerTestProcessor: SimpleServerTestProcessor = SimpleServerTestProcessor(this.simpleServerTestService)
+    private var simpleServerTestProcessor: SimpleServerTestProcessor = SimpleServerTestProcessor(
+        simpleServerTestService)
     private var serverArgs: ServerArgs = ServerArgs(this.serverTransport)
 
     @BeforeAll

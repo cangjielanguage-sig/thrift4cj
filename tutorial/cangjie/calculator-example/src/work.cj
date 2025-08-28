@@ -98,28 +98,28 @@ public class Work <: TSerializable<Work> & Equatable<Work> & Hashable & Comparab
                     if (field.fieldType == TType.I32) {
                         result.num1 = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 2i16 =>
                     if (field.fieldType == TType.I32) {
                         result.num2 = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 3i16 =>
                     if (field.fieldType == TType.I32) {
                         let opValue = iprot.readInt32()
                         result.op = Operation.findByValue(opValue)
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 4i16 =>
                     if (field.fieldType == TType.STRING) {
                         result.comment = Some(iprot.readString())
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
