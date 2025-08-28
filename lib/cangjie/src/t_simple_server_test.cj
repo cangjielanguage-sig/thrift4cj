@@ -156,9 +156,10 @@ public class SimpleServerTestMethodProcessFunction <: ProcessFunction<SimpleServ
  * Test processor implementation
  */
 public class SimpleServerTestProcessor <: TBaseProcessor<SimpleServerTestService> {
-    public init(service: SimpleServerTestService,
-        processMap: HashMap<String, (Int32, TProtocol, TProtocol, SimpleServerTestService) -> Unit>) {
-        super(service, processMap)
+    public init(service: SimpleServerTestService) {
+        super(service)
+        let testProcessFunction = SimpleServerTestMethodProcessFunction()
+        this.processMap.add(testProcessFunction.getMethodName(), testProcessFunction.process)
     }
 }
 
@@ -172,24 +173,14 @@ class TSimpleServerTest {
 
     private var serverTransport: TServerSocket = TServerSocket(TcpServerSocket(bindAt: TEST_PORT))
     private var simpleServerTestService: SimpleServerTestService = SimpleServerTestService()
-    let processMap = HashMap<String, (Int32, TProtocol, TProtocol, SimpleServerTestService) -> Unit>()
-    private var SimpleServerTestProcessor: SimpleServerTestProcessor = SimpleServerTestProcessor(
-        this.simpleServerTestService, this.processMap)
+    private var simpleServerTestProcessor: SimpleServerTestProcessor = SimpleServerTestProcessor(this.simpleServerTestService)
     private var serverArgs: ServerArgs = ServerArgs(this.serverTransport)
-
-    init() {
-        let testProcessFunction = SimpleServerTestMethodProcessFunction()
-
-        // Add the test method to the process map
-        processMap.add(testProcessFunction.getMethodName(), testProcessFunction.process)
-    }
 
     @BeforeAll
     func beforeAll(): Unit {
         // Create server args with test components
         this.serverArgs = ServerArgs(this.serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         this.serverTransport.listen()
@@ -212,8 +203,7 @@ class TSimpleServerTest {
         let port = 30002_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -264,8 +254,7 @@ class TSimpleServerTest {
         let port = 30003_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -302,8 +291,7 @@ class TSimpleServerTest {
         let port = 30004_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -331,8 +319,7 @@ class TSimpleServerTest {
         let port = 30005_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -359,8 +346,7 @@ class TSimpleServerTest {
         let port = 30006_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -421,8 +407,7 @@ class TSimpleServerTest {
         let port = 30007_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -490,8 +475,7 @@ class TSimpleServerTest {
         let port = 30008_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -555,8 +539,7 @@ class TSimpleServerTest {
         let port = 30009_u16
         let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
         let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.SimpleServerTestProcessor}
-            .setTransport {=> TByteArrayTransport()}
+            .setProcessor {client => this.simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)

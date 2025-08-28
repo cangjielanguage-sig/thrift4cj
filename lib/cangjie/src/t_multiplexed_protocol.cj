@@ -7,7 +7,7 @@ package thrift4cj
  *
  * Note: Not used by servers. On the server, use TMultiplexedProcessor.
  */
-open class TMultiplexedProtocol <: TWrappedProtocol {
+public open class TMultiplexedProtocol <: TWrappedProtocol {
     public var serviceName: String
 
     public init(concreteProtocol: TProtocol, serviceName: String) {

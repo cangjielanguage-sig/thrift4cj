@@ -8,8 +8,8 @@ import std.collection.HashMap
  * the appropriate handler methods.
  */
 public open class TBaseProcessor<INTERFACE> <: TProcessor {
-    protected var iface: INTERFACE
-    protected var processMap: HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit>
+    protected let iface: INTERFACE
+    protected let processMap: HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit> = HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit>()
 
     /**
      * Constructs a new TBaseProcessor with the given interface and process function map.
@@ -17,9 +17,8 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
      * @param iface The service interface implementation
      * @param processFunctionMap Map of method names to process function closures
      */
-    protected init(iface: INTERFACE, processFunctionMap: HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit>) {
+    protected init(iface: INTERFACE) {
         this.iface = iface
-        this.processMap = processFunctionMap
     }
 
     /**

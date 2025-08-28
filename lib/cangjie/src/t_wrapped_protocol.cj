@@ -4,7 +4,7 @@ package thrift4cj
  * Generic wrapper that implements {@link TProtocol} by delegating to a concrete protocol instance.
  * Useful for subclassing protocols and overriding selected methods.
  */
-open class TWrappedProtocol <: TProtocol {
+public open class TWrappedProtocol <: TProtocol {
     private var concreteProtocol: TProtocol
 
     /**

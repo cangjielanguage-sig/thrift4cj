@@ -70,7 +70,7 @@ public class TSocket <: TEndpointTransport {
      * Open the transport
      */
     public func open(): Unit {
-        // Implementation would depend on the specific use case
+        socket.connect()
     }
 
     /**
