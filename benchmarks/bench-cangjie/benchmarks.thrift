@@ -1,4 +1,5 @@
 namespace cangjie thrift4cj_cangjie_benchmarks.jobs
+namespace java thrift4cj_cangjie_benchmarks.jobs
 
 /**
  * Country code in ISO 3166-1 alpha-2 format
