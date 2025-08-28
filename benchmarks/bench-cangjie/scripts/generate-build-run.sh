@@ -16,8 +16,8 @@ clean_cangjie_project_directory --directory "./.." --name "$project_name"
 
 cd ..
 "./../../compiler/cpp/cmake-build/bin/thrift" --gen cangjie benchmarks.thrift
-cp ./gen-cangjie/src/geo_location.cj ./src/jobs
-cp ./gen-cangjie/src/country_code.cj ./src/jobs
+cp ./gen-cangjie/geo_location.cj ./src/jobs
+cp ./gen-cangjie/country_code.cj ./src/jobs
 
 cjfmt -d src
 cjpm build

@@ -2,6 +2,8 @@ package thrift4cj_cangjie_benchmarks
 
 import thrift4cj_cangjie_benchmarks.jobs.BinaryProtocolBenchmarkJob
 import thrift4cj_cangjie_benchmarks.jobs.JsonProtocolBenchmarkJob
+import thrift4cj_cangjie_benchmarks.jobs.CompactProtocolBenchmarkJob
+import thrift4cj_cangjie_benchmarks.jobs.BinaryProtocolByteWriteBenchmarkJob
 
 // Benchmarks can be executed in two different ways:
 //
@@ -20,5 +22,11 @@ main(): Unit {
     BenchmarkRunner.printResult("Write to JSON Protocol", BenchmarkRunner.run(JsonProtocolBenchmarkJob(), 1000, 2000))
     println("====================")
     BenchmarkRunner.printResult("Write to binary Protocol", BenchmarkRunner.run(BinaryProtocolBenchmarkJob(), 1000, 2000))
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol",
+        BenchmarkRunner.run(CompactProtocolBenchmarkJob(), 1000, 2000))
+    println("====================")
+    BenchmarkRunner.printResult("Byte Write to Binary Protocol",
+        BenchmarkRunner.run(BinaryProtocolByteWriteBenchmarkJob(), 1000, 2000))
     println("====================")
 }

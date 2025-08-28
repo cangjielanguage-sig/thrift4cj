@@ -10,7 +10,6 @@ public class BinaryProtocolBenchmarkJob <: BenchmarkJob {
     // let locationNY = GeoLocation(40.7128, 74.0060, "NY", CountryCode.US)
     // let locationVn = GeoLocation(49.2827, 123.1207, "Vancouver", CountryCode.CA)
 
-
     public override func runIteration(): Unit {
         locationBJ.write(protocol)
         // locationNY.write(protocol)

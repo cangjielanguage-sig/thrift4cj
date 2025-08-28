@@ -86,7 +86,7 @@ void t_cangjie_generator::generate_enum_methods(ostream& out, t_enum* tenum) {
     out << '\n';
     
     // Generate read method
-    out << indent() << "public static func read(protocol: TProtocol): TEnum<" << enum_name << ">" << scope_up();
+    out << indent() << "public static func read(protocol: TProtocol): " << enum_name  << scope_up();
     out << indent() << "let rawValue = protocol.readInt32()\n";
     out << indent() << "return fromInt32(rawValue)\n";
     out << scope_down();
