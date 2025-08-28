@@ -54,7 +54,7 @@ void t_cangjie_generator::render_const_value(ostream& out, t_type* type, t_const
       out << ")";
       break;
     case t_base_type::TYPE_UUID:
-      out << "UUID(uuidString: \"" << get_escaped_string(value) << "\")";
+      out << "UUID(\"" << get_escaped_string(value) << "\")";
       break;
     default:
       throw "compiler error: no const of base type " + t_base_type::t_base_name(tbase);

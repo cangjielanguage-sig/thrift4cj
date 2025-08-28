@@ -57,7 +57,7 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
             }
         } else {
             // Unknown method, skip the message and return an error
-            TProtocolUtil.skip(input, TType.STRUCT.toByte())
+            TProtocolUtil.skip(input, TType.STRUCT)
             input.readMessageEnd()
 
             let x = TApplicationException(TApplicationException.UNKNOWN_METHOD, "Invalid method name: '${name}'")

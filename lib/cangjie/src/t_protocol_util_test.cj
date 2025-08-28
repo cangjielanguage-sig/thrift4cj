@@ -65,7 +65,7 @@ class TProtocolUtilTest {
         protocol.writeBool(true)
 
         // Skip the boolean value
-        TProtocolUtil.skip(protocol, TType.BOOL.toByte())
+        TProtocolUtil.skip(protocol, TType.BOOL)
 
         // Verify transport is at end
         @Assert(1, transport.getReadPosition())
@@ -80,7 +80,7 @@ class TProtocolUtilTest {
         protocol.writeByte(42u8)
 
         // Skip the byte value
-        TProtocolUtil.skip(protocol, TType.BYTE.toByte())
+        TProtocolUtil.skip(protocol, TType.BYTE)
 
         // Verify transport is at end
         @Assert(1, transport.getReadPosition())
@@ -95,7 +95,7 @@ class TProtocolUtilTest {
         protocol.writeInt16(1234i16)
 
         // Skip the Int16 value
-        TProtocolUtil.skip(protocol, TType.I16.toByte())
+        TProtocolUtil.skip(protocol, TType.I16)
 
         // Verify transport is at end
         @Assert(2, transport.getReadPosition())
@@ -110,7 +110,7 @@ class TProtocolUtilTest {
         protocol.writeInt32(123456789i32)
 
         // Skip the Int32 value
-        TProtocolUtil.skip(protocol, TType.I32.toByte())
+        TProtocolUtil.skip(protocol, TType.I32)
 
         // Verify transport is at end
         @Assert(4, transport.getReadPosition())
@@ -125,7 +125,7 @@ class TProtocolUtilTest {
         protocol.writeInt64(1234567890123456789i64)
 
         // Skip the Int64 value
-        TProtocolUtil.skip(protocol, TType.I64.toByte())
+        TProtocolUtil.skip(protocol, TType.I64)
 
         // Verify transport is at end
         @Assert(8, transport.getReadPosition())
@@ -140,7 +140,7 @@ class TProtocolUtilTest {
         protocol.writeFloat64(3.14159)
 
         // Skip the Float64 value
-        TProtocolUtil.skip(protocol, TType.DOUBLE.toByte())
+        TProtocolUtil.skip(protocol, TType.DOUBLE)
 
         // Verify transport is at end
         @Assert(8, transport.getReadPosition())
@@ -155,7 +155,7 @@ class TProtocolUtilTest {
         protocol.writeString("Hello, World!")
 
         // Skip the string value
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is at end
         @Assert(17, transport.getReadPosition())
@@ -171,7 +171,7 @@ class TProtocolUtilTest {
         protocol.writeBinary(binaryData)
 
         // Skip the binary data
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is at end
         @Assert(9, transport.getReadPosition())
@@ -188,7 +188,7 @@ class TProtocolUtilTest {
         protocol.writeStructEnd()
 
         // Skip the struct
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte())
+        TProtocolUtil.skip(protocol, TType.STRUCT)
 
         // Verify transport is at end
         @Assert(1, transport.getReadPosition())
@@ -211,7 +211,7 @@ class TProtocolUtilTest {
         protocol.writeStructEnd()
 
         // Skip the struct
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte())
+        TProtocolUtil.skip(protocol, TType.STRUCT)
 
         // Verify transport is at end
         @Assert(19, transport.getReadPosition())
@@ -231,7 +231,7 @@ class TProtocolUtilTest {
         protocol.writeMapEnd()
 
         // Skip the map
-        TProtocolUtil.skip(protocol, TType.MAP.toByte())
+        TProtocolUtil.skip(protocol, TType.MAP)
 
         // Verify transport is at end
         @Assert(28, transport.getReadPosition())
@@ -250,7 +250,7 @@ class TProtocolUtilTest {
         protocol.writeSetEnd()
 
         // Skip the set
-        TProtocolUtil.skip(protocol, TType.SET.toByte())
+        TProtocolUtil.skip(protocol, TType.SET)
 
         // Verify transport is at end
         @Assert(17, transport.getReadPosition())
@@ -268,7 +268,7 @@ class TProtocolUtilTest {
         protocol.writeListEnd()
 
         // Skip the list
-        TProtocolUtil.skip(protocol, TType.LIST.toByte())
+        TProtocolUtil.skip(protocol, TType.LIST)
 
         // Verify transport is at end
         @Assert(23, transport.getReadPosition())
@@ -292,7 +292,7 @@ class TProtocolUtilTest {
         protocol.writeFieldStop()
         protocol.writeStructEnd()
 
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte(), 3)
+        TProtocolUtil.skip(protocol, TType.STRUCT, 3)
 
         // Verify transport is at end
         @Assert(12, transport.getReadPosition())
@@ -308,7 +308,7 @@ class TProtocolUtilTest {
 
         // Skip with depth 0 (should throw exception)
         try {
-            TProtocolUtil.skip(protocol, TType.I32.toByte(), 0)
+            TProtocolUtil.skip(protocol, TType.I32, 0)
             @Assert(false, true) // Should not reach here
         } catch (e: TException) {
             @Assert("Maximum skip depth exceeded", e.message)
@@ -325,7 +325,7 @@ class TProtocolUtilTest {
 
         // Skip with negative depth (should throw exception)
         try {
-            TProtocolUtil.skip(protocol, TType.I32.toByte(), -1)
+            TProtocolUtil.skip(protocol, TType.I32, -1)
             @Assert(false, true) // Should not reach here
         } catch (e: TException) {
             @Assert("Maximum skip depth exceeded", e.message)
@@ -341,25 +341,10 @@ class TProtocolUtilTest {
         protocol.writeInt32(42)
 
         // Skip with large depth
-        TProtocolUtil.skip(protocol, TType.I32.toByte(), 1000000)
+        TProtocolUtil.skip(protocol, TType.I32, 1000000)
 
         // Verify transport is at end
         @Assert(4, transport.getReadPosition())
-    }
-
-    @TestCase
-    public func testSkipUnrecognizedType(): Unit {
-        let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
-
-        // Try to skip unrecognized type
-        try {
-            TProtocolUtil.skip(protocol, 99u8) // Invalid type
-            @Assert(false, true) // Should not reach here
-        } catch (e: TProtocolException) {
-            @Assert(TProtocolException.INVALID_DATA, e.getType())
-            @Assert("Unrecognized type 99", e.message)
-        }
     }
 
     @TestCase
@@ -374,10 +359,10 @@ class TProtocolUtilTest {
         protocol.writeFloat64(3.14)
 
         // Skip all values
-        TProtocolUtil.skip(protocol, TType.I32.toByte())
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
-        TProtocolUtil.skip(protocol, TType.BOOL.toByte())
-        TProtocolUtil.skip(protocol, TType.DOUBLE.toByte())
+        TProtocolUtil.skip(protocol, TType.I32)
+        TProtocolUtil.skip(protocol, TType.STRING)
+        TProtocolUtil.skip(protocol, TType.BOOL)
+        TProtocolUtil.skip(protocol, TType.DOUBLE)
 
         // Verify transport is at end
         @Assert(21, transport.getReadPosition())
@@ -406,7 +391,7 @@ class TProtocolUtilTest {
         protocol.writeStructEnd()
 
         // Skip the nested structure
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte())
+        TProtocolUtil.skip(protocol, TType.STRUCT)
 
         // Verify transport is at end
         @Assert(39, transport.getReadPosition())
@@ -435,7 +420,7 @@ class TProtocolUtilTest {
         protocol.writeFieldStop()
         protocol.writeStructEnd()
 
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte(), 4)
+        TProtocolUtil.skip(protocol, TType.STRUCT, 4)
 
         // Verify transport is at end
         @Assert(16, transport.getReadPosition())
@@ -466,7 +451,7 @@ class TProtocolUtilTest {
         protocol.writeStructEnd()
 
         // Skip the complex structure
-        TProtocolUtil.skip(protocol, TType.STRUCT.toByte())
+        TProtocolUtil.skip(protocol, TType.STRUCT)
 
         // Verify transport is at end
         @Assert(37, transport.getReadPosition())
@@ -482,13 +467,13 @@ class TProtocolUtilTest {
         protocol.writeString("test")
 
         // Skip first value
-        TProtocolUtil.skip(protocol, TType.I32.toByte())
+        TProtocolUtil.skip(protocol, TType.I32)
 
         // Verify transport still has data
         @Assert(true, Int64(transport.getSize()) > 0)
 
         // Skip second value
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is now empty
         @Assert(12, transport.getReadPosition())
@@ -505,13 +490,13 @@ class TProtocolUtilTest {
         protocol.writeBool(true)
 
         // Skip values one by one
-        TProtocolUtil.skip(protocol, TType.I32.toByte())
+        TProtocolUtil.skip(protocol, TType.I32)
         @Assert(true, Int64(transport.getSize()) > 0)
 
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
         @Assert(true, Int64(transport.getSize()) > 0)
 
-        TProtocolUtil.skip(protocol, TType.BOOL.toByte())
+        TProtocolUtil.skip(protocol, TType.BOOL)
         @Assert(13, transport.getReadPosition())
     }
 
@@ -525,7 +510,7 @@ class TProtocolUtilTest {
         protocol.writeString(largeString)
 
         // Skip the large string
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is at end
         @Assert(10004, transport.getReadPosition())
@@ -541,7 +526,7 @@ class TProtocolUtilTest {
         protocol.writeBinary(binaryData)
 
         // Skip the binary data
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is at end
         @Assert(1004, transport.getReadPosition())
@@ -562,13 +547,13 @@ class TProtocolUtilTest {
         protocol.writeString("mixed types test")
 
         // Skip all types
-        TProtocolUtil.skip(protocol, TType.BOOL.toByte())
-        TProtocolUtil.skip(protocol, TType.BYTE.toByte())
-        TProtocolUtil.skip(protocol, TType.I16.toByte())
-        TProtocolUtil.skip(protocol, TType.I32.toByte())
-        TProtocolUtil.skip(protocol, TType.I64.toByte())
-        TProtocolUtil.skip(protocol, TType.DOUBLE.toByte())
-        TProtocolUtil.skip(protocol, TType.STRING.toByte())
+        TProtocolUtil.skip(protocol, TType.BOOL)
+        TProtocolUtil.skip(protocol, TType.BYTE)
+        TProtocolUtil.skip(protocol, TType.I16)
+        TProtocolUtil.skip(protocol, TType.I32)
+        TProtocolUtil.skip(protocol, TType.I64)
+        TProtocolUtil.skip(protocol, TType.DOUBLE)
+        TProtocolUtil.skip(protocol, TType.STRING)
 
         // Verify transport is at end
         @Assert(44, transport.getReadPosition())

@@ -1,6 +1,9 @@
-namespace * exception_ns
+namespace * exception_example
 
-exception ExceptionWithCollectionFields {
+/**
+ * An example of the exception with collections
+ */
+exception ExceptionWithCollections {
   1: i32             intField
   2: string          stringField
   3: set<string>     setField

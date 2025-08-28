@@ -1,5 +1,5 @@
 [package]
-  name = "exception_ns"
+  name = "exception_example"
   description = "Thrift Exceptions Example"
   output-type = "executable"
   version = "1.0.0"

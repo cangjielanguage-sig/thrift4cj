@@ -48,6 +48,20 @@ remove_directory() { # if it exists
     fi
 }
 
+remove_file() { # if it exists
+    local file="$1"
+    local description="$2"
+    if [ -f "$file" ]; then
+        echo "Removing $description..."
+        if rm "$file"; then
+            echo -e "${G}[OK] $description removed${N}"
+        else
+            echo -e "${R}[ERROR] Failed to remove $file${N}"
+            exit 1
+        fi
+    fi
+}
+
 remove_files_by_pattern() {
     local pattern="$1"
     local description="$2"
