@@ -94,6 +94,13 @@ public:
   void generate_struct(t_struct* tstruct) override;
 
   void generate_xception(t_struct* txception) override;
+  
+  /**
+   * @brief Common implementation for generating both structs and exceptions.
+   * @param tstruct The struct definition
+   * @param is_exception Whether to generate as exception or regular struct
+   */
+  void generate_struct_or_exception(t_struct* tstruct, bool is_exception);
 
   /**
    * @brief Generates a thrift service.
@@ -104,6 +111,8 @@ public:
   std::string display_name() const override;
 
   void render_const_value(ostream& out, t_type* type, t_const_value* value);
+  
+  void generate_doc_comment(ostream& out, t_doc* tdoc);
 
   string function_result_helper_struct_type(t_service* tservice, t_function* tfunction);
   string function_args_helper_struct_type(t_service* tservice, t_function* tfunction);
@@ -160,9 +169,10 @@ private:
   void generate_enum_methods(ostream& out, t_enum* tenum);
 
   void generate_package_declaration(ostream& out);
-  void generate_struct_imports(ostream& out, t_struct* tstruct);
-  void generate_struct_declaration(ostream& out, t_struct* tstruct);
+  void generate_struct_imports(ostream& out, t_struct* tstruct, bool is_exception = false);
+  void generate_struct_declaration(ostream& out, t_struct* tstruct, bool is_exception = false);
   void generate_struct_fields(ostream& out, t_struct* tstruct);
+  void generate_struct_default_constructor(ostream& out, t_struct* tstruct);
   void generate_struct_constructor(ostream& out, t_struct* tstruct);
   void generate_struct_equals_operator(ostream& out, t_struct* tstruct);
   void generate_struct_hashcode_method(ostream& out, t_struct* tstruct);

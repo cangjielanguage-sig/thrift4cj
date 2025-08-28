@@ -11,12 +11,28 @@ import thrift4cj.TType
 import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
+import thrift4cj.TProtocolUtil
 import thrift4cj.TEnum
 
+/**
+ * User location information
+ */
 public class GeoLocation <: Equatable<GeoLocation> & Hashable {
+    /**
+     * Latitude in degrees
+     */
     public var latitude: Float64
+    /**
+     * Longitude in degrees
+     */
     public var longitude: Float64
+    /**
+     * City (optional)
+     */
     public var city: ?String
+    /**
+     * Country code in ISO 3166-1 alpha-2 format
+     */
     public var countryCode: ?CountryCode
 
     public init(latitude: Float64, longitude: Float64, city: ?String, countryCode: ?CountryCode) {
@@ -54,7 +70,7 @@ public class GeoLocation <: Equatable<GeoLocation> & Hashable {
                 case (2, TType.DOUBLE) => longitude = protocol.readFloat64()
                 case (3, TType.STRING) => city = protocol.readString()
                 case (4, TType.I32) => countryCode = CountryCode.fromInt32(protocol.readInt32())
-                case (_, _) => () //protocol.skip(unknownType)
+                case (_, _) => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }

@@ -34,7 +34,7 @@ public class TProtocolUtil {
      * @param prot the protocol object to read from
      * @param dataType the next value will be interpreted as this TType value.
      */
-    public static func skip(prot: TProtocol, dataType: Byte): Unit {
+    public static func skip(prot: TProtocol, dataType: TType): Unit {
         skip(prot, dataType, maxSkipDepth)
     }
 
@@ -46,51 +46,52 @@ public class TProtocolUtil {
      * @param maxDepth this function will only skip complex objects to this recursive depth, to
      * prevent stack overflow.
      */
-    public static func skip(prot: TProtocol, dataType: Byte, maxDepth: Int32): Unit {
+    public static func skip(prot: TProtocol, dataType: TType, maxDepth: Int32): Unit {
         if (maxDepth <= 0) {
             throw TException("Maximum skip depth exceeded")
         }
 
         match (dataType) {
-            case 2 => prot.readBool() // TType.BOOL
-            case 3 => prot.readByte() // TType.BYTE
-            case 4 => prot.readFloat64() // TType.DOUBLE
-            case 6 => prot.readInt16() // TType.I16
-            case 8 => prot.readInt32() // TType.I32
-            case 10 => prot.readInt64() // TType.I64
-            case 16 => prot.readUuid() // TType.UUID
-            case 11 => prot.readBinary() // TType.STRING
-            case 12 => // TType.STRUCT
+            case TType.BOOL => prot.readBool()
+            case TType.BYTE => prot.readByte()
+            case TType.DOUBLE => prot.readFloat64()
+            case TType.I16 => prot.readInt16()
+            case TType.I32 => prot.readInt32()
+            case TType.I64 => prot.readInt64()
+            case TType.UUID => prot.readUuid()
+            case TType.STRING => prot.readBinary()
+            case TType.STRUCT =>
                 prot.readStructBegin()
                 while (true) {
                     let field = prot.readFieldBegin()
                     if (field.fieldType == TType.STOP) {
                         break
                     }
-                    skip(prot, field.fieldType.toByte(), maxDepth - 1)
+                    skip(prot, field.fieldType, maxDepth - 1)
                     prot.readFieldEnd()
                 }
                 prot.readStructEnd()
-            case 13 => // TType.MAP
+            case TType.MAP =>
                 let (keyType, valueType, size) = prot.readMapBegin()
                 for (i in 0..size) {
-                    skip(prot, keyType.toByte(), maxDepth - 1)
-                    skip(prot, valueType.toByte(), maxDepth - 1)
+                    skip(prot, keyType, maxDepth - 1)
+                    skip(prot, valueType, maxDepth - 1)
                 }
                 prot.readMapEnd()
-            case 14 => // TType.SET
+            case TType.SET =>
                 let (elemType, size) = prot.readSetBegin()
                 for (i in 0..size) {
-                    skip(prot, elemType.toByte(), maxDepth - 1)
+                    skip(prot, elemType, maxDepth - 1)
                 }
                 prot.readSetEnd()
-            case 15 => // TType.LIST
+            case TType.LIST =>
                 let (elemType, size) = prot.readListBegin()
                 for (i in 0..size) {
-                    skip(prot, elemType.toByte(), maxDepth - 1)
+                    skip(prot, elemType, maxDepth - 1)
                 }
                 prot.readListEnd()
-            case _ => throw TProtocolException(TProtocolException.INVALID_DATA, "Unrecognized type ${dataType}")
+            case TType.STOP => () // STOP is a marker, nothing to read
+            case TType.VOID => () // VOID type has no data to read
         }
     }
 }

@@ -51,10 +51,10 @@ public class SimpleServerTestMethodArgs <: TSerializable<SimpleServerTestMethodA
                     if (field.fieldType == TType.I32) {
                         args.value = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
             iprot.readFieldEnd()
         }
@@ -99,9 +99,9 @@ public class SimpleServerTestMethodResult <: TSerializable<SimpleServerTestMetho
                     if (field.fieldType == TType.I32) {
                         result.success = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
             iprot.readFieldEnd()
         }
