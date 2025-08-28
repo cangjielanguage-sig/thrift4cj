@@ -160,12 +160,8 @@ class TestProcessor {
 
     init(service: TestService) {
         let testProcessFunction = TestProcessFunction("testMethod")
-        let processMap = HashMap<String, (Int32, TProtocol, TProtocol, TestService) -> Unit>()
-
-        // Add a test method that doubles the input
-        processMap.add("testMethod", testProcessFunction.process)
-
-        this.processor = TBaseProcessor<TestService>(service, processMap)
+        this.processor = TBaseProcessor<TestService>(service)
+        this.processor.getProcessMapView().add("testMethod", testProcessFunction.process)
     }
 
     func getProcessor(): TBaseProcessor<TestService> {

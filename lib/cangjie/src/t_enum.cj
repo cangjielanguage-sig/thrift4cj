@@ -1,6 +1,6 @@
 package thrift4cj
 
-public interface TEnum<T> <: TSerializable<TEnum<T>> & Hashable {
+public interface TEnum<T> <: TSerializable<T> & Hashable where T <: TEnum<T> {
     prop rawValue: Int32
 
     static func thriftType(): TType {

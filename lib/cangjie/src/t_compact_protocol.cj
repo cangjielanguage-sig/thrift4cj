@@ -46,7 +46,7 @@ public enum TCType {
 /**
  * This class defines the full API matching {@link TProtocol}.
  */
-class TCompactProtocol <: TProtocol {
+public class TCompactProtocol <: TProtocol {
     public static let PROTOCOL_ID: Byte = 0x82_u8
     public static let VERSION: Byte = 1_u8
     public static let VERSION_MASK: Byte = 0x1F_u8
@@ -69,7 +69,7 @@ class TCompactProtocol <: TProtocol {
     private static let INVERTED_7F: UInt64 = !0x7F_u64
     private static let INVERTED_7F_32: UInt32 = !0x7F_u32
 
-    init(transport: TTransport) {
+    public init(transport: TTransport) {
         this.transport = transport
     }
 
