@@ -48,8 +48,23 @@ public:
                       const map<string, string>& parsed_options,
                       const string& option_string)
     : t_oop_generator(program) {
+    (void)option_string;
+    std::map<std::string, std::string>::const_iterator iter;
+    
     update_keywords_for_validation();
     out_dir_base_ = "gen-cangjie";
+    
+    // Initialize default values
+    generateCjpmTomlFile_ = false;
+    
+    // Process parsed options
+    for (iter = parsed_options.begin(); iter != parsed_options.end(); ++iter) {
+      if (iter->first.compare("generateCjpmTomlFile") == 0) {
+        generateCjpmTomlFile_ = true;
+      } else {
+        throw "unknown option cangjie:" + iter->first;
+      }
+    }
   }
 
   /**
@@ -186,6 +201,9 @@ private:
   ofstream_with_content_based_conditional_update f_toml_;
   ofstream_with_content_based_conditional_update f_decl_;
   ofstream_with_content_based_conditional_update f_impl_;
+
+  // Configuration options
+  bool generateCjpmTomlFile_;
 
 protected:
   std::set<std::string> lang_keywords_for_validation() const override { return {}; }

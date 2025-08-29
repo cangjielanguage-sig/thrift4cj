@@ -8,14 +8,16 @@ void t_cangjie_generator::init_generator() {
   string name = program_name_;
   MKDIR(module_path.c_str());
 
-  auto module_src_path = module_path + "/src";
-  MKDIR(module_src_path.c_str());
+  indent_count();
 
-	indent_count();
-
-  generate_cjpm_toml_file(module_path);
-  // generate_interface_file(module_src_path);
-  // generate_implementation_file(module_src_path);
+  // Only create src directory and cjpm.toml if the option is enabled
+  if (generateCjpmTomlFile_) {
+    auto module_src_path = module_path + "/src";
+    MKDIR(module_src_path.c_str());
+    generate_cjpm_toml_file(module_path);
+    // generate_interface_file(module_src_path);
+    // generate_implementation_file(module_src_path);
+  }
 }
 
 void t_cangjie_generator::close_generator() {
