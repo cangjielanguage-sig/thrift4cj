@@ -54,7 +54,14 @@ void t_cangjie_generator::create_new_source_file(
 ) {
   string out_dir = get_out_dir();
   string snake_case_name = camel_case_to_snake_case(construct_name);
-  string enum_filename = out_dir + "/src/" + snake_case_name + ".cj";
+  string enum_filename;
+  
+  // Create files in src/ directory if generateCjpmTomlFile_ is true, otherwise in the root output directory
+  if (generateCjpmTomlFile_) {
+    enum_filename = out_dir + "/src/" + snake_case_name + ".cj";
+  } else {
+    enum_filename = out_dir + "/" + snake_case_name + ".cj";
+  }
 
   file_stream.open(enum_filename.c_str());
 
@@ -116,4 +123,5 @@ std::string t_cangjie_generator::display_name() const {
   return CANGJIE_NAME;
 }
 
-THRIFT_REGISTER_GENERATOR(cangjie, CANGJIE_NAME, "    TODO: TBD\n")
+THRIFT_REGISTER_GENERATOR(cangjie, CANGJIE_NAME, 
+"    generateCjpmTomlFile: Generate cjpm.toml file and src directory (default: false)\n")
