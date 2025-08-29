@@ -4,26 +4,27 @@ import std.sync.Condition
 import std.sync.Mutex
 import std.collection.HashMap
 import stdx.net.http.Client
+import stdx.net.http.ClientBuilder
 import stdx.net.http.HttpHeaders
 import stdx.net.http.HttpRequestBuilder
 
 /**
- * HTTP Session transport.
+ * HTTP Client transport.
  */
-public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
-    private let factory: THTTPSessionFactory
+public class THttpClientTransport <: TEndpointTransport & TAsyncTransport {
+    private let factory: THttpClientTransportFactory
     private var requestData: Data = Data()
     private var responseData: Data = Data()
     private var responseDataOffset: Int32 = 0
 
-    public init(factory: THTTPSessionFactory) {
+    public init(factory: THttpClientTransportFactory) {
         this.factory = factory
     }
 
     /**
      * Constructor with factory and configuration
      */
-    public init(config: TConfiguration, factory: THTTPSessionFactory) {
+    public init(config: TConfiguration, factory: THttpClientTransportFactory) {
         super(config: config)
         this.factory = factory
     }
@@ -136,9 +137,9 @@ public class THTTPSessionTransport <: TEndpointTransport & TAsyncTransport {
 }
 
 /**
- * Factory holding shared config and constructing THTTPSessionTransport.
+ * Factory holding shared config and constructing THttpClientTransport.
  */
-public class THTTPSessionFactory <: TAsyncTransportFactory {
+public class THttpClientTransportFactory <: TAsyncTransportFactory {
     public var validateResponse: ?(Int32, Data) -> Unit = None
     public var client: Client
     public var url: String
@@ -147,30 +148,27 @@ public class THTTPSessionFactory <: TAsyncTransportFactory {
     /**
      * Configure default headers similar to Swift implementation.
      */
-    public static func defaultHeaders(protocolName: ?String): HashMap<String, String> {
+    public static func defaultHeaders(): HashMap<String, String> {
         var h = HashMap<String, String>()
         var thriftContentType = "application/x-thrift"
-        if (let Some(p) <- protocolName) {
-            thriftContentType = thriftContentType + "; p=" + p
-        }
         h.add("Content-Type", thriftContentType)
         h.add("Accept", thriftContentType)
         h.add("User-Agent", "Thrift/Cangjie (Session)")
         h
     }
 
-    public init(client!: Client, url!: String, protocolName!: ?String = None) {
-        this.client = client
+    public init(url!: String) {
+        this.client = ClientBuilder().build()
         this.url = url
-        this.headers = THTTPSessionFactory.defaultHeaders(protocolName)
+        this.headers = THttpClientTransportFactory.defaultHeaders()
     }
 
-    public func setupDefaultsForHeaders(protocolName: ?String): Unit {
-        this.headers = THTTPSessionFactory.defaultHeaders(protocolName)
+    public func setupDefaultsForHeaders(): Unit {
+        this.headers = THttpClientTransportFactory.defaultHeaders()
     }
 
     public func newTransport(): TTransport {
-        THTTPSessionTransport(this)
+        THttpClientTransport(this)
     }
 
     /**

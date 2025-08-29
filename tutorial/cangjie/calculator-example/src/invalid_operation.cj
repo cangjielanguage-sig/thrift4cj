@@ -97,15 +97,15 @@ public class InvalidOperation <: Exception & TSerializable<InvalidOperation> {
                     if (field.fieldType == TType.I32) {
                         result.whatOp = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 2i16 =>
                     if (field.fieldType == TType.STRING) {
                         result.why = Some(iprot.readString())
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()

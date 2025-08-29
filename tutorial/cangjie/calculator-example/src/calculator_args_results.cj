@@ -34,7 +34,7 @@ public class PingArgs <: TSerializable<PingArgs> & Hashable & Equatable<PingArgs
             if (field.fieldType == TType.STOP) {
                 break
             }
-            TProtocolUtil.skip(iprot, field.fieldType.toByte())
+            TProtocolUtil.skip(iprot, field.fieldType)
             iprot.readFieldEnd()
         }
 
@@ -101,7 +101,7 @@ public class PingResult <: TSerializable<PingResult> & Hashable & Equatable<Ping
             if (field.fieldType == TType.STOP) {
                 break
             }
-            TProtocolUtil.skip(iprot, field.fieldType.toByte())
+            TProtocolUtil.skip(iprot, field.fieldType)
             iprot.readFieldEnd()
         }
 
@@ -206,15 +206,15 @@ public class AddArgs <: TSerializable<AddArgs> & Hashable & Equatable<AddArgs> &
                     if (field.fieldType == TType.I32) {
                         result.num1 = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 2i16 =>
                     if (field.fieldType == TType.I32) {
                         result.num2 = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
@@ -328,9 +328,9 @@ public class AddResult <: TSerializable<AddResult> & Hashable & Equatable<AddRes
                     if (field.fieldType == TType.I32) {
                         result.success = Some(iprot.readInt32())
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
@@ -464,15 +464,15 @@ public class CalculateArgs <: TSerializable<CalculateArgs> & Comparable<Calculat
                     if (field.fieldType == TType.I32) {
                         result.logid = iprot.readInt32()
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 2i16 =>
                     if (field.fieldType == TType.STRUCT) {
                         result.w = Some(Work.read(iprot))
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
@@ -616,15 +616,15 @@ public class CalculateResult <: TSerializable<CalculateResult> & Hashable & Equa
                     if (field.fieldType == TType.I32) {
                         result.success = Some(iprot.readInt32())
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
                 case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
                         result.ouch = Some(InvalidOperation.read(iprot))
                     } else {
-                        TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                        TProtocolUtil.skip(iprot, field.fieldType)
                     }
-                case _ => TProtocolUtil.skip(iprot, field.fieldType.toByte())
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
@@ -746,7 +746,7 @@ public class ZipArgs <: TSerializable<ZipArgs> & Hashable & Equatable<ZipArgs> &
             if (field.fieldType == TType.STOP) {
                 break
             }
-            TProtocolUtil.skip(iprot, field.fieldType.toByte())
+            TProtocolUtil.skip(iprot, field.fieldType)
             iprot.readFieldEnd()
         }
 

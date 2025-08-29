@@ -36,12 +36,12 @@ import stdx.net.http.Server
 import stdx.net.http.ServerBuilder
 
 @Test
-class THTTPSessionTransportTest {
+class THttpClientTransportTest {
     private static let PORT = 18999_u16
 
     @TestCase
     func defaultHeadersWithoutProtocol(): Unit {
-        let headers = THTTPSessionFactory.defaultHeaders(None)
+        let headers = THttpClientTransportFactory.defaultHeaders()
         @Assert(headers.get("Content-Type").getOrThrow(), "application/x-thrift")
         @Assert(headers.get("Accept").getOrThrow(), "application/x-thrift")
         @Assert(headers.get("User-Agent").getOrThrow(), "Thrift/Cangjie (Session)")
@@ -49,9 +49,9 @@ class THTTPSessionTransportTest {
 
     @TestCase
     func defaultHeadersWithProtocol(): Unit {
-        let headers = THTTPSessionFactory.defaultHeaders("json")
-        @Assert(headers.get("Content-Type").getOrThrow(), "application/x-thrift; p=json")
-        @Assert(headers.get("Accept").getOrThrow(), "application/x-thrift; p=json")
+        let headers = THttpClientTransportFactory.defaultHeaders()
+        @Assert(headers.get("Content-Type").getOrThrow(), "application/x-thrift")
+        @Assert(headers.get("Accept").getOrThrow(), "application/x-thrift")
     }
 
     @TestCase
@@ -64,7 +64,7 @@ class THTTPSessionTransportTest {
                 let factory = newFactory()
                 let called: Box<Bool> = Box<Bool>(false)
                 factory.validateResponse = {_, _ => called.value = true}
-                let transport = THTTPSessionTransport(factory)
+                let transport = THttpClientTransport(factory)
 
                 transport.write("PING".toArray())
                 let lock1 = Mutex()
@@ -103,7 +103,7 @@ class THTTPSessionTransportTest {
             responseBody: Data(),
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
                 let lock2 = Mutex()
                 let cond2 = synchronized(lock2) {
                     lock2.condition()
@@ -137,7 +137,7 @@ class THTTPSessionTransportTest {
             responseBody: Data(),
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
                 transport.write("PING".toArray())
                 @ExpectThrows[THTTPTransportException]({ transport.flush() })
             }
@@ -151,7 +151,7 @@ class THTTPSessionTransportTest {
             responseBody: "ABC".toArray(),
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory(protocolName: "json"))
+                let transport = THttpClientTransport(newFactory())
                 transport.flush()
                 let d1 = transport.read(2_i32)
                 @Assert(String.fromUtf8(d1), "AB")
@@ -171,12 +171,12 @@ class THTTPSessionTransportTest {
             requestHeadersCapture: captured,
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory(protocolName: "cjproto"))
+                let transport = THttpClientTransport(newFactory())
                 transport.write("A".toArray())
                 transport.write("B".toArray())
                 transport.flush()
-                @Assert(captured.value.get("content-type").getOrThrow(), "application/x-thrift; p=cjproto")
-                @Assert(captured.value.get("accept").getOrThrow(), "application/x-thrift; p=cjproto")
+                @Assert(captured.value.get("content-type").getOrThrow(), "application/x-thrift")
+                @Assert(captured.value.get("accept").getOrThrow(), "application/x-thrift")
                 @Assert(captured.value.get("user-agent").getOrThrow(), "Thrift/Cangjie (Session)")
             }
         )
@@ -185,9 +185,9 @@ class THTTPSessionTransportTest {
     @TestCase
     func setupDefaultsForHeadersResetsHeaders(): Unit {
         let factory = newFactory(url: "http://127.0.0.1:1/nowhere")
-        factory.setupDefaultsForHeaders("json")
-        @Assert(factory.headers.get("Content-Type").getOrThrow(), "application/x-thrift; p=json")
-        @Assert(factory.headers.get("Accept").getOrThrow(), "application/x-thrift; p=json")
+        factory.setupDefaultsForHeaders()
+        @Assert(factory.headers.get("Content-Type").getOrThrow(), "application/x-thrift")
+        @Assert(factory.headers.get("Accept").getOrThrow(), "application/x-thrift")
         @Assert(factory.headers.get("User-Agent").getOrThrow(), "Thrift/Cangjie (Session)")
     }
 
@@ -207,7 +207,7 @@ class THTTPSessionTransportTest {
             responseBody: "XYZ".toArray(),
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
                 transport.flush()
                 let r = transport.readAll(3_i32)
                 @Assert(String.fromUtf8(r), "XYZ")
@@ -224,7 +224,7 @@ class THTTPSessionTransportTest {
             requestBodyCapture: capturedBody,
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
                 transport.write(Data())
                 transport.flush()
                 @Assert(0, capturedBody.value.size)
@@ -239,7 +239,7 @@ class THTTPSessionTransportTest {
             responseBody: "AB".toArray(),
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
                 transport.flush()
                 let r = transport.read(0_i32)
                 @Assert(0, r.size)
@@ -260,7 +260,7 @@ class THTTPSessionTransportTest {
             requestBodyCapture: capturedBody,
             clientAction: {
                 =>
-                let transport = THTTPSessionTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
 
                 // many small writes
                 transport.write("The ".toArray())
@@ -302,7 +302,7 @@ class THTTPSessionTransportTest {
         // Test with custom configuration
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
-        let transport = THTTPSessionTransport(config, newFactory())
+        let transport = THttpClientTransport(config, newFactory())
         let maxSize = transport.getConfiguration().getMaxMessageSize()
         @Assert(maxSize, 1000)
 
@@ -319,7 +319,7 @@ class THTTPSessionTransportTest {
         config.setMaxMessageSize(500)
         config.setMaxFrameSize(100)
 
-        let transport = THTTPSessionTransport(config, newFactory())
+        let transport = THttpClientTransport(config, newFactory())
         @Assert(transport.getConfiguration().getMaxMessageSize(), 500)
         @Assert(transport.getConfiguration().getMaxFrameSize(), 100)
     }
@@ -328,9 +328,9 @@ class THTTPSessionTransportTest {
     func testConstructorWithConfigurationPreservesFactory(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
-        let factory = newFactory(protocolName: "json")
+        let factory = newFactory()
 
-        let transport = THTTPSessionTransport(config, factory)
+        let transport = THttpClientTransport(config, factory)
         @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
 
         // Test that the transport still works with the factory
@@ -376,20 +376,12 @@ class THTTPSessionTransportTest {
         }
     }
 
-    private func newFactory(
-        client!: Client = ClientBuilder().build(),
-        url!: String = "http://127.0.0.1:${PORT}/api",
-        protocolName!: ?String = None
-    ) {
-        THTTPSessionFactory(
-            client: client,
-            url: url,
-            protocolName: protocolName
-        )
+    private func newFactory(url!: String = "http://127.0.0.1:${PORT}/api") {
+        THttpClientTransportFactory(url: url)
     }
 }
 
-class LocalDistributor <: HttpRequestDistributor {
+public class LocalDistributor <: HttpRequestDistributor {
     private let map = HashMap<String, HttpRequestHandler>()
     public func register(path: String, handler: HttpRequestHandler): Unit {
         map.add(path, handler)
@@ -399,7 +391,7 @@ class LocalDistributor <: HttpRequestDistributor {
     }
 }
 
-class LocalNotFoundHandler <: HttpRequestHandler {
+public class LocalNotFoundHandler <: HttpRequestHandler {
     public func handle(ctx: HttpContext): Unit {
         ctx.responseBuilder.status(404_u16).body("Not Found")
     }
