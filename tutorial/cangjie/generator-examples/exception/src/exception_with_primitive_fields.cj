@@ -15,18 +15,8 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TException
 import thrift4cj.UUID
 
-/**
- * An example of the exception with primitive fields
- */
-public class ExceptionWithPrimitiveFields <: TException & Equatable<ExceptionWithPrimitiveFields> & Hashable {
-    /**
-     * The error code indicating the type of failure
-     * Range: 1-1000 for user errors, 1001+ for system errors
-     */
+public class ExceptionWithPrimitiveFields <: TException {
     public var ErrorCode: Int32
-    /**
-     * Unique identifier for tracking the error across systems
-     */
     public var CorrelationId: UUID
 
     public init() {
@@ -38,50 +28,163 @@ public class ExceptionWithPrimitiveFields <: TException & Equatable<ExceptionWit
         this.ErrorCode = ErrorCode
         this.CorrelationId = CorrelationId
     }
-
-    public operator func ==(other: ExceptionWithPrimitiveFields): Bool {
-        return this.ErrorCode == other.ErrorCode && this.CorrelationId == other.CorrelationId
+    /**
+     * @brief Copy constructor - creates a new instance by copying all fields from another instance
+     * @param other The ExceptionWithPrimitiveFields instance to copy from
+     */
+    public init(other: ExceptionWithPrimitiveFields) {
+        this.ErrorCode = other.ErrorCode
+        this.CorrelationId = other.CorrelationId
     }
 
+    /**
+     * @brief Creates a deep copy of this struct instance
+     * @return new ExceptionWithPrimitiveFields instance with copied field values
+     */
+    public func deepCopy(): ExceptionWithPrimitiveFields {
+        ExceptionWithPrimitiveFields(this)
+    }
+
+    // Getters and setters
+    /**
+     * @brief Gets the value of ErrorCode
+     * @return the current value of ErrorCode
+     */
+    public func getErrorCode(): Int32 {
+        return this.ErrorCode
+    }
+
+    /**
+     * @brief Sets the value of ErrorCode
+     * @param ErrorCode the new value to set
+     * @return this instance for method chaining
+     */
+    public func setErrorCode(ErrorCode: Int32): ExceptionWithPrimitiveFields {
+        this.ErrorCode = ErrorCode
+        return this
+    }
+
+    /**
+     * @brief Gets the value of CorrelationId
+     * @return the current value of CorrelationId
+     */
+    public func getCorrelationId(): UUID {
+        return this.CorrelationId
+    }
+
+    /**
+     * @brief Sets the value of CorrelationId
+     * @param CorrelationId the new value to set
+     * @return this instance for method chaining
+     */
+    public func setCorrelationId(CorrelationId: UUID): ExceptionWithPrimitiveFields {
+        this.CorrelationId = CorrelationId
+        return this
+    }
+
+    /**
+     * @brief Compares this ExceptionWithPrimitiveFields instance with another for equality
+     * @param other The ExceptionWithPrimitiveFields instance to compare with
+     * @return true if all fields are equal, false otherwise
+     */
+    public operator func ==(other: ExceptionWithPrimitiveFields): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+
+        if (this.ErrorCode != other.ErrorCode) {
+            return false
+        }
+        if (this.CorrelationId != other.CorrelationId) {
+            return false
+        }
+
+        return true
+    }
+
+    /**
+     * @brief Computes hash code for this ExceptionWithPrimitiveFields instance
+     * @return hash code based on all field values
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        var hash: Int64 = this.ErrorCode.hashCode() ^ this.CorrelationId.hashCode()
-        hasher.write(hash)
-        return hasher.finish()
+        hasher.write(this.ErrorCode.hashCode())
+        hasher.write(this.CorrelationId.hashCode())
+        hasher.finish()
     }
 
+    /**
+     * @brief Returns a string representation of this ExceptionWithPrimitiveFields instance
+     * @return string representation for debugging purposes
+     */
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("ExceptionWithPrimitiveFields(")
+        sb.append("ErrorCode:")
+        sb.append(this.ErrorCode.toString())
+        sb.append(", ")
+        sb.append("CorrelationId:")
+        sb.append(this.CorrelationId.toString())
+        sb.append(")")
+        sb.toString()
+    }
+
+    public func validate(): Unit {
+        // TODO: implement validation for complex types
+    }
+
+    /**
+     * @brief Reads a ExceptionWithPrimitiveFields instance from the protocol
+     * @param protocol The protocol to read from
+     * @return new ExceptionWithPrimitiveFields instance with data from protocol
+     */
     public static func read(protocol: TProtocol): ExceptionWithPrimitiveFields {
         var ErrorCode: ?Int32 = None
         var CorrelationId: ?UUID = None
-
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
-            match ((field.id, field.fieldType)) {
-                case (_, TType.STOP) => break
-                case (1, TType.I32) => ErrorCode = protocol.readInt32()
-                case (2, TType.UUID) => CorrelationId = protocol.readUuid()
-                case (_, _) => TProtocolUtil.skip(protocol, field.fieldType)
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+                case 1 =>
+                    if (field.fieldType == TType.I32) {
+                        ErrorCode = protocol.readInt32()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 2 =>
+                    if (field.fieldType == TType.UUID) {
+                        CorrelationId = protocol.readUuid()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-        // Validate required fields
+        // Validate required field
         if (ErrorCode.isNone()) {
             throw TProtocolException("Required field 'ErrorCode' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (CorrelationId.isNone()) {
             throw TProtocolException("Required field 'CorrelationId' is missing")
         }
-
         return ExceptionWithPrimitiveFields(
             ErrorCode.getOrThrow(),
             CorrelationId.getOrThrow()
         )
     }
 
+    /**
+     * @brief Writes this ExceptionWithPrimitiveFields instance to the protocol
+     * @param protocol The protocol to write to
+     */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("ExceptionWithPrimitiveFields")
         protocol.writeFieldInt32(1, "ErrorCode", this.ErrorCode)

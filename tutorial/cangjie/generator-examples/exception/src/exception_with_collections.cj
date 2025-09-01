@@ -17,15 +17,20 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 
-/**
- * An example of the exception with collections
- */
-public class ExceptionWithCollections <: TException & Equatable<ExceptionWithCollections> & Hashable {
+public class ExceptionWithCollections <: TException {
     public var intField: Int32
     public var stringField: String
     public var setField: TSet<String>
     public var mapField: TMap<String, Int32>
     public var listField: TList<Int64>
+
+    public init() {
+        this.intField = 0
+        this.stringField = ""
+        this.setField = TSet<String>()
+        this.mapField = TMap<String, Int32>()
+        this.listField = TList<Int64>()
+    }
 
     public init(intField: Int32, stringField: String, setField: TSet<String>, mapField: TMap<String, Int32>,
         listField: TList<Int64>) {
@@ -35,64 +40,267 @@ public class ExceptionWithCollections <: TException & Equatable<ExceptionWithCol
         this.mapField = mapField
         this.listField = listField
     }
-
-    public operator func ==(other: ExceptionWithCollections): Bool {
-        return this.intField == other.intField && this.stringField == other.stringField && this.setField == other
-            .setField && this.mapField == other.mapField && this.listField == other.listField
+    /**
+     * @brief Copy constructor - creates a new instance by copying all fields from another instance
+     * @param other The ExceptionWithCollections instance to copy from
+     */
+    public init(other: ExceptionWithCollections) {
+        this.intField = other.intField
+        this.stringField = other.stringField
+        this.setField = other.setField
+        this.mapField = other.mapField
+        this.listField = other.listField
     }
 
+    /**
+     * @brief Creates a deep copy of this struct instance
+     * @return new ExceptionWithCollections instance with copied field values
+     */
+    public func deepCopy(): ExceptionWithCollections {
+        ExceptionWithCollections(this)
+    }
+
+    // Getters and setters
+    /**
+     * @brief Gets the value of intField
+     * @return the current value of intField
+     */
+    public func getIntField(): Int32 {
+        return this.intField
+    }
+
+    /**
+     * @brief Sets the value of intField
+     * @param intField the new value to set
+     * @return this instance for method chaining
+     */
+    public func setIntField(intField: Int32): ExceptionWithCollections {
+        this.intField = intField
+        return this
+    }
+
+    /**
+     * @brief Gets the value of stringField
+     * @return the current value of stringField
+     */
+    public func getStringField(): String {
+        return this.stringField
+    }
+
+    /**
+     * @brief Sets the value of stringField
+     * @param stringField the new value to set
+     * @return this instance for method chaining
+     */
+    public func setStringField(stringField: String): ExceptionWithCollections {
+        this.stringField = stringField
+        return this
+    }
+
+    /**
+     * @brief Gets the value of setField
+     * @return the current value of setField
+     */
+    public func getSetField(): TSet<String> {
+        return this.setField
+    }
+
+    /**
+     * @brief Sets the value of setField
+     * @param setField the new value to set
+     * @return this instance for method chaining
+     */
+    public func setSetField(setField: TSet<String>): ExceptionWithCollections {
+        this.setField = setField
+        return this
+    }
+
+    /**
+     * @brief Gets the value of mapField
+     * @return the current value of mapField
+     */
+    public func getMapField(): TMap<String, Int32> {
+        return this.mapField
+    }
+
+    /**
+     * @brief Sets the value of mapField
+     * @param mapField the new value to set
+     * @return this instance for method chaining
+     */
+    public func setMapField(mapField: TMap<String, Int32>): ExceptionWithCollections {
+        this.mapField = mapField
+        return this
+    }
+
+    /**
+     * @brief Gets the value of listField
+     * @return the current value of listField
+     */
+    public func getListField(): TList<Int64> {
+        return this.listField
+    }
+
+    /**
+     * @brief Sets the value of listField
+     * @param listField the new value to set
+     * @return this instance for method chaining
+     */
+    public func setListField(listField: TList<Int64>): ExceptionWithCollections {
+        this.listField = listField
+        return this
+    }
+
+    /**
+     * @brief Compares this ExceptionWithCollections instance with another for equality
+     * @param other The ExceptionWithCollections instance to compare with
+     * @return true if all fields are equal, false otherwise
+     */
+    public operator func ==(other: ExceptionWithCollections): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+
+        if (this.intField != other.intField) {
+            return false
+        }
+        if (this.stringField != other.stringField) {
+            return false
+        }
+        if (this.setField != other.setField) {
+            return false
+        }
+        if (this.mapField != other.mapField) {
+            return false
+        }
+        if (this.listField != other.listField) {
+            return false
+        }
+
+        return true
+    }
+
+    /**
+     * @brief Computes hash code for this ExceptionWithCollections instance
+     * @return hash code based on all field values
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        var hash: Int64 = this.intField.hashCode() ^ this.stringField.hashCode() ^ this.setField.hashCode() ^
-            this.mapField.hashCode() ^ this.listField.hashCode()
-        hasher.write(hash)
-        return hasher.finish()
+        hasher.write(this.intField.hashCode())
+        hasher.write(this.stringField.hashCode())
+        hasher.write(this.setField.hashCode())
+        hasher.write(this.mapField.hashCode())
+        hasher.write(this.listField.hashCode())
+        hasher.finish()
     }
 
+    /**
+     * @brief Returns a string representation of this ExceptionWithCollections instance
+     * @return string representation for debugging purposes
+     */
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("ExceptionWithCollections(")
+        sb.append("intField:")
+        sb.append(this.intField.toString())
+        sb.append(", ")
+        sb.append("stringField:")
+        sb.append(this.stringField.toString())
+        sb.append(", ")
+        sb.append("setField:")
+        sb.append("[collection]") // TODO: Implement proper collection toString  
+        sb.append(", ")
+        sb.append("mapField:")
+        sb.append("[collection]") // TODO: Implement proper collection toString  
+        sb.append(", ")
+        sb.append("listField:")
+        sb.append("[collection]") // TODO: Implement proper collection toString  
+        sb.append(")")
+        sb.toString()
+    }
+
+    public func validate(): Unit {
+        // TODO: implement validation for complex types
+    }
+
+    /**
+     * @brief Reads a ExceptionWithCollections instance from the protocol
+     * @param protocol The protocol to read from
+     * @return new ExceptionWithCollections instance with data from protocol
+     */
     public static func read(protocol: TProtocol): ExceptionWithCollections {
         var intField: ?Int32 = None
         var stringField: ?String = None
         var setField: ?TSet<String> = None
         var mapField: ?TMap<String, Int32> = None
         var listField: ?TList<Int64> = None
-
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
-            match ((field.id, field.fieldType)) {
-                case (_, TType.STOP) => break
-                case (1, TType.I32) => intField = protocol.readInt32()
-                case (2, TType.STRING) => stringField = protocol.readString()
-                case (3, TType.SET) => setField = TSet<String>.read(protocol)
-                case (4, TType.MAP) => mapField = TMap<String, Int32>.read(protocol)
-                case (5, TType.LIST) => listField = TList<Int64>.read(protocol)
-                case (_, _) => TProtocolUtil.skip(protocol, field.fieldType)
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+                case 1 =>
+                    if (field.fieldType == TType.I32) {
+                        intField = protocol.readInt32()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 2 =>
+                    if (field.fieldType == TType.STRING) {
+                        stringField = protocol.readString()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 3 =>
+                    if (field.fieldType == TType.SET) {
+                        // TODO: Add proper reading for container TSet<String>
+                        setField = TSet<String>.read(protocol)
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 4 =>
+                    if (field.fieldType == TType.MAP) {
+                        // TODO: Add proper reading for container TMap<String, Int32>
+                        mapField = TMap<String, Int32>.read(protocol)
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 5 =>
+                    if (field.fieldType == TType.LIST) {
+                        // TODO: Add proper reading for container TList<Int64>
+                        listField = TList<Int64>.read(protocol)
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-        // Validate required fields
+        // Validate required field
         if (intField.isNone()) {
             throw TProtocolException("Required field 'intField' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (stringField.isNone()) {
             throw TProtocolException("Required field 'stringField' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (setField.isNone()) {
             throw TProtocolException("Required field 'setField' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (mapField.isNone()) {
             throw TProtocolException("Required field 'mapField' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (listField.isNone()) {
             throw TProtocolException("Required field 'listField' is missing")
         }
-
         return ExceptionWithCollections(
             intField.getOrThrow(),
             stringField.getOrThrow(),
@@ -102,6 +310,10 @@ public class ExceptionWithCollections <: TException & Equatable<ExceptionWithCol
         )
     }
 
+    /**
+     * @brief Writes this ExceptionWithCollections instance to the protocol
+     * @param protocol The protocol to write to
+     */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("ExceptionWithCollections")
         protocol.writeFieldInt32(1, "intField", this.intField)

@@ -14,28 +14,78 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TException
 
-/**
- * An example of the empty exception
- */
-public class EmptyException <: TException & Equatable<EmptyException> & Hashable {
+public class EmptyException <: TException {
     public init() {
     }
 
+    /**
+     * @brief Copy constructor - creates a new instance by copying all fields from another instance
+     * @param other The EmptyException instance to copy from
+     */
+    public init(other: EmptyException) {
+    }
+
+    /**
+     * @brief Creates a deep copy of this struct instance
+     * @return new EmptyException instance with copied field values
+     */
+    public func deepCopy(): EmptyException {
+        EmptyException(this)
+    }
+
+    // Getters and setters
+    /**
+     * @brief Compares this EmptyException instance with another for equality
+     * @param other The EmptyException instance to compare with
+     * @return true if all fields are equal, false otherwise
+     */
     public operator func ==(other: EmptyException): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+
         return true
     }
 
+    /**
+     * @brief Computes hash code for this EmptyException instance
+     * @return hash code based on all field values
+     */
     public func hashCode(): Int64 {
-        return 1
+        var hasher = DefaultHasher()
+        hasher.finish()
     }
 
+    /**
+     * @brief Returns a string representation of this EmptyException instance
+     * @return string representation for debugging purposes
+     */
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("EmptyException(")
+        sb.append(")")
+        sb.toString()
+    }
+
+    public func validate(): Unit {
+        // TODO: implement validation for complex types
+    }
+
+    /**
+     * @brief Reads a EmptyException instance from the protocol
+     * @param protocol The protocol to read from
+     * @return new EmptyException instance with data from protocol
+     */
     public static func read(protocol: TProtocol): EmptyException {
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
-            match ((field.id, field.fieldType)) {
-                case (_, TType.STOP) => break
-                case (_, _) => TProtocolUtil.skip(protocol, field.fieldType)
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -44,6 +94,10 @@ public class EmptyException <: TException & Equatable<EmptyException> & Hashable
         return EmptyException()
     }
 
+    /**
+     * @brief Writes this EmptyException instance to the protocol
+     * @param protocol The protocol to write to
+     */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("EmptyException")
         protocol.writeFieldStop()

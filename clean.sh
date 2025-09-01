@@ -4,5 +4,9 @@ set -eu
 cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # change directory to the directory of this script
 source ./scripts/cangjie/cangjie-bash-functions.sh # Load common functions
 
-./compiler/cpp/scripts/clean.sh
-./lib/cangjie/scripts/clean.sh
+project_name="[thrift-cangjie]"
+
+run_command "$project_name" "./compiler/cpp/scripts/clean.sh"
+run_command "$project_name" "./lib/cangjie/scripts/clean.sh"
+
+print_status "$project_name: clean succeeded"

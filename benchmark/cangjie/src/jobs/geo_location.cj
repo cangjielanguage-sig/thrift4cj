@@ -12,28 +12,21 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TStruct
 import thrift4cj.TEnum
 
-/**
- * User location information
- */
-public class GeoLocation <: Equatable<GeoLocation> & Hashable {
-    /**
-     * Latitude in degrees
-     */
+public class GeoLocation <: TStruct<GeoLocation> {
     public var latitude: Float64
-    /**
-     * Longitude in degrees
-     */
     public var longitude: Float64
-    /**
-     * City (optional)
-     */
     public var city: ?String
-    /**
-     * Country code in ISO 3166-1 alpha-2 format
-     */
     public var countryCode: ?CountryCode
+
+    public init() {
+        this.latitude = 0.0
+        this.longitude = 0.0
+        this.city = None
+        this.countryCode = None
+    }
 
     public init(latitude: Float64, longitude: Float64, city: ?String, countryCode: ?CountryCode) {
         this.latitude = latitude
@@ -41,50 +34,255 @@ public class GeoLocation <: Equatable<GeoLocation> & Hashable {
         this.city = city
         this.countryCode = countryCode
     }
-
-    public operator func ==(other: GeoLocation): Bool {
-        return this.latitude == other.latitude && this.longitude == other.longitude && this.city == other.city &&
-            this.countryCode == other.countryCode
+    /**
+     * @brief Copy constructor - creates a new instance by copying all fields from another instance
+     * @param other The GeoLocation instance to copy from
+     */
+    public init(other: GeoLocation) {
+        this.latitude = other.latitude
+        this.longitude = other.longitude
+        this.city = other.city
+        this.countryCode = other.countryCode
     }
 
+    /**
+     * @brief Creates a deep copy of this struct instance
+     * @return new GeoLocation instance with copied field values
+     */
+    public func deepCopy(): GeoLocation {
+        GeoLocation(this)
+    }
+
+    // Getters and setters
+    /**
+     * @brief Gets the value of latitude
+     * @return the current value of latitude
+     */
+    public func getLatitude(): Float64 {
+        return this.latitude
+    }
+
+    /**
+     * @brief Sets the value of latitude
+     * @param latitude the new value to set
+     * @return this instance for method chaining
+     */
+    public func setLatitude(latitude: Float64): GeoLocation {
+        this.latitude = latitude
+        return this
+    }
+
+    /**
+     * @brief Gets the value of longitude
+     * @return the current value of longitude
+     */
+    public func getLongitude(): Float64 {
+        return this.longitude
+    }
+
+    /**
+     * @brief Sets the value of longitude
+     * @param longitude the new value to set
+     * @return this instance for method chaining
+     */
+    public func setLongitude(longitude: Float64): GeoLocation {
+        this.longitude = longitude
+        return this
+    }
+
+    /**
+     * @brief Gets the value of city
+     * @return the current value of city
+     */
+    public func getCity(): ?String {
+        return this.city
+    }
+
+    /**
+     * @brief Sets the value of city
+     * @param city the new value to set
+     * @return this instance for method chaining
+     */
+    public func setCity(city: ?String): GeoLocation {
+        this.city = city
+        return this
+    }
+
+    /**
+     * @brief Gets the value of countryCode
+     * @return the current value of countryCode
+     */
+    public func getCountryCode(): ?CountryCode {
+        return this.countryCode
+    }
+
+    /**
+     * @brief Sets the value of countryCode
+     * @param countryCode the new value to set
+     * @return this instance for method chaining
+     */
+    public func setCountryCode(countryCode: ?CountryCode): GeoLocation {
+        this.countryCode = countryCode
+        return this
+    }
+
+    /**
+     * @brief Compares this GeoLocation instance with another for equality
+     * @param other The GeoLocation instance to compare with
+     * @return true if all fields are equal, false otherwise
+     */
+    public operator func ==(other: GeoLocation): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+
+        if (this.latitude != other.latitude) {
+            return false
+        }
+        if (this.longitude != other.longitude) {
+            return false
+        }
+        if (this.city != other.city) {
+            return false
+        }
+        if (this.countryCode != other.countryCode) {
+            return false
+        }
+
+        return true
+    }
+
+    /**
+     * @brief Computes hash code for this GeoLocation instance
+     * @return hash code based on all field values
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        var hash: Int64 = this.latitude.hashCode() ^ this.longitude.hashCode() ^ this.city.hashCode() ^
-            this.countryCode.hashCode()
-        hasher.write(hash)
-        return hasher.finish()
+        hasher.write(this.latitude.hashCode())
+        hasher.write(this.longitude.hashCode())
+        hasher.write(this.city.hashCode())
+        hasher.write(this.countryCode.hashCode())
+        hasher.finish()
     }
 
+    /**
+     * @brief Compares this GeoLocation instance with another for ordering
+     * @param other The GeoLocation instance to compare with
+     * @return Ordering result (EQ, LT, or GT)
+     */
+    public func compare(other: GeoLocation): Ordering {
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
+        var compareResult = compare(this.latitude, other.latitude)
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        compareResult = compare(this.longitude, other.longitude)
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        compareResult = compare(this.city, other.city)
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        compareResult = compare(this.countryCode, other.countryCode)
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        Ordering.EQ
+    }
+    /**
+     * @brief Returns a string representation of this GeoLocation instance
+     * @return string representation for debugging purposes
+     */
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("GeoLocation(")
+        sb.append("latitude:")
+        sb.append(this.latitude.toString())
+        sb.append(", ")
+        sb.append("longitude:")
+        sb.append(this.longitude.toString())
+        sb.append(", ")
+        sb.append("city:")
+        if (let Some(cityValue) <- this.city) {
+            sb.append(cityValue.toString())
+        } else {
+            sb.append("None")
+        }
+        sb.append(", ")
+        sb.append("countryCode:")
+        if (let Some(countryCodeValue) <- this.countryCode) {
+            sb.append(countryCodeValue.toString())
+        } else {
+            sb.append("None")
+        }
+        sb.append(")")
+        sb.toString()
+    }
+
+    public func validate(): Unit {
+        // TODO: implement validation for complex types
+    }
+
+    /**
+     * @brief Reads a GeoLocation instance from the protocol
+     * @param protocol The protocol to read from
+     * @return new GeoLocation instance with data from protocol
+     */
     public static func read(protocol: TProtocol): GeoLocation {
         var latitude: ?Float64 = None
         var longitude: ?Float64 = None
         var city: ?String = None
         var countryCode: ?CountryCode = None
-
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
-            match ((field.id, field.fieldType)) {
-                case (_, TType.STOP) => break
-                case (1, TType.DOUBLE) => latitude = protocol.readFloat64()
-                case (2, TType.DOUBLE) => longitude = protocol.readFloat64()
-                case (3, TType.STRING) => city = protocol.readString()
-                case (4, TType.I32) => countryCode = CountryCode.fromInt32(protocol.readInt32())
-                case (_, _) => TProtocolUtil.skip(protocol, field.fieldType)
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+                case 1 =>
+                    if (field.fieldType == TType.DOUBLE) {
+                        latitude = protocol.readFloat64()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 2 =>
+                    if (field.fieldType == TType.DOUBLE) {
+                        longitude = protocol.readFloat64()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 3 =>
+                    if (field.fieldType == TType.STRING) {
+                        city = protocol.readString()
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case 4 =>
+                    if (field.fieldType == TType.I32) {
+                        let rawValue = protocol.readInt32()
+                        countryCode = CountryCode.findByValue(rawValue)
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-        // Validate required fields
+        // Validate required field
         if (latitude.isNone()) {
             throw TProtocolException("Required field 'latitude' is missing")
         }
-        // Validate required fields
+        // Validate required field
         if (longitude.isNone()) {
             throw TProtocolException("Required field 'longitude' is missing")
         }
-
         return GeoLocation(
             latitude.getOrThrow(),
             longitude.getOrThrow(),
@@ -93,6 +291,10 @@ public class GeoLocation <: Equatable<GeoLocation> & Hashable {
         )
     }
 
+    /**
+     * @brief Writes this GeoLocation instance to the protocol
+     * @param protocol The protocol to write to
+     */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("GeoLocation")
         protocol.writeFieldFloat64(1, "latitude", this.latitude)

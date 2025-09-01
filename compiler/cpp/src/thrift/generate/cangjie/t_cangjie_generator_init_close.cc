@@ -20,11 +20,7 @@ void t_cangjie_generator::init_generator() {
   }
 }
 
-void t_cangjie_generator::close_generator() {
-  // stick our constants declarations at the end of the header file
-  // since they refer to things we are defining.
-  f_decl_ << constants_declarations_ << '\n';
-}
+void t_cangjie_generator::close_generator() {}
 
 std::string t_cangjie_generator::get_module_name(const t_program* program) {
   std::string real_module = program->get_namespace("cangjie");

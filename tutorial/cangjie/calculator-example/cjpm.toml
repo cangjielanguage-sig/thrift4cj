@@ -1,5 +1,5 @@
 [package]
-  name = "thrift4cj_tutorial"
+  name = "tutorial"
   description = "Thrift for Cangjie Tutorial"
   output-type = "executable"
   version = "1.0.0"

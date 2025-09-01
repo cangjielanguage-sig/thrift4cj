@@ -1,4 +1,4 @@
-package thrift4cj_tutorial
+package tutorial
 
 import thrift4cj.TSerializable
 import thrift4cj.TServiceClient

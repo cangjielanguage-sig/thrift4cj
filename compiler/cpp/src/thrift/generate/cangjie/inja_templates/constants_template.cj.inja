@@ -1,0 +1,11 @@
+package {{ package_name }}
+
+{% if needs_imports -%}
+{%- for import in imports -%}
+import {{ import }}
+{% endfor -%}
+
+{% endif -%}
+{%- for constant in constants -%}
+public let {{ constant.name }}: {{ constant.type }} = {{ constant.value }}
+{% endfor -%}

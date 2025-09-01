@@ -1,4 +1,4 @@
-package thrift4cj_tutorial
+package tutorial
 
 import std.argopt.parseArguments
 import std.argopt.ArgumentParseException
@@ -102,7 +102,7 @@ func runClient(client: CalculatorClient) {
 
     println("Testing divide()...")
     let work = Work()
-    work.setOp(Some(Operation.DIVIDE))
+    work.setOp(Operation.DIVIDE)
     work.setNum1(1)
     work.setNum2(0)
 
@@ -110,11 +110,7 @@ func runClient(client: CalculatorClient) {
         let quotient = client.calculate(1, work)
         println("Whoa we can divide by 0")
     } catch (io: InvalidOperation) {
-        if (let Some(why) <- io.getWhy()) {
-            println("Invalid operation: ${why}")
-        } else {
-            println("Invalid operation: unknown reason")
-        }
+        println("Invalid operation: ${io.getWhy()}")
     }
 
     work.setOp(Operation.SUBTRACT)
@@ -125,11 +121,7 @@ func runClient(client: CalculatorClient) {
         let diff = client.calculate(1, work)
         println("15-10=${diff}")
     } catch (io: InvalidOperation) {
-        if (let Some(why) <- io.getWhy()) {
-            println("Invalid operation: ${why}")
-        } else {
-            println("Invalid operation: unknown reason")
-        }
+        println("Invalid operation: ${io.getWhy()}")
     }
 
     println("Testing getStruct()...")
