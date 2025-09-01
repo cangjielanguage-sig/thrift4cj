@@ -1,6 +1,6 @@
 package thrift4cj
 
-public interface TEnum<T> <: TSerializable<T> & Hashable where T <: TEnum<T> {
+public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T <: TEnum<T> {
     prop rawValue: Int32
 
     static func thriftType(): TType {
@@ -11,7 +11,22 @@ public interface TEnum<T> <: TSerializable<T> & Hashable where T <: TEnum<T> {
         rawValue.hashCode()
     }
 
-    func write(proto: TProtocol): Unit {
-        proto.writeInt32(rawValue)
+    static func read(protocol: TProtocol): T {
+        let rawValue = protocol.readInt32()
+        match (findByValue(rawValue)) {
+            case Some(enumValue) => enumValue
+            case None => throw TProtocolException("Invalid Operation value: ${rawValue}")
+        }
     }
+
+    func write(protocol: TProtocol): Unit {
+        protocol.writeInt32(rawValue)
+    }
+
+    func compare(other: T): Ordering {
+        this.rawValue.compare(other.rawValue)
+    }
+
+    static func findByValue(value: Int32): ?T
+    func toString(): String
 }

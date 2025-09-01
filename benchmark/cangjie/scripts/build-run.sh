@@ -10,10 +10,10 @@ project_name="[benchmark/cangjie]"
 cd ..
 
 # Clean, format, build
-clean_cangjie_project_directory --directory "." --name "$project_name"
-run_command $project_name "cjfmt" "-d src"
-run_command $project_name "cjpm" "build"
+run_cjclean "$project_name" "."
+run_command "$project_name" "cjfmt" "-d src"
+run_command "$project_name" "cjpm"  "build"
 
 # Run benchmarks
-run_command $project_name "cjpm" "run"
-run_command $project_name "cjpm" "bench"
+run_command "$project_name" "cjpm"  "run"
+run_command "$project_name" "cjpm"  "bench"

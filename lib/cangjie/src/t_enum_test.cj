@@ -194,25 +194,21 @@ enum TestEnum <: TEnum<TestEnum> {
         }
     }
 
-    public static func thriftType(): TType {
-        TType.I32
-    }
-
-    public override func hashCode(): Int64 {
-        this.rawValue.hashCode()
-    }
-
-    public override func write(proto: TProtocol): Unit {
-        proto.writeInt32(this.rawValue)
-    }
-
-    public static func read(proto: TProtocol): TestEnum {
-        let value = proto.readInt32()
+    public static func findByValue(value: Int32): ?TestEnum {
         match (value) {
-            case 1 => TEST_ONE
-            case 2 => TEST_TWO
-            case 3 => TEST_THREE
-            case _ => throw TProtocolException("Invalid value for TestEnum: ${value}")
+            case 1 => Some(TEST_ONE)
+            case 2 => Some(TEST_TWO)
+            case 3 => Some(TEST_THREE)
+            case _ => None
+        }
+    }
+
+    // toString method for debugging
+    public func toString(): String {
+        match (this) {
+            case TEST_ONE => "TEST_ONE"
+            case TEST_TWO => "TEST_TWO"
+            case TEST_THREE => "TEST_THREE"
         }
     }
 }

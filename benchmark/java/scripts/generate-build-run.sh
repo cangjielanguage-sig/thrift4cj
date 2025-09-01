@@ -10,10 +10,10 @@ cd ..
 
 # Generate Java code from Thrift schema
 export PATH="./../../compiler/cpp/cmake-build/bin:$PATH"
-run_command $project_name "thrift" "--gen java --out ./src/main/java benchmark.thrift"
+run_command "$project_name" "thrift"    "--gen java --out ./src/main/java benchmark.thrift"
 
-run_command $project_name "./gradlew" "clean"
+run_command "$project_name" "./gradlew" "clean"
 
 # Run benchmarks
-run_command $project_name "./gradlew" "run"
-run_command $project_name "./gradlew" "jmh"
+run_command "$project_name" "./gradlew" "run"
+run_command "$project_name" "./gradlew" "jmh"

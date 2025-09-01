@@ -1,0 +1,256 @@
+package {{ package_name }}
+
+import thrift4cj.TType
+import thrift4cj.TField
+import thrift4cj.TProtocol
+import thrift4cj.TProtocolException
+import thrift4cj.TProtocolUtil
+{% if is_exception -%}
+import thrift4cj.TException
+{% else -%}
+import thrift4cj.TStruct
+{% endif -%}
+{% for import in imports -%}
+import {{ import }}
+{% endfor %}
+
+public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStruct<{{ struct_name }}>{% endif %} {
+    {% for field in fields -%}
+    public var {{ field.name }}: {{ field.type }}
+    {% endfor %}
+
+    public init() {
+        {% for field in fields -%}
+        this.{{ field.name }} = {{ field.default_init }}
+        {% endfor %}
+    }
+
+    {% if fields -%}
+    public init({% for field in fields %}{{ field.name }}: {{ field.type }}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
+        {% for field in fields -%}
+        this.{{ field.name }} = {{ field.name }}
+        {% endfor %}
+    }
+    {% endif -%}
+
+    /**
+     * @brief Copy constructor - creates a new instance by copying all fields from another instance
+     * @param other The {{ struct_name }} instance to copy from
+     */
+    public init(other: {{ struct_name }}) {
+        {% for field in fields -%}
+        this.{{ field.name }} = other.{{ field.name }}
+        {% endfor %}
+    }
+
+    /**
+     * @brief Creates a deep copy of this struct instance
+     * @return new {{ struct_name }} instance with copied field values
+     */
+    public func deepCopy(): {{ struct_name }} {
+        {{ struct_name }}(this)
+    }
+
+    // Getters and setters
+{% for field in fields -%}
+    /**
+     * @brief Gets the value of {{ field.name }}
+     * @return the current value of {{ field.name }}
+     */
+    public func get{{ field.name_title }}(): {{ field.type }} {
+        return this.{{ field.name }}
+    }
+
+    /**
+     * @brief Sets the value of {{ field.name }}
+     * @param {{ field.name }} the new value to set
+     * @return this instance for method chaining
+     */
+    public func set{{ field.name_title }}({{ field.name }}: {{ field.type }}): {{ struct_name }} {
+        this.{{ field.name }} = {{ field.name }}
+        return this
+    }
+
+{% endfor -%}
+
+    /**
+     * @brief Compares this {{ struct_name }} instance with another for equality
+     * @param other The {{ struct_name }} instance to compare with
+     * @return true if all fields are equal, false otherwise
+     */
+    public operator func ==(other: {{ struct_name }}): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+
+        {% for field in fields -%}
+        if (this.{{ field.name }} != other.{{ field.name }}) {
+            return false
+        }
+        {% endfor %}
+        return true
+    }
+
+    /**
+     * @brief Computes hash code for this {{ struct_name }} instance
+     * @return hash code based on all field values
+     */
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher()
+        {% for field in fields -%}
+        hasher.write(this.{{ field.name }}.hashCode())
+        {% endfor -%}
+        hasher.finish()
+    }
+
+    {% if not is_exception -%}
+    /**
+     * @brief Compares this {{ struct_name }} instance with another for ordering
+     * @param other The {{ struct_name }} instance to compare with
+     * @return Ordering result (EQ, LT, or GT)
+     */
+    public func compare(other: {{ struct_name }}): Ordering {
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
+        {% for field in fields -%}
+        {% if loop.is_first -%}
+        var compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
+        {% else -%}
+        compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
+        {% endif -%}
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        {% endfor -%}
+        Ordering.EQ
+    }
+    {% endif -%}
+
+    /**
+     * @brief Returns a string representation of this {{ struct_name }} instance
+     * @return string representation for debugging purposes
+     */
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("{{ struct_name }}(")
+{% for field in fields -%}
+        sb.append("{{ field.name }}:")
+{% if field.is_optional -%}
+        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
+{% if field.is_container -%}
+            sb.append("[collection]") // TODO: Implement proper collection toString
+{% else -%}
+            sb.append({{ field.name }}Value.toString())
+{% endif -%}
+        } else {
+            sb.append("None")
+        }
+{% else -%}
+{% if field.is_container -%}
+        sb.append("[collection]") // TODO: Implement proper collection toString  
+{% else -%}
+        sb.append(this.{{ field.name }}.toString())
+{% endif -%}
+{% endif -%}
+{% if not loop.is_last -%}
+        sb.append(", ")
+{% endif -%}
+{% endfor -%}
+        sb.append(")")
+        sb.toString()
+    }
+
+    public func validate(): Unit {
+        // TODO: implement validation for complex types
+    }
+
+    /**
+     * @brief Reads a {{ struct_name }} instance from the protocol
+     * @param protocol The protocol to read from
+     * @return new {{ struct_name }} instance with data from protocol
+     */
+    public static func read(protocol: TProtocol): {{ struct_name }} {
+{% for field in fields -%}
+        var {{ field.name }}: ?{{ field.base_type }} = None
+{% endfor -%}
+
+        protocol.readStructBegin()
+        while (true) {
+            let field = protocol.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+{% for field in fields -%}
+                case {{ field.id }} =>
+                    if (field.fieldType == {{ field.ttype }}) {
+{% if field.is_enum -%}
+                        let rawValue = protocol.readInt32()
+                        {{ field.name }} = {{ field.enum_type }}.findByValue(rawValue)
+{% else -%}
+{% if field.is_container -%}
+                        // TODO: Add proper reading for container {{ field.type }}
+                        {{ field.name }} = {{ field.container_type }}.read(protocol)
+{% else -%}
+                        {{ field.name }} = protocol.{{ field.read_method }}()
+{% endif -%}
+{% endif -%}
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+{% endfor -%}
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+            }
+            protocol.readFieldEnd()
+        }
+        protocol.readStructEnd()
+
+{% for field in fields -%}
+{% if field.is_required -%}
+        // Validate required field
+        if ({{ field.name }}.isNone()) {
+            throw TProtocolException("Required field '{{ field.name }}' is missing")
+        }
+{% endif -%}
+{% endfor -%}
+
+        return {{ struct_name }}(
+{% for field in fields -%}
+            {% if field.is_required -%}{{ field.name }}.getOrThrow(){% else -%}{{ field.name }}{% endif -%}{% if not loop.is_last %},{% endif %}
+{% endfor -%}
+        )
+    }
+
+    /**
+     * @brief Writes this {{ struct_name }} instance to the protocol
+     * @param protocol The protocol to write to
+     */
+    public func write(protocol: TProtocol): Unit {
+        protocol.writeStructBegin("{{ struct_name }}")
+{% for field in fields -%}
+{% if field.is_enum -%}
+        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
+{% else -%}
+{% if field.is_container -%}
+{% if field.is_optional -%}
+        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
+            protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+            {{ field.name }}Value.write(protocol)
+            protocol.writeFieldEnd()
+        }
+{% else -%}
+        protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+        this.{{ field.name }}.write(protocol)
+        protocol.writeFieldEnd()
+{% endif -%}
+{% else -%}
+        protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
+{% endif -%}
+{% endif -%}
+{% endfor -%}
+        protocol.writeFieldStop()
+        protocol.writeStructEnd()
+    }
+}

@@ -1,1 +1,1 @@
-gen-*/
+*.log # Log files from unsuccessful cjlint operations

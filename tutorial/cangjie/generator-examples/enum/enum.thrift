@@ -1,4 +1,4 @@
-namespace cangjie example
+namespace * enum_example
 
 /**
  * Common status reporting mechanism across all services

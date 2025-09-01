@@ -9,9 +9,9 @@ package thrift_benchmark_cangjie.jobs
 
 import thrift4cj.TEnum
 import thrift4cj.TProtocol
-import thrift4cj.TProtocolException
+import thrift4cj.TType
 
-public enum CountryCode <: TEnum<CountryCode> & Equatable<CountryCode> {
+public enum CountryCode <: TEnum<CountryCode> {
     | CA
     | CN
     | DE
@@ -20,22 +20,27 @@ public enum CountryCode <: TEnum<CountryCode> & Equatable<CountryCode> {
     | RU
     | US
 
-    public operator func ==(other: CountryCode): Bool {
-        match ((this, other)) {
-            case (CA, CA) => true
-            case (CN, CN) => true
-            case (DE, DE) => true
-            case (ES, ES) => true
-            case (FR, FR) => true
-            case (RU, RU) => true
-            case (US, US) => true
-            case _ => false
+    /**
+     * Find the enum type by its integer value, as defined in the Thrift IDL.
+     * @return None if the value is not found.
+     */
+    public static func findByValue(value: Int32): ?CountryCode {
+        match (value) {
+            case 1 => Some(CA)
+            case 2 => Some(CN)
+            case 3 => Some(DE)
+            case 4 => Some(ES)
+            case 5 => Some(FR)
+            case 6 => Some(RU)
+            case 7 => Some(US)
+            case _ => None
         }
     }
 
-    public prop rawValue: Int32 {
+    // TEnum implementation
+    public override prop rawValue: Int32 {
         get() {
-            return match (this) {
+            match (this) {
                 case CA => 1
                 case CN => 2
                 case DE => 3
@@ -47,25 +52,16 @@ public enum CountryCode <: TEnum<CountryCode> & Equatable<CountryCode> {
         }
     }
 
-    public static func fromInt32(value: Int32): CountryCode {
-        match (value) {
-            case 1 => CA
-            case 2 => CN
-            case 3 => DE
-            case 4 => ES
-            case 5 => FR
-            case 6 => RU
-            case 7 => US
-            case _ => throw TProtocolException("Value '${value}' is not supported for the enum CountryCode")
+    // toString method for debugging
+    public func toString(): String {
+        match (this) {
+            case CA => "CA"
+            case CN => "CN"
+            case DE => "DE"
+            case ES => "ES"
+            case FR => "FR"
+            case RU => "RU"
+            case US => "US"
         }
-    }
-
-    public static func read(protocol: TProtocol): CountryCode {
-        let rawValue = protocol.readInt32()
-        return fromInt32(rawValue)
-    }
-
-    public func write(protocol: TProtocol): Unit {
-        protocol.writeInt32(this.rawValue)
     }
 }

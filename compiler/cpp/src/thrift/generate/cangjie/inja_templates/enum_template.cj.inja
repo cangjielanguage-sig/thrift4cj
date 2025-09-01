@@ -1,0 +1,44 @@
+package {{ package_name }}
+
+import thrift4cj.TEnum
+import thrift4cj.TProtocol
+import thrift4cj.TType
+
+public enum {{ enum_name }} <: TEnum<{{ enum_name }}> {
+    {% for value in enum_values -%}
+    | {{ value.name }}
+    {% endfor %}
+
+    /**
+     * Find the enum type by its integer value, as defined in the Thrift IDL.
+     * @return None if the value is not found.
+     */
+    public static func findByValue(value: Int32): ?{{ enum_name }} {
+        match (value) {
+            {% for value in enum_values -%}
+            case {{ value.value }} => Some({{ value.name }})
+            {% endfor -%}
+            case _ => None
+        }
+    }
+
+    // TEnum implementation
+    public override prop rawValue: Int32 {
+        get() {
+            match (this) {
+                {% for value in enum_values -%}
+                case {{ value.name }} => {{ value.value }}
+                {% endfor -%}
+            }
+        }
+    }
+
+    // toString method for debugging
+    public func toString(): String {
+        match (this) {
+            {% for value in enum_values -%}
+            case {{ value.name }} => "{{ value.name }}"
+            {% endfor -%}
+        }
+    }
+}

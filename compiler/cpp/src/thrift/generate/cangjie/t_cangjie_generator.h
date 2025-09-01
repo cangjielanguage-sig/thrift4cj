@@ -31,6 +31,8 @@
 #include "thrift/generate/t_oop_generator.h"
 #include "thrift/platform.h"
 
+#include "thrift/generate/cangjie/inja.hpp"
+
 using std::map;
 using std::ostream;
 using std::ostringstream;
@@ -50,13 +52,13 @@ public:
     : t_oop_generator(program) {
     (void)option_string;
     std::map<std::string, std::string>::const_iterator iter;
-    
+
     update_keywords_for_validation();
     out_dir_base_ = "gen-cangjie";
-    
+
     // Initialize default values
     generateCjpmTomlFile_ = false;
-    
+
     // Process parsed options
     for (iter = parsed_options.begin(); iter != parsed_options.end(); ++iter) {
       if (iter->first.compare("generateCjpmTomlFile") == 0) {
@@ -82,51 +84,154 @@ public:
   void close_generator() override;
 
   /**
-   * @brief Setup indent string.
-   *
-   * @details Setup indent string to 4 characters for Cangjie.
+   * @brief Setup indent string to 4 characters for Cangjie.
    */
-	std::string indent_str() const override;
+  std::string indent_str() const override;
 
+  /**
+   * @brief Generates code for all constants.
+   *
+   * @param consts collection of constants to generate.
+   */
   void generate_consts(vector<t_const*> consts) override;
 
   /**
-   * @brief Generates a typedef.
-   * @param ttypedef The type definition
+   * @brief Generates code for a typedef.
+   *
+   * @param ttypedef type definition.
    */
   void generate_typedef(t_typedef* ttypedef) override;
 
   /**
    * @brief Generates code for an enumerated type.
-   * @param tenum The enumeration
+   *
+   * @param tenum enumeration definition.
    */
   void generate_enum(t_enum* tenum) override;
 
   /**
-   * @brief Generates a struct definition for a thrift data type.
-   * @param tstruct The struct definition
+   * @brief Generates code for a structure.
+   *
+   * @param tstruct structure definition.
    */
   void generate_struct(t_struct* tstruct) override;
 
-  void generate_xception(t_struct* txception) override;
-  
   /**
-   * @brief Common implementation for generating both structs and exceptions.
-   * @param tstruct The struct definition
-   * @param is_exception Whether to generate as exception or regular struct
+   * @brief Generates code for an exception.
+   *
+   * @param txception exception definition.
+   */
+  void generate_xception(t_struct* txception) override;
+
+  /**
+   * @brief Common implementation for generating structures and exceptions.
+   *
+   * @param tstruct structure or exception definition.
+   *
+   * @param is_exception whether to generate as exception or regular struct.
    */
   void generate_struct_or_exception(t_struct* tstruct, bool is_exception);
 
   /**
-   * @brief Generates a thrift service.
-   * @param tservice The service definition
+   * @brief Generates code for a thrift service.
+   *
+   * @param tservice service definition.
    */
   void generate_service(t_service* tservice) override;
 
   std::string display_name() const override;
 
-  void render_const_value(ostream& out, t_type* type, t_const_value* value);
-  
+  /**
+   * @brief Get imports for the collection of constants.
+   *
+   * @param consts vector of constants to analyze.
+   *
+   * @return vector of import strings needed.
+   */
+  vector<string> get_const_imports(const vector<t_const*>& consts);
+
+  /**
+   * @brief Gets the string representation of a constant expression's value.
+   *
+   * @param type type of the constant.
+   * @param value the value of the constant.
+   *
+   * @return string representation of the constant value.
+   */
+  string get_const_value(t_type* type, t_const_value* value);
+
+  /**
+   * @brief Gets a value of a constant expression for base type (string, bool, numbers, etc.).
+   *
+   * @param type base type.
+   * @param value the constant value to generate.
+   *
+   * @return string representation of the constant value.
+   */
+  string get_const_value_for_base_type(t_base_type* type, t_const_value* value);
+
+  /**
+   * @brief Gets a value of a constant expression for enum type (e.g., Status.ACTIVE).
+   *
+   * @param type enum type.
+   * @param value the constant value to generate.
+   *
+   * @return string representation of the constant value.
+   */
+  string get_const_value_for_enum(t_enum* type, t_const_value* value);
+
+  /**
+   * @brief Gets a value of a constant expression for the map collection(e.g., HashMap<String,
+   * Int32>([...])).
+   *
+   * @param type collection map type.
+   * @param value the constant value to generate.
+   *
+   * @return string representation of the constant value.
+   */
+  string get_const_value_for_map_collection(t_map* type, t_const_value* value);
+
+  /**
+   * @brief Gets a value of a constant expression for the list collection (e.g.,
+   * ArrayList<Int32>([...])).
+   *
+   * @param type collection list type.
+   * @param value constant value to generate.
+   *
+   * @return string representation of the constant value
+   */
+  string get_const_value_for_list_collection(t_list* type, t_const_value* value);
+
+  /**
+   * @brief Gets a value of a constant expression for the set collection (e.g.,
+   * HashSet<String>([...])).
+   *
+   * @param type collection set type.
+   * @param value constant value to generate.
+   *
+   * @return string representation of the constant value.
+   */
+  string get_const_value_for_set_collection(t_set* type, t_const_value* value);
+
+  /**
+   * @brief Gets import classes for the structure or exception.
+   *
+   * @param tstruct the struct to get imports for.
+   * @param is_exception whether this is an exception or regular struct.
+   *
+   * @return collection of classes to import.
+   */
+  vector<string> get_struct_or_exception_imports(t_struct* tstruct, bool is_exception);
+
+  /**
+   * @brief Parses documentation string into lines.
+   *
+   * @param doc documentation string from schema.
+   *
+   * @return vector of documentation lines.
+   */
+  vector<string> parse_doc_lines(const string& doc);
+
   void generate_doc_comment(ostream& out, t_doc* tdoc);
 
   string function_result_helper_struct_type(t_service* tservice, t_function* tfunction);
@@ -151,13 +256,13 @@ private:
   void generate_cjpm_toml_file(const string& module_path);
   std::string get_toml_file_content();
 
-  void create_new_source_file(
-    ofstream_with_content_based_conditional_update& file_stream,
-    string name);
+  void create_new_source_file(ofstream_with_content_based_conditional_update& file_stream,
+                              string name);
   void generate_interface_file(const string& module_src_path);
   void generate_implementation_file(const string& module_src_path);
 
   string get_type_name(t_type* ttype, bool is_optional = false, bool is_forced = false);
+  string get_const_type_name(t_type* ttype);
   string get_base_type_name(t_base_type* tbase);
 
   void block_open(ostream& out) {
@@ -178,23 +283,24 @@ private:
   string normalize_name(string name);
   string camel_case_to_snake_case(const string& camel_case);
 
-  void generate_enum_imports(ostream& out, t_enum* tenum);
-  void generate_enum_declaration(ostream& out, t_enum* tenum);
-  void generate_enum_values(ostream& out, t_enum* tenum);
-  void generate_enum_methods(ostream& out, t_enum* tenum);
+  std::string get_package_name();
+  std::string get_template_directory();
 
-  void generate_package_declaration(ostream& out);
   void generate_struct_imports(ostream& out, t_struct* tstruct, bool is_exception = false);
-  void generate_struct_declaration(ostream& out, t_struct* tstruct, bool is_exception = false);
-  void generate_struct_fields(ostream& out, t_struct* tstruct);
-  void generate_struct_default_constructor(ostream& out, t_struct* tstruct);
-  void generate_struct_constructor(ostream& out, t_struct* tstruct);
-  void generate_struct_equals_operator(ostream& out, t_struct* tstruct);
-  void generate_struct_hashcode_method(ostream& out, t_struct* tstruct);
-  void generate_struct_read_method(ostream& out, t_struct* tstruct);
-  void generate_struct_write_method(ostream& out, t_struct* tstruct);
   string get_struct_read_method_name(t_type* type);
   string get_struct_write_method_name(t_type* type);
+  string get_default_value_for_type(t_type* type);
+  string capitalize_first_letter(const string& str);
+
+  /**
+   * @brief Renders Inja template with provided data.
+   *
+   * @param template_name name of the template file (e.g., "enum_template.cj.inja").
+   * @param template_data JSON data for template rendering
+   *
+   * @return rendered template content as string
+   */
+  string render_inja_template(const string& template_name, const inja::json& template_data);
 
   string constants_declarations_;
 
