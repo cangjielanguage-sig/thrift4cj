@@ -30,6 +30,9 @@ public interface TProtocol {
     func readBool(): Bool
     func readBinary(): Data
     func readByte(): Byte
+    func readInt8(): Int8 {
+        IntUtils.uint8ToInt8(readByte())
+    }
     func readInt16(): Int16
     func readInt32(): Int32
     func readInt64(): Int64
@@ -56,6 +59,9 @@ public interface TProtocol {
     // Basic type writing methods
     func writeBool(value: Bool): Unit
     func writeByte(value: Byte): Unit
+    func writeInt8(value: Int8): Unit {
+        writeByte(IntUtils.int8ToUInt8(value))
+    }
     func writeInt16(value: Int16): Unit
     func writeInt32(value: Int32): Unit
     func writeInt64(value: Int64): Unit
