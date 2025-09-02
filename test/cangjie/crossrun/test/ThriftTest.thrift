@@ -21,6 +21,7 @@
  * details.
  */
 
+namespace cangjie thrift.test
 namespace c_glib TTest
 namespace cpp thrift.test
 namespace delphi Thrift.Test

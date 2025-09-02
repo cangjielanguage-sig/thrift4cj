@@ -4,6 +4,7 @@ cd ../../../../../compiler/cpp/cmake-build/bin
 
 ./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/AnnotationTest.thrift
 ./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/BrokenConstantsTest.thrift
+./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/ThriftTest.thrift
 ./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/ConstantsDemo.thrift
 ./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/DebugProtoTest.thrift
 ./thrift --gen cangjie -out ../../../../test/cangjie/crossrun/test/cangjie/src/test ../../../../test/cangjie/crossrun/test/DoubleConstantsTest.thrift
