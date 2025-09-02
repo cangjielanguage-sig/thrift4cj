@@ -42,6 +42,74 @@ class TBinaryProtocolTest {
     }
 
     @TestCase
+    func testWriteAndReadInt8(): Unit {
+        // Test writeInt8 and readInt8
+        this.transport.clear()
+        this.protocol.writeInt8(42i8)
+
+        let result = this.protocol.readInt8()
+        @Assert(result, 42i8)
+    }
+
+    @TestCase
+    func testReadInt8PositiveValues(): Unit {
+        // Test readInt8 with positive values
+        let testValues = [0i8, 1i8, 42i8, 63i8, 127i8]
+
+        for (value in testValues) {
+            this.transport.clear()
+            this.protocol.writeInt8(value)
+
+            let result = this.protocol.readInt8()
+            @Assert(result, value)
+        }
+    }
+
+    @TestCase
+    func testReadInt8NegativeValues(): Unit {
+        // Test readInt8 with negative values
+        let testValues = [-1i8, -42i8, -64i8, -128i8]
+
+        for (value in testValues) {
+            this.transport.clear()
+            this.protocol.writeInt8(value)
+
+            let result = this.protocol.readInt8()
+            @Assert(result, value)
+        }
+    }
+
+    @TestCase
+    func testReadInt8BoundaryValues(): Unit {
+        // Test readInt8 with boundary values
+        this.transport.clear()
+        this.protocol.writeInt8(Int8.Max)
+
+        let result = this.protocol.readInt8()
+        @Assert(result, Int8.Max)
+
+        this.transport.clear()
+        this.protocol.writeInt8(Int8.Min)
+
+        let result2 = this.protocol.readInt8()
+        @Assert(result2, Int8.Min)
+    }
+
+    @TestCase
+    func testReadInt8AllValues(): Unit {
+        // Test readInt8 with a comprehensive set of values
+        let testValues = [0i8, 1i8, -1i8, 2i8, -2i8, 63i8, -63i8, 64i8, -64i8, 127i8, -127i8, -128i8]
+
+        for (value in testValues) {
+            this.transport.clear()
+            this.protocol.writeInt8(value)
+
+            let result = this.protocol.readInt8()
+            @Assert(result, value)
+        }
+    }
+
+    @TestCase
     func testWriteAndReadBool(): Unit {
         // Test writeBool and readBool
         this.transport.clear()
@@ -666,6 +734,20 @@ class TBinaryProtocolTest {
             this.protocol.writeByte(value)
 
             let result = this.protocol.readByte()
+            @Assert(result, value)
+        }
+    }
+
+    @TestCase
+    func testInt8Boundaries(): Unit {
+        // Test Int8 boundary values
+        let testValues = [0i8, 1i8, -1i8, Int8.Max, Int8.Min]
+
+        for (value in testValues) {
+            this.transport.clear()
+            this.protocol.writeInt8(value)
+
+            let result = this.protocol.readInt8()
             @Assert(result, value)
         }
     }
