@@ -1,4 +1,4 @@
-namespace * enum_example
+namespace * gen_test.enums
 
 /**
  * Common status reporting mechanism across all services

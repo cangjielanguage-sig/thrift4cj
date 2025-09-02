@@ -1,4 +1,4 @@
-namespace * constants_example
+namespace * gen_test.consts
 
 // Enum for testing enum constants
 enum Status {

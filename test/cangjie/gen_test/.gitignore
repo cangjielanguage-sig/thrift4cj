@@ -1,0 +1,27 @@
+# IDE directories and files
+.vscode
+.cursor
+.idea
+.gradle
+
+**/*.code-workspace
+
+# Cangjie directories and files
+.cache
+target
+cov_output
+
+cjpm.lock
+cjlintignore.cfg
+*.cjo
+*.gcno
+*.gcda
+**/*.macrocall
+
+*.log
+
+# Ignore generated *.cj files
+**/*.cj
+
+# But don't ignore *.cj tests
+!**/*_test.cj

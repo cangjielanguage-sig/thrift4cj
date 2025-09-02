@@ -14,32 +14,59 @@ import thrift4cj.TStruct
 import {{ import }}
 {% endfor %}
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStruct<{{ struct_name }}>{% endif %} {
     {% for field in fields -%}
+    {% if not field.is_exception_message_field %}
     public var {{ field.name }}: {{ field.type }}
+    {% endif %}
     {% endfor %}
 
     public init() {
+        {% if is_exception %}
+        super()
+        {% endif %}
         {% for field in fields -%}
+        {% if not field.is_exception_message_field -%}
         this.{{ field.name }} = {{ field.default_init }}
+        {% endif -%}
         {% endfor %}
     }
 
     {% if fields -%}
     public init({% for field in fields %}{{ field.name }}: {{ field.type }}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
+        {% if is_exception %}
+        {% if exception_has_message_field %}
+        super(message)
+        {% else %}
+        super()
+        {% endif %}
+        {% endif %}
         {% for field in fields -%}
+        {% if not field.is_exception_message_field -%}
         this.{{ field.name }} = {{ field.name }}
+        {% endif -%}
         {% endfor %}
     }
-    {% endif -%}
+{% endif %}
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The {{ struct_name }} instance to copy from
      */
     public init(other: {{ struct_name }}) {
+        {% if is_exception %}
+        {% if exception_has_message_field %}
+        super(other.message)
+        {% else %}
+        super()
+        {% endif %}
+        {% endif %}
         {% for field in fields -%}
+        {% if not field.is_exception_message_field -%}
         this.{{ field.name }} = other.{{ field.name }}
+        {% endif -%}
         {% endfor %}
     }
 
@@ -52,7 +79,8 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
     }
 
     // Getters and setters
-{% for field in fields -%}
+{%- for field in fields %}
+    {% if not field.is_exception_message_field %}
     /**
      * @brief Gets the value of {{ field.name }}
      * @return the current value of {{ field.name }}
@@ -70,7 +98,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         this.{{ field.name }} = {{ field.name }}
         return this
     }
-
+    {% endif %}
 {% endfor -%}
 
     /**
@@ -113,12 +141,36 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         if (refEq(this, other)) {
             return Ordering.EQ
         }
+        var compareResult: Ordering = Ordering.EQ
         {% for field in fields -%}
-        {% if loop.is_first -%}
-        var compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
-        {% else -%}
-        compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
-        {% endif -%}
+{% if field.is_optional -%}
+        // Option compare: Some vs None first, then inner compare or equality
+        match ((this.{{ field.name }}, other.{{ field.name }})) {
+            case (None, None) => compareResult = Ordering.EQ
+            case (None, Some(_)) => compareResult = Ordering.LT
+            case (Some(_), None) => compareResult = Ordering.GT
+            case (Some(lv), Some(rv)) =>
+{% if field.is_bool_base -%}
+                if (lv == rv) {
+                    compareResult = Ordering.EQ
+                } else {
+                    compareResult = Ordering.LT
+                }
+{% else %}
+                compareResult = lv.compare(rv)
+{% endif %}
+        }
+{% else -%}
+{% if field.is_bool_base -%}
+        if (this.{{ field.name }} == other.{{ field.name }}) {
+            compareResult = Ordering.EQ
+        } else {
+            compareResult = Ordering.LT
+        }
+{% else -%}
+        compareResult = this.{{ field.name }}.compare(other.{{ field.name }})
+{% endif -%}
+{% endif %}
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -138,16 +190,16 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         sb.append("{{ field.name }}:")
 {% if field.is_optional -%}
         if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
-{% if field.is_container -%}
+{% if field.is_container %}
             sb.append("[collection]") // TODO: Implement proper collection toString
 {% else -%}
             sb.append({{ field.name }}Value.toString())
-{% endif -%}
+{% endif %}
         } else {
             sb.append("None")
         }
 {% else -%}
-{% if field.is_container -%}
+{% if field.is_container %}
         sb.append("[collection]") // TODO: Implement proper collection toString  
 {% else -%}
         sb.append(this.{{ field.name }}.toString())
@@ -156,7 +208,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
 {% if not loop.is_last -%}
         sb.append(", ")
 {% endif -%}
-{% endfor -%}
+{% endfor %}
         sb.append(")")
         sb.toString()
     }
@@ -169,11 +221,11 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @brief Reads a {{ struct_name }} instance from the protocol
      * @param protocol The protocol to read from
      * @return new {{ struct_name }} instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): {{ struct_name }} {
-{% for field in fields -%}
-        var {{ field.name }}: ?{{ field.base_type }} = None
-{% endfor -%}
+{%- for field in fields %}
+        var {{ field.name }}: ?{{ field.base_type }} = None{%- endfor %}
 
         protocol.readStructBegin()
         while (true) {
@@ -183,43 +235,54 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
             }
 
             match (field.id) {
-{% for field in fields -%}
+{%- for field in fields %}
                 case {{ field.id }} =>
                     if (field.fieldType == {{ field.ttype }}) {
-{% if field.is_enum -%}
+{%- if field.is_enum -%}
                         let rawValue = protocol.readInt32()
                         {{ field.name }} = {{ field.enum_type }}.findByValue(rawValue)
-{% else -%}
-{% if field.is_container -%}
+{%- else -%}
+{%- if field.is_container -%}
                         // TODO: Add proper reading for container {{ field.type }}
-                        {{ field.name }} = {{ field.container_type }}.read(protocol)
-{% else -%}
-                        {{ field.name }} = protocol.{{ field.read_method }}()
-{% endif -%}
-{% endif -%}
+                        let tmp = {{ field.container_type }}.read(protocol)
+                        {{ field.name }} = Some(tmp)
+{%- else -%}
+{%- if field.is_struct %}
+                        let tmp = {{ field.struct_type }}.read(protocol)
+                        {{ field.name }} = Some(tmp)
+{%- else -%}
+{%- if field.is_i8_base %}
+                        let tmp = Int8(protocol.readByte())
+                        {{ field.name }} = Some(tmp)
+{%- else %}
+                        let tmp = protocol.{{ field.read_method }}()
+                        {{ field.name }} = Some(tmp)
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif %}
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-{% endfor -%}
+                    }{%- endfor %}
                 case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-{% for field in fields -%}
-{% if field.is_required -%}
+{%- for field in fields -%}
+{%- if field.is_required -%}
         // Validate required field
         if ({{ field.name }}.isNone()) {
             throw TProtocolException("Required field '{{ field.name }}' is missing")
         }
-{% endif -%}
-{% endfor -%}
+{%- endif -%}
+{%- endfor %}
 
         return {{ struct_name }}(
-{% for field in fields -%}
+{%- for field in fields %}
             {% if field.is_required -%}{{ field.name }}.getOrThrow(){% else -%}{{ field.name }}{% endif -%}{% if not loop.is_last %},{% endif %}
-{% endfor -%}
+{%- endfor %}
         )
     }
 
@@ -229,28 +292,40 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("{{ struct_name }}")
-{% for field in fields -%}
-{% if field.is_enum -%}
+{%- for field in fields -%}
+{%- if field.is_enum -%}
         protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
-{% else -%}
-{% if field.is_container -%}
-{% if field.is_optional -%}
+{%- else -%}
+{%- if field.is_container or field.is_struct -%}
+{%- if field.is_optional -%}
         if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
             protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
             {{ field.name }}Value.write(protocol)
             protocol.writeFieldEnd()
         }
-{% else -%}
+{%- else -%}
         protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
         this.{{ field.name }}.write(protocol)
         protocol.writeFieldEnd()
-{% endif -%}
-{% else -%}
+{%- endif -%}
+{%- else -%}
+{%- if field.is_i8_base -%}
+{%- if field.is_optional %}
+        if (let Some(value) <- this.{{ field.name }}) {
+            protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8(value))
+        }
+{%- else -%}
+        protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8(this.{{ field.name }}))
+{%- endif -%}
+{%- else -%}
         protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
-{% endif -%}
-{% endif -%}
-{% endfor -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

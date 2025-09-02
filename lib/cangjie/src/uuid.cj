@@ -4,7 +4,7 @@ import std.random.Random
 import std.convert.RadixConvertible
 
 // cjlint-ignore -start !G.ENU.01
-public class UUID <: Hashable & Equatable<UUID> & ToString {
+public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
     // cjlint-ignore -end !G.ENU.01
     private let bytes: Data
 
@@ -29,6 +29,10 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
 
     public operator func ==(other: UUID): Bool {
         bytes == other.bytes
+    }
+
+    public operator func !=(other: UUID): Bool {
+        bytes != other.bytes
     }
 
     public func hashCode(): Int64 {
@@ -90,5 +94,9 @@ public class UUID <: Hashable & Equatable<UUID> & ToString {
 
     private static func hexToByte(hex: String): Byte {
         Byte.parse(hex, radix: 16)
+    }
+
+    public func compare(that: UUID): Ordering {
+        bytes.toString().compare(that.bytes.toString())
     }
 }

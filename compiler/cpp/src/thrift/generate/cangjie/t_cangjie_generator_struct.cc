@@ -32,6 +32,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   auto members = tstruct->get_members();
   auto fields_array = inja::json::array();
   bool has_default_constructor = false;
+  bool has_exception_message_field = false;
 
   for (auto member_iter = members.begin(); member_iter != members.end(); ++member_iter) {
     auto field = *member_iter;
@@ -70,6 +71,26 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
 
     // Type-specific information
     auto field_type = get_true_type(field->get_type());
+    // Precompute base-type helpers for template
+    bool is_bool_base = false;
+    bool is_i8_base = false;
+    bool is_numeric_base = false;
+    bool is_uuid_base = false;
+    if (field_type->is_base_type()) {
+      auto base = ((t_base_type*)field_type)->get_base();
+      is_bool_base = (base == t_base_type::TYPE_BOOL);
+      is_i8_base = (base == t_base_type::TYPE_I8);
+      is_uuid_base = (base == t_base_type::TYPE_UUID);
+      if (base == t_base_type::TYPE_I8 || base == t_base_type::TYPE_I16
+          || base == t_base_type::TYPE_I32 || base == t_base_type::TYPE_I64
+          || base == t_base_type::TYPE_DOUBLE) {
+        is_numeric_base = true;
+      }
+    }
+    field_data["is_bool_base"] = is_bool_base;
+    field_data["is_i8_base"] = is_i8_base;
+    field_data["is_numeric_base"] = is_numeric_base;
+    field_data["is_uuid_base"] = is_uuid_base;
     if (field_type->is_enum()) {
       field_data["is_enum"] = true;
       field_data["enum_type"] = normalize_name(field_type->get_name());
@@ -82,8 +103,34 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
       field_data["container_type"] = get_type_name(field->get_type(), false);
     } else {
       field_data["is_container"] = false;
-      field_data["read_method"] = get_struct_read_method_name(field->get_type());
-      field_data["write_method"] = get_struct_write_method_name(field->get_type());
+      // Distinguish user-defined struct/exception vs base types
+      if (field_type->is_struct() || field_type->is_xception()) {
+        field_data["is_struct"] = true;
+        field_data["struct_type"] = get_type_name(field->get_type(), false);
+      } else {
+        field_data["is_struct"] = false;
+        field_data["read_method"] = get_struct_read_method_name(field->get_type());
+        field_data["write_method"] = get_struct_write_method_name(field->get_type());
+        // Mark bools for specialized compare
+        if (field_type->is_base_type()) {
+          auto base = ((t_base_type*)field_type)->get_base();
+          field_data["is_bool_base"] = base == t_base_type::TYPE_BOOL;
+        } else {
+          field_data["is_bool_base"] = false;
+        }
+      }
+    }
+
+    // Special-case: Exception "message" field
+    // If we're generating an exception and there is a non-optional string field named "message",
+    // do not redeclare it; use the base Exception.message instead.
+    bool is_string_base = field_type->is_base_type()
+                          && ((t_base_type*)field_type)->get_base() == t_base_type::TYPE_STRING;
+    bool is_exception_message_field
+        = is_exception && !is_optional && is_string_base && (field_name == "message");
+    field_data["is_exception_message_field"] = is_exception_message_field;
+    if (is_exception_message_field) {
+      has_exception_message_field = true;
     }
 
     // Default initialization value
@@ -101,6 +148,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   template_data["fields"] = fields_array;
   template_data["has_default_constructor"] = has_default_constructor;
   template_data["has_fields"] = !members.empty();
+  template_data["exception_has_message_field"] = has_exception_message_field;
 
   out << render_inja_template("struct_or_exception_template.cj.inja", template_data);
   out.close();
@@ -266,6 +314,8 @@ string t_cangjie_generator::get_default_value_for_type(t_type* type) {
       return "0";
     case t_base_type::TYPE_DOUBLE:
       return "0.0";
+    case t_base_type::TYPE_UUID:
+      return "UUID()";
     default:
       return "/* TODO: default for " + t_base_type::t_base_name(tbase) + " */";
     }
@@ -279,6 +329,9 @@ string t_cangjie_generator::get_default_value_for_type(t_type* type) {
     return "/* TODO: default enum value */";
   } else if (type->is_container()) {
     // For containers, create empty instance
+    return get_type_name(type, false) + "()";
+  } else if (type->is_struct() || type->is_xception()) {
+    // For user-defined structs/exceptions, call default constructor
     return get_type_name(type, false) + "()";
   }
 

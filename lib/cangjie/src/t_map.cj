@@ -5,7 +5,7 @@ import std.collection.HashMap
 /**
  * TMap
  */
-public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
+public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap<K, V>> & Comparable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
     V <: TSerializable<V> & Hashable & Equatable<V> {
     private var storage: HashMap<K, V>
 
@@ -167,5 +167,19 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
 
     public operator func ==(other: TMap<K, V>): Bool {
         storage == other.storage
+    }
+
+    public operator func !=(other: TMap<K, V>): Bool {
+        storage != other.storage
+    }
+
+    public func compare(that: TMap<K, V>): Ordering {
+        if (size > that.size) {
+            Ordering.GT
+        }
+        if (size < that.size) {
+            Ordering.LT
+        }
+        Ordering.EQ
     }
 }
