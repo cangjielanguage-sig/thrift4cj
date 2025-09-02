@@ -6,22 +6,34 @@ package thrift4cj
  */
 public class TByteArrayTransport <: TEndpointTransport {
     private var buffer: Data
+    private var writePosition: Int32
     private var readPosition: Int32
 
     /**
      * Default constructor - creates an empty transport
      */
     public init() {
-        this.buffer = Data()
-        this.readPosition = 0
+        buffer = Data()
+        writePosition = 0
+        readPosition = 0
     }
 
     /**
      * Constructor with initial data
      */
     public init(data: Data) {
-        this.buffer = data
-        this.readPosition = 0
+        buffer = data
+        writePosition = Int32(data.size)
+        readPosition = 0
+    }
+
+    /**
+     * Constructor with preallocated capacity.
+     */
+    public init(capacity: Int64) {
+        buffer = Data(capacity, repeat: 0_u8)
+        writePosition = 0
+        readPosition = 0
     }
 
     /**
@@ -29,8 +41,9 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public init(config: TConfiguration) {
         super(config: config)
-        this.buffer = Data()
-        this.readPosition = 0
+        buffer = Data()
+        writePosition = 0
+        readPosition = 0
     }
 
     /**
@@ -38,24 +51,26 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public init(config: TConfiguration, data: Data) {
         super(config: config)
-        this.buffer = data
-        this.readPosition = 0
+        buffer = data
+        writePosition = Int32(data.size)
+        readPosition = 0
     }
 
     /**
      * Read data from the transport
+     * @throws TTransportException if there is not enough data available
      */
     public func read(size: Int32): Data {
         ensureReadBytesAvailable(Int64(size))
 
-        if (this.readPosition >= Int32(this.buffer.size)) {
+        if (readPosition >= writePosition) {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
         }
 
-        let endPos = min(this.readPosition + size, Int32(this.buffer.size))
-        let data = this.buffer.slice(Int64(this.readPosition), Int64(endPos - this.readPosition))
-        this.countConsumedMessageBytes(data.size)
-        this.readPosition = endPos
+        let endPos = min(readPosition + size, writePosition)
+        let data = buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
+        countConsumedMessageBytes(data.size)
+        readPosition = endPos
         if (Int32(data.size) != size) {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
         }
@@ -66,7 +81,33 @@ public class TByteArrayTransport <: TEndpointTransport {
      * Write data to the transport
      */
     public func write(data: Data): Unit {
-        this.buffer = this.buffer.concat(data)
+        let size = data.size
+        if (size == 0) {
+            return
+        }
+
+        let requiredSize = Int64(writePosition) + size
+
+        if (requiredSize <= buffer.size) {
+            data.copyTo(buffer, 0, Int64(writePosition), size)
+            writePosition = Int32(requiredSize)
+        } else {
+            let newSize = computeNewSize(requiredSize)
+            let newBuffer = Data(newSize) {_ => 0u8}
+            if (writePosition > 0) {
+                buffer.copyTo(newBuffer, 0, 0, Int64(writePosition))
+            }
+            data.copyTo(newBuffer, 0, Int64(writePosition), size)
+            buffer = newBuffer
+            writePosition = Int32(requiredSize)
+        }
+    }
+
+    private func computeNewSize(requiredSize: Int64): Int64 {
+        // Java-like 1.5x growth: newCapacity = max(current + current/2, requiredSize)
+        let currentCapacity = buffer.size
+        let growCapacity = currentCapacity + (currentCapacity >> 1)
+        max(growCapacity, requiredSize)
     }
 
     /**
@@ -92,15 +133,16 @@ public class TByteArrayTransport <: TEndpointTransport {
 
     /**
      * Read all requested data
+     * @throws TTransportException if there is not enough data available
      */
     public func readAll(size: Int32): Data {
-        if (this.readPosition + size > Int32(this.buffer.size)) {
+        if (readPosition + size > writePosition) {
             throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
         }
 
         // slice expects (start, length)
-        let data = this.buffer.slice(Int64(this.readPosition), Int64(size))
-        this.readPosition += Int32(size)
+        let data = buffer.slice(Int64(readPosition), Int64(size))
+        readPosition += Int32(size)
         data
     }
 
@@ -108,57 +150,59 @@ public class TByteArrayTransport <: TEndpointTransport {
      * Get the current buffer
      */
     public func getBuffer(): Data {
-        this.buffer
+        buffer.slice(0, Int64(writePosition))
     }
 
     /**
      * Get the current read position
      */
     public func getReadPosition(): Int32 {
-        this.readPosition
+        readPosition
     }
 
     /**
      * Reset the read position to the beginning
      */
     public func reset(): Unit {
-        this.readPosition = 0
+        readPosition = 0
     }
 
     /**
      * Clear the buffer and reset position
      */
     public func clear(): Unit {
-        this.buffer = Data()
-        this.readPosition = 0
+        buffer = Data()
+        writePosition = 0
+        readPosition = 0
     }
 
     /**
      * Set new data and reset position
      */
     public func setBuffer(data: Data): Unit {
-        this.buffer = data
-        this.readPosition = 0
+        buffer = data
+        writePosition = Int32(data.size)
+        readPosition = 0
     }
 
     /**
      * Get the size of the buffer
      */
     public func getSize(): Int32 {
-        Int32(this.buffer.size)
+        writePosition
     }
 
     /**
      * Check if there's more data to read
      */
     public func hasMoreData(): Bool {
-        this.readPosition < Int32(this.buffer.size)
+        readPosition < writePosition
     }
 
     /**
      * Get remaining data size
      */
     public func getRemainingSize(): Int32 {
-        max(0, Int32(this.buffer.size) - this.readPosition)
+        max(0, writePosition - readPosition)
     }
 }
