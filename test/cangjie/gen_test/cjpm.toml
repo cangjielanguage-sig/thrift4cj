@@ -1,6 +1,6 @@
 [package]
-  name = "enum_example"
-  description = "Thrift Enum Example"
+  name = "gen_test"
+  description = "Thrift Cangjie Code Generation Tests"
   output-type = "dynamic"
   version = "1.0.0"
   cjc-version = "1.0.0"
@@ -13,7 +13,7 @@
 
 [dependencies]
   [dependencies.thrift4cj]
-    path = "../../../../lib/cangjie"
+    path = "../../../lib/cangjie"
 
 [target]
   [target.aarch64-unknown-linux]

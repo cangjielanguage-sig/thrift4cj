@@ -10,7 +10,7 @@ type Storage<E> = ArrayList<E>
 /**
  * TList
  */
-public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashable where E <: TSerializable<E> & Hashable & Equatable<E> {
+public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashable & Comparable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     let storage: Storage<E>
 
     public init() {
@@ -52,7 +52,11 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
     }
 
     public operator func ==(other: TList<E>): Bool {
-        return this.storage == other.storage
+        storage == other.storage
+    }
+
+    public operator func !=(other: TList<E>): Bool {
+        storage != other.storage
     }
 
     public static func thriftType(): TType {
@@ -94,5 +98,15 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
         }
         hasher.write(itemHash)
         return hasher.finish()
+    }
+
+    public func compare(that: TList<E>): Ordering {
+        if (size > that.size) {
+            Ordering.GT
+        }
+        if (size < that.size) {
+            Ordering.LT
+        }
+        Ordering.GT
     }
 }

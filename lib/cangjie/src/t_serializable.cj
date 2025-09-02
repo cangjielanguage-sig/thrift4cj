@@ -24,14 +24,14 @@ public interface TSerializable<T> where T <: TSerializable<T> {
      */
     func write(proto: TProtocol): Unit
 
-    func compare<TYPE>(first: ?TYPE, second: ?TYPE): Ordering where TYPE <: Comparable<TYPE> {
-        return match ((first, second)) {
-            case (Some(first), Some(second)) => first.compare(second)
-            case (Some(_), None) => Ordering.GT
-            case (None, Some(_)) => Ordering.LT
-            case (None, None) => Ordering.EQ
-        }
-    }
+    // func compare<TYPE>(first: ?TYPE, second: ?TYPE): Ordering where TYPE <: Comparable<TYPE> {
+    //     return match ((first, second)) {
+    //         case (Some(first), Some(second)) => first.compare(second)
+    //         case (Some(_), None) => Ordering.GT
+    //         case (None, Some(_)) => Ordering.LT
+    //         case (None, None) => Ordering.EQ
+    //     }
+    // }
 }
 
 extend Bool <: TSerializable<Bool> {

@@ -89,7 +89,7 @@ string t_cangjie_generator::get_type_enum_value(t_type* type) {
       throw "NO T_VOID CONSTRUCT";
     case t_base_type::TYPE_STRING:
       if (((t_base_type*)type)->is_binary()) {
-        return "TType.BINARY";
+        return "TType.STRING";
       } else {
         return "TType.STRING";
       }

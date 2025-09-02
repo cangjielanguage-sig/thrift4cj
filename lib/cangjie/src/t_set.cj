@@ -5,7 +5,7 @@ import std.collection.HashSet
 /**
  * TSet
  */
-public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
+public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> & Comparable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     private var storage: HashSet<E>
 
     /**
@@ -149,5 +149,19 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> w
 
     public operator func ==(other: TSet<E>): Bool {
         storage == other.storage
+    }
+
+    public operator func !=(other: TSet<E>): Bool {
+        storage != other.storage
+    }
+
+    public func compare(that: TSet<E>): Ordering {
+        if (size > that.size) {
+            Ordering.GT
+        }
+        if (size < that.size) {
+            Ordering.LT
+        }
+        Ordering.EQ
     }
 }
