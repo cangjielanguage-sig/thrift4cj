@@ -63,16 +63,7 @@ include "shared.thrift"
  * target languages.
  */
 
-namespace cangjie tutorial
-namespace cl tutorial
-namespace cpp tutorial
-namespace d tutorial
-namespace dart tutorial
-namespace java tutorial
-namespace php tutorial
-namespace perl tutorial
-namespace haxe tutorial
-namespace netstd tutorial
+namespace * tutorial
 
 /**
  * Thrift lets you do typedefs to get pretty names for your types. Standard

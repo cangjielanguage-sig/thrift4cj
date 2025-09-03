@@ -15,17 +15,22 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TEnum
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class GeoLocation <: TStruct<GeoLocation> {
     public var latitude: Float64
+
     public var longitude: Float64
+
     public var city: ?String
+
     public var countryCode: ?CountryCode
 
     public init() {
-        this.latitude = 0.0
-        this.longitude = 0.0
-        this.city = None
-        this.countryCode = None
+        latitude = 0.0
+        longitude = 0.0
+        city = None
+        countryCode = None
     }
 
     public init(latitude: Float64, longitude: Float64, city: ?String, countryCode: ?CountryCode) {
@@ -34,15 +39,16 @@ public class GeoLocation <: TStruct<GeoLocation> {
         this.city = city
         this.countryCode = countryCode
     }
+
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The GeoLocation instance to copy from
      */
     public init(other: GeoLocation) {
-        this.latitude = other.latitude
-        this.longitude = other.longitude
-        this.city = other.city
-        this.countryCode = other.countryCode
+        latitude = other.latitude
+        longitude = other.longitude
+        city = other.city
+        countryCode = other.countryCode
     }
 
     /**
@@ -54,22 +60,23 @@ public class GeoLocation <: TStruct<GeoLocation> {
     }
 
     // Getters and setters
+
     /**
      * @brief Gets the value of latitude
      * @return the current value of latitude
      */
     public func getLatitude(): Float64 {
-        return this.latitude
+        latitude
     }
 
     /**
      * @brief Sets the value of latitude
      * @param latitude the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setLatitude(latitude: Float64): GeoLocation {
         this.latitude = latitude
-        return this
+        this
     }
 
     /**
@@ -77,17 +84,17 @@ public class GeoLocation <: TStruct<GeoLocation> {
      * @return the current value of longitude
      */
     public func getLongitude(): Float64 {
-        return this.longitude
+        longitude
     }
 
     /**
      * @brief Sets the value of longitude
      * @param longitude the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setLongitude(longitude: Float64): GeoLocation {
         this.longitude = longitude
-        return this
+        this
     }
 
     /**
@@ -95,17 +102,17 @@ public class GeoLocation <: TStruct<GeoLocation> {
      * @return the current value of city
      */
     public func getCity(): ?String {
-        return this.city
+        city
     }
 
     /**
      * @brief Sets the value of city
      * @param city the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setCity(city: ?String): GeoLocation {
         this.city = city
-        return this
+        this
     }
 
     /**
@@ -113,17 +120,17 @@ public class GeoLocation <: TStruct<GeoLocation> {
      * @return the current value of countryCode
      */
     public func getCountryCode(): ?CountryCode {
-        return this.countryCode
+        countryCode
     }
 
     /**
      * @brief Sets the value of countryCode
      * @param countryCode the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setCountryCode(countryCode: ?CountryCode): GeoLocation {
         this.countryCode = countryCode
-        return this
+        this
     }
 
     /**
@@ -136,20 +143,20 @@ public class GeoLocation <: TStruct<GeoLocation> {
             return true
         }
 
-        if (this.latitude != other.latitude) {
+        if (latitude != other.latitude) {
             return false
         }
-        if (this.longitude != other.longitude) {
+        if (longitude != other.longitude) {
             return false
         }
-        if (this.city != other.city) {
+        if (city != other.city) {
             return false
         }
-        if (this.countryCode != other.countryCode) {
+        if (countryCode != other.countryCode) {
             return false
         }
 
-        return true
+        true
     }
 
     /**
@@ -158,10 +165,10 @@ public class GeoLocation <: TStruct<GeoLocation> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.latitude.hashCode())
-        hasher.write(this.longitude.hashCode())
-        hasher.write(this.city.hashCode())
-        hasher.write(this.countryCode.hashCode())
+        hasher.write(latitude.hashCode())
+        hasher.write(longitude.hashCode())
+        hasher.write(city.hashCode())
+        hasher.write(countryCode.hashCode())
         hasher.finish()
     }
 
@@ -174,19 +181,36 @@ public class GeoLocation <: TStruct<GeoLocation> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult = compare(this.latitude, other.latitude)
+        var compareResult: Ordering = Ordering.EQ
+        compareResult = latitude.compare(other.latitude)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.longitude, other.longitude)
+        compareResult = longitude.compare(other.longitude)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.city, other.city)
+        // Option compare: Some vs None first, then inner compare or equality
+        compareResult = match ((city, other.city)) {
+            case (None, None) => Ordering.EQ
+            case (None, Some(_)) => Ordering.LT
+            case (Some(_), None) => Ordering.GT
+            case (Some(lv), Some(rv)) => lv.compare(rv)
+        }
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.countryCode, other.countryCode)
+        // Option compare: Some vs None first, then inner compare or equality
+        compareResult = match ((countryCode, other.countryCode)) {
+            case (None, None) => Ordering.EQ
+            case (None, Some(_)) => Ordering.LT
+            case (Some(_), None) => Ordering.GT
+            case (Some(lv), Some(rv)) => lv.compare(rv)
+        }
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -200,42 +224,44 @@ public class GeoLocation <: TStruct<GeoLocation> {
         let sb = StringBuilder()
         sb.append("GeoLocation(")
         sb.append("latitude:")
-        sb.append(this.latitude.toString())
+        sb.append(latitude.toString())
         sb.append(", ")
         sb.append("longitude:")
-        sb.append(this.longitude.toString())
+        sb.append(longitude.toString())
         sb.append(", ")
         sb.append("city:")
-        if (let Some(cityValue) <- this.city) {
+        if (let Some(cityValue) <- city) {
             sb.append(cityValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("countryCode:")
-        if (let Some(countryCodeValue) <- this.countryCode) {
+        if (let Some(countryCodeValue) <- countryCode) {
             sb.append(countryCodeValue.toString())
         } else {
             sb.append("None")
         }
+
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
     }
 
     /**
      * @brief Reads a GeoLocation instance from the protocol
      * @param protocol The protocol to read from
      * @return new GeoLocation instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): GeoLocation {
         var latitude: ?Float64 = None
         var longitude: ?Float64 = None
         var city: ?String = None
         var countryCode: ?CountryCode = None
+
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
@@ -283,7 +309,8 @@ public class GeoLocation <: TStruct<GeoLocation> {
         if (longitude.isNone()) {
             throw TProtocolException("Required field 'longitude' is missing")
         }
-        return GeoLocation(
+
+        GeoLocation(
             latitude.getOrThrow(),
             longitude.getOrThrow(),
             city,
@@ -297,11 +324,13 @@ public class GeoLocation <: TStruct<GeoLocation> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("GeoLocation")
-        protocol.writeFieldFloat64(1, "latitude", this.latitude)
-        protocol.writeFieldFloat64(2, "longitude", this.longitude)
-        protocol.writeFieldString(3, "city", this.city)
-        protocol.writeFieldEnum(4, "countryCode", this.countryCode)
+        protocol.writeFieldFloat64(1, "latitude", latitude)
+        protocol.writeFieldFloat64(2, "longitude", longitude)
+        protocol.writeFieldString(3, "city", city)
+        protocol.writeFieldEnum(4, "countryCode", countryCode)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

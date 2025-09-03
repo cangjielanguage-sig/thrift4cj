@@ -224,6 +224,13 @@ public:
   vector<string> get_struct_or_exception_imports(t_struct* tstruct, bool is_exception);
 
   /**
+   * @brief Gets import classes for a service based on method signatures.
+   *        Collects thrift runtime types needed (TList/TSet/TMap/UUID) and
+   *        parent service import if it resides in a different package.
+   */
+  vector<string> get_service_imports(t_service* tservice);
+
+  /**
    * @brief Parses documentation string into lines.
    *
    * @param doc documentation string from schema.

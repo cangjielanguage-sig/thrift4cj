@@ -15,17 +15,22 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TEnum
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Work <: TStruct<Work> {
     public var num1: Int32
+
     public var num2: Int32
+
     public var op: Operation
+
     public var comment: ?String
 
     public init() {
-        this.num1 = Int32(0)
-        this.num2 = 0
-        this.op = Operation.ADD
-        this.comment = None
+        num1 = Int32(0)
+        num2 = 0
+        op = Operation.ADD
+        comment = None
     }
 
     public init(num1: Int32, num2: Int32, op: Operation, comment: ?String) {
@@ -34,15 +39,16 @@ public class Work <: TStruct<Work> {
         this.op = op
         this.comment = comment
     }
+
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Work instance to copy from
      */
     public init(other: Work) {
-        this.num1 = other.num1
-        this.num2 = other.num2
-        this.op = other.op
-        this.comment = other.comment
+        num1 = other.num1
+        num2 = other.num2
+        op = other.op
+        comment = other.comment
     }
 
     /**
@@ -54,22 +60,23 @@ public class Work <: TStruct<Work> {
     }
 
     // Getters and setters
+
     /**
      * @brief Gets the value of num1
      * @return the current value of num1
      */
     public func getNum1(): Int32 {
-        return this.num1
+        num1
     }
 
     /**
      * @brief Sets the value of num1
      * @param num1 the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setNum1(num1: Int32): Work {
         this.num1 = num1
-        return this
+        this
     }
 
     /**
@@ -77,17 +84,17 @@ public class Work <: TStruct<Work> {
      * @return the current value of num2
      */
     public func getNum2(): Int32 {
-        return this.num2
+        num2
     }
 
     /**
      * @brief Sets the value of num2
      * @param num2 the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setNum2(num2: Int32): Work {
         this.num2 = num2
-        return this
+        this
     }
 
     /**
@@ -95,17 +102,17 @@ public class Work <: TStruct<Work> {
      * @return the current value of op
      */
     public func getOp(): Operation {
-        return this.op
+        op
     }
 
     /**
      * @brief Sets the value of op
      * @param op the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setOp(op: Operation): Work {
         this.op = op
-        return this
+        this
     }
 
     /**
@@ -113,17 +120,17 @@ public class Work <: TStruct<Work> {
      * @return the current value of comment
      */
     public func getComment(): ?String {
-        return this.comment
+        comment
     }
 
     /**
      * @brief Sets the value of comment
      * @param comment the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setComment(comment: ?String): Work {
         this.comment = comment
-        return this
+        this
     }
 
     /**
@@ -136,20 +143,20 @@ public class Work <: TStruct<Work> {
             return true
         }
 
-        if (this.num1 != other.num1) {
+        if (num1 != other.num1) {
             return false
         }
-        if (this.num2 != other.num2) {
+        if (num2 != other.num2) {
             return false
         }
-        if (this.op != other.op) {
+        if (op != other.op) {
             return false
         }
-        if (this.comment != other.comment) {
+        if (comment != other.comment) {
             return false
         }
 
-        return true
+        true
     }
 
     /**
@@ -158,10 +165,10 @@ public class Work <: TStruct<Work> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.num1.hashCode())
-        hasher.write(this.num2.hashCode())
-        hasher.write(this.op.hashCode())
-        hasher.write(this.comment.hashCode())
+        hasher.write(num1.hashCode())
+        hasher.write(num2.hashCode())
+        hasher.write(op.hashCode())
+        hasher.write(comment.hashCode())
         hasher.finish()
     }
 
@@ -174,19 +181,30 @@ public class Work <: TStruct<Work> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult = compare(this.num1, other.num1)
+        var compareResult: Ordering = Ordering.EQ
+        compareResult = num1.compare(other.num1)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.num2, other.num2)
+        compareResult = num2.compare(other.num2)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.op, other.op)
+        compareResult = op.compare(other.op)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.comment, other.comment)
+        // Option compare: Some vs None first, then inner compare or equality
+        compareResult = match ((comment, other.comment)) {
+            case (None, None) => Ordering.EQ
+            case (None, Some(_)) => Ordering.LT
+            case (Some(_), None) => Ordering.GT
+            case (Some(lv), Some(rv)) => lv.compare(rv)
+        }
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -200,38 +218,40 @@ public class Work <: TStruct<Work> {
         let sb = StringBuilder()
         sb.append("Work(")
         sb.append("num1:")
-        sb.append(this.num1.toString())
+        sb.append(num1.toString())
         sb.append(", ")
         sb.append("num2:")
-        sb.append(this.num2.toString())
+        sb.append(num2.toString())
         sb.append(", ")
         sb.append("op:")
-        sb.append(this.op.toString())
+        sb.append(op.toString())
         sb.append(", ")
         sb.append("comment:")
-        if (let Some(commentValue) <- this.comment) {
+        if (let Some(commentValue) <- comment) {
             sb.append(commentValue.toString())
         } else {
             sb.append("None")
         }
+
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
     }
 
     /**
      * @brief Reads a Work instance from the protocol
      * @param protocol The protocol to read from
      * @return new Work instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Work {
         var num1: ?Int32 = None
         var num2: ?Int32 = None
         var op: ?Operation = None
         var comment: ?String = None
+
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
@@ -283,7 +303,8 @@ public class Work <: TStruct<Work> {
         if (op.isNone()) {
             throw TProtocolException("Required field 'op' is missing")
         }
-        return Work(
+
+        Work(
             num1.getOrThrow(),
             num2.getOrThrow(),
             op.getOrThrow(),
@@ -297,11 +318,13 @@ public class Work <: TStruct<Work> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Work")
-        protocol.writeFieldInt32(1, "num1", this.num1)
-        protocol.writeFieldInt32(2, "num2", this.num2)
-        protocol.writeFieldEnum(3, "op", this.op)
-        protocol.writeFieldString(4, "comment", this.comment)
+        protocol.writeFieldInt32(1, "num1", num1)
+        protocol.writeFieldInt32(2, "num2", num2)
+        protocol.writeFieldEnum(3, "op", op)
+        protocol.writeFieldString(4, "comment", comment)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

@@ -14,26 +14,36 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TException
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class InvalidOperation <: TException {
     public var whatOp: Int32
+
     public var why: String
 
     public init() {
-        this.whatOp = 0
-        this.why = ""
+        super()
+
+        whatOp = 0
+        why = ""
     }
 
     public init(whatOp: Int32, why: String) {
+        super()
+
         this.whatOp = whatOp
         this.why = why
     }
+
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The InvalidOperation instance to copy from
      */
     public init(other: InvalidOperation) {
-        this.whatOp = other.whatOp
-        this.why = other.why
+        super()
+
+        whatOp = other.whatOp
+        why = other.why
     }
 
     /**
@@ -45,22 +55,23 @@ public class InvalidOperation <: TException {
     }
 
     // Getters and setters
+
     /**
      * @brief Gets the value of whatOp
      * @return the current value of whatOp
      */
     public func getWhatOp(): Int32 {
-        return this.whatOp
+        whatOp
     }
 
     /**
      * @brief Sets the value of whatOp
      * @param whatOp the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setWhatOp(whatOp: Int32): InvalidOperation {
         this.whatOp = whatOp
-        return this
+        this
     }
 
     /**
@@ -68,17 +79,17 @@ public class InvalidOperation <: TException {
      * @return the current value of why
      */
     public func getWhy(): String {
-        return this.why
+        why
     }
 
     /**
      * @brief Sets the value of why
      * @param why the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setWhy(why: String): InvalidOperation {
         this.why = why
-        return this
+        this
     }
 
     /**
@@ -91,14 +102,14 @@ public class InvalidOperation <: TException {
             return true
         }
 
-        if (this.whatOp != other.whatOp) {
+        if (whatOp != other.whatOp) {
             return false
         }
-        if (this.why != other.why) {
+        if (why != other.why) {
             return false
         }
 
-        return true
+        true
     }
 
     /**
@@ -107,8 +118,8 @@ public class InvalidOperation <: TException {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.whatOp.hashCode())
-        hasher.write(this.why.hashCode())
+        hasher.write(whatOp.hashCode())
+        hasher.write(why.hashCode())
         hasher.finish()
     }
 
@@ -120,26 +131,28 @@ public class InvalidOperation <: TException {
         let sb = StringBuilder()
         sb.append("InvalidOperation(")
         sb.append("whatOp:")
-        sb.append(this.whatOp.toString())
+        sb.append(whatOp.toString())
         sb.append(", ")
         sb.append("why:")
-        sb.append(this.why.toString())
+        sb.append(why.toString())
+
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
     }
 
     /**
      * @brief Reads a InvalidOperation instance from the protocol
      * @param protocol The protocol to read from
      * @return new InvalidOperation instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): InvalidOperation {
         var whatOp: ?Int32 = None
         var why: ?String = None
+
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
@@ -174,7 +187,8 @@ public class InvalidOperation <: TException {
         if (why.isNone()) {
             throw TProtocolException("Required field 'why' is missing")
         }
-        return InvalidOperation(
+
+        InvalidOperation(
             whatOp.getOrThrow(),
             why.getOrThrow()
         )
@@ -186,9 +200,11 @@ public class InvalidOperation <: TException {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("InvalidOperation")
-        protocol.writeFieldInt32(1, "whatOp", this.whatOp)
-        protocol.writeFieldString(2, "why", this.why)
+        protocol.writeFieldInt32(1, "whatOp", whatOp)
+        protocol.writeFieldString(2, "why", why)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

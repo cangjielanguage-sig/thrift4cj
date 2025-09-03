@@ -175,11 +175,15 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
 
     public func compare(that: TMap<K, V>): Ordering {
         if (size > that.size) {
-            Ordering.GT
+            return Ordering.GT
         }
         if (size < that.size) {
-            Ordering.LT
+            return Ordering.LT
         }
         Ordering.EQ
+    }
+
+    public func toString(): String {
+        "TMap[size=${storage.size}]"
     }
 }

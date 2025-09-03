@@ -1,0 +1,518 @@
+package {{ package_name }}
+
+import thrift4cj.TSerializable
+import thrift4cj.TProtocol
+import thrift4cj.TType
+import thrift4cj.TField
+import thrift4cj.TProtocolUtil
+{% for import in imports -%}
+import {{ import }}
+{% endfor %}
+
+{%- for method in methods %}
+/**
+ * Arguments class for {{ method.thrift_name }} method
+ */
+public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_prefix }}Args> & Equatable<{{ method.class_prefix }}Args> & Comparable<{{ method.class_prefix }}Args> & Hashable {
+{%- for arg in method.args %}
+    public var {{ arg.name }}: {{ arg.field_decl_type }} = {{ arg.default_init }}
+{%- endfor %}
+
+    public init() {}
+{%- if method.has_args %}
+
+    public init({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
+{%- for arg in method.args -%}
+        this.{{ arg.name }} = {{ arg.ctor_init }}
+{%- endfor %}
+    }
+{%- endif %}
+
+    public init(other: {{ method.class_prefix }}Args) {
+{%- for arg in method.args -%}
+        {{ arg.name }} = other.{{ arg.name }}
+{%- endfor %}
+    }
+
+{%- for arg in method.args %}
+    public func get{{ arg.name_title }}(): {{ arg.type }} {
+        {{ arg.name }}
+    }
+
+    public func set{{ arg.name_title }}({{ arg.name }}: {{ arg.type }}): {{ method.class_prefix }}Args {
+        this.{{ arg.name }} = {{ arg.name }}
+        this
+    }
+{%- endfor %}
+
+    // TSerializable implementation
+    public static func thriftType(): TType {
+        TType.STRUCT
+    }
+
+    public static func read(iprot: TProtocol): {{ method.class_prefix }}Args {
+        let result = {{ method.class_prefix }}Args()
+        iprot.readStructBegin()
+
+        while (true) {
+            let field = iprot.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+{%- if method.has_args %}
+            match (field.id) {
+{%- for arg in method.args -%}
+                case {{ arg.id }}i16 =>
+                    if (field.fieldType == {{ arg.ttype }}) {
+{%- if arg.is_enum %}
+                        let rawValue = iprot.readInt32()
+                        result.{{ arg.name }} = {{ arg.enum_type }}.findByValue(rawValue)
+{%- else %}
+{%- if arg.is_container %}
+                        // Container: use static read on TList/TSet/TMap
+{%- if arg.is_optional %}
+                        result.{{ arg.name }} = {{ arg.container_type }}.read(iprot)
+{%- else %}
+                        result.{{ arg.name }} = {{ arg.container_type }}.read(iprot)
+{%- endif %}
+{%- else %}
+{%- if arg.is_struct %}
+{%- if arg.is_optional %}
+                        result.{{ arg.name }} = {{ arg.struct_type }}.read(iprot)
+{%- else %}
+                        result.{{ arg.name }} = {{ arg.struct_type }}.read(iprot)
+{%- endif %}
+{%- else %}
+{%- if arg.is_i8_base %}
+{%- if arg.is_optional %}
+                        result.{{ arg.name }} = Int8(iprot.readByte())
+{%- else %}
+                        result.{{ arg.name }} = Int8(iprot.readByte())
+{%- endif %}
+{%- else %}
+{%- if arg.is_enum %}
+{%- if arg.is_optional %}
+                        let ev = {{ arg.enum_type }}.findByValue(iprot.readInt32())
+                        result.{{ arg.name }} = ev
+{%- else %}
+                        result.{{ arg.name }} = {{ arg.enum_type }}.findByValue(iprot.readInt32()).getOrThrow()
+{%- endif %}
+{%- else %}
+{%- if arg.is_optional %}
+                        result.{{ arg.name }} = iprot.{{ arg.read_method }}()
+{%- else %}
+                        result.{{ arg.name }} = iprot.{{ arg.read_method }}()
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+                    } else {
+                        TProtocolUtil.skip(iprot, field.fieldType)
+                    }
+{%- endfor -%}
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
+            }
+{%- else -%}
+            TProtocolUtil.skip(iprot, field.fieldType)
+{%- endif -%}
+
+            iprot.readFieldEnd()
+        }
+
+        iprot.readStructEnd()
+        result.validate()
+        result
+    }
+
+    public func write(oprot: TProtocol): Unit {
+        validate()
+        oprot.writeStructBegin("{{ method.thrift_name }}_args")
+{%- for arg in method.args %}
+{%- if arg.is_optional %}
+        if (let Some(v) <- {{ arg.name }}) {
+            oprot.writeFieldBegin(TField("{{ arg.name }}", {{ arg.ttype }}, {{ arg.id }}i16))
+{%- if arg.is_struct or arg.is_container %}
+            v.write(oprot)
+{%- else %}
+{%- if arg.is_enum %}
+            oprot.writeInt32(v.rawValue)
+{%- else %}
+{%- if arg.is_i8_base %}
+            oprot.writeByte(UInt8(v))
+{%- else %}
+            oprot.{{ arg.value_write_method }}(v)
+{%- endif %}
+{%- endif %}
+{%- endif %}
+            oprot.writeFieldEnd()
+        }
+{%- else %}
+        oprot.writeFieldBegin(TField("{{ arg.name }}", {{ arg.ttype }}, {{ arg.id }}i16))
+{%- if arg.is_struct or arg.is_container %}
+        {{ arg.name }}.write(oprot)
+{%- else %}
+{%- if arg.is_enum %}
+        oprot.writeInt32({{ arg.name }}.rawValue)
+{%- else %}
+{%- if arg.is_i8_base %}
+        oprot.writeByte(UInt8({{ arg.name }}))
+{%- else %}
+        oprot.{{ arg.value_write_method }}({{ arg.name }})
+{%- endif %}
+{%- endif %}
+{%- endif %}
+        oprot.writeFieldEnd()
+{%- endif -%}
+{%- endfor -%}
+        oprot.writeFieldStop()
+        oprot.writeStructEnd()
+    }
+
+    public func validate(): Unit {
+{%- for arg in method.args %}
+{%- if arg.is_struct %}
+{%- if arg.is_optional %}
+        if (let Some(v) <- {{ arg.name }}) { v.validate() }
+{%- else %}
+        {{ arg.name }}.validate()
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+    }
+
+    public func toString(): String {
+{%- if not method.has_args %}
+        "{{ method.thrift_name }}_args()"
+{%- else %}
+        let sb = StringBuilder()
+        sb.append("{{ method.thrift_name }}_args(")
+{%- for arg in method.args %}
+        sb.append("{{ arg.name }}:")
+{%- if arg.is_optional %}
+        if (let Some(v) <- {{ arg.name }}) {
+{%- if arg.is_container %}
+            sb.append("collection(size=")
+            sb.append(v.size.toString())
+            sb.append(")")
+{%- else %}
+            sb.append(v.toString())
+{%- endif %}
+        } else {
+            sb.append("None")
+        }
+{%- else %}
+{%- if arg.is_container %}
+        sb.append("collection(size=")
+        sb.append({{ arg.name }}.size.toString())
+        sb.append(")")
+{%- else %}
+        sb.append({{ arg.name }}.toString())
+{%- endif %}
+{%- endif %}
+{%- if not loop.is_last %}
+        sb.append(", ")
+{%- endif %}
+{%- endfor %}
+        sb.append(")")
+        sb.toString()
+{%- endif %}
+    }
+
+    public func compare(other: {{ method.class_prefix }}Args): Ordering {
+        Ordering.EQ
+    }
+
+    public operator func !=(other: {{ method.class_prefix }}Args): Bool {
+        !refEq(this, other)
+    }
+
+    public operator func ==(other: {{ method.class_prefix }}Args): Bool {
+{%- if not method.has_args %}
+        true
+{%- else %}
+{%- for arg in method.args %}
+        {{ arg.name }} == other.{{ arg.name }}{% if not loop.is_last %} &&{% endif %}
+{%- endfor %}
+{%- endif %}
+    }
+
+    public func hashCode(): Int64 {
+{%- if not method.has_args %}
+        1
+{%- else %}
+        var hasher = DefaultHasher()
+{%- for arg in method.args -%}
+{%- if arg.is_struct or arg.is_container -%}
+{%- if arg.is_optional -%}
+        if (let Some(v) <- {{ arg.name }}) {
+            hasher.write(v.hashCode())
+        }
+{%- else -%}
+        hasher.write({{ arg.name }}.hashCode())
+{%- endif %}
+{%- else %}
+{%- if arg.is_optional -%}
+        if (let Some(v) <- {{ arg.name }}) {
+            hasher.write(v.hashCode())
+        }
+{%- else -%}
+        hasher.write({{ arg.name }}.hashCode())
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+        hasher.finish()
+{%- endif %}
+    }
+}
+
+{%- if not method.is_oneway %}
+/**
+ * Result class for {{ method.thrift_name }} method
+ */
+public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_prefix }}Result> & Equatable<{{ method.class_prefix }}Result> & Comparable<{{ method.class_prefix }}Result> & Hashable{
+{%- if not method.is_void %}
+    public var success: ?{{ method.return_type }} = None
+{%- endif %}
+{%- for x in method.throws %}
+    public var {{ x.name }}: ?{{ x.type }} = None
+{%- endfor %}
+
+    public init() {}
+{%- if not method.is_void or method.has_throws %}
+
+    public init({% if not method.is_void %}success: ?{{ method.return_type }}{% if method.has_throws %}, {% endif %}{% endif %}{% for x in method.throws %}{{ x.name }}: ?{{ x.type }}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
+{%- if not method.is_void %}
+        this.success = success
+{%- endif %}
+{%- for x in method.throws %}
+        this.{{ x.name }} = {{ x.name }}
+{%- endfor %}
+    }
+{%- endif %}
+
+    public init(other: {{ method.class_prefix }}Result) {
+{%- if not method.is_void %}
+        this.success = other.success
+{%- endif -%}
+{%- for x in method.throws -%}
+        {{ x.name }} = other.{{ x.name }}
+{%- endfor %}
+    }
+
+{%- if not method.is_void %}
+    public func getSuccess(): ?{{ method.return_type }} {
+        success
+    }
+
+    public func setSuccess(success: ?{{ method.return_type }}): {{ method.class_prefix }}Result {
+        this.success = success
+        this
+    }
+{%- endif %}
+
+{%- for x in method.throws %}
+    public func get{{ x.name_title }}(): ?{{ x.type }} {
+        {{ x.name }}
+    }
+
+    public func set{{ x.name_title }}({{ x.name }}: ?{{ x.type }}): {{ method.class_prefix }}Result {
+        this.{{ x.name }} = {{ x.name }}
+        this
+    }
+{%- endfor %}
+
+    public static func thriftType(): TType {
+        TType.STRUCT
+    }
+
+    public static func read(iprot: TProtocol): {{ method.class_prefix }}Result {
+        let result = {{ method.class_prefix }}Result()
+        iprot.readStructBegin()
+
+        while (true) {
+            let field = iprot.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+{%- if method.is_void and not method.has_throws -%}
+            TProtocolUtil.skip(iprot, field.fieldType)
+{%- else %}
+            match (field.id) {
+{%- if not method.is_void %}
+                case 0i16 =>
+                    if (field.fieldType == {{ method.return_ttype }}) {
+{%- if method.return_is_struct %}
+                        result.success = {{ method.return_type }}.read(iprot)
+{%- else %}
+{%- if method.return_is_container %}
+                        result.success = {{ method.return_type }}.read(iprot)
+{%- else %}
+{%- if method.return_is_enum %}
+                let rawValue = iprot.readInt32()
+                result.success = {{ method.return_enum_type }}.findByValue(rawValue)
+{%- else %}
+{%- if method.return_is_i8 %}
+                result.success = Int8(iprot.readByte())
+{%- else %}
+                result.success = iprot.{{ method.return_read_method }}()
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+                    } else {
+                        TProtocolUtil.skip(iprot, field.fieldType)
+                    }
+{%- endif %}
+{%- for x in method.throws -%}
+                case {{ x.id }}i16 =>
+                    if (field.fieldType == TType.STRUCT) {
+                        result.{{ x.name }} = {{ x.type }}.read(iprot)
+                    } else {
+                        TProtocolUtil.skip(iprot, field.fieldType)
+                    }
+{%- endfor -%}
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
+            }
+{%- endif %}
+
+            iprot.readFieldEnd()
+        }
+
+        iprot.readStructEnd()
+        result.validate()
+        result
+    }
+
+    public func write(oprot: TProtocol): Unit {
+        validate()
+
+        oprot.writeStructBegin("{{ method.thrift_name }}_result")
+{%- if not method.is_void %}
+        if (success.isSome()) {
+            if (let Some(value) <- success) {
+{%- if method.return_is_struct -%}
+                oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
+                value.write(oprot)
+{%- else %}
+{%- if method.return_is_container -%}
+                oprot.writeFieldBegin(TField("success", {{ method.return_ttype }}, 0i16))
+                value.write(oprot)
+{%- else %}
+{%- if method.return_is_enum -%}
+                oprot.writeFieldBegin(TField("success", {{ method.return_ttype }}, 0i16))
+                oprot.writeInt32(value.rawValue)
+{%- else %}
+{%- if method.return_is_i8 -%}
+                oprot.writeFieldBegin(TField("success", {{ method.return_ttype }}, 0i16))
+                oprot.writeByte(UInt8(value))
+{%- else %}
+                oprot.writeFieldBegin(TField("success", {{ method.return_ttype }}, 0i16))
+                oprot.{{ method.return_value_write_method }}(value)
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+                oprot.writeFieldEnd()
+            }
+        }
+{%- endif %}
+{%- for x in method.throws %}
+        if ({{ x.name }}.isSome()) {
+            if (let Some(value) <- {{ x.name }}) {
+                oprot.writeFieldBegin(TField("{{ x.name }}", TType.STRUCT, {{ x.id }}i16))
+                value.write(oprot)
+                oprot.writeFieldEnd()
+            }
+        }
+{%- endfor -%}
+        oprot.writeFieldStop()
+        oprot.writeStructEnd()
+    }
+
+    public func validate(): Unit {
+{%- if not method.is_void and method.return_is_struct %}
+        if (let Some(value) <- success) { value.validate() }
+{%- endif %}
+{%- for x in method.throws %}
+        if (let Some(value) <- {{ x.name }}) { value.validate() }
+{%- endfor %}
+    }
+
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("{{ method.thrift_name }}_result(")
+{%- if not method.is_void %}
+        sb.append("success:")
+        if (success.isSome()) {
+            if (let Some(value) <- success) {
+                sb.append(value.toString())
+            }
+        } else {
+            sb.append("null")
+        }
+{%- endif %}
+{%- for x in method.throws -%}
+{%- if not method.is_void or not loop.is_first %}
+        sb.append(", ")
+{%- endif %}
+        sb.append("{{ x.name }}:")
+        if ({{ x.name }}.isSome()) {
+            if (let Some(value) <- {{ x.name }}) {
+                sb.append(value.toString())
+            }
+        } else {
+            sb.append("null")
+        }
+{%- endfor %}
+        sb.append(")")
+        sb.toString()
+    }
+
+    public operator func !=(other: {{ method.class_prefix }}Result): Bool {
+        !refEq(this, other)
+    }
+
+    public operator func ==(other: {{ method.class_prefix }}Result): Bool {
+{%- if not method.is_void -%}
+        match ((success, other.success)) {
+            case (None, None) => ()
+            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case _ => return false
+        }
+{%- endif %}
+{%- for x in method.throws -%}
+        match (({{ x.name }}, other.{{ x.name }})) {
+            case (None, None) => ()
+            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case _ => return false
+        }
+{%- endfor -%}
+        true
+    }
+
+    public func compare(other: {{ method.class_prefix }}Result): Ordering {
+        if (refEq(this, other)) { return Ordering.EQ }
+        Ordering.LT
+    }
+
+    public func hashCode(): Int64 {
+{%- if method.is_void and not method.has_throws %}
+        1
+{%- else %}
+        var hasher = DefaultHasher()
+{%- if not method.is_void %}
+        if (let Some(v) <- success) {
+            hasher.write(v.hashCode())
+        }
+{%- endif %}
+{%- for x in method.throws %}
+        if (let Some(v) <- {{ x.name }}) { hasher.write(v.hashCode()) }
+{%- endfor %}
+        hasher.finish()
+{%- endif %}
+    }
+}
+{%- endif %}
+{%- endfor %}

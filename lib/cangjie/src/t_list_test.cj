@@ -135,4 +135,27 @@ class TListTest {
         @Assert(false, tlist == TList<Int32>([1, 3, 5]))
         @Assert(false, tlist == TList<Int32>([3, 1, 5, 6]))
     }
+
+    @TestCase
+    func testToString(): Unit {
+        let lst = TList<Int32>()
+        lst.add(7)
+        lst.add(9)
+        lst.add(7)
+        @Assert("TList[size=3]", lst.toString())
+    }
+
+    @TestCase
+    func testCompareAndEquals(): Unit {
+        let bigger = TList<Int32>([1, 2, 3])
+        let smaller = TList<Int32>([1])
+        @Assert(Ordering.GT, bigger.compare(smaller))
+        @Assert(Ordering.LT, smaller.compare(bigger))
+        @Assert(Ordering.EQ, bigger.compare(bigger))
+        @Assert(Ordering.EQ, smaller.compare(smaller))
+        @Assert(false, bigger != bigger)
+        @Assert(true, bigger != smaller)
+        @Assert(true, smaller != bigger)
+        @Assert(false, smaller != smaller)
+    }
 }

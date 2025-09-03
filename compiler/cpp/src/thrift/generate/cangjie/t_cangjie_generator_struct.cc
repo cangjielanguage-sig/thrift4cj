@@ -101,6 +101,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     if (field_type->is_container()) {
       field_data["is_container"] = true;
       field_data["container_type"] = get_type_name(field->get_type(), false);
+      field_data["is_struct"] = false;
     } else {
       field_data["is_container"] = false;
       // Distinguish user-defined struct/exception vs base types
