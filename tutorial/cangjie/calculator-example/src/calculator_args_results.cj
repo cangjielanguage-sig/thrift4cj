@@ -279,9 +279,9 @@ public class AddArgs <: TSerializable<AddArgs> & Equatable<AddArgs> & Comparable
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
-        hasher.write(num1)
+        hasher.write(num1.hashCode())
 
-        hasher.write(num2)
+        hasher.write(num2.hashCode())
 
         hasher.finish()
     }
@@ -411,7 +411,7 @@ public class AddResult <: TSerializable<AddResult> & Equatable<AddResult> & Comp
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
-            hasher.write(v)
+            hasher.write(v.hashCode())
         }
 
         hasher.finish()
@@ -558,7 +558,7 @@ public class CalculateArgs <: TSerializable<CalculateArgs> & Equatable<Calculate
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
-        hasher.write(logid)
+        hasher.write(logid.hashCode())
 
         if (let Some(v) <- w) {
             hasher.write(v.hashCode())
@@ -741,7 +741,7 @@ public class CalculateResult <: TSerializable<CalculateResult> & Equatable<Calcu
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
-            hasher.write(v)
+            hasher.write(v.hashCode())
         }
 
         if (let Some(v) <- ouch) {
