@@ -15,29 +15,40 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Bools <: TStruct<Bools> {
+    
     public var im_true: Bool
+    
+    
     public var im_false: Bool
+    
     
 
     public init() {
-        this.im_true = false
-        this.im_false = false
+        
+        im_true = false
+        im_false = false
         
     }
 
     public init(im_true: Bool, im_false: Bool) {
+        
         this.im_true = im_true
         this.im_false = im_false
         
     }
+
+
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Bools instance to copy from
      */
     public init(other: Bools) {
-        this.im_true = other.im_true
-        this.im_false = other.im_false
+        
+        im_true = other.im_true
+        im_false = other.im_false
         
     }
 
@@ -50,42 +61,46 @@ public class Bools <: TStruct<Bools> {
     }
 
     // Getters and setters
-/**
+
+    
+    /**
      * @brief Gets the value of im_true
      * @return the current value of im_true
      */
     public func getIm_true(): Bool {
-        return this.im_true
+        im_true
     }
 
     /**
      * @brief Sets the value of im_true
      * @param im_true the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setIm_true(im_true: Bool): Bools {
         this.im_true = im_true
-        return this
+        this
     }
+    
 
-/**
+    
+    /**
      * @brief Gets the value of im_false
      * @return the current value of im_false
      */
     public func getIm_false(): Bool {
-        return this.im_false
+        im_false
     }
 
     /**
      * @brief Sets the value of im_false
      * @param im_false the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setIm_false(im_false: Bool): Bools {
         this.im_false = im_false
-        return this
+        this
     }
-
+    
 /**
      * @brief Compares this Bools instance with another for equality
      * @param other The Bools instance to compare with
@@ -96,14 +111,14 @@ public class Bools <: TStruct<Bools> {
             return true
         }
 
-        if (this.im_true != other.im_true) {
+        if (im_true != other.im_true) {
             return false
         }
-        if (this.im_false != other.im_false) {
+        if (im_false != other.im_false) {
             return false
         }
         
-        return true
+        true
     }
 
     /**
@@ -112,8 +127,8 @@ public class Bools <: TStruct<Bools> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.im_true.hashCode())
-        hasher.write(this.im_false.hashCode())
+        hasher.write(im_true.hashCode())
+        hasher.write(im_false.hashCode())
         hasher.finish()
     }
 
@@ -126,11 +141,22 @@ public class Bools <: TStruct<Bools> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult = compare(this.im_true, other.im_true)
+        var compareResult: Ordering = Ordering.EQ
+        if (im_true == other.im_true) {
+            compareResult = Ordering.EQ
+        } else {
+            compareResult = Ordering.LT
+        }
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.im_false, other.im_false)
+        if (im_false == other.im_false) {
+            compareResult = Ordering.EQ
+        } else {
+            compareResult = Ordering.LT
+        }
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -144,27 +170,31 @@ public class Bools <: TStruct<Bools> {
         let sb = StringBuilder()
         sb.append("Bools(")
 sb.append("im_true:")
-sb.append(this.im_true.toString())
+sb.append(im_true.toString())
 sb.append(", ")
 sb.append("im_false:")
-sb.append(this.im_false.toString())
-sb.append(")")
+sb.append(im_false.toString())
+
+        sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
+
     }
 
     /**
      * @brief Reads a Bools instance from the protocol
      * @param protocol The protocol to read from
      * @return new Bools instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Bools {
-var im_true: ?Bool = None
-var im_false: ?Bool = None
-protocol.readStructBegin()
+
+        var im_true: ?Bool = None
+        var im_false: ?Bool = None
+
+        protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
             if (field.fieldType == TType.STOP) {
@@ -174,17 +204,19 @@ protocol.readStructBegin()
             match (field.id) {
 case 1 =>
                     if (field.fieldType == TType.BOOL) {
-im_true = protocol.readBool()
-} else {
+
+                        im_true = protocol.readBool()
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case 2 =>
+                    }case 2 =>
                     if (field.fieldType == TType.BOOL) {
-im_false = protocol.readBool()
-} else {
+
+                        im_false = protocol.readBool()
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -198,10 +230,15 @@ case _ => TProtocolUtil.skip(protocol, field.fieldType)
         if (im_false.isNone()) {
             throw TProtocolException("Required field 'im_false' is missing")
         }
-return Bools(
-im_true.getOrThrow(),
-im_false.getOrThrow()
-)
+
+
+        Bools(
+
+            im_true.getOrThrow(),
+
+            im_false.getOrThrow()
+
+        )
     }
 
     /**
@@ -210,9 +247,11 @@ im_false.getOrThrow()
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Bools")
-protocol.writeFieldBool(1, "im_true", this.im_true)
-protocol.writeFieldBool(2, "im_false", this.im_false)
+protocol.writeFieldBool(1, "im_true", im_true)
+protocol.writeFieldBool(2, "im_false", im_false)
 protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

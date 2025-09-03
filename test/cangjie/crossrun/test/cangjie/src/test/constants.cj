@@ -5,9 +5,6 @@
  *  @generated
  */
 
-package EnumContainersTest
+package thrift.test
 
-import std.collection.HashMap
-import std.collection.HashSet
-public let ATTRIBUTES: HashMap<GreekGodGoddess, String> = HashMap<GreekGodGoddess, String>([(GreekGodGoddess.POSEIDON, "trident"), (GreekGodGoddess.ZEUS, "lightning bolt")])
-public let BEAUTY: HashSet<GreekGodGoddess> = HashSet<GreekGodGoddess>([GreekGodGoddess.APHRODITE, GreekGodGoddess.HERA])
+public let MyNumberz: Numberz = Numberz.ONE

@@ -15,37 +15,52 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Xtruct <: TStruct<Xtruct> {
+    
     public var string_thing: String
+    
+    
     public var byte_thing: Int8
+    
+    
     public var i32_thing: Int32
+    
+    
     public var i64_thing: Int64
+    
     
 
     public init() {
-        this.string_thing = ""
-        this.byte_thing = 0
-        this.i32_thing = 0
-        this.i64_thing = 0
+        
+        string_thing = ""
+        byte_thing = 0
+        i32_thing = 0
+        i64_thing = 0
         
     }
 
     public init(string_thing: String, byte_thing: Int8, i32_thing: Int32, i64_thing: Int64) {
+        
         this.string_thing = string_thing
         this.byte_thing = byte_thing
         this.i32_thing = i32_thing
         this.i64_thing = i64_thing
         
     }
+
+
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Xtruct instance to copy from
      */
     public init(other: Xtruct) {
-        this.string_thing = other.string_thing
-        this.byte_thing = other.byte_thing
-        this.i32_thing = other.i32_thing
-        this.i64_thing = other.i64_thing
+        
+        string_thing = other.string_thing
+        byte_thing = other.byte_thing
+        i32_thing = other.i32_thing
+        i64_thing = other.i64_thing
         
     }
 
@@ -58,78 +73,86 @@ public class Xtruct <: TStruct<Xtruct> {
     }
 
     // Getters and setters
-/**
+
+    
+    /**
      * @brief Gets the value of string_thing
      * @return the current value of string_thing
      */
     public func getString_thing(): String {
-        return this.string_thing
+        string_thing
     }
 
     /**
      * @brief Sets the value of string_thing
      * @param string_thing the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setString_thing(string_thing: String): Xtruct {
         this.string_thing = string_thing
-        return this
+        this
     }
+    
 
-/**
+    
+    /**
      * @brief Gets the value of byte_thing
      * @return the current value of byte_thing
      */
     public func getByte_thing(): Int8 {
-        return this.byte_thing
+        byte_thing
     }
 
     /**
      * @brief Sets the value of byte_thing
      * @param byte_thing the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setByte_thing(byte_thing: Int8): Xtruct {
         this.byte_thing = byte_thing
-        return this
+        this
     }
+    
 
-/**
+    
+    /**
      * @brief Gets the value of i32_thing
      * @return the current value of i32_thing
      */
     public func getI32_thing(): Int32 {
-        return this.i32_thing
+        i32_thing
     }
 
     /**
      * @brief Sets the value of i32_thing
      * @param i32_thing the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setI32_thing(i32_thing: Int32): Xtruct {
         this.i32_thing = i32_thing
-        return this
+        this
     }
+    
 
-/**
+    
+    /**
      * @brief Gets the value of i64_thing
      * @return the current value of i64_thing
      */
     public func getI64_thing(): Int64 {
-        return this.i64_thing
+        i64_thing
     }
 
     /**
      * @brief Sets the value of i64_thing
      * @param i64_thing the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func setI64_thing(i64_thing: Int64): Xtruct {
         this.i64_thing = i64_thing
-        return this
+        this
     }
-
+    
 /**
      * @brief Compares this Xtruct instance with another for equality
      * @param other The Xtruct instance to compare with
@@ -140,20 +163,20 @@ public class Xtruct <: TStruct<Xtruct> {
             return true
         }
 
-        if (this.string_thing != other.string_thing) {
+        if (string_thing != other.string_thing) {
             return false
         }
-        if (this.byte_thing != other.byte_thing) {
+        if (byte_thing != other.byte_thing) {
             return false
         }
-        if (this.i32_thing != other.i32_thing) {
+        if (i32_thing != other.i32_thing) {
             return false
         }
-        if (this.i64_thing != other.i64_thing) {
+        if (i64_thing != other.i64_thing) {
             return false
         }
         
-        return true
+        true
     }
 
     /**
@@ -162,10 +185,10 @@ public class Xtruct <: TStruct<Xtruct> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(this.string_thing.hashCode())
-        hasher.write(this.byte_thing.hashCode())
-        hasher.write(this.i32_thing.hashCode())
-        hasher.write(this.i64_thing.hashCode())
+        hasher.write(string_thing.hashCode())
+        hasher.write(byte_thing.hashCode())
+        hasher.write(i32_thing.hashCode())
+        hasher.write(i64_thing.hashCode())
         hasher.finish()
     }
 
@@ -178,19 +201,24 @@ public class Xtruct <: TStruct<Xtruct> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult = compare(this.string_thing, other.string_thing)
+        var compareResult: Ordering = Ordering.EQ
+        compareResult = string_thing.compare(other.string_thing)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.byte_thing, other.byte_thing)
+        compareResult = byte_thing.compare(other.byte_thing)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.i32_thing, other.i32_thing)
+        compareResult = i32_thing.compare(other.i32_thing)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = compare(this.i64_thing, other.i64_thing)
+        compareResult = i64_thing.compare(other.i64_thing)
+
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -204,35 +232,39 @@ public class Xtruct <: TStruct<Xtruct> {
         let sb = StringBuilder()
         sb.append("Xtruct(")
 sb.append("string_thing:")
-sb.append(this.string_thing.toString())
+sb.append(string_thing.toString())
 sb.append(", ")
 sb.append("byte_thing:")
-sb.append(this.byte_thing.toString())
+sb.append(byte_thing.toString())
 sb.append(", ")
 sb.append("i32_thing:")
-sb.append(this.i32_thing.toString())
+sb.append(i32_thing.toString())
 sb.append(", ")
 sb.append("i64_thing:")
-sb.append(this.i64_thing.toString())
-sb.append(")")
+sb.append(i64_thing.toString())
+
+        sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
+
     }
 
     /**
      * @brief Reads a Xtruct instance from the protocol
      * @param protocol The protocol to read from
      * @return new Xtruct instance with data from protocol
+     * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Xtruct {
-var string_thing: ?String = None
-var byte_thing: ?Int8 = None
-var i32_thing: ?Int32 = None
-var i64_thing: ?Int64 = None
-protocol.readStructBegin()
+
+        var string_thing: ?String = None
+        var byte_thing: ?Int8 = None
+        var i32_thing: ?Int32 = None
+        var i64_thing: ?Int64 = None
+
+        protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
             if (field.fieldType == TType.STOP) {
@@ -242,29 +274,33 @@ protocol.readStructBegin()
             match (field.id) {
 case 1 =>
                     if (field.fieldType == TType.STRING) {
-string_thing = protocol.readString()
-} else {
+
+                        string_thing = protocol.readString()
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case 4 =>
+                    }case 4 =>
                     if (field.fieldType == TType.BYTE) {
-byte_thing = protocol.readByte()
-} else {
+
+                        byte_thing = Int8(protocol.readByte())
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case 9 =>
+                    }case 9 =>
                     if (field.fieldType == TType.I32) {
-i32_thing = protocol.readInt32()
-} else {
+
+                        i32_thing = protocol.readInt32()
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case 11 =>
+                    }case 11 =>
                     if (field.fieldType == TType.I64) {
-i64_thing = protocol.readInt64()
-} else {
+
+                        i64_thing = protocol.readInt64()
+
+                    } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -286,12 +322,19 @@ case _ => TProtocolUtil.skip(protocol, field.fieldType)
         if (i64_thing.isNone()) {
             throw TProtocolException("Required field 'i64_thing' is missing")
         }
-return Xtruct(
-string_thing.getOrThrow(),
-byte_thing.getOrThrow(),
-i32_thing.getOrThrow(),
-i64_thing.getOrThrow()
-)
+
+
+        Xtruct(
+
+            string_thing.getOrThrow(),
+
+            byte_thing.getOrThrow(),
+
+            i32_thing.getOrThrow(),
+
+            i64_thing.getOrThrow()
+
+        )
     }
 
     /**
@@ -300,11 +343,13 @@ i64_thing.getOrThrow()
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xtruct")
-protocol.writeFieldString(1, "string_thing", this.string_thing)
-protocol.writeFieldByte(4, "byte_thing", this.byte_thing)
-protocol.writeFieldInt32(9, "i32_thing", this.i32_thing)
-protocol.writeFieldInt64(11, "i64_thing", this.i64_thing)
+protocol.writeFieldString(1, "string_thing", string_thing)
+protocol.writeFieldByte(4, "byte_thing", UInt8(byte_thing))
+protocol.writeFieldInt32(9, "i32_thing", i32_thing)
+protocol.writeFieldInt64(11, "i64_thing", i64_thing)
 protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01
