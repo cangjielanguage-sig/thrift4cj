@@ -163,4 +163,31 @@ class TSetTest {
         let e = @ExpectThrows[TException]({ TSet<Int32>.read(proto) })
         @Assert("Unexpected TSet Element Type", e.getOrThrow().message)
     }
+
+    @TestCase
+    func testToString(): Unit {
+        let s = TSet<Int32>()
+        s.add(7)
+        s.add(9)
+        @Assert("TSet[size=2]", s.toString())
+    }
+
+    @TestCase
+    func testCompareAndEquals(): Unit {
+        let bigger = TSet<Int32>()
+        bigger.add(1)
+        bigger.add(2)
+
+        let smaller = TSet<Int32>()
+        smaller.add(1)
+
+        @Assert(Ordering.GT, bigger.compare(smaller))
+        @Assert(Ordering.LT, smaller.compare(bigger))
+        @Assert(Ordering.EQ, bigger.compare(bigger))
+        @Assert(Ordering.EQ, smaller.compare(smaller))
+        @Assert(false, bigger != bigger)
+        @Assert(true, bigger != smaller)
+        @Assert(true, smaller != bigger)
+        @Assert(false, smaller != smaller)
+    }
 }

@@ -1,0 +1,159 @@
+package {{ package_name }}
+
+import thrift4cj.TSerializable
+import thrift4cj.TServiceClient
+import thrift4cj.TProtocol
+import thrift4cj.TType
+import thrift4cj.TField
+import thrift4cj.TProtocolUtil
+import thrift4cj.TBaseProcessor
+import thrift4cj.ProcessFunction
+import thrift4cj.TApplicationException
+import thrift4cj.TException
+import thrift4cj.TMessageType
+import std.collection.HashMap
+{% for import in imports -%}
+import {{ import }}
+{% endfor %}
+
+/**
+ * {{ service_name }} service interface
+ */
+public interface {{ service_name }}{% if has_parent %} <: {{ parent_service_name }}{% endif %} {
+{%- for method in methods -%}
+    func {{ method.name }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %}
+{% endfor -%}
+}
+
+/**
+ * {{ service_name }} client implementation
+ */
+public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_service_name }}Client {% else %} TServiceClient {% endif %} & {{ service_name }} {
+    public init(prot: TProtocol) {
+        super(prot)
+    }
+
+    public init(iprot: TProtocol, oprot: TProtocol) {
+        super(iprot, oprot)
+    }
+
+    // {{ service_name }} methods
+{%- for method in methods %}
+
+    public func {{ method.name }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
+        send_{{ method.name }}({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
+{%- if not method.is_oneway -%}
+        recv_{{ method.name }}()
+{%- endif %}
+    }
+
+    private func send_{{ method.name }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): Unit {
+        let args = {{ method.class_prefix }}Args({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
+        sendBase("{{ method.thrift_name }}", args)
+    }
+{%- if not method.is_oneway %}
+
+    private func recv_{{ method.name }}(): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
+{%- if method.is_void %}
+        receiveBase({{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
+{%- else %}
+        let result = receiveBase({{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
+        if (let Some(successValue) <- result.getSuccess()) {
+            return successValue
+        }
+{%- for x in method.throws %}
+        if (let Some({{ x.name }}Value) <- result.get{{ x.name_title }}()) {
+            throw {{ x.name }}Value
+        }
+{%- endfor %}
+        throw TApplicationException(TApplicationException.MISSING_RESULT, "{{ method.name }} failed: unknown result")
+{%- endif %}
+    }
+{%- endif %}
+{%- endfor %}
+}
+
+/**
+ * {{ service_name }} processor implementation
+ */
+{% if has_parent %}
+public open class {{ service_name }}Processor <: {{ parent_service_name }}Processor<{{ service_name }}> {
+    public init(service: {{ service_name }}) {
+        super(service)
+{%- for method in methods -%}
+        processMap.add("{{ method.thrift_name }}", {{ method.class_prefix }}ProcessFunction().process)
+{%- endfor %}
+    }
+}
+{% else %}
+public open class {{ service_name }}Processor<SERVICE_INTERFACE> <: TBaseProcessor<SERVICE_INTERFACE> where SERVICE_INTERFACE <: {{ service_name }} {
+    public init(service: SERVICE_INTERFACE) {
+        super(service)
+{%- for method in methods -%}
+        processMap.add("{{ method.thrift_name }}", {{ method.class_prefix }}ProcessFunction().process)
+{%- endfor %}
+    }
+}
+{% endif %}
+
+{%- for method in methods %}
+/**
+ * Process function for {{ method.thrift_name }} method
+ */
+public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ service_name }}, {{ method.class_prefix }}Args, {{ method.process_result_type }}> {
+    public init() {
+        super("{{ method.thrift_name }}")
+    }
+
+    protected override func processEndpoint(iface: {{ service_name }}, args: {{ method.class_prefix }}Args): {{ method.process_result_type }} {
+{%- if method.is_void %}
+{%- if method.is_oneway %}
+        iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
+        PingResult()
+{%- else %}
+        iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
+        {{ method.class_prefix }}Result()
+{%- endif %}
+{%- else %}
+{%- if method.has_throws %}
+        try {
+{%- endif %}
+{%- for arg in method.args %}
+{%- if arg.is_required_struct %}
+            if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
+{%- endif %}
+{%- endfor %}
+            let result = iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
+            {{ method.class_prefix }}Result(Some(result){% if method.has_throws %}{% for x in method.throws %}, None{% endfor %}{% endif %})
+{%- for arg in method.args %}
+{%- if arg.is_required_struct %}
+            } else {
+                throw Exception("{{ arg.struct_type }} parameter is required")
+            }
+{%- endif %}
+{%- endfor %}
+{%- if method.has_throws %}
+        } catch (ex: Exception) {
+{%- for x in method.throws %}
+            if (ex is {{ x.type }}) {
+                let e = (ex as {{ x.type }}).getOrThrow()
+                {{ method.class_prefix }}Result({% if not method.is_void %}None{% endif %}{% for y in method.throws %}{% if y.name == x.name %}, e{% else %}, None{% endif %}{% endfor %})
+            } else
+{%- endfor %}
+            {
+                throw ex
+            }
+        }
+{%- endif %}
+{%- endif %}
+    }
+
+    protected override func readArgsInstance(iprot: TProtocol): {{ method.class_prefix }}Args {
+        {{ method.class_prefix }}Args.read(iprot)
+    }
+
+    protected override func isOneway(): Bool {
+        {% if method.is_oneway %}true{% else %}false{% endif %}
+    }
+}
+{%- endfor %}

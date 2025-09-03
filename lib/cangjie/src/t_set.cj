@@ -156,12 +156,16 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> &
     }
 
     public func compare(that: TSet<E>): Ordering {
-        if (size > that.size) {
-            Ordering.GT
+        if (this.size > that.size) {
+            return Ordering.GT
         }
-        if (size < that.size) {
-            Ordering.LT
+        if (this.size < that.size) {
+            return Ordering.LT
         }
         Ordering.EQ
+    }
+
+    public func toString(): String {
+        "TSet[size=${storage.size}]"
     }
 }

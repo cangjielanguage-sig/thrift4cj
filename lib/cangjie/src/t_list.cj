@@ -102,11 +102,15 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
 
     public func compare(that: TList<E>): Ordering {
         if (size > that.size) {
-            Ordering.GT
+            return Ordering.GT
         }
         if (size < that.size) {
-            Ordering.LT
+            return Ordering.LT
         }
-        Ordering.GT
+        Ordering.EQ
+    }
+
+    public func toString(): String {
+        "TList[size=${storage.size}]"
     }
 }

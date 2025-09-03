@@ -175,4 +175,31 @@ class TMapTest {
         let e = @ExpectThrows[TException]({ TMap<Int32, String>.read(proto) })
         @Assert("Unexpected TMap Value Type", e.getOrThrow().message)
     }
+
+    @TestCase
+    func testToString(): Unit {
+        let m = TMap<Int32, String>()
+        m.add(10, "x")
+        m.add(20, "y")
+        @Assert("TMap[size=2]", m.toString())
+    }
+
+    @TestCase
+    func testCompareAndEquals(): Unit {
+        let bigger = TMap<Int32, String>()
+        bigger.add(1, "a")
+        bigger.add(2, "b")
+
+        let smaller = TMap<Int32, String>()
+        smaller.add(1, "a")
+
+        @Assert(Ordering.GT, bigger.compare(smaller))
+        @Assert(Ordering.LT, smaller.compare(bigger))
+        @Assert(Ordering.EQ, bigger.compare(bigger))
+        @Assert(Ordering.EQ, smaller.compare(smaller))
+        @Assert(false, bigger != bigger)
+        @Assert(true, bigger != smaller)
+        @Assert(true, smaller != bigger)
+        @Assert(false, smaller != smaller)
+    }
 }

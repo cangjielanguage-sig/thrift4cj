@@ -29,7 +29,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endif %}
         {% for field in fields -%}
         {% if not field.is_exception_message_field -%}
-        this.{{ field.name }} = {{ field.default_init }}
+        {{ field.name }} = {{ field.default_init }}
         {% endif -%}
         {% endfor %}
     }
@@ -65,7 +65,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endif %}
         {% for field in fields -%}
         {% if not field.is_exception_message_field -%}
-        this.{{ field.name }} = other.{{ field.name }}
+        {{ field.name }} = other.{{ field.name }}
         {% endif -%}
         {% endfor %}
     }
@@ -86,17 +86,17 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @return the current value of {{ field.name }}
      */
     public func get{{ field.name_title }}(): {{ field.type }} {
-        return this.{{ field.name }}
+        {{ field.name }}
     }
 
     /**
      * @brief Sets the value of {{ field.name }}
      * @param {{ field.name }} the new value to set
-     * @return this instance for method chaining
+     * @return this instance
      */
     public func set{{ field.name_title }}({{ field.name }}: {{ field.type }}): {{ struct_name }} {
         this.{{ field.name }} = {{ field.name }}
-        return this
+        this
     }
     {% endif %}
 {% endfor -%}
@@ -112,11 +112,11 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         }
 
         {% for field in fields -%}
-        if (this.{{ field.name }} != other.{{ field.name }}) {
+        if ({{ field.name }} != other.{{ field.name }}) {
             return false
         }
         {% endfor %}
-        return true
+        true
     }
 
     /**
@@ -126,7 +126,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         {% for field in fields -%}
-        hasher.write(this.{{ field.name }}.hashCode())
+        hasher.write({{ field.name }}.hashCode())
         {% endfor -%}
         hasher.finish()
     }
@@ -141,36 +141,12 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
         {% for field in fields -%}
-{% if field.is_optional -%}
-        // Option compare: Some vs None first, then inner compare or equality
-        match ((this.{{ field.name }}, other.{{ field.name }})) {
-            case (None, None) => compareResult = Ordering.EQ
-            case (None, Some(_)) => compareResult = Ordering.LT
-            case (Some(_), None) => compareResult = Ordering.GT
-            case (Some(lv), Some(rv)) =>
-{% if field.is_bool_base -%}
-                if (lv == rv) {
-                    compareResult = Ordering.EQ
-                } else {
-                    compareResult = Ordering.LT
-                }
-{% else %}
-                compareResult = lv.compare(rv)
-{% endif %}
-        }
-{% else -%}
-{% if field.is_bool_base -%}
-        if (this.{{ field.name }} == other.{{ field.name }}) {
-            compareResult = Ordering.EQ
-        } else {
-            compareResult = Ordering.LT
-        }
-{% else -%}
-        compareResult = this.{{ field.name }}.compare(other.{{ field.name }})
-{% endif -%}
-{% endif %}
+        {% if loop.is_first -%}
+        var compareResult = compare({{ field.name }}, other.{{ field.name }})
+        {% else -%}
+        compareResult = compare({{ field.name }}, other.{{ field.name }})
+        {% endif -%}
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -189,21 +165,13 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
 {% for field in fields -%}
         sb.append("{{ field.name }}:")
 {% if field.is_optional -%}
-        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
-{% if field.is_container %}
-            sb.append("[collection]") // TODO: Implement proper collection toString
-{% else -%}
+        if (let Some({{ field.name }}Value) <- {{ field.name }}) {
             sb.append({{ field.name }}Value.toString())
-{% endif %}
         } else {
             sb.append("None")
         }
 {% else -%}
-{% if field.is_container %}
-        sb.append("[collection]") // TODO: Implement proper collection toString  
-{% else -%}
-        sb.append(this.{{ field.name }}.toString())
-{% endif -%}
+        sb.append({{ field.name }}.toString())
 {% endif -%}
 {% if not loop.is_last -%}
         sb.append(", ")
@@ -214,7 +182,15 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
     }
 
     public func validate(): Unit {
-        // TODO: implement validation for complex types
+{% for field in fields -%}
+{% if field.is_struct -%}
+{% if field.is_optional -%}
+        if (let Some(v) <- {{ field.name }}) { v.validate() }
+{% else -%}
+        {{ field.name }}.validate()
+{% endif -%}
+{% endif -%}
+{% endfor %}
     }
 
     /**
@@ -235,7 +211,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
             }
 
             match (field.id) {
-{%- for field in fields %}
+{%- for field in fields -%}
                 case {{ field.id }} =>
                     if (field.fieldType == {{ field.ttype }}) {
 {%- if field.is_enum -%}
@@ -243,27 +219,22 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
                         {{ field.name }} = {{ field.enum_type }}.findByValue(rawValue)
 {%- else -%}
 {%- if field.is_container -%}
-                        // TODO: Add proper reading for container {{ field.type }}
-                        let tmp = {{ field.container_type }}.read(protocol)
-                        {{ field.name }} = Some(tmp)
+                        {{ field.name }} = {{ field.container_type }}.read(protocol)
 {%- else -%}
 {%- if field.is_struct %}
-                        let tmp = {{ field.struct_type }}.read(protocol)
-                        {{ field.name }} = Some(tmp)
+                        {{ field.name }} = {{ field.struct_type }}.read(protocol)
 {%- else -%}
 {%- if field.is_i8_base %}
-                        let tmp = Int8(protocol.readByte())
-                        {{ field.name }} = Some(tmp)
+                        {{ field.name }} = Int8(protocol.readByte())
 {%- else %}
-                        let tmp = protocol.{{ field.read_method }}()
-                        {{ field.name }} = Some(tmp)
+                        {{ field.name }} = protocol.{{ field.read_method }}()
 {%- endif -%}
 {%- endif -%}
 {%- endif -%}
 {%- endif %}
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }{%- endfor %}
+                    }{%- endfor -%}
                 case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
@@ -279,7 +250,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
 {%- endif -%}
 {%- endfor %}
 
-        return {{ struct_name }}(
+        {{ struct_name }}(
 {%- for field in fields %}
             {% if field.is_required -%}{{ field.name }}.getOrThrow(){% else -%}{{ field.name }}{% endif -%}{% if not loop.is_last %},{% endif %}
 {%- endfor %}
@@ -294,31 +265,31 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         protocol.writeStructBegin("{{ struct_name }}")
 {%- for field in fields -%}
 {%- if field.is_enum -%}
-        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
+        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", {{ field.name }})
 {%- else -%}
 {%- if field.is_container or field.is_struct -%}
 {%- if field.is_optional -%}
-        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
+        if (let Some({{ field.name }}Value) <- {{ field.name }}) {
             protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
             {{ field.name }}Value.write(protocol)
             protocol.writeFieldEnd()
         }
 {%- else -%}
         protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
-        this.{{ field.name }}.write(protocol)
+        {{ field.name }}.write(protocol)
         protocol.writeFieldEnd()
 {%- endif -%}
 {%- else -%}
 {%- if field.is_i8_base -%}
 {%- if field.is_optional %}
-        if (let Some(value) <- this.{{ field.name }}) {
+        if (let Some(value) <- {{ field.name }}) {
             protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8(value))
         }
 {%- else -%}
-        protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8(this.{{ field.name }}))
+        protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8({{ field.name }}))
 {%- endif -%}
 {%- else -%}
-        protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
+        protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", {{ field.name }})
 {%- endif -%}
 {%- endif -%}
 {%- endif -%}
