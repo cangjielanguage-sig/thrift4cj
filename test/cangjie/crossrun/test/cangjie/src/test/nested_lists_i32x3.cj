@@ -15,36 +15,25 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TList
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class NestedListsI32x3 <: TStruct<NestedListsI32x3> {
-    
     public var integerlist: TList<TList<TList<Int32>>>
-    
-    
 
     public init() {
-        
         integerlist = TList<TList<TList<Int32>>>()
-        
     }
 
     public init(integerlist: TList<TList<TList<Int32>>>) {
-        
         this.integerlist = integerlist
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The NestedListsI32x3 instance to copy from
      */
     public init(other: NestedListsI32x3) {
-        
         integerlist = other.integerlist
-        
     }
 
     /**
@@ -57,7 +46,6 @@ public class NestedListsI32x3 <: TStruct<NestedListsI32x3> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of integerlist
      * @return the current value of integerlist
@@ -75,8 +63,8 @@ public class NestedListsI32x3 <: TStruct<NestedListsI32x3> {
         this.integerlist = integerlist
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this NestedListsI32x3 instance with another for equality
      * @param other The NestedListsI32x3 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -89,7 +77,7 @@ public class NestedListsI32x3 <: TStruct<NestedListsI32x3> {
         if (integerlist != other.integerlist) {
             return false
         }
-        
+
         true
     }
 
@@ -127,15 +115,14 @@ public class NestedListsI32x3 <: TStruct<NestedListsI32x3> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("NestedListsI32x3(")
-sb.append("integerlist:")
-sb.append(integerlist.toString())
+        sb.append("integerlist:")
+        sb.append(integerlist.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -145,7 +132,6 @@ sb.append(integerlist.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): NestedListsI32x3 {
-
         var integerlist: ?TList<TList<TList<Int32>>> = None
 
         protocol.readStructBegin()
@@ -156,29 +142,24 @@ sb.append(integerlist.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.LIST) {
-integerlist = TList<TList<TList<Int32>>>.read(protocol)
-
+                        integerlist = TList<TList<TList<Int32>>>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (integerlist.isNone()) {
             throw TProtocolException("Required field 'integerlist' is missing")
         }
 
-
-        NestedListsI32x3(
-
-            integerlist.getOrThrow()
-
-        )
+        NestedListsI32x3(integerlist.getOrThrow())
     }
 
     /**
@@ -187,10 +168,10 @@ integerlist = TList<TList<TList<Int32>>>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedListsI32x3")
-protocol.writeFieldBegin(TField("integerlist", TType.LIST, 1))
+        protocol.writeFieldBegin(TField("integerlist", TType.LIST, 1))
         integerlist.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

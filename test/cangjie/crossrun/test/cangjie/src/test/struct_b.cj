@@ -14,42 +14,30 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class StructB <: TStruct<StructB> {
-    
     public var aa: ?StructA
-    
-    
+
     public var ab: StructA
-    
-    
 
     public init() {
-        
         aa = None
         ab = StructA()
-        
     }
 
     public init(aa: ?StructA, ab: StructA) {
-        
         this.aa = aa
         this.ab = ab
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The StructB instance to copy from
      */
     public init(other: StructB) {
-        
         aa = other.aa
         ab = other.ab
-        
     }
 
     /**
@@ -62,7 +50,6 @@ public class StructB <: TStruct<StructB> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of aa
      * @return the current value of aa
@@ -80,9 +67,7 @@ public class StructB <: TStruct<StructB> {
         this.aa = aa
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of ab
      * @return the current value of ab
@@ -100,8 +85,8 @@ public class StructB <: TStruct<StructB> {
         this.ab = ab
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this StructB instance with another for equality
      * @param other The StructB instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -117,7 +102,7 @@ public class StructB <: TStruct<StructB> {
         if (ab != other.ab) {
             return false
         }
-        
+
         true
     }
 
@@ -147,10 +132,7 @@ public class StructB <: TStruct<StructB> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -170,24 +152,25 @@ public class StructB <: TStruct<StructB> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("StructB(")
-sb.append("aa:")
-if (let Some(aaValue) <- aa) {
+        sb.append("aa:")
+        if (let Some(aaValue) <- aa) {
             sb.append(aaValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("ab:")
-sb.append(ab.toString())
+        sb.append(", ")
+        sb.append("ab:")
+        sb.append(ab.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-if (let Some(v) <- aa) { v.validate() }
-ab.validate()
-
+        if (let Some(v) <- aa) {
+            v.validate()
+        }
+        ab.validate()
     }
 
     /**
@@ -197,7 +180,6 @@ ab.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): StructB {
-
         var aa: ?StructA = None
         var ab: ?StructA = None
 
@@ -209,38 +191,32 @@ ab.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         aa = StructA.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         ab = StructA.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (ab.isNone()) {
             throw TProtocolException("Required field 'ab' is missing")
         }
 
-
         StructB(
-
             aa,
-
             ab.getOrThrow()
-
         )
     }
 
@@ -250,15 +226,15 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("StructB")
-if (let Some(aaValue) <- aa) {
+        if (let Some(aaValue) <- aa) {
             protocol.writeFieldBegin(TField("aa", TType.STRUCT, 1))
             aaValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldBegin(TField("ab", TType.STRUCT, 2))
+        protocol.writeFieldBegin(TField("ab", TType.STRUCT, 2))
         ab.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

@@ -14,42 +14,30 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class BoolTest <: TStruct<BoolTest> {
-    
     public var b: ?Bool
-    
-    
+
     public var s: ?String
-    
-    
 
     public init() {
-        
         b = None
         s = None
-        
     }
 
     public init(b: ?Bool, s: ?String) {
-        
         this.b = b
         this.s = s
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The BoolTest instance to copy from
      */
     public init(other: BoolTest) {
-        
         b = other.b
         s = other.s
-        
     }
 
     /**
@@ -62,7 +50,6 @@ public class BoolTest <: TStruct<BoolTest> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of b
      * @return the current value of b
@@ -80,9 +67,7 @@ public class BoolTest <: TStruct<BoolTest> {
         this.b = b
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of s
      * @return the current value of s
@@ -100,8 +85,8 @@ public class BoolTest <: TStruct<BoolTest> {
         this.s = s
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this BoolTest instance with another for equality
      * @param other The BoolTest instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -117,7 +102,7 @@ public class BoolTest <: TStruct<BoolTest> {
         if (s != other.s) {
             return false
         }
-        
+
         true
     }
 
@@ -148,12 +133,11 @@ public class BoolTest <: TStruct<BoolTest> {
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
             case (Some(lv), Some(rv)) =>
-if (lv == rv) {
+                if (lv == rv) {
                     Ordering.EQ
                 } else {
                     Ordering.LT
                 }
-
         }
 
         if (compareResult != Ordering.EQ) {
@@ -164,10 +148,7 @@ if (lv == rv) {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -182,15 +163,15 @@ if (lv == rv) {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("BoolTest(")
-sb.append("b:")
-if (let Some(bValue) <- b) {
+        sb.append("b:")
+        if (let Some(bValue) <- b) {
             sb.append(bValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("s:")
-if (let Some(sValue) <- s) {
+        sb.append(", ")
+        sb.append("s:")
+        if (let Some(sValue) <- s) {
             sb.append(sValue.toString())
         } else {
             sb.append("None")
@@ -201,7 +182,6 @@ if (let Some(sValue) <- s) {
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -211,7 +191,6 @@ if (let Some(sValue) <- s) {
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): BoolTest {
-
         var b: ?Bool = None
         var s: ?String = None
 
@@ -223,34 +202,27 @@ if (let Some(sValue) <- s) {
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.BOOL) {
-
                         b = protocol.readBool()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRING) {
-
                         s = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-
-
         BoolTest(
-
             b,
-
             s
-
         )
     }
 
@@ -260,9 +232,9 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("BoolTest")
-protocol.writeFieldBool(1, "b", b)
-protocol.writeFieldString(2, "s", s)
-protocol.writeFieldStop()
+        protocol.writeFieldBool(1, "b", b)
+        protocol.writeFieldString(2, "s", s)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

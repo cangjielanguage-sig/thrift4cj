@@ -15,36 +15,25 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TSet
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
-    
     public var with_default: ?TSet<String>
-    
-    
 
     public init() {
-        
         with_default = None
-        
     }
 
     public init(with_default: ?TSet<String>) {
-        
         this.with_default = with_default
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The OptionalSetDefaultTest instance to copy from
      */
     public init(other: OptionalSetDefaultTest) {
-        
         with_default = other.with_default
-        
     }
 
     /**
@@ -57,7 +46,6 @@ public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of with_default
      * @return the current value of with_default
@@ -75,8 +63,8 @@ public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
         this.with_default = with_default
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this OptionalSetDefaultTest instance with another for equality
      * @param other The OptionalSetDefaultTest instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -89,7 +77,7 @@ public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
         if (with_default != other.with_default) {
             return false
         }
-        
+
         true
     }
 
@@ -118,10 +106,7 @@ public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -136,8 +121,8 @@ public class OptionalSetDefaultTest <: TStruct<OptionalSetDefaultTest> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("OptionalSetDefaultTest(")
-sb.append("with_default:")
-if (let Some(with_defaultValue) <- with_default) {
+        sb.append("with_default:")
+        if (let Some(with_defaultValue) <- with_default) {
             sb.append(with_defaultValue.toString())
         } else {
             sb.append("None")
@@ -148,7 +133,6 @@ if (let Some(with_defaultValue) <- with_default) {
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -158,7 +142,6 @@ if (let Some(with_defaultValue) <- with_default) {
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): OptionalSetDefaultTest {
-
         var with_default: ?TSet<String> = None
 
         protocol.readStructBegin()
@@ -169,25 +152,19 @@ if (let Some(with_defaultValue) <- with_default) {
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.SET) {
-with_default = TSet<String>.read(protocol)
-
+                        with_default = TSet<String>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-
-
-        OptionalSetDefaultTest(
-
-            with_default
-
-        )
+        OptionalSetDefaultTest(with_default)
     }
 
     /**
@@ -196,12 +173,12 @@ with_default = TSet<String>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("OptionalSetDefaultTest")
-if (let Some(with_defaultValue) <- with_default) {
+        if (let Some(with_defaultValue) <- with_default) {
             protocol.writeFieldBegin(TField("with_default", TType.SET, 1))
             with_defaultValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

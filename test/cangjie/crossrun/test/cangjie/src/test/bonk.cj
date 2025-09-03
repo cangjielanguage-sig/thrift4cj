@@ -14,42 +14,30 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Bonk <: TStruct<Bonk> {
-    
     public var message: String
-    
-    
+
     public var _type: Int32
-    
-    
 
     public init() {
-        
         message = ""
         _type = 0
-        
     }
 
     public init(message: String, _type: Int32) {
-        
         this.message = message
         this._type = _type
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Bonk instance to copy from
      */
     public init(other: Bonk) {
-        
         message = other.message
         _type = other._type
-        
     }
 
     /**
@@ -62,7 +50,6 @@ public class Bonk <: TStruct<Bonk> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of message
      * @return the current value of message
@@ -80,9 +67,7 @@ public class Bonk <: TStruct<Bonk> {
         this.message = message
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of _type
      * @return the current value of _type
@@ -100,8 +85,8 @@ public class Bonk <: TStruct<Bonk> {
         this._type = _type
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this Bonk instance with another for equality
      * @param other The Bonk instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -117,7 +102,7 @@ public class Bonk <: TStruct<Bonk> {
         if (_type != other._type) {
             return false
         }
-        
+
         true
     }
 
@@ -161,18 +146,17 @@ public class Bonk <: TStruct<Bonk> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Bonk(")
-sb.append("message:")
-sb.append(message.toString())
-sb.append(", ")
-sb.append("_type:")
-sb.append(_type.toString())
+        sb.append("message:")
+        sb.append(message.toString())
+        sb.append(", ")
+        sb.append("_type:")
+        sb.append(_type.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -182,7 +166,6 @@ sb.append(_type.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Bonk {
-
         var message: ?String = None
         var _type: ?Int32 = None
 
@@ -194,42 +177,36 @@ sb.append(_type.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRING) {
-
                         message = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.I32) {
-
                         _type = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (message.isNone()) {
             throw TProtocolException("Required field 'message' is missing")
         }
-// Validate required field
+        // Validate required field
         if (_type.isNone()) {
             throw TProtocolException("Required field '_type' is missing")
         }
 
-
         Bonk(
-
             message.getOrThrow(),
-
             _type.getOrThrow()
-
         )
     }
 
@@ -239,9 +216,9 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Bonk")
-protocol.writeFieldString(1, "message", message)
-protocol.writeFieldInt32(2, "_type", _type)
-protocol.writeFieldStop()
+        protocol.writeFieldString(1, "message", message)
+        protocol.writeFieldInt32(2, "_type", _type)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

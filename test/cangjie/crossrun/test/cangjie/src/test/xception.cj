@@ -14,47 +14,31 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TException
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Xception <: TException {
-    
     public var errorCode: Int32
-    
-    
-    
 
     public init() {
-        
         super()
-        
+
         errorCode = 0
-        
     }
 
     public init(errorCode: Int32, message: String) {
-        
-        
         super(message)
-        
-        
-        this.errorCode = errorCode
-        
-    }
 
+        this.errorCode = errorCode
+    }
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Xception instance to copy from
      */
     public init(other: Xception) {
-        
-        
         super(other.message)
-        
-        
+
         errorCode = other.errorCode
-        
     }
 
     /**
@@ -67,7 +51,6 @@ public class Xception <: TException {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of errorCode
      * @return the current value of errorCode
@@ -85,10 +68,8 @@ public class Xception <: TException {
         this.errorCode = errorCode
         this
     }
-    
 
-    
-/**
+    /**
      * @brief Compares this Xception instance with another for equality
      * @param other The Xception instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -104,7 +85,7 @@ public class Xception <: TException {
         if (message != other.message) {
             return false
         }
-        
+
         true
     }
 
@@ -126,18 +107,17 @@ public class Xception <: TException {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Xception(")
-sb.append("errorCode:")
-sb.append(errorCode.toString())
-sb.append(", ")
-sb.append("message:")
-sb.append(message.toString())
+        sb.append("errorCode:")
+        sb.append(errorCode.toString())
+        sb.append(", ")
+        sb.append("message:")
+        sb.append(message.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -147,7 +127,6 @@ sb.append(message.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Xception {
-
         var errorCode: ?Int32 = None
         var message: ?String = None
 
@@ -159,42 +138,36 @@ sb.append(message.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.I32) {
-
                         errorCode = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRING) {
-
                         message = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (errorCode.isNone()) {
             throw TProtocolException("Required field 'errorCode' is missing")
         }
-// Validate required field
+        // Validate required field
         if (message.isNone()) {
             throw TProtocolException("Required field 'message' is missing")
         }
 
-
         Xception(
-
             errorCode.getOrThrow(),
-
             message.getOrThrow()
-
         )
     }
 
@@ -204,9 +177,9 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xception")
-protocol.writeFieldInt32(1, "errorCode", errorCode)
-protocol.writeFieldString(2, "message", message)
-protocol.writeFieldStop()
+        protocol.writeFieldInt32(1, "errorCode", errorCode)
+        protocol.writeFieldString(2, "message", message)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

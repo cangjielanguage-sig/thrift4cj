@@ -14,26 +14,17 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class EmptyStruct <: TStruct<EmptyStruct> {
-    
-
     public init() {
-        
-        
     }
-
-    
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The EmptyStruct instance to copy from
      */
     public init(other: EmptyStruct) {
-        
-        
     }
 
     /**
@@ -45,7 +36,7 @@ public class EmptyStruct <: TStruct<EmptyStruct> {
     }
 
     // Getters and setters
-/**
+    /**
      * @brief Compares this EmptyStruct instance with another for equality
      * @param other The EmptyStruct instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -55,7 +46,6 @@ public class EmptyStruct <: TStruct<EmptyStruct> {
             return true
         }
 
-        
         true
     }
 
@@ -93,7 +83,6 @@ public class EmptyStruct <: TStruct<EmptyStruct> {
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -103,8 +92,6 @@ public class EmptyStruct <: TStruct<EmptyStruct> {
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): EmptyStruct {
-
-
         protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
@@ -113,17 +100,13 @@ public class EmptyStruct <: TStruct<EmptyStruct> {
             }
 
             match (field.id) {
-case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-
-
-        EmptyStruct(
-
-        )
+        EmptyStruct()
     }
 
     /**
@@ -132,7 +115,7 @@ case _ => TProtocolUtil.skip(protocol, field.fieldType)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("EmptyStruct")
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

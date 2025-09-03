@@ -15,36 +15,25 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TMap
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
-    
     public var map_field: TMap<String, String>
-    
-    
 
     public init() {
-        
         map_field = TMap<String, String>()
-        
     }
 
     public init(map_field: TMap<String, String>) {
-        
         this.map_field = map_field
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The GuessProtocolStruct instance to copy from
      */
     public init(other: GuessProtocolStruct) {
-        
         map_field = other.map_field
-        
     }
 
     /**
@@ -57,7 +46,6 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of map_field
      * @return the current value of map_field
@@ -75,8 +63,8 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
         this.map_field = map_field
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this GuessProtocolStruct instance with another for equality
      * @param other The GuessProtocolStruct instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -89,7 +77,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
         if (map_field != other.map_field) {
             return false
         }
-        
+
         true
     }
 
@@ -127,15 +115,14 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("GuessProtocolStruct(")
-sb.append("map_field:")
-sb.append(map_field.toString())
+        sb.append("map_field:")
+        sb.append(map_field.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -145,7 +132,6 @@ sb.append(map_field.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): GuessProtocolStruct {
-
         var map_field: ?TMap<String, String> = None
 
         protocol.readStructBegin()
@@ -156,29 +142,24 @@ sb.append(map_field.toString())
             }
 
             match (field.id) {
-case 7 =>
+                case 7 =>
                     if (field.fieldType == TType.MAP) {
-map_field = TMap<String, String>.read(protocol)
-
+                        map_field = TMap<String, String>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (map_field.isNone()) {
             throw TProtocolException("Required field 'map_field' is missing")
         }
 
-
-        GuessProtocolStruct(
-
-            map_field.getOrThrow()
-
-        )
+        GuessProtocolStruct(map_field.getOrThrow())
     }
 
     /**
@@ -187,10 +168,10 @@ map_field = TMap<String, String>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("GuessProtocolStruct")
-protocol.writeFieldBegin(TField("map_field", TType.MAP, 7))
+        protocol.writeFieldBegin(TField("map_field", TType.MAP, 7))
         map_field.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

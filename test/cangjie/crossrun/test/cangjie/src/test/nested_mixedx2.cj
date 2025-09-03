@@ -17,48 +17,36 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class NestedMixedx2 <: TStruct<NestedMixedx2> {
-    
     public var int_set_list: TList<TSet<Int32>>
-    
-    
+
     public var map_int_strset: TMap<Int32, TSet<String>>
-    
-    
+
     public var map_int_strset_list: TList<TMap<Int32, TSet<String>>>
-    
-    
 
     public init() {
-        
         int_set_list = TList<TSet<Int32>>()
         map_int_strset = TMap<Int32, TSet<String>>()
         map_int_strset_list = TList<TMap<Int32, TSet<String>>>()
-        
     }
 
-    public init(int_set_list: TList<TSet<Int32>>, map_int_strset: TMap<Int32, TSet<String>>, map_int_strset_list: TList<TMap<Int32, TSet<String>>>) {
-        
+    public init(int_set_list: TList<TSet<Int32>>, map_int_strset: TMap<Int32, TSet<String>>,
+        map_int_strset_list: TList<TMap<Int32, TSet<String>>>) {
         this.int_set_list = int_set_list
         this.map_int_strset = map_int_strset
         this.map_int_strset_list = map_int_strset_list
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The NestedMixedx2 instance to copy from
      */
     public init(other: NestedMixedx2) {
-        
         int_set_list = other.int_set_list
         map_int_strset = other.map_int_strset
         map_int_strset_list = other.map_int_strset_list
-        
     }
 
     /**
@@ -71,7 +59,6 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of int_set_list
      * @return the current value of int_set_list
@@ -89,9 +76,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         this.int_set_list = int_set_list
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of map_int_strset
      * @return the current value of map_int_strset
@@ -109,9 +94,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         this.map_int_strset = map_int_strset
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of map_int_strset_list
      * @return the current value of map_int_strset_list
@@ -129,8 +112,8 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         this.map_int_strset_list = map_int_strset_list
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this NestedMixedx2 instance with another for equality
      * @param other The NestedMixedx2 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -149,7 +132,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         if (map_int_strset_list != other.map_int_strset_list) {
             return false
         }
-        
+
         true
     }
 
@@ -199,21 +182,20 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("NestedMixedx2(")
-sb.append("int_set_list:")
-sb.append(int_set_list.toString())
-sb.append(", ")
-sb.append("map_int_strset:")
-sb.append(map_int_strset.toString())
-sb.append(", ")
-sb.append("map_int_strset_list:")
-sb.append(map_int_strset_list.toString())
+        sb.append("int_set_list:")
+        sb.append(int_set_list.toString())
+        sb.append(", ")
+        sb.append("map_int_strset:")
+        sb.append(map_int_strset.toString())
+        sb.append(", ")
+        sb.append("map_int_strset_list:")
+        sb.append(map_int_strset_list.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -223,7 +205,6 @@ sb.append(map_int_strset_list.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): NestedMixedx2 {
-
         var int_set_list: ?TList<TSet<Int32>> = None
         var map_int_strset: ?TMap<Int32, TSet<String>> = None
         var map_int_strset_list: ?TList<TMap<Int32, TSet<String>>> = None
@@ -236,52 +217,47 @@ sb.append(map_int_strset_list.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.LIST) {
-int_set_list = TList<TSet<Int32>>.read(protocol)
-
+                        int_set_list = TList<TSet<Int32>>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.MAP) {
-map_int_strset = TMap<Int32, TSet<String>>.read(protocol)
-
+                        map_int_strset = TMap<Int32, TSet<String>>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.LIST) {
-map_int_strset_list = TList<TMap<Int32, TSet<String>>>.read(protocol)
-
+                        map_int_strset_list = TList<TMap<Int32, TSet<String>>>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (int_set_list.isNone()) {
             throw TProtocolException("Required field 'int_set_list' is missing")
         }
-// Validate required field
+        // Validate required field
         if (map_int_strset.isNone()) {
             throw TProtocolException("Required field 'map_int_strset' is missing")
         }
-// Validate required field
+        // Validate required field
         if (map_int_strset_list.isNone()) {
             throw TProtocolException("Required field 'map_int_strset_list' is missing")
         }
 
-
         NestedMixedx2(
-
             int_set_list.getOrThrow(),
-
             map_int_strset.getOrThrow(),
-
             map_int_strset_list.getOrThrow()
-
         )
     }
 
@@ -291,16 +267,16 @@ map_int_strset_list = TList<TMap<Int32, TSet<String>>>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedMixedx2")
-protocol.writeFieldBegin(TField("int_set_list", TType.LIST, 1))
+        protocol.writeFieldBegin(TField("int_set_list", TType.LIST, 1))
         int_set_list.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("map_int_strset", TType.MAP, 2))
+        protocol.writeFieldBegin(TField("map_int_strset", TType.MAP, 2))
         map_int_strset.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("map_int_strset_list", TType.LIST, 3))
+        protocol.writeFieldBegin(TField("map_int_strset_list", TType.LIST, 3))
         map_int_strset_list.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

@@ -18,60 +18,47 @@ import thrift4cj.TSet
 import thrift4cj.TMap
 import thrift4cj.UUID
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class CrazyNesting <: TStruct<CrazyNesting> {
-    
     public var string_field: String
-    
-    
+
     public var set_field: ?TSet<Insanity>
-    
-    
+
     public var list_field: TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>
-    
-    
+
     public var binary_field: String
-    
-    
+
     public var uuid_field: UUID
-    
-    
 
     public init() {
-        
         string_field = ""
         set_field = None
         list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>()
         binary_field = ""
         uuid_field = UUID()
-        
     }
 
-    public init(string_field: String, set_field: ?TSet<Insanity>, list_field: TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>, binary_field: String, uuid_field: UUID) {
-        
+    public init(string_field: String, set_field: ?TSet<Insanity>,
+        list_field: TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>, binary_field: String,
+        uuid_field: UUID) {
         this.string_field = string_field
         this.set_field = set_field
         this.list_field = list_field
         this.binary_field = binary_field
         this.uuid_field = uuid_field
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The CrazyNesting instance to copy from
      */
     public init(other: CrazyNesting) {
-        
         string_field = other.string_field
         set_field = other.set_field
         list_field = other.list_field
         binary_field = other.binary_field
         uuid_field = other.uuid_field
-        
     }
 
     /**
@@ -84,7 +71,6 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of string_field
      * @return the current value of string_field
@@ -102,9 +88,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         this.string_field = string_field
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of set_field
      * @return the current value of set_field
@@ -122,9 +106,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         this.set_field = set_field
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of list_field
      * @return the current value of list_field
@@ -142,9 +124,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         this.list_field = list_field
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of binary_field
      * @return the current value of binary_field
@@ -162,9 +142,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         this.binary_field = binary_field
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of uuid_field
      * @return the current value of uuid_field
@@ -182,8 +160,8 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         this.uuid_field = uuid_field
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this CrazyNesting instance with another for equality
      * @param other The CrazyNesting instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -208,7 +186,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         if (uuid_field != other.uuid_field) {
             return false
         }
-        
+
         true
     }
 
@@ -276,31 +254,30 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("CrazyNesting(")
-sb.append("string_field:")
-sb.append(string_field.toString())
-sb.append(", ")
-sb.append("set_field:")
-if (let Some(set_fieldValue) <- set_field) {
+        sb.append("string_field:")
+        sb.append(string_field.toString())
+        sb.append(", ")
+        sb.append("set_field:")
+        if (let Some(set_fieldValue) <- set_field) {
             sb.append(set_fieldValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("list_field:")
-sb.append(list_field.toString())
-sb.append(", ")
-sb.append("binary_field:")
-sb.append(binary_field.toString())
-sb.append(", ")
-sb.append("uuid_field:")
-sb.append(uuid_field.toString())
+        sb.append(", ")
+        sb.append("list_field:")
+        sb.append(list_field.toString())
+        sb.append(", ")
+        sb.append("binary_field:")
+        sb.append(binary_field.toString())
+        sb.append(", ")
+        sb.append("uuid_field:")
+        sb.append(uuid_field.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -310,7 +287,6 @@ sb.append(uuid_field.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): CrazyNesting {
-
         var string_field: ?String = None
         var set_field: ?TSet<Insanity> = None
         var list_field: ?TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>> = None
@@ -325,75 +301,66 @@ sb.append(uuid_field.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRING) {
-
                         string_field = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.SET) {
-set_field = TSet<Insanity>.read(protocol)
-
+                        set_field = TSet<Insanity>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.LIST) {
-list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>.read(protocol)
-
+                        list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>.read(
+                            protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 4 =>
+                    }
+                case 4 =>
                     if (field.fieldType == TType.STRING) {
-
                         binary_field = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 5 =>
+                    }
+                case 5 =>
                     if (field.fieldType == TType.UUID) {
-
                         uuid_field = protocol.readUuid()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (string_field.isNone()) {
             throw TProtocolException("Required field 'string_field' is missing")
         }
-// Validate required field
+        // Validate required field
         if (list_field.isNone()) {
             throw TProtocolException("Required field 'list_field' is missing")
         }
-// Validate required field
+        // Validate required field
         if (binary_field.isNone()) {
             throw TProtocolException("Required field 'binary_field' is missing")
         }
-// Validate required field
+        // Validate required field
         if (uuid_field.isNone()) {
             throw TProtocolException("Required field 'uuid_field' is missing")
         }
 
-
         CrazyNesting(
-
             string_field.getOrThrow(),
-
             set_field,
-
             list_field.getOrThrow(),
-
             binary_field.getOrThrow(),
-
             uuid_field.getOrThrow()
-
         )
     }
 
@@ -403,18 +370,18 @@ list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, Strin
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("CrazyNesting")
-protocol.writeFieldString(1, "string_field", string_field)
-if (let Some(set_fieldValue) <- set_field) {
+        protocol.writeFieldString(1, "string_field", string_field)
+        if (let Some(set_fieldValue) <- set_field) {
             protocol.writeFieldBegin(TField("set_field", TType.SET, 2))
             set_fieldValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldBegin(TField("list_field", TType.LIST, 3))
+        protocol.writeFieldBegin(TField("list_field", TType.LIST, 3))
         list_field.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldString(4, "binary_field", binary_field)
-protocol.writeFieldUuid(5, "uuid_field", uuid_field)
-protocol.writeFieldStop()
+        protocol.writeFieldString(4, "binary_field", binary_field)
+        protocol.writeFieldUuid(5, "uuid_field", uuid_field)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

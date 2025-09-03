@@ -15,42 +15,30 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TList
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
-    
     public var strings: TList<String>
-    
-    
+
     public var hello: String
-    
-    
 
     public init() {
-        
         strings = TList<String>()
         hello = ""
-        
     }
 
     public init(strings: TList<String>, hello: String) {
-        
         this.strings = strings
         this.hello = hello
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The ListTypeVersioningV2 instance to copy from
      */
     public init(other: ListTypeVersioningV2) {
-        
         strings = other.strings
         hello = other.hello
-        
     }
 
     /**
@@ -63,7 +51,6 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of strings
      * @return the current value of strings
@@ -81,9 +68,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
         this.strings = strings
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of hello
      * @return the current value of hello
@@ -101,8 +86,8 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
         this.hello = hello
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this ListTypeVersioningV2 instance with another for equality
      * @param other The ListTypeVersioningV2 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -118,7 +103,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
         if (hello != other.hello) {
             return false
         }
-        
+
         true
     }
 
@@ -162,18 +147,17 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("ListTypeVersioningV2(")
-sb.append("strings:")
-sb.append(strings.toString())
-sb.append(", ")
-sb.append("hello:")
-sb.append(hello.toString())
+        sb.append("strings:")
+        sb.append(strings.toString())
+        sb.append(", ")
+        sb.append("hello:")
+        sb.append(hello.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -183,7 +167,6 @@ sb.append(hello.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): ListTypeVersioningV2 {
-
         var strings: ?TList<String> = None
         var hello: ?String = None
 
@@ -195,41 +178,36 @@ sb.append(hello.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.LIST) {
-strings = TList<String>.read(protocol)
-
+                        strings = TList<String>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRING) {
-
                         hello = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (strings.isNone()) {
             throw TProtocolException("Required field 'strings' is missing")
         }
-// Validate required field
+        // Validate required field
         if (hello.isNone()) {
             throw TProtocolException("Required field 'hello' is missing")
         }
 
-
         ListTypeVersioningV2(
-
             strings.getOrThrow(),
-
             hello.getOrThrow()
-
         )
     }
 
@@ -239,11 +217,11 @@ strings = TList<String>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("ListTypeVersioningV2")
-protocol.writeFieldBegin(TField("strings", TType.LIST, 1))
+        protocol.writeFieldBegin(TField("strings", TType.LIST, 1))
         strings.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldString(2, "hello", hello)
-protocol.writeFieldStop()
+        protocol.writeFieldString(2, "hello", hello)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

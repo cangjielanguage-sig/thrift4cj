@@ -17,22 +17,14 @@ import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
 
-
-
 /**
  * Arguments class for testVoid method
  */
 public class TestVoidArgs <: TSerializable<TestVoidArgs> & Equatable<TestVoidArgs> & Comparable<TestVoidArgs> & Hashable {
-
-
     public init() {}
 
-
     public init(other: TestVoidArgs) {
-
     }
-
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -48,8 +40,8 @@ public class TestVoidArgs <: TSerializable<TestVoidArgs> & Equatable<TestVoidArg
             if (field.fieldType == TType.STOP) {
                 break
             }
-TProtocolUtil.skip(iprot, field.fieldType)
-iprot.readFieldEnd()
+            TProtocolUtil.skip(iprot, field.fieldType)
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -60,18 +52,15 @@ iprot.readFieldEnd()
     public func write(oprot: TProtocol): Unit {
         validate()
         oprot.writeStructBegin("testVoid_args")
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
     }
 
     public func toString(): String {
-
         "testVoid_args()"
-
     }
 
     public func compare(other: TestVoidArgs): Ordering {
@@ -83,36 +72,22 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestVoidArgs): Bool {
-
         true
-
     }
 
     public func hashCode(): Int64 {
-
         1
-
     }
 }
-
 
 /**
  * Result class for testVoid method
  */
-public class TestVoidResult <: TSerializable<TestVoidResult> & Equatable<TestVoidResult> & Comparable<TestVoidResult> & Hashable{
-
-
-
+public class TestVoidResult <: TSerializable<TestVoidResult> & Equatable<TestVoidResult> & Comparable<TestVoidResult> & Hashable {
     public init() {}
 
-
     public init(other: TestVoidResult) {
-
     }
-
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -127,8 +102,7 @@ public class TestVoidResult <: TSerializable<TestVoidResult> & Equatable<TestVoi
             if (field.fieldType == TType.STOP) {
                 break
             }
-TProtocolUtil.skip(iprot, field.fieldType)
-
+            TProtocolUtil.skip(iprot, field.fieldType)
 
             iprot.readFieldEnd()
         }
@@ -143,19 +117,16 @@ TProtocolUtil.skip(iprot, field.fieldType)
 
         oprot.writeStructBegin("testVoid_result")
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("testVoid_result(")
-
 
         sb.append(")")
         sb.toString()
@@ -166,45 +137,36 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestVoidResult): Bool {
-
-true
+        true
     }
 
     public func compare(other: TestVoidResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         1
-
     }
 }
-
 
 /**
  * Arguments class for testString method
  */
 public class TestStringArgs <: TSerializable<TestStringArgs> & Equatable<TestStringArgs> & Comparable<TestStringArgs> & Hashable {
-
     public var thing: String = ""
-
 
     public init() {}
 
-
     public init(thing: String) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestStringArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): String {
         thing
@@ -214,7 +176,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -232,27 +193,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-
-
                         result.thing = iprot.readString()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -264,42 +213,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testString_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.STRING, 1i16))
-
-
 
         oprot.writeString(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testString_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestStringArgs): Ordering {
@@ -311,53 +246,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStringArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testString method
  */
-public class TestStringResult <: TSerializable<TestStringResult> & Equatable<TestStringResult> & Comparable<TestStringResult> & Hashable{
-
+public class TestStringResult <: TSerializable<TestStringResult> & Equatable<TestStringResult> & Comparable<TestStringResult> & Hashable {
     public var success: ?String = None
-
-
 
     public init() {}
 
-
     public init(success: ?String) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestStringResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?String {
         success
@@ -367,9 +282,6 @@ public class TestStringResult <: TSerializable<TestStringResult> & Equatable<Tes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -386,25 +298,15 @@ public class TestStringResult <: TSerializable<TestStringResult> & Equatable<Tes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-                result.success = iprot.readString()
-
-
-
-
+                        result.success = iprot.readString()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -421,27 +323,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.STRING, 0i16))
                 oprot.writeString(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -457,7 +350,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -467,57 +359,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStringResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestStringResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testBool method
  */
 public class TestBoolArgs <: TSerializable<TestBoolArgs> & Equatable<TestBoolArgs> & Comparable<TestBoolArgs> & Hashable {
-
     public var thing: Bool = false
-
 
     public init() {}
 
-
     public init(thing: Bool) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestBoolArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Bool {
         thing
@@ -527,7 +413,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -545,27 +430,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.BOOL) {
-
-
-
-
-
-
                         result.thing = iprot.readBool()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -577,42 +450,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testBool_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.BOOL, 1i16))
-
-
 
         oprot.writeBool(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testBool_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestBoolArgs): Ordering {
@@ -624,53 +483,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestBoolArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testBool method
  */
-public class TestBoolResult <: TSerializable<TestBoolResult> & Equatable<TestBoolResult> & Comparable<TestBoolResult> & Hashable{
-
+public class TestBoolResult <: TSerializable<TestBoolResult> & Equatable<TestBoolResult> & Comparable<TestBoolResult> & Hashable {
     public var success: ?Bool = None
-
-
 
     public init() {}
 
-
     public init(success: ?Bool) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestBoolResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Bool {
         success
@@ -680,9 +519,6 @@ public class TestBoolResult <: TSerializable<TestBoolResult> & Equatable<TestBoo
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -699,25 +535,15 @@ public class TestBoolResult <: TSerializable<TestBoolResult> & Equatable<TestBoo
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.BOOL) {
-
-
-
-
-                result.success = iprot.readBool()
-
-
-
-
+                        result.success = iprot.readBool()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -734,27 +560,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.BOOL, 0i16))
                 oprot.writeBool(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -770,7 +587,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -780,57 +596,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestBoolResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestBoolResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testByte method
  */
 public class TestByteArgs <: TSerializable<TestByteArgs> & Equatable<TestByteArgs> & Comparable<TestByteArgs> & Hashable {
-
     public var thing: Int8 = 0
-
 
     public init() {}
 
-
     public init(thing: Int8) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestByteArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Int8 {
         thing
@@ -840,7 +650,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -858,25 +667,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.BYTE) {
-
-
-
-
-
                         result.thing = Int8(iprot.readByte())
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -888,42 +687,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testByte_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.BYTE, 1i16))
-
-
 
         oprot.writeByte(UInt8(thing))
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testByte_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestByteArgs): Ordering {
@@ -935,53 +720,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestByteArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testByte method
  */
-public class TestByteResult <: TSerializable<TestByteResult> & Equatable<TestByteResult> & Comparable<TestByteResult> & Hashable{
-
+public class TestByteResult <: TSerializable<TestByteResult> & Equatable<TestByteResult> & Comparable<TestByteResult> & Hashable {
     public var success: ?Int8 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Int8) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestByteResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Int8 {
         success
@@ -991,9 +756,6 @@ public class TestByteResult <: TSerializable<TestByteResult> & Equatable<TestByt
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -1010,25 +772,15 @@ public class TestByteResult <: TSerializable<TestByteResult> & Equatable<TestByt
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.BYTE) {
-
-
-
-
-                result.success = Int8(iprot.readByte())
-
-
-
-
+                        result.success = Int8(iprot.readByte())
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -1045,26 +797,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-oprot.writeFieldBegin(TField("success", TType.BYTE, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.BYTE, 0i16))
                 oprot.writeByte(UInt8(value))
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -1080,7 +824,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -1090,57 +833,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestByteResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestByteResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testI32 method
  */
 public class TestI32Args <: TSerializable<TestI32Args> & Equatable<TestI32Args> & Comparable<TestI32Args> & Hashable {
-
     public var thing: Int32 = 0
-
 
     public init() {}
 
-
     public init(thing: Int32) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestI32Args) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Int32 {
         thing
@@ -1150,7 +887,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -1168,27 +904,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-
-
-
                         result.thing = iprot.readInt32()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -1200,42 +924,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testI32_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.I32, 1i16))
-
-
 
         oprot.writeInt32(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testI32_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestI32Args): Ordering {
@@ -1247,53 +957,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestI32Args): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testI32 method
  */
-public class TestI32Result <: TSerializable<TestI32Result> & Equatable<TestI32Result> & Comparable<TestI32Result> & Hashable{
-
+public class TestI32Result <: TSerializable<TestI32Result> & Equatable<TestI32Result> & Comparable<TestI32Result> & Hashable {
     public var success: ?Int32 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Int32) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestI32Result) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Int32 {
         success
@@ -1303,9 +993,6 @@ public class TestI32Result <: TSerializable<TestI32Result> & Equatable<TestI32Re
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -1322,25 +1009,15 @@ public class TestI32Result <: TSerializable<TestI32Result> & Equatable<TestI32Re
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-
-                result.success = iprot.readInt32()
-
-
-
-
+                        result.success = iprot.readInt32()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -1357,27 +1034,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.I32, 0i16))
                 oprot.writeInt32(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -1393,7 +1061,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -1403,57 +1070,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestI32Result): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestI32Result): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testI64 method
  */
 public class TestI64Args <: TSerializable<TestI64Args> & Equatable<TestI64Args> & Comparable<TestI64Args> & Hashable {
-
     public var thing: Int64 = 0
-
 
     public init() {}
 
-
     public init(thing: Int64) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestI64Args) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Int64 {
         thing
@@ -1463,7 +1124,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -1481,27 +1141,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-
-
                         result.thing = iprot.readInt64()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -1513,42 +1161,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testI64_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.I64, 1i16))
-
-
 
         oprot.writeInt64(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testI64_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestI64Args): Ordering {
@@ -1560,53 +1194,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestI64Args): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testI64 method
  */
-public class TestI64Result <: TSerializable<TestI64Result> & Equatable<TestI64Result> & Comparable<TestI64Result> & Hashable{
-
+public class TestI64Result <: TSerializable<TestI64Result> & Equatable<TestI64Result> & Comparable<TestI64Result> & Hashable {
     public var success: ?Int64 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Int64) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestI64Result) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Int64 {
         success
@@ -1616,9 +1230,6 @@ public class TestI64Result <: TSerializable<TestI64Result> & Equatable<TestI64Re
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -1635,25 +1246,15 @@ public class TestI64Result <: TSerializable<TestI64Result> & Equatable<TestI64Re
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-                result.success = iprot.readInt64()
-
-
-
-
+                        result.success = iprot.readInt64()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -1670,27 +1271,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.I64, 0i16))
                 oprot.writeInt64(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -1706,7 +1298,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -1716,57 +1307,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestI64Result): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestI64Result): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testDouble method
  */
 public class TestDoubleArgs <: TSerializable<TestDoubleArgs> & Equatable<TestDoubleArgs> & Comparable<TestDoubleArgs> & Hashable {
-
     public var thing: Float64 = 0.0
-
 
     public init() {}
 
-
     public init(thing: Float64) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestDoubleArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Float64 {
         thing
@@ -1776,7 +1361,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -1794,27 +1378,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.DOUBLE) {
-
-
-
-
-
-
                         result.thing = iprot.readFloat64()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -1826,42 +1398,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testDouble_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.DOUBLE, 1i16))
-
-
 
         oprot.writeFloat64(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testDouble_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestDoubleArgs): Ordering {
@@ -1873,53 +1431,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestDoubleArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testDouble method
  */
-public class TestDoubleResult <: TSerializable<TestDoubleResult> & Equatable<TestDoubleResult> & Comparable<TestDoubleResult> & Hashable{
-
+public class TestDoubleResult <: TSerializable<TestDoubleResult> & Equatable<TestDoubleResult> & Comparable<TestDoubleResult> & Hashable {
     public var success: ?Float64 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Float64) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestDoubleResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Float64 {
         success
@@ -1929,9 +1467,6 @@ public class TestDoubleResult <: TSerializable<TestDoubleResult> & Equatable<Tes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -1948,25 +1483,15 @@ public class TestDoubleResult <: TSerializable<TestDoubleResult> & Equatable<Tes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.DOUBLE) {
-
-
-
-
-                result.success = iprot.readFloat64()
-
-
-
-
+                        result.success = iprot.readFloat64()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -1983,27 +1508,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.DOUBLE, 0i16))
                 oprot.writeFloat64(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -2019,7 +1535,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -2029,57 +1544,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestDoubleResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestDoubleResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testBinary method
  */
 public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBinaryArgs> & Comparable<TestBinaryArgs> & Hashable {
-
     public var thing: String = ""
-
 
     public init() {}
 
-
     public init(thing: String) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestBinaryArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): String {
         thing
@@ -2089,7 +1598,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -2107,27 +1615,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-
-
                         result.thing = iprot.readString()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -2139,42 +1635,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testBinary_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.STRING, 1i16))
-
-
 
         oprot.writeString(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testBinary_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestBinaryArgs): Ordering {
@@ -2186,53 +1668,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestBinaryArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testBinary method
  */
-public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<TestBinaryResult> & Comparable<TestBinaryResult> & Hashable{
-
+public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<TestBinaryResult> & Comparable<TestBinaryResult> & Hashable {
     public var success: ?String = None
-
-
 
     public init() {}
 
-
     public init(success: ?String) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestBinaryResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?String {
         success
@@ -2242,9 +1704,6 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -2261,25 +1720,15 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-                result.success = iprot.readString()
-
-
-
-
+                        result.success = iprot.readString()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -2296,27 +1745,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.STRING, 0i16))
                 oprot.writeString(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -2332,7 +1772,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -2342,57 +1781,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestBinaryResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestBinaryResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testUuid method
  */
 public class TestUuidArgs <: TSerializable<TestUuidArgs> & Equatable<TestUuidArgs> & Comparable<TestUuidArgs> & Hashable {
-
     public var thing: UUID = UUID()
-
 
     public init() {}
 
-
     public init(thing: UUID) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestUuidArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): UUID {
         thing
@@ -2402,7 +1835,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -2420,27 +1852,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.UUID) {
-
-
-
-
-
-
                         result.thing = iprot.readUuid()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -2452,42 +1872,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testUuid_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.UUID, 1i16))
-
-
 
         oprot.writeUuid(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testUuid_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestUuidArgs): Ordering {
@@ -2499,53 +1905,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestUuidArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testUuid method
  */
-public class TestUuidResult <: TSerializable<TestUuidResult> & Equatable<TestUuidResult> & Comparable<TestUuidResult> & Hashable{
-
+public class TestUuidResult <: TSerializable<TestUuidResult> & Equatable<TestUuidResult> & Comparable<TestUuidResult> & Hashable {
     public var success: ?UUID = None
-
-
 
     public init() {}
 
-
     public init(success: ?UUID) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestUuidResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?UUID {
         success
@@ -2555,9 +1941,6 @@ public class TestUuidResult <: TSerializable<TestUuidResult> & Equatable<TestUui
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -2574,25 +1957,15 @@ public class TestUuidResult <: TSerializable<TestUuidResult> & Equatable<TestUui
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.UUID) {
-
-
-
-
-                result.success = iprot.readUuid()
-
-
-
-
+                        result.success = iprot.readUuid()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -2609,27 +1982,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.UUID, 0i16))
                 oprot.writeUuid(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -2645,7 +2009,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -2655,57 +2018,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestUuidResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestUuidResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testStruct method
  */
 public class TestStructArgs <: TSerializable<TestStructArgs> & Equatable<TestStructArgs> & Comparable<TestStructArgs> & Hashable {
-
     public var thing: ?Xtruct = None
-
 
     public init() {}
 
-
     public init(thing: Xtruct) {
-this.thing = Some(thing)
-
+        this.thing = Some(thing)
     }
-
 
     public init(other: TestStructArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): ?Xtruct {
         thing
@@ -2715,7 +2072,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -2733,23 +2089,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
-
-
-
                         result.thing = Xtruct.read(iprot)
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -2761,7 +2109,6 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testStruct_args")
 
-
         if (let Some(v) <- thing) {
             oprot.writeFieldBegin(TField("thing", TType.STRUCT, 1i16))
 
@@ -2769,40 +2116,30 @@ iprot.readFieldEnd()
 
             oprot.writeFieldEnd()
         }
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
-        if (let Some(v) <- thing) { v.validate() }
-
-
-
+        if (let Some(v) <- thing) {
+            v.validate()
+        }
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testStruct_args(")
 
         sb.append("thing:")
 
         if (let Some(v) <- thing) {
-
             sb.append(v.toString())
-
         } else {
             sb.append("None")
         }
 
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestStructArgs): Ordering {
@@ -2814,54 +2151,34 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStructArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-if (let Some(v) <- thing) {
+        if (let Some(v) <- thing) {
             hasher.write(v.hashCode())
         }
 
-
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testStruct method
  */
-public class TestStructResult <: TSerializable<TestStructResult> & Equatable<TestStructResult> & Comparable<TestStructResult> & Hashable{
-
+public class TestStructResult <: TSerializable<TestStructResult> & Equatable<TestStructResult> & Comparable<TestStructResult> & Hashable {
     public var success: ?Xtruct = None
-
-
 
     public init() {}
 
-
     public init(success: ?Xtruct) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestStructResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Xtruct {
         success
@@ -2871,9 +2188,6 @@ public class TestStructResult <: TSerializable<TestStructResult> & Equatable<Tes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -2890,19 +2204,15 @@ public class TestStructResult <: TSerializable<TestStructResult> & Equatable<Tes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         result.success = Xtruct.read(iprot)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -2919,22 +2229,21 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
                 value.write(oprot)
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-        if (let Some(value) <- success) { value.validate() }
-
-
+        if (let Some(value) <- success) {
+            value.validate()
+        }
     }
 
     public func toString(): String {
@@ -2950,7 +2259,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -2960,57 +2268,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStructResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestStructResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testNest method
  */
 public class TestNestArgs <: TSerializable<TestNestArgs> & Equatable<TestNestArgs> & Comparable<TestNestArgs> & Hashable {
-
     public var thing: ?Xtruct2 = None
-
 
     public init() {}
 
-
     public init(thing: Xtruct2) {
-this.thing = Some(thing)
-
+        this.thing = Some(thing)
     }
-
 
     public init(other: TestNestArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): ?Xtruct2 {
         thing
@@ -3020,7 +2322,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -3038,23 +2339,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
-
-
-
                         result.thing = Xtruct2.read(iprot)
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -3066,7 +2359,6 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testNest_args")
 
-
         if (let Some(v) <- thing) {
             oprot.writeFieldBegin(TField("thing", TType.STRUCT, 1i16))
 
@@ -3074,40 +2366,30 @@ iprot.readFieldEnd()
 
             oprot.writeFieldEnd()
         }
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
-        if (let Some(v) <- thing) { v.validate() }
-
-
-
+        if (let Some(v) <- thing) {
+            v.validate()
+        }
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testNest_args(")
 
         sb.append("thing:")
 
         if (let Some(v) <- thing) {
-
             sb.append(v.toString())
-
         } else {
             sb.append("None")
         }
 
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestNestArgs): Ordering {
@@ -3119,54 +2401,34 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestNestArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-if (let Some(v) <- thing) {
+        if (let Some(v) <- thing) {
             hasher.write(v.hashCode())
         }
 
-
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testNest method
  */
-public class TestNestResult <: TSerializable<TestNestResult> & Equatable<TestNestResult> & Comparable<TestNestResult> & Hashable{
-
+public class TestNestResult <: TSerializable<TestNestResult> & Equatable<TestNestResult> & Comparable<TestNestResult> & Hashable {
     public var success: ?Xtruct2 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Xtruct2) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestNestResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Xtruct2 {
         success
@@ -3176,9 +2438,6 @@ public class TestNestResult <: TSerializable<TestNestResult> & Equatable<TestNes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -3195,19 +2454,15 @@ public class TestNestResult <: TSerializable<TestNestResult> & Equatable<TestNes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         result.success = Xtruct2.read(iprot)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -3224,22 +2479,21 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
                 value.write(oprot)
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-        if (let Some(value) <- success) { value.validate() }
-
-
+        if (let Some(value) <- success) {
+            value.validate()
+        }
     }
 
     public func toString(): String {
@@ -3255,7 +2509,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -3265,57 +2518,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestNestResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestNestResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testMap method
  */
 public class TestMapArgs <: TSerializable<TestMapArgs> & Equatable<TestMapArgs> & Comparable<TestMapArgs> & Hashable {
-
     public var thing: TMap<Int32, Int32> = TMap<Int32, Int32>()
-
 
     public init() {}
 
-
     public init(thing: TMap<Int32, Int32>) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestMapArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): TMap<Int32, Int32> {
         thing
@@ -3325,7 +2572,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -3343,22 +2589,18 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.MAP) {
-
 
                         // Container: use static read on TList/TSet/TMap
 
                         result.thing = TMap<Int32, Int32>.read(iprot)
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -3370,40 +2612,30 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testMap_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.MAP, 1i16))
 
         thing.write(oprot)
 
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testMap_args(")
 
         sb.append("thing:")
 
-
         sb.append("collection(size=")
         sb.append(thing.size.toString())
         sb.append(")")
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestMapArgs): Ordering {
@@ -3415,52 +2647,32 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMapArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testMap method
  */
-public class TestMapResult <: TSerializable<TestMapResult> & Equatable<TestMapResult> & Comparable<TestMapResult> & Hashable{
-
+public class TestMapResult <: TSerializable<TestMapResult> & Equatable<TestMapResult> & Comparable<TestMapResult> & Hashable {
     public var success: ?TMap<Int32, Int32> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TMap<Int32, Int32>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestMapResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TMap<Int32, Int32> {
         success
@@ -3470,9 +2682,6 @@ public class TestMapResult <: TSerializable<TestMapResult> & Equatable<TestMapRe
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -3489,21 +2698,15 @@ public class TestMapResult <: TSerializable<TestMapResult> & Equatable<TestMapRe
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.MAP) {
-
-
                         result.success = TMap<Int32, Int32>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -3520,22 +2723,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -3551,7 +2750,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -3561,57 +2759,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMapResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestMapResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testStringMap method
  */
 public class TestStringMapArgs <: TSerializable<TestStringMapArgs> & Equatable<TestStringMapArgs> & Comparable<TestStringMapArgs> & Hashable {
-
     public var thing: TMap<String, String> = TMap<String, String>()
-
 
     public init() {}
 
-
     public init(thing: TMap<String, String>) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestStringMapArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): TMap<String, String> {
         thing
@@ -3621,7 +2813,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -3639,22 +2830,18 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.MAP) {
-
 
                         // Container: use static read on TList/TSet/TMap
 
                         result.thing = TMap<String, String>.read(iprot)
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -3666,40 +2853,30 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testStringMap_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.MAP, 1i16))
 
         thing.write(oprot)
 
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testStringMap_args(")
 
         sb.append("thing:")
 
-
         sb.append("collection(size=")
         sb.append(thing.size.toString())
         sb.append(")")
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestStringMapArgs): Ordering {
@@ -3711,52 +2888,32 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStringMapArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testStringMap method
  */
-public class TestStringMapResult <: TSerializable<TestStringMapResult> & Equatable<TestStringMapResult> & Comparable<TestStringMapResult> & Hashable{
-
+public class TestStringMapResult <: TSerializable<TestStringMapResult> & Equatable<TestStringMapResult> & Comparable<TestStringMapResult> & Hashable {
     public var success: ?TMap<String, String> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TMap<String, String>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestStringMapResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TMap<String, String> {
         success
@@ -3766,9 +2923,6 @@ public class TestStringMapResult <: TSerializable<TestStringMapResult> & Equatab
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -3785,21 +2939,15 @@ public class TestStringMapResult <: TSerializable<TestStringMapResult> & Equatab
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.MAP) {
-
-
                         result.success = TMap<String, String>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -3816,22 +2964,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -3847,7 +2991,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -3857,57 +3000,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestStringMapResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestStringMapResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testSet method
  */
 public class TestSetArgs <: TSerializable<TestSetArgs> & Equatable<TestSetArgs> & Comparable<TestSetArgs> & Hashable {
-
     public var thing: TSet<Int32> = TSet<Int32>()
-
 
     public init() {}
 
-
     public init(thing: TSet<Int32>) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestSetArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): TSet<Int32> {
         thing
@@ -3917,7 +3054,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -3935,22 +3071,18 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.SET) {
-
 
                         // Container: use static read on TList/TSet/TMap
 
                         result.thing = TSet<Int32>.read(iprot)
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -3962,40 +3094,30 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testSet_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.SET, 1i16))
 
         thing.write(oprot)
 
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testSet_args(")
 
         sb.append("thing:")
 
-
         sb.append("collection(size=")
         sb.append(thing.size.toString())
         sb.append(")")
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestSetArgs): Ordering {
@@ -4007,52 +3129,32 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestSetArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testSet method
  */
-public class TestSetResult <: TSerializable<TestSetResult> & Equatable<TestSetResult> & Comparable<TestSetResult> & Hashable{
-
+public class TestSetResult <: TSerializable<TestSetResult> & Equatable<TestSetResult> & Comparable<TestSetResult> & Hashable {
     public var success: ?TSet<Int32> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TSet<Int32>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestSetResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TSet<Int32> {
         success
@@ -4062,9 +3164,6 @@ public class TestSetResult <: TSerializable<TestSetResult> & Equatable<TestSetRe
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -4081,21 +3180,15 @@ public class TestSetResult <: TSerializable<TestSetResult> & Equatable<TestSetRe
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.SET) {
-
-
                         result.success = TSet<Int32>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -4112,22 +3205,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.SET, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.SET, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -4143,7 +3232,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -4153,57 +3241,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestSetResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestSetResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testList method
  */
 public class TestListArgs <: TSerializable<TestListArgs> & Equatable<TestListArgs> & Comparable<TestListArgs> & Hashable {
-
     public var thing: TList<Int32> = TList<Int32>()
-
 
     public init() {}
 
-
     public init(thing: TList<Int32>) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestListArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): TList<Int32> {
         thing
@@ -4213,7 +3295,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -4231,22 +3312,18 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.LIST) {
-
 
                         // Container: use static read on TList/TSet/TMap
 
                         result.thing = TList<Int32>.read(iprot)
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -4258,40 +3335,30 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testList_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.LIST, 1i16))
 
         thing.write(oprot)
 
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testList_args(")
 
         sb.append("thing:")
 
-
         sb.append("collection(size=")
         sb.append(thing.size.toString())
         sb.append(")")
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestListArgs): Ordering {
@@ -4303,52 +3370,32 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestListArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testList method
  */
-public class TestListResult <: TSerializable<TestListResult> & Equatable<TestListResult> & Comparable<TestListResult> & Hashable{
-
+public class TestListResult <: TSerializable<TestListResult> & Equatable<TestListResult> & Comparable<TestListResult> & Hashable {
     public var success: ?TList<Int32> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TList<Int32>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestListResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TList<Int32> {
         success
@@ -4358,9 +3405,6 @@ public class TestListResult <: TSerializable<TestListResult> & Equatable<TestLis
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -4377,21 +3421,15 @@ public class TestListResult <: TSerializable<TestListResult> & Equatable<TestLis
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.LIST) {
-
-
                         result.success = TList<Int32>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -4408,22 +3446,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.LIST, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.LIST, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -4439,7 +3473,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -4449,57 +3482,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestListResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestListResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testEnum method
  */
 public class TestEnumArgs <: TSerializable<TestEnumArgs> & Equatable<TestEnumArgs> & Comparable<TestEnumArgs> & Hashable {
-
     public var thing: Numberz = Numberz.ONE
-
 
     public init() {}
 
-
     public init(thing: Numberz) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestEnumArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Numberz {
         thing
@@ -4509,7 +3536,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -4527,18 +3553,16 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I32) {
-
                         let rawValue = iprot.readInt32()
                         result.thing = Numberz.findByValue(rawValue)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -4550,40 +3574,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testEnum_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.I32, 1i16))
-
 
         oprot.writeInt32(thing.rawValue)
 
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testEnum_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestEnumArgs): Ordering {
@@ -4595,53 +3607,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestEnumArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testEnum method
  */
-public class TestEnumResult <: TSerializable<TestEnumResult> & Equatable<TestEnumResult> & Comparable<TestEnumResult> & Hashable{
-
+public class TestEnumResult <: TSerializable<TestEnumResult> & Equatable<TestEnumResult> & Comparable<TestEnumResult> & Hashable {
     public var success: ?Numberz = None
-
-
 
     public init() {}
 
-
     public init(success: ?Numberz) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestEnumResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Numberz {
         success
@@ -4651,9 +3643,6 @@ public class TestEnumResult <: TSerializable<TestEnumResult> & Equatable<TestEnu
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -4670,24 +3659,16 @@ public class TestEnumResult <: TSerializable<TestEnumResult> & Equatable<TestEnu
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-                let rawValue = iprot.readInt32()
-                result.success = Numberz.findByValue(rawValue)
-
-
-
+                        let rawValue = iprot.readInt32()
+                        result.success = Numberz.findByValue(rawValue)
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -4704,24 +3685,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-oprot.writeFieldBegin(TField("success", TType.I32, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.I32, 0i16))
                 oprot.writeInt32(value.rawValue)
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -4737,7 +3712,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -4747,57 +3721,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestEnumResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestEnumResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testTypedef method
  */
 public class TestTypedefArgs <: TSerializable<TestTypedefArgs> & Equatable<TestTypedefArgs> & Comparable<TestTypedefArgs> & Hashable {
-
     public var thing: Int64 = 0
-
 
     public init() {}
 
-
     public init(thing: Int64) {
-this.thing = thing
-
+        this.thing = thing
     }
-
 
     public init(other: TestTypedefArgs) {
-thing = other.thing
-
+        thing = other.thing
     }
-
 
     public func getThing(): Int64 {
         thing
@@ -4807,7 +3775,6 @@ thing = other.thing
         this.thing = thing
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -4825,27 +3792,15 @@ thing = other.thing
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-
-
                         result.thing = iprot.readInt64()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -4857,42 +3812,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testTypedef_args")
 
-
         oprot.writeFieldBegin(TField("thing", TType.I64, 1i16))
-
-
 
         oprot.writeInt64(thing)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testTypedef_args(")
 
         sb.append("thing:")
 
-
         sb.append(thing.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestTypedefArgs): Ordering {
@@ -4904,53 +3845,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestTypedefArgs): Bool {
-
-
         thing == other.thing
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(thing.hashCode())
-
-
+        hasher.write(thing.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testTypedef method
  */
-public class TestTypedefResult <: TSerializable<TestTypedefResult> & Equatable<TestTypedefResult> & Comparable<TestTypedefResult> & Hashable{
-
+public class TestTypedefResult <: TSerializable<TestTypedefResult> & Equatable<TestTypedefResult> & Comparable<TestTypedefResult> & Hashable {
     public var success: ?Int64 = None
-
-
 
     public init() {}
 
-
     public init(success: ?Int64) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestTypedefResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Int64 {
         success
@@ -4960,9 +3881,6 @@ public class TestTypedefResult <: TSerializable<TestTypedefResult> & Equatable<T
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -4979,25 +3897,15 @@ public class TestTypedefResult <: TSerializable<TestTypedefResult> & Equatable<T
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-                result.success = iprot.readInt64()
-
-
-
-
+                        result.success = iprot.readInt64()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -5014,27 +3922,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-
-
-
                 oprot.writeFieldBegin(TField("success", TType.I64, 0i16))
                 oprot.writeInt64(value)
-
-
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -5050,7 +3949,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -5060,57 +3958,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestTypedefResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestTypedefResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testMapMap method
  */
 public class TestMapMapArgs <: TSerializable<TestMapMapArgs> & Equatable<TestMapMapArgs> & Comparable<TestMapMapArgs> & Hashable {
-
     public var hello: Int32 = 0
-
 
     public init() {}
 
-
     public init(hello: Int32) {
-this.hello = hello
-
+        this.hello = hello
     }
-
 
     public init(other: TestMapMapArgs) {
-hello = other.hello
-
+        hello = other.hello
     }
-
 
     public func getHello(): Int32 {
         hello
@@ -5120,7 +4012,6 @@ hello = other.hello
         this.hello = hello
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -5138,27 +4029,15 @@ hello = other.hello
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-
-
-
                         result.hello = iprot.readInt32()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -5170,42 +4049,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testMapMap_args")
 
-
         oprot.writeFieldBegin(TField("hello", TType.I32, 1i16))
-
-
 
         oprot.writeInt32(hello)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testMapMap_args(")
 
         sb.append("hello:")
 
-
         sb.append(hello.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestMapMapArgs): Ordering {
@@ -5217,53 +4082,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMapMapArgs): Bool {
-
-
         hello == other.hello
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(hello.hashCode())
-
-
+        hasher.write(hello.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testMapMap method
  */
-public class TestMapMapResult <: TSerializable<TestMapMapResult> & Equatable<TestMapMapResult> & Comparable<TestMapMapResult> & Hashable{
-
+public class TestMapMapResult <: TSerializable<TestMapMapResult> & Equatable<TestMapMapResult> & Comparable<TestMapMapResult> & Hashable {
     public var success: ?TMap<Int32, TMap<Int32, Int32>> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TMap<Int32, TMap<Int32, Int32>>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestMapMapResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TMap<Int32, TMap<Int32, Int32>> {
         success
@@ -5273,9 +4118,6 @@ public class TestMapMapResult <: TSerializable<TestMapMapResult> & Equatable<Tes
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -5292,21 +4134,15 @@ public class TestMapMapResult <: TSerializable<TestMapMapResult> & Equatable<Tes
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.MAP) {
-
-
                         result.success = TMap<Int32, TMap<Int32, Int32>>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -5323,22 +4159,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -5354,7 +4186,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -5364,57 +4195,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMapMapResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestMapMapResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testInsanity method
  */
 public class TestInsanityArgs <: TSerializable<TestInsanityArgs> & Equatable<TestInsanityArgs> & Comparable<TestInsanityArgs> & Hashable {
-
     public var argument: ?Insanity = None
-
 
     public init() {}
 
-
     public init(argument: Insanity) {
-this.argument = Some(argument)
-
+        this.argument = Some(argument)
     }
-
 
     public init(other: TestInsanityArgs) {
-argument = other.argument
-
+        argument = other.argument
     }
-
 
     public func getArgument(): ?Insanity {
         argument
@@ -5424,7 +4249,6 @@ argument = other.argument
         this.argument = argument
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -5442,23 +4266,15 @@ argument = other.argument
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
-
-
-
                         result.argument = Insanity.read(iprot)
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -5470,7 +4286,6 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testInsanity_args")
 
-
         if (let Some(v) <- argument) {
             oprot.writeFieldBegin(TField("argument", TType.STRUCT, 1i16))
 
@@ -5478,40 +4293,30 @@ iprot.readFieldEnd()
 
             oprot.writeFieldEnd()
         }
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
-        if (let Some(v) <- argument) { v.validate() }
-
-
-
+        if (let Some(v) <- argument) {
+            v.validate()
+        }
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testInsanity_args(")
 
         sb.append("argument:")
 
         if (let Some(v) <- argument) {
-
             sb.append(v.toString())
-
         } else {
             sb.append("None")
         }
 
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestInsanityArgs): Ordering {
@@ -5523,54 +4328,34 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestInsanityArgs): Bool {
-
-
         argument == other.argument
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
-if (let Some(v) <- argument) {
+        if (let Some(v) <- argument) {
             hasher.write(v.hashCode())
         }
 
-
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testInsanity method
  */
-public class TestInsanityResult <: TSerializable<TestInsanityResult> & Equatable<TestInsanityResult> & Comparable<TestInsanityResult> & Hashable{
-
+public class TestInsanityResult <: TSerializable<TestInsanityResult> & Equatable<TestInsanityResult> & Comparable<TestInsanityResult> & Hashable {
     public var success: ?TMap<Int64, TMap<Numberz, Insanity>> = None
-
-
 
     public init() {}
 
-
     public init(success: ?TMap<Int64, TMap<Numberz, Insanity>>) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestInsanityResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?TMap<Int64, TMap<Numberz, Insanity>> {
         success
@@ -5580,9 +4365,6 @@ public class TestInsanityResult <: TSerializable<TestInsanityResult> & Equatable
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -5599,21 +4381,15 @@ public class TestInsanityResult <: TSerializable<TestInsanityResult> & Equatable
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.MAP) {
-
-
                         result.success = TMap<Int64, TMap<Numberz, Insanity>>.read(iprot)
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -5630,22 +4406,18 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-
-oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.MAP, 0i16))
                 value.write(oprot)
-
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
     }
 
     public func toString(): String {
@@ -5661,7 +4433,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -5671,40 +4442,40 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestInsanityResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestInsanityResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testMulti method
  */
 public class TestMultiArgs <: TSerializable<TestMultiArgs> & Equatable<TestMultiArgs> & Comparable<TestMultiArgs> & Hashable {
-
     public var arg0: Int8 = 0
 
     public var arg1: Int32 = 0
@@ -5717,31 +4488,25 @@ public class TestMultiArgs <: TSerializable<TestMultiArgs> & Equatable<TestMulti
 
     public var arg5: Int64 = 0
 
-
     public init() {}
 
-
     public init(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: Int64) {
-this.arg0 = arg0
-this.arg1 = arg1
-this.arg2 = arg2
-this.arg3 = arg3
-this.arg4 = arg4
-this.arg5 = arg5
-
+        this.arg0 = arg0
+        this.arg1 = arg1
+        this.arg2 = arg2
+        this.arg3 = arg3
+        this.arg4 = arg4
+        this.arg5 = arg5
     }
-
 
     public init(other: TestMultiArgs) {
-arg0 = other.arg0
-arg1 = other.arg1
-arg2 = other.arg2
-arg3 = other.arg3
-arg4 = other.arg4
-arg5 = other.arg5
-
+        arg0 = other.arg0
+        arg1 = other.arg1
+        arg2 = other.arg2
+        arg3 = other.arg3
+        arg4 = other.arg4
+        arg5 = other.arg5
     }
-
 
     public func getArg0(): Int8 {
         arg0
@@ -5797,7 +4562,6 @@ arg5 = other.arg5
         this
     }
 
-
     // TSerializable implementation
     public static func thriftType(): TType {
         TType.STRUCT
@@ -5814,101 +4578,49 @@ arg5 = other.arg5
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.BYTE) {
-
-
-
-
-
                         result.arg0 = Int8(iprot.readByte())
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 2i16 =>
+                case 2i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-
-
-
                         result.arg1 = iprot.readInt32()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 3i16 =>
+                case 3i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-
-
                         result.arg2 = iprot.readInt64()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 4i16 =>
+                case 4i16 =>
                     if (field.fieldType == TType.MAP) {
-
 
                         // Container: use static read on TList/TSet/TMap
 
                         result.arg3 = TMap<Int16, String>.read(iprot)
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 5i16 =>
+                case 5i16 =>
                     if (field.fieldType == TType.I32) {
-
                         let rawValue = iprot.readInt32()
                         result.arg4 = Numberz.findByValue(rawValue)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 6i16 =>
+                case 6i16 =>
                     if (field.fieldType == TType.I64) {
-
-
-
-
-
-
                         result.arg5 = iprot.readInt64()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -5920,39 +4632,23 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testMulti_args")
 
-
         oprot.writeFieldBegin(TField("arg0", TType.BYTE, 1i16))
-
-
 
         oprot.writeByte(UInt8(arg0))
 
-
-
         oprot.writeFieldEnd()
-
 
         oprot.writeFieldBegin(TField("arg1", TType.I32, 2i16))
 
-
-
         oprot.writeInt32(arg1)
 
-
-
         oprot.writeFieldEnd()
-
 
         oprot.writeFieldBegin(TField("arg2", TType.I64, 3i16))
 
-
-
         oprot.writeInt64(arg2)
 
-
-
         oprot.writeFieldEnd()
-
 
         oprot.writeFieldBegin(TField("arg3", TType.MAP, 4i16))
 
@@ -5960,113 +4656,66 @@ iprot.readFieldEnd()
 
         oprot.writeFieldEnd()
 
-
         oprot.writeFieldBegin(TField("arg4", TType.I32, 5i16))
-
 
         oprot.writeInt32(arg4.rawValue)
 
-
         oprot.writeFieldEnd()
-
 
         oprot.writeFieldBegin(TField("arg5", TType.I64, 6i16))
 
-
-
         oprot.writeInt64(arg5)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testMulti_args(")
 
         sb.append("arg0:")
 
-
         sb.append(arg0.toString())
 
-
-
         sb.append(", ")
-
 
         sb.append("arg1:")
 
-
         sb.append(arg1.toString())
 
-
-
         sb.append(", ")
-
 
         sb.append("arg2:")
 
-
         sb.append(arg2.toString())
-
-
 
         sb.append(", ")
 
-
         sb.append("arg3:")
-
 
         sb.append("collection(size=")
         sb.append(arg3.size.toString())
         sb.append(")")
 
-
-
         sb.append(", ")
-
 
         sb.append("arg4:")
 
-
         sb.append(arg4.toString())
-
-
 
         sb.append(", ")
 
-
         sb.append("arg5:")
-
 
         sb.append(arg5.toString())
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestMultiArgs): Ordering {
@@ -6078,82 +4727,44 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMultiArgs): Bool {
-
-
-        arg0 == other.arg0 &&
-
-        arg1 == other.arg1 &&
-
-        arg2 == other.arg2 &&
-
-        arg3 == other.arg3 &&
-
-        arg4 == other.arg4 &&
-
-        arg5 == other.arg5
-
-
+        arg0 == other.arg0 && arg1 == other.arg1 && arg2 == other.arg2 && arg3 == other.arg3 && arg4 == other.arg4 &&
+            arg5 == other.arg5
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(arg0.hashCode())
+        hasher.write(arg0.hashCode())
 
+        hasher.write(arg1.hashCode())
 
+        hasher.write(arg2.hashCode())
 
-hasher.write(arg1.hashCode())
+        hasher.write(arg3.hashCode())
 
+        hasher.write(arg4.hashCode())
 
-
-hasher.write(arg2.hashCode())
-
-
-hasher.write(arg3.hashCode())
-
-
-
-hasher.write(arg4.hashCode())
-
-
-
-hasher.write(arg5.hashCode())
-
-
+        hasher.write(arg5.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testMulti method
  */
-public class TestMultiResult <: TSerializable<TestMultiResult> & Equatable<TestMultiResult> & Comparable<TestMultiResult> & Hashable{
-
+public class TestMultiResult <: TSerializable<TestMultiResult> & Equatable<TestMultiResult> & Comparable<TestMultiResult> & Hashable {
     public var success: ?Xtruct = None
-
-
 
     public init() {}
 
-
     public init(success: ?Xtruct) {
-
         this.success = success
-
-
     }
-
 
     public init(other: TestMultiResult) {
-
         this.success = other.success
-
     }
-
 
     public func getSuccess(): ?Xtruct {
         success
@@ -6163,9 +4774,6 @@ public class TestMultiResult <: TSerializable<TestMultiResult> & Equatable<TestM
         this.success = success
         this
     }
-
-
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -6182,19 +4790,15 @@ public class TestMultiResult <: TSerializable<TestMultiResult> & Equatable<TestM
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         result.success = Xtruct.read(iprot)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -6211,22 +4815,21 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
                 value.write(oprot)
 
                 oprot.writeFieldEnd()
             }
         }
 
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-        if (let Some(value) <- success) { value.validate() }
-
-
+        if (let Some(value) <- success) {
+            value.validate()
+        }
     }
 
     public func toString(): String {
@@ -6242,7 +4845,6 @@ oprot.writeFieldStop()
             sb.append("null")
         }
 
-
         sb.append(")")
         sb.toString()
     }
@@ -6252,57 +4854,51 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMultiResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-true
+        true
     }
 
     public func compare(other: TestMultiResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
-
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testException method
  */
 public class TestExceptionArgs <: TSerializable<TestExceptionArgs> & Equatable<TestExceptionArgs> & Comparable<TestExceptionArgs> & Hashable {
-
     public var arg: String = ""
-
 
     public init() {}
 
-
     public init(arg: String) {
-this.arg = arg
-
+        this.arg = arg
     }
-
 
     public init(other: TestExceptionArgs) {
-arg = other.arg
-
+        arg = other.arg
     }
-
 
     public func getArg(): String {
         arg
@@ -6312,7 +4908,6 @@ arg = other.arg
         this.arg = arg
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -6330,27 +4925,15 @@ arg = other.arg
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-
-
                         result.arg = iprot.readString()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -6362,42 +4945,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testException_args")
 
-
         oprot.writeFieldBegin(TField("arg", TType.STRING, 1i16))
-
-
 
         oprot.writeString(arg)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testException_args(")
 
         sb.append("arg:")
 
-
         sb.append(arg.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestExceptionArgs): Ordering {
@@ -6409,54 +4978,33 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestExceptionArgs): Bool {
-
-
         arg == other.arg
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(arg.hashCode())
-
-
+        hasher.write(arg.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testException method
  */
-public class TestExceptionResult <: TSerializable<TestExceptionResult> & Equatable<TestExceptionResult> & Comparable<TestExceptionResult> & Hashable{
-
-
+public class TestExceptionResult <: TSerializable<TestExceptionResult> & Equatable<TestExceptionResult> & Comparable<TestExceptionResult> & Hashable {
     public var err1: ?Xception = None
-
 
     public init() {}
 
-
     public init(err1: ?Xception) {
-
-
         this.err1 = err1
-
     }
-
 
     public init(other: TestExceptionResult) {
-err1 = other.err1
-
+        err1 = other.err1
     }
-
-
-
 
     public func getErr1(): ?Xception {
         err1
@@ -6466,7 +5014,6 @@ err1 = other.err1
         this.err1 = err1
         this
     }
-
 
     public static func thriftType(): TType {
         TType.STRUCT
@@ -6483,16 +5030,14 @@ err1 = other.err1
             }
 
             match (field.id) {
-
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
                         result.err1 = Xception.read(iprot)
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -6507,7 +5052,6 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         oprot.writeStructBegin("testException_result")
 
-
         if (err1.isSome()) {
             if (let Some(value) <- err1) {
                 oprot.writeFieldBegin(TField("err1", TType.STRUCT, 1i16))
@@ -6515,21 +5059,19 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
                 oprot.writeFieldEnd()
             }
         }
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-        if (let Some(value) <- err1) { value.validate() }
-
+        if (let Some(value) <- err1) {
+            value.validate()
+        }
     }
 
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("testException_result(")
-
 
         sb.append("err1:")
         if (err1.isSome()) {
@@ -6549,59 +5091,54 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestExceptionResult): Bool {
-
-match ((err1, other.err1)) {
+        match ((err1, other.err1)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
-true
+        true
     }
 
     public func compare(other: TestExceptionResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-
-        if (let Some(v) <- err1) { hasher.write(v.hashCode()) }
+        if (let Some(v) <- err1) {
+            hasher.write(v.hashCode())
+        }
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testMultiException method
  */
 public class TestMultiExceptionArgs <: TSerializable<TestMultiExceptionArgs> & Equatable<TestMultiExceptionArgs> & Comparable<TestMultiExceptionArgs> & Hashable {
-
     public var arg0: String = ""
 
     public var arg1: String = ""
 
-
     public init() {}
 
-
     public init(arg0: String, arg1: String) {
-this.arg0 = arg0
-this.arg1 = arg1
-
+        this.arg0 = arg0
+        this.arg1 = arg1
     }
-
 
     public init(other: TestMultiExceptionArgs) {
-arg0 = other.arg0
-arg1 = other.arg1
-
+        arg0 = other.arg0
+        arg1 = other.arg1
     }
-
 
     public func getArg0(): String {
         arg0
@@ -6621,7 +5158,6 @@ arg1 = other.arg1
         this
     }
 
-
     // TSerializable implementation
     public static func thriftType(): TType {
         TType.STRUCT
@@ -6638,45 +5174,21 @@ arg1 = other.arg1
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-
-
                         result.arg0 = iprot.readString()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 2i16 =>
+                case 2i16 =>
                     if (field.fieldType == TType.STRING) {
-
-
-
-
-
-
                         result.arg1 = iprot.readString()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -6688,65 +5200,40 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testMultiException_args")
 
-
         oprot.writeFieldBegin(TField("arg0", TType.STRING, 1i16))
-
-
 
         oprot.writeString(arg0)
 
-
-
         oprot.writeFieldEnd()
-
 
         oprot.writeFieldBegin(TField("arg1", TType.STRING, 2i16))
 
-
-
         oprot.writeString(arg1)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testMultiException_args(")
 
         sb.append("arg0:")
 
-
         sb.append(arg0.toString())
-
-
 
         sb.append(", ")
 
-
         sb.append("arg1:")
-
 
         sb.append(arg1.toString())
 
-
-
-
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestMultiExceptionArgs): Ordering {
@@ -6758,69 +5245,45 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMultiExceptionArgs): Bool {
-
-
-        arg0 == other.arg0 &&
-
-        arg1 == other.arg1
-
-
+        arg0 == other.arg0 && arg1 == other.arg1
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(arg0.hashCode())
+        hasher.write(arg0.hashCode())
 
-
-
-hasher.write(arg1.hashCode())
-
-
+        hasher.write(arg1.hashCode())
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Result class for testMultiException method
  */
-public class TestMultiExceptionResult <: TSerializable<TestMultiExceptionResult> & Equatable<TestMultiExceptionResult> & Comparable<TestMultiExceptionResult> & Hashable{
-
+public class TestMultiExceptionResult <: TSerializable<TestMultiExceptionResult> & Equatable<TestMultiExceptionResult> & Comparable<TestMultiExceptionResult> & Hashable {
     public var success: ?Xtruct = None
-
 
     public var err1: ?Xception = None
 
     public var err2: ?Xception2 = None
 
-
     public init() {}
 
-
     public init(success: ?Xtruct, err1: ?Xception, err2: ?Xception2) {
-
         this.success = success
-
 
         this.err1 = err1
 
         this.err2 = err2
-
     }
-
 
     public init(other: TestMultiExceptionResult) {
-
         this.success = other.success
-err1 = other.err1
-err2 = other.err2
-
+        err1 = other.err1
+        err2 = other.err2
     }
-
 
     public func getSuccess(): ?Xtruct {
         success
@@ -6830,8 +5293,6 @@ err2 = other.err2
         this.success = success
         this
     }
-
-
 
     public func getErr1(): ?Xception {
         err1
@@ -6851,7 +5312,6 @@ err2 = other.err2
         this
     }
 
-
     public static func thriftType(): TType {
         TType.STRUCT
     }
@@ -6867,31 +5327,27 @@ err2 = other.err2
             }
 
             match (field.id) {
-
                 case 0i16 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         result.success = Xtruct.read(iprot)
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.STRUCT) {
                         result.err1 = Xception.read(iprot)
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case 2i16 =>
+                case 2i16 =>
                     if (field.fieldType == TType.STRUCT) {
                         result.err2 = Xception2.read(iprot)
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-
 
             iprot.readFieldEnd()
         }
@@ -6908,13 +5364,12 @@ case _ => TProtocolUtil.skip(iprot, field.fieldType)
 
         if (success.isSome()) {
             if (let Some(value) <- success) {
-oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
+                oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
                 value.write(oprot)
 
                 oprot.writeFieldEnd()
             }
         }
-
 
         if (err1.isSome()) {
             if (let Some(value) <- err1) {
@@ -6931,19 +5386,22 @@ oprot.writeFieldBegin(TField("success", TType.STRUCT, 0i16))
                 oprot.writeFieldEnd()
             }
         }
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
+        if (let Some(value) <- success) {
+            value.validate()
+        }
 
-        if (let Some(value) <- success) { value.validate() }
+        if (let Some(value) <- err1) {
+            value.validate()
+        }
 
-
-        if (let Some(value) <- err1) { value.validate() }
-
-        if (let Some(value) <- err2) { value.validate() }
-
+        if (let Some(value) <- err2) {
+            value.validate()
+        }
     }
 
     public func toString(): String {
@@ -6958,7 +5416,6 @@ oprot.writeFieldStop()
         } else {
             sb.append("null")
         }
-
 
         sb.append(", ")
 
@@ -6991,71 +5448,75 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestMultiExceptionResult): Bool {
-match ((success, other.success)) {
+        match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
 
-match ((err1, other.err1)) {
+        match ((err1, other.err1)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
-match ((err2, other.err2)) {
+        match ((err2, other.err2)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
             case _ => return false
         }
-true
+        true
     }
 
     public func compare(other: TestMultiExceptionResult): Ordering {
-        if (refEq(this, other)) { return Ordering.EQ }
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
         Ordering.LT
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
             hasher.write(v.hashCode())
         }
 
+        if (let Some(v) <- err1) {
+            hasher.write(v.hashCode())
+        }
 
-        if (let Some(v) <- err1) { hasher.write(v.hashCode()) }
-
-        if (let Some(v) <- err2) { hasher.write(v.hashCode()) }
+        if (let Some(v) <- err2) {
+            hasher.write(v.hashCode())
+        }
 
         hasher.finish()
-
     }
 }
-
 
 /**
  * Arguments class for testOneway method
  */
 public class TestOnewayArgs <: TSerializable<TestOnewayArgs> & Equatable<TestOnewayArgs> & Comparable<TestOnewayArgs> & Hashable {
-
     public var secondsToSleep: Int32 = 0
-
 
     public init() {}
 
-
     public init(secondsToSleep: Int32) {
-this.secondsToSleep = secondsToSleep
-
+        this.secondsToSleep = secondsToSleep
     }
-
 
     public init(other: TestOnewayArgs) {
-secondsToSleep = other.secondsToSleep
-
+        secondsToSleep = other.secondsToSleep
     }
-
 
     public func getSecondsToSleep(): Int32 {
         secondsToSleep
@@ -7065,7 +5526,6 @@ secondsToSleep = other.secondsToSleep
         this.secondsToSleep = secondsToSleep
         this
     }
-
 
     // TSerializable implementation
     public static func thriftType(): TType {
@@ -7083,27 +5543,15 @@ secondsToSleep = other.secondsToSleep
             }
 
             match (field.id) {
-case 1i16 =>
+                case 1i16 =>
                     if (field.fieldType == TType.I32) {
-
-
-
-
-
-
                         result.secondsToSleep = iprot.readInt32()
-
-
-
-
-
-
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
-case _ => TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
-iprot.readFieldEnd()
+            iprot.readFieldEnd()
         }
 
         iprot.readStructEnd()
@@ -7115,42 +5563,28 @@ iprot.readFieldEnd()
         validate()
         oprot.writeStructBegin("testOneway_args")
 
-
         oprot.writeFieldBegin(TField("secondsToSleep", TType.I32, 1i16))
-
-
 
         oprot.writeInt32(secondsToSleep)
 
-
-
         oprot.writeFieldEnd()
-oprot.writeFieldStop()
+        oprot.writeFieldStop()
         oprot.writeStructEnd()
     }
 
     public func validate(): Unit {
-
-
-
     }
 
     public func toString(): String {
-
         let sb = StringBuilder()
         sb.append("testOneway_args(")
 
         sb.append("secondsToSleep:")
 
-
         sb.append(secondsToSleep.toString())
-
-
-
 
         sb.append(")")
         sb.toString()
-
     }
 
     public func compare(other: TestOnewayArgs): Ordering {
@@ -7162,25 +5596,14 @@ oprot.writeFieldStop()
     }
 
     public operator func ==(other: TestOnewayArgs): Bool {
-
-
         secondsToSleep == other.secondsToSleep
-
-
     }
 
     public func hashCode(): Int64 {
-
         var hasher = DefaultHasher()
 
-hasher.write(secondsToSleep.hashCode())
-
-
+        hasher.write(secondsToSleep.hashCode())
 
         hasher.finish()
-
     }
 }
-
-
-

@@ -14,48 +14,35 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class VersioningTestV1 <: TStruct<VersioningTestV1> {
-    
     public var begin_in_both: Int32
-    
-    
+
     public var old_string: String
-    
-    
+
     public var end_in_both: Int32
-    
-    
 
     public init() {
-        
         begin_in_both = 0
         old_string = ""
         end_in_both = 0
-        
     }
 
     public init(begin_in_both: Int32, old_string: String, end_in_both: Int32) {
-        
         this.begin_in_both = begin_in_both
         this.old_string = old_string
         this.end_in_both = end_in_both
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The VersioningTestV1 instance to copy from
      */
     public init(other: VersioningTestV1) {
-        
         begin_in_both = other.begin_in_both
         old_string = other.old_string
         end_in_both = other.end_in_both
-        
     }
 
     /**
@@ -68,7 +55,6 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of begin_in_both
      * @return the current value of begin_in_both
@@ -86,9 +72,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         this.begin_in_both = begin_in_both
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of old_string
      * @return the current value of old_string
@@ -106,9 +90,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         this.old_string = old_string
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of end_in_both
      * @return the current value of end_in_both
@@ -126,8 +108,8 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         this.end_in_both = end_in_both
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this VersioningTestV1 instance with another for equality
      * @param other The VersioningTestV1 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -146,7 +128,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         if (end_in_both != other.end_in_both) {
             return false
         }
-        
+
         true
     }
 
@@ -196,21 +178,20 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("VersioningTestV1(")
-sb.append("begin_in_both:")
-sb.append(begin_in_both.toString())
-sb.append(", ")
-sb.append("old_string:")
-sb.append(old_string.toString())
-sb.append(", ")
-sb.append("end_in_both:")
-sb.append(end_in_both.toString())
+        sb.append("begin_in_both:")
+        sb.append(begin_in_both.toString())
+        sb.append(", ")
+        sb.append("old_string:")
+        sb.append(old_string.toString())
+        sb.append(", ")
+        sb.append("end_in_both:")
+        sb.append(end_in_both.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -220,7 +201,6 @@ sb.append(end_in_both.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): VersioningTestV1 {
-
         var begin_in_both: ?Int32 = None
         var old_string: ?String = None
         var end_in_both: ?Int32 = None
@@ -233,55 +213,47 @@ sb.append(end_in_both.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.I32) {
-
                         begin_in_both = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.STRING) {
-
                         old_string = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 12 =>
+                    }
+                case 12 =>
                     if (field.fieldType == TType.I32) {
-
                         end_in_both = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (begin_in_both.isNone()) {
             throw TProtocolException("Required field 'begin_in_both' is missing")
         }
-// Validate required field
+        // Validate required field
         if (old_string.isNone()) {
             throw TProtocolException("Required field 'old_string' is missing")
         }
-// Validate required field
+        // Validate required field
         if (end_in_both.isNone()) {
             throw TProtocolException("Required field 'end_in_both' is missing")
         }
 
-
         VersioningTestV1(
-
             begin_in_both.getOrThrow(),
-
             old_string.getOrThrow(),
-
             end_in_both.getOrThrow()
-
         )
     }
 
@@ -291,10 +263,10 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("VersioningTestV1")
-protocol.writeFieldInt32(1, "begin_in_both", begin_in_both)
-protocol.writeFieldString(3, "old_string", old_string)
-protocol.writeFieldInt32(12, "end_in_both", end_in_both)
-protocol.writeFieldStop()
+        protocol.writeFieldInt32(1, "begin_in_both", begin_in_both)
+        protocol.writeFieldString(3, "old_string", old_string)
+        protocol.writeFieldInt32(12, "end_in_both", end_in_both)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

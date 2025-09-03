@@ -14,52 +14,36 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TException
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Xception2 <: TException {
-    
     public var errorCode: Int32
-    
-    
+
     public var struct_thing: Xtruct
-    
-    
 
     public init() {
-        
         super()
-        
+
         errorCode = 0
         struct_thing = Xtruct()
-        
     }
 
     public init(errorCode: Int32, struct_thing: Xtruct) {
-        
-        
         super()
-        
-        
+
         this.errorCode = errorCode
         this.struct_thing = struct_thing
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Xception2 instance to copy from
      */
     public init(other: Xception2) {
-        
-        
         super()
-        
-        
+
         errorCode = other.errorCode
         struct_thing = other.struct_thing
-        
     }
 
     /**
@@ -72,7 +56,6 @@ public class Xception2 <: TException {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of errorCode
      * @return the current value of errorCode
@@ -90,9 +73,7 @@ public class Xception2 <: TException {
         this.errorCode = errorCode
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of struct_thing
      * @return the current value of struct_thing
@@ -110,8 +91,8 @@ public class Xception2 <: TException {
         this.struct_thing = struct_thing
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this Xception2 instance with another for equality
      * @param other The Xception2 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -127,7 +108,7 @@ public class Xception2 <: TException {
         if (struct_thing != other.struct_thing) {
             return false
         }
-        
+
         true
     }
 
@@ -149,19 +130,18 @@ public class Xception2 <: TException {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Xception2(")
-sb.append("errorCode:")
-sb.append(errorCode.toString())
-sb.append(", ")
-sb.append("struct_thing:")
-sb.append(struct_thing.toString())
+        sb.append("errorCode:")
+        sb.append(errorCode.toString())
+        sb.append(", ")
+        sb.append("struct_thing:")
+        sb.append(struct_thing.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-struct_thing.validate()
-
+        struct_thing.validate()
     }
 
     /**
@@ -171,7 +151,6 @@ struct_thing.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Xception2 {
-
         var errorCode: ?Int32 = None
         var struct_thing: ?Xtruct = None
 
@@ -183,42 +162,36 @@ struct_thing.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.I32) {
-
                         errorCode = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         struct_thing = Xtruct.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (errorCode.isNone()) {
             throw TProtocolException("Required field 'errorCode' is missing")
         }
-// Validate required field
+        // Validate required field
         if (struct_thing.isNone()) {
             throw TProtocolException("Required field 'struct_thing' is missing")
         }
 
-
         Xception2(
-
             errorCode.getOrThrow(),
-
             struct_thing.getOrThrow()
-
         )
     }
 
@@ -228,11 +201,11 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xception2")
-protocol.writeFieldInt32(1, "errorCode", errorCode)
-protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
+        protocol.writeFieldInt32(1, "errorCode", errorCode)
+        protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
         struct_thing.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

@@ -15,60 +15,46 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TMap
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class SomeUnion <: TStruct<SomeUnion> {
-    
     public var map_thing: ?TMap<Numberz, UserId>
-    
-    
+
     public var string_thing: ?String
-    
-    
+
     public var i32_thing: ?Int32
-    
-    
+
     public var xtruct_thing: ?Xtruct3
-    
-    
+
     public var insanity_thing: ?Insanity
-    
-    
 
     public init() {
-        
         map_thing = None
         string_thing = None
         i32_thing = None
         xtruct_thing = None
         insanity_thing = None
-        
     }
 
-    public init(map_thing: ?TMap<Numberz, UserId>, string_thing: ?String, i32_thing: ?Int32, xtruct_thing: ?Xtruct3, insanity_thing: ?Insanity) {
-        
+    public init(map_thing: ?TMap<Numberz, UserId>, string_thing: ?String, i32_thing: ?Int32, xtruct_thing: ?Xtruct3,
+        insanity_thing: ?Insanity) {
         this.map_thing = map_thing
         this.string_thing = string_thing
         this.i32_thing = i32_thing
         this.xtruct_thing = xtruct_thing
         this.insanity_thing = insanity_thing
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The SomeUnion instance to copy from
      */
     public init(other: SomeUnion) {
-        
         map_thing = other.map_thing
         string_thing = other.string_thing
         i32_thing = other.i32_thing
         xtruct_thing = other.xtruct_thing
         insanity_thing = other.insanity_thing
-        
     }
 
     /**
@@ -81,7 +67,6 @@ public class SomeUnion <: TStruct<SomeUnion> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of map_thing
      * @return the current value of map_thing
@@ -99,9 +84,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
         this.map_thing = map_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of string_thing
      * @return the current value of string_thing
@@ -119,9 +102,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
         this.string_thing = string_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of i32_thing
      * @return the current value of i32_thing
@@ -139,9 +120,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
         this.i32_thing = i32_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of xtruct_thing
      * @return the current value of xtruct_thing
@@ -159,9 +138,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
         this.xtruct_thing = xtruct_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of insanity_thing
      * @return the current value of insanity_thing
@@ -179,8 +156,8 @@ public class SomeUnion <: TStruct<SomeUnion> {
         this.insanity_thing = insanity_thing
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this SomeUnion instance with another for equality
      * @param other The SomeUnion instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -205,7 +182,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
         if (insanity_thing != other.insanity_thing) {
             return false
         }
-        
+
         true
     }
 
@@ -238,10 +215,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -252,10 +226,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -266,10 +237,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -280,10 +248,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -294,10 +259,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -312,36 +274,36 @@ public class SomeUnion <: TStruct<SomeUnion> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("SomeUnion(")
-sb.append("map_thing:")
-if (let Some(map_thingValue) <- map_thing) {
+        sb.append("map_thing:")
+        if (let Some(map_thingValue) <- map_thing) {
             sb.append(map_thingValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("string_thing:")
-if (let Some(string_thingValue) <- string_thing) {
+        sb.append(", ")
+        sb.append("string_thing:")
+        if (let Some(string_thingValue) <- string_thing) {
             sb.append(string_thingValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("i32_thing:")
-if (let Some(i32_thingValue) <- i32_thing) {
+        sb.append(", ")
+        sb.append("i32_thing:")
+        if (let Some(i32_thingValue) <- i32_thing) {
             sb.append(i32_thingValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("xtruct_thing:")
-if (let Some(xtruct_thingValue) <- xtruct_thing) {
+        sb.append(", ")
+        sb.append("xtruct_thing:")
+        if (let Some(xtruct_thingValue) <- xtruct_thing) {
             sb.append(xtruct_thingValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("insanity_thing:")
-if (let Some(insanity_thingValue) <- insanity_thing) {
+        sb.append(", ")
+        sb.append("insanity_thing:")
+        if (let Some(insanity_thingValue) <- insanity_thing) {
             sb.append(insanity_thingValue.toString())
         } else {
             sb.append("None")
@@ -352,9 +314,12 @@ if (let Some(insanity_thingValue) <- insanity_thing) {
     }
 
     public func validate(): Unit {
-if (let Some(v) <- xtruct_thing) { v.validate() }
-if (let Some(v) <- insanity_thing) { v.validate() }
-
+        if (let Some(v) <- xtruct_thing) {
+            v.validate()
+        }
+        if (let Some(v) <- insanity_thing) {
+            v.validate()
+        }
     }
 
     /**
@@ -364,7 +329,6 @@ if (let Some(v) <- insanity_thing) { v.validate() }
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): SomeUnion {
-
         var map_thing: ?TMap<Numberz, UserId> = None
         var string_thing: ?String = None
         var i32_thing: ?Int32 = None
@@ -379,60 +343,48 @@ if (let Some(v) <- insanity_thing) { v.validate() }
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.MAP) {
-map_thing = TMap<Numberz, UserId>.read(protocol)
-
+                        map_thing = TMap<Numberz, UserId>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRING) {
-
                         string_thing = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.I32) {
-
                         i32_thing = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 4 =>
+                    }
+                case 4 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         xtruct_thing = Xtruct3.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 5 =>
+                    }
+                case 5 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         insanity_thing = Insanity.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-
-
         SomeUnion(
-
             map_thing,
-
             string_thing,
-
             i32_thing,
-
             xtruct_thing,
-
             insanity_thing
-
         )
     }
 
@@ -442,24 +394,24 @@ map_thing = TMap<Numberz, UserId>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("SomeUnion")
-if (let Some(map_thingValue) <- map_thing) {
+        if (let Some(map_thingValue) <- map_thing) {
             protocol.writeFieldBegin(TField("map_thing", TType.MAP, 1))
             map_thingValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldString(2, "string_thing", string_thing)
-protocol.writeFieldInt32(3, "i32_thing", i32_thing)
-if (let Some(xtruct_thingValue) <- xtruct_thing) {
+        protocol.writeFieldString(2, "string_thing", string_thing)
+        protocol.writeFieldInt32(3, "i32_thing", i32_thing)
+        if (let Some(xtruct_thingValue) <- xtruct_thing) {
             protocol.writeFieldBegin(TField("xtruct_thing", TType.STRUCT, 4))
             xtruct_thingValue.write(protocol)
             protocol.writeFieldEnd()
         }
-if (let Some(insanity_thingValue) <- insanity_thing) {
+        if (let Some(insanity_thingValue) <- insanity_thing) {
             protocol.writeFieldBegin(TField("insanity_thing", TType.STRUCT, 5))
             insanity_thingValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

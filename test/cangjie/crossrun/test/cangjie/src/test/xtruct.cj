@@ -14,54 +14,40 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Xtruct <: TStruct<Xtruct> {
-    
     public var string_thing: String
-    
-    
+
     public var byte_thing: Int8
-    
-    
+
     public var i32_thing: Int32
-    
-    
+
     public var i64_thing: Int64
-    
-    
 
     public init() {
-        
         string_thing = ""
         byte_thing = 0
         i32_thing = 0
         i64_thing = 0
-        
     }
 
     public init(string_thing: String, byte_thing: Int8, i32_thing: Int32, i64_thing: Int64) {
-        
         this.string_thing = string_thing
         this.byte_thing = byte_thing
         this.i32_thing = i32_thing
         this.i64_thing = i64_thing
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Xtruct instance to copy from
      */
     public init(other: Xtruct) {
-        
         string_thing = other.string_thing
         byte_thing = other.byte_thing
         i32_thing = other.i32_thing
         i64_thing = other.i64_thing
-        
     }
 
     /**
@@ -74,7 +60,6 @@ public class Xtruct <: TStruct<Xtruct> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of string_thing
      * @return the current value of string_thing
@@ -92,9 +77,7 @@ public class Xtruct <: TStruct<Xtruct> {
         this.string_thing = string_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of byte_thing
      * @return the current value of byte_thing
@@ -112,9 +95,7 @@ public class Xtruct <: TStruct<Xtruct> {
         this.byte_thing = byte_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of i32_thing
      * @return the current value of i32_thing
@@ -132,9 +113,7 @@ public class Xtruct <: TStruct<Xtruct> {
         this.i32_thing = i32_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of i64_thing
      * @return the current value of i64_thing
@@ -152,8 +131,8 @@ public class Xtruct <: TStruct<Xtruct> {
         this.i64_thing = i64_thing
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this Xtruct instance with another for equality
      * @param other The Xtruct instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -175,7 +154,7 @@ public class Xtruct <: TStruct<Xtruct> {
         if (i64_thing != other.i64_thing) {
             return false
         }
-        
+
         true
     }
 
@@ -231,24 +210,23 @@ public class Xtruct <: TStruct<Xtruct> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Xtruct(")
-sb.append("string_thing:")
-sb.append(string_thing.toString())
-sb.append(", ")
-sb.append("byte_thing:")
-sb.append(byte_thing.toString())
-sb.append(", ")
-sb.append("i32_thing:")
-sb.append(i32_thing.toString())
-sb.append(", ")
-sb.append("i64_thing:")
-sb.append(i64_thing.toString())
+        sb.append("string_thing:")
+        sb.append(string_thing.toString())
+        sb.append(", ")
+        sb.append("byte_thing:")
+        sb.append(byte_thing.toString())
+        sb.append(", ")
+        sb.append("i32_thing:")
+        sb.append(i32_thing.toString())
+        sb.append(", ")
+        sb.append("i64_thing:")
+        sb.append(i64_thing.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -258,7 +236,6 @@ sb.append(i64_thing.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Xtruct {
-
         var string_thing: ?String = None
         var byte_thing: ?Int8 = None
         var i32_thing: ?Int32 = None
@@ -272,68 +249,58 @@ sb.append(i64_thing.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRING) {
-
                         string_thing = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 4 =>
+                    }
+                case 4 =>
                     if (field.fieldType == TType.BYTE) {
-
                         byte_thing = Int8(protocol.readByte())
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 9 =>
+                    }
+                case 9 =>
                     if (field.fieldType == TType.I32) {
-
                         i32_thing = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 11 =>
+                    }
+                case 11 =>
                     if (field.fieldType == TType.I64) {
-
                         i64_thing = protocol.readInt64()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (string_thing.isNone()) {
             throw TProtocolException("Required field 'string_thing' is missing")
         }
-// Validate required field
+        // Validate required field
         if (byte_thing.isNone()) {
             throw TProtocolException("Required field 'byte_thing' is missing")
         }
-// Validate required field
+        // Validate required field
         if (i32_thing.isNone()) {
             throw TProtocolException("Required field 'i32_thing' is missing")
         }
-// Validate required field
+        // Validate required field
         if (i64_thing.isNone()) {
             throw TProtocolException("Required field 'i64_thing' is missing")
         }
 
-
         Xtruct(
-
             string_thing.getOrThrow(),
-
             byte_thing.getOrThrow(),
-
             i32_thing.getOrThrow(),
-
             i64_thing.getOrThrow()
-
         )
     }
 
@@ -343,11 +310,11 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xtruct")
-protocol.writeFieldString(1, "string_thing", string_thing)
-protocol.writeFieldByte(4, "byte_thing", UInt8(byte_thing))
-protocol.writeFieldInt32(9, "i32_thing", i32_thing)
-protocol.writeFieldInt64(11, "i64_thing", i64_thing)
-protocol.writeFieldStop()
+        protocol.writeFieldString(1, "string_thing", string_thing)
+        protocol.writeFieldByte(4, "byte_thing", UInt8(byte_thing))
+        protocol.writeFieldInt32(9, "i32_thing", i32_thing)
+        protocol.writeFieldInt64(11, "i64_thing", i64_thing)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

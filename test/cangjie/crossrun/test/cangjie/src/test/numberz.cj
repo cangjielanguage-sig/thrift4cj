@@ -18,7 +18,6 @@ public enum Numberz <: TEnum<Numberz> {
     | FIVE
     | SIX
     | EIGHT
-    
 
     /**
      * Find the enum type by its integer value, as defined in the Thrift IDL.
@@ -46,7 +45,7 @@ public enum Numberz <: TEnum<Numberz> {
                 case FIVE => 5
                 case SIX => 6
                 case EIGHT => 8
-                }
+            }
         }
     }
 
@@ -59,6 +58,6 @@ public enum Numberz <: TEnum<Numberz> {
             case FIVE => "FIVE"
             case SIX => "SIX"
             case EIGHT => "EIGHT"
-            }
+        }
     }
 }

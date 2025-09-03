@@ -20,18 +20,17 @@ import thrift4cj.TException
 import thrift4cj.TMessageType
 import std.collection.HashMap
 
-
 /**
  * SecondService service interface
  */
 public interface SecondService {
-func secondtestString(thing: String): String
+    func secondtestString(thing: String): String
 }
 
 /**
  * SecondService client implementation
  */
-public open class SecondServiceClient <: TServiceClient  & SecondService {
+public open class SecondServiceClient <: TServiceClient & SecondService {
     public init(prot: TProtocol) {
         super(prot)
     }
@@ -42,11 +41,9 @@ public open class SecondServiceClient <: TServiceClient  & SecondService {
 
     // SecondService methods
 
-
     public func secondtestString(thing: String): String {
         send_secondtestString(thing)
-recv_secondtestString()
-
+        recv_secondtestString()
     }
 
     private func send_secondtestString(thing: String): Unit {
@@ -54,56 +51,38 @@ recv_secondtestString()
         sendBase("secondtestString", args)
     }
 
-
     private func recv_secondtestString(): String {
-
         let result = receiveBase(SecondtestStringResult.read, "secondtestString")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "secondtestString failed: unknown result")
-
     }
-
-
 }
 
 /**
  * SecondService processor implementation
  */
-
 public open class SecondServiceProcessor<SERVICE_INTERFACE> <: TBaseProcessor<SERVICE_INTERFACE> where SERVICE_INTERFACE <: SecondService {
     public init(service: SERVICE_INTERFACE) {
         super(service)
-processMap.add("secondtestString", SecondtestStringProcessFunction().process)
-
+        processMap.add("secondtestString", SecondtestStringProcessFunction().process)
     }
 }
-
-
 
 /**
  * Process function for secondtestString method
  */
-public class SecondtestStringProcessFunction <: ProcessFunction<SecondService, SecondtestStringArgs, SecondtestStringResult> {
+public class SecondtestStringProcessFunction <: ProcessFunction<SecondService, SecondtestStringArgs,
+    SecondtestStringResult> {
     public init() {
         super("secondtestString")
     }
 
     protected override func processEndpoint(iface: SecondService, args: SecondtestStringArgs): SecondtestStringResult {
-
-
-
-
-
-            let result = iface.secondtestString(args.getThing())
-            SecondtestStringResult(Some(result))
-
-
-
-
-
+        let result = iface.secondtestString(args.getThing())
+        SecondtestStringResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): SecondtestStringArgs {
@@ -114,4 +93,3 @@ public class SecondtestStringProcessFunction <: ProcessFunction<SecondService, S
         false
     }
 }
-

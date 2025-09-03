@@ -16,44 +16,30 @@ import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TSet
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class LargeDeltas <: TStruct<LargeDeltas> {
-    
     public var b1: Bools
-    
-    
+
     public var b10: Bools
-    
-    
+
     public var b100: Bools
-    
-    
+
     public var check_true: Bool
-    
-    
+
     public var b1000: Bools
-    
-    
+
     public var check_false: Bool
-    
-    
+
     public var vertwo2000: VersioningTestV2
-    
-    
+
     public var a_set2500: TSet<String>
-    
-    
+
     public var vertwo3000: VersioningTestV2
-    
-    
+
     public var big_numbers: TList<Int32>
-    
-    
 
     public init() {
-        
         b1 = Bools()
         b10 = Bools()
         b100 = Bools()
@@ -64,11 +50,10 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         a_set2500 = TSet<String>()
         vertwo3000 = VersioningTestV2()
         big_numbers = TList<Int32>()
-        
     }
 
-    public init(b1: Bools, b10: Bools, b100: Bools, check_true: Bool, b1000: Bools, check_false: Bool, vertwo2000: VersioningTestV2, a_set2500: TSet<String>, vertwo3000: VersioningTestV2, big_numbers: TList<Int32>) {
-        
+    public init(b1: Bools, b10: Bools, b100: Bools, check_true: Bool, b1000: Bools, check_false: Bool,
+        vertwo2000: VersioningTestV2, a_set2500: TSet<String>, vertwo3000: VersioningTestV2, big_numbers: TList<Int32>) {
         this.b1 = b1
         this.b10 = b10
         this.b100 = b100
@@ -79,16 +64,13 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.a_set2500 = a_set2500
         this.vertwo3000 = vertwo3000
         this.big_numbers = big_numbers
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The LargeDeltas instance to copy from
      */
     public init(other: LargeDeltas) {
-        
         b1 = other.b1
         b10 = other.b10
         b100 = other.b100
@@ -99,7 +81,6 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         a_set2500 = other.a_set2500
         vertwo3000 = other.vertwo3000
         big_numbers = other.big_numbers
-        
     }
 
     /**
@@ -112,7 +93,6 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of b1
      * @return the current value of b1
@@ -130,9 +110,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.b1 = b1
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of b10
      * @return the current value of b10
@@ -150,9 +128,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.b10 = b10
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of b100
      * @return the current value of b100
@@ -170,9 +146,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.b100 = b100
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of check_true
      * @return the current value of check_true
@@ -190,9 +164,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.check_true = check_true
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of b1000
      * @return the current value of b1000
@@ -210,9 +182,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.b1000 = b1000
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of check_false
      * @return the current value of check_false
@@ -230,9 +200,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.check_false = check_false
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of vertwo2000
      * @return the current value of vertwo2000
@@ -250,9 +218,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.vertwo2000 = vertwo2000
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of a_set2500
      * @return the current value of a_set2500
@@ -270,9 +236,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.a_set2500 = a_set2500
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of vertwo3000
      * @return the current value of vertwo3000
@@ -290,9 +254,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.vertwo3000 = vertwo3000
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of big_numbers
      * @return the current value of big_numbers
@@ -310,8 +272,8 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         this.big_numbers = big_numbers
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this LargeDeltas instance with another for equality
      * @param other The LargeDeltas instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -351,7 +313,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         if (big_numbers != other.big_numbers) {
             return false
         }
-        
+
         true
     }
 
@@ -451,48 +413,47 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("LargeDeltas(")
-sb.append("b1:")
-sb.append(b1.toString())
-sb.append(", ")
-sb.append("b10:")
-sb.append(b10.toString())
-sb.append(", ")
-sb.append("b100:")
-sb.append(b100.toString())
-sb.append(", ")
-sb.append("check_true:")
-sb.append(check_true.toString())
-sb.append(", ")
-sb.append("b1000:")
-sb.append(b1000.toString())
-sb.append(", ")
-sb.append("check_false:")
-sb.append(check_false.toString())
-sb.append(", ")
-sb.append("vertwo2000:")
-sb.append(vertwo2000.toString())
-sb.append(", ")
-sb.append("a_set2500:")
-sb.append(a_set2500.toString())
-sb.append(", ")
-sb.append("vertwo3000:")
-sb.append(vertwo3000.toString())
-sb.append(", ")
-sb.append("big_numbers:")
-sb.append(big_numbers.toString())
+        sb.append("b1:")
+        sb.append(b1.toString())
+        sb.append(", ")
+        sb.append("b10:")
+        sb.append(b10.toString())
+        sb.append(", ")
+        sb.append("b100:")
+        sb.append(b100.toString())
+        sb.append(", ")
+        sb.append("check_true:")
+        sb.append(check_true.toString())
+        sb.append(", ")
+        sb.append("b1000:")
+        sb.append(b1000.toString())
+        sb.append(", ")
+        sb.append("check_false:")
+        sb.append(check_false.toString())
+        sb.append(", ")
+        sb.append("vertwo2000:")
+        sb.append(vertwo2000.toString())
+        sb.append(", ")
+        sb.append("a_set2500:")
+        sb.append(a_set2500.toString())
+        sb.append(", ")
+        sb.append("vertwo3000:")
+        sb.append(vertwo3000.toString())
+        sb.append(", ")
+        sb.append("big_numbers:")
+        sb.append(big_numbers.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-b1.validate()
-b10.validate()
-b100.validate()
-b1000.validate()
-vertwo2000.validate()
-vertwo3000.validate()
-
+        b1.validate()
+        b10.validate()
+        b100.validate()
+        b1000.validate()
+        vertwo2000.validate()
+        vertwo3000.validate()
     }
 
     /**
@@ -502,7 +463,6 @@ vertwo3000.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): LargeDeltas {
-
         var b1: ?Bools = None
         var b10: ?Bools = None
         var b100: ?Bools = None
@@ -522,144 +482,124 @@ vertwo3000.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         b1 = Bools.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 10 =>
+                    }
+                case 10 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         b10 = Bools.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 100 =>
+                    }
+                case 100 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         b100 = Bools.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 500 =>
+                    }
+                case 500 =>
                     if (field.fieldType == TType.BOOL) {
-
                         check_true = protocol.readBool()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 1000 =>
+                    }
+                case 1000 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         b1000 = Bools.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 1500 =>
+                    }
+                case 1500 =>
                     if (field.fieldType == TType.BOOL) {
-
                         check_false = protocol.readBool()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2000 =>
+                    }
+                case 2000 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         vertwo2000 = VersioningTestV2.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2500 =>
+                    }
+                case 2500 =>
                     if (field.fieldType == TType.SET) {
-a_set2500 = TSet<String>.read(protocol)
-
+                        a_set2500 = TSet<String>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3000 =>
+                    }
+                case 3000 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         vertwo3000 = VersioningTestV2.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 4000 =>
+                    }
+                case 4000 =>
                     if (field.fieldType == TType.LIST) {
-big_numbers = TList<Int32>.read(protocol)
-
+                        big_numbers = TList<Int32>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (b1.isNone()) {
             throw TProtocolException("Required field 'b1' is missing")
         }
-// Validate required field
+        // Validate required field
         if (b10.isNone()) {
             throw TProtocolException("Required field 'b10' is missing")
         }
-// Validate required field
+        // Validate required field
         if (b100.isNone()) {
             throw TProtocolException("Required field 'b100' is missing")
         }
-// Validate required field
+        // Validate required field
         if (check_true.isNone()) {
             throw TProtocolException("Required field 'check_true' is missing")
         }
-// Validate required field
+        // Validate required field
         if (b1000.isNone()) {
             throw TProtocolException("Required field 'b1000' is missing")
         }
-// Validate required field
+        // Validate required field
         if (check_false.isNone()) {
             throw TProtocolException("Required field 'check_false' is missing")
         }
-// Validate required field
+        // Validate required field
         if (vertwo2000.isNone()) {
             throw TProtocolException("Required field 'vertwo2000' is missing")
         }
-// Validate required field
+        // Validate required field
         if (a_set2500.isNone()) {
             throw TProtocolException("Required field 'a_set2500' is missing")
         }
-// Validate required field
+        // Validate required field
         if (vertwo3000.isNone()) {
             throw TProtocolException("Required field 'vertwo3000' is missing")
         }
-// Validate required field
+        // Validate required field
         if (big_numbers.isNone()) {
             throw TProtocolException("Required field 'big_numbers' is missing")
         }
 
-
         LargeDeltas(
-
             b1.getOrThrow(),
-
             b10.getOrThrow(),
-
             b100.getOrThrow(),
-
             check_true.getOrThrow(),
-
             b1000.getOrThrow(),
-
             check_false.getOrThrow(),
-
             vertwo2000.getOrThrow(),
-
             a_set2500.getOrThrow(),
-
             vertwo3000.getOrThrow(),
-
             big_numbers.getOrThrow()
-
         )
     }
 
@@ -669,33 +609,33 @@ big_numbers = TList<Int32>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("LargeDeltas")
-protocol.writeFieldBegin(TField("b1", TType.STRUCT, 1))
+        protocol.writeFieldBegin(TField("b1", TType.STRUCT, 1))
         b1.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("b10", TType.STRUCT, 10))
+        protocol.writeFieldBegin(TField("b10", TType.STRUCT, 10))
         b10.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("b100", TType.STRUCT, 100))
+        protocol.writeFieldBegin(TField("b100", TType.STRUCT, 100))
         b100.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBool(500, "check_true", check_true)
-protocol.writeFieldBegin(TField("b1000", TType.STRUCT, 1000))
+        protocol.writeFieldBool(500, "check_true", check_true)
+        protocol.writeFieldBegin(TField("b1000", TType.STRUCT, 1000))
         b1000.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBool(1500, "check_false", check_false)
-protocol.writeFieldBegin(TField("vertwo2000", TType.STRUCT, 2000))
+        protocol.writeFieldBool(1500, "check_false", check_false)
+        protocol.writeFieldBegin(TField("vertwo2000", TType.STRUCT, 2000))
         vertwo2000.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("a_set2500", TType.SET, 2500))
+        protocol.writeFieldBegin(TField("a_set2500", TType.SET, 2500))
         a_set2500.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("vertwo3000", TType.STRUCT, 3000))
+        protocol.writeFieldBegin(TField("vertwo3000", TType.STRUCT, 3000))
         vertwo3000.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("big_numbers", TType.LIST, 4000))
+        protocol.writeFieldBegin(TField("big_numbers", TType.LIST, 4000))
         big_numbers.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

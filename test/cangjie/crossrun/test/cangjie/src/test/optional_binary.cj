@@ -16,42 +16,30 @@ import thrift4cj.TStruct
 import thrift4cj.TMap
 import thrift4cj.TSet
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class OptionalBinary <: TStruct<OptionalBinary> {
-    
     public var bin_set: ?TSet<String>
-    
-    
+
     public var bin_map: ?TMap<String, Int32>
-    
-    
 
     public init() {
-        
         bin_set = None
         bin_map = None
-        
     }
 
     public init(bin_set: ?TSet<String>, bin_map: ?TMap<String, Int32>) {
-        
         this.bin_set = bin_set
         this.bin_map = bin_map
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The OptionalBinary instance to copy from
      */
     public init(other: OptionalBinary) {
-        
         bin_set = other.bin_set
         bin_map = other.bin_map
-        
     }
 
     /**
@@ -64,7 +52,6 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of bin_set
      * @return the current value of bin_set
@@ -82,9 +69,7 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
         this.bin_set = bin_set
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of bin_map
      * @return the current value of bin_map
@@ -102,8 +87,8 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
         this.bin_map = bin_map
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this OptionalBinary instance with another for equality
      * @param other The OptionalBinary instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -119,7 +104,7 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
         if (bin_map != other.bin_map) {
             return false
         }
-        
+
         true
     }
 
@@ -149,10 +134,7 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -163,10 +145,7 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
             case (None, None) => Ordering.EQ
             case (None, Some(_)) => Ordering.LT
             case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) =>
-
-                lv.compare(rv)
-
+            case (Some(lv), Some(rv)) => lv.compare(rv)
         }
 
         if (compareResult != Ordering.EQ) {
@@ -181,15 +160,15 @@ public class OptionalBinary <: TStruct<OptionalBinary> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("OptionalBinary(")
-sb.append("bin_set:")
-if (let Some(bin_setValue) <- bin_set) {
+        sb.append("bin_set:")
+        if (let Some(bin_setValue) <- bin_set) {
             sb.append(bin_setValue.toString())
         } else {
             sb.append("None")
         }
-sb.append(", ")
-sb.append("bin_map:")
-if (let Some(bin_mapValue) <- bin_map) {
+        sb.append(", ")
+        sb.append("bin_map:")
+        if (let Some(bin_mapValue) <- bin_map) {
             sb.append(bin_mapValue.toString())
         } else {
             sb.append("None")
@@ -200,7 +179,6 @@ if (let Some(bin_mapValue) <- bin_map) {
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -210,7 +188,6 @@ if (let Some(bin_mapValue) <- bin_map) {
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): OptionalBinary {
-
         var bin_set: ?TSet<String> = None
         var bin_map: ?TMap<String, Int32> = None
 
@@ -222,32 +199,27 @@ if (let Some(bin_mapValue) <- bin_map) {
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.SET) {
-bin_set = TSet<String>.read(protocol)
-
+                        bin_set = TSet<String>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.MAP) {
-bin_map = TMap<String, Int32>.read(protocol)
-
+                        bin_map = TMap<String, Int32>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-
-
         OptionalBinary(
-
             bin_set,
-
             bin_map
-
         )
     }
 
@@ -257,17 +229,17 @@ bin_map = TMap<String, Int32>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("OptionalBinary")
-if (let Some(bin_setValue) <- bin_set) {
+        if (let Some(bin_setValue) <- bin_set) {
             protocol.writeFieldBegin(TField("bin_set", TType.SET, 1))
             bin_setValue.write(protocol)
             protocol.writeFieldEnd()
         }
-if (let Some(bin_mapValue) <- bin_map) {
+        if (let Some(bin_mapValue) <- bin_map) {
             protocol.writeFieldBegin(TField("bin_map", TType.MAP, 2))
             bin_mapValue.write(protocol)
             protocol.writeFieldEnd()
         }
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

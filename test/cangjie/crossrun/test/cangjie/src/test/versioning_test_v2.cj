@@ -17,50 +17,34 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class VersioningTestV2 <: TStruct<VersioningTestV2> {
-    
     public var begin_in_both: Int32
-    
-    
+
     public var newint: Int32
-    
-    
+
     public var newbyte: Int8
-    
-    
+
     public var newshort: Int16
-    
-    
+
     public var newlong: Int64
-    
-    
+
     public var newdouble: Float64
-    
-    
+
     public var newstruct: Bonk
-    
-    
+
     public var newlist: TList<Int32>
-    
-    
+
     public var newset: TSet<Int32>
-    
-    
+
     public var newmap: TMap<Int32, Int32>
-    
-    
+
     public var newstring: String
-    
-    
+
     public var end_in_both: Int32
-    
-    
 
     public init() {
-        
         begin_in_both = 0
         newint = 0
         newbyte = 0
@@ -73,11 +57,11 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         newmap = TMap<Int32, Int32>()
         newstring = ""
         end_in_both = 0
-        
     }
 
-    public init(begin_in_both: Int32, newint: Int32, newbyte: Int8, newshort: Int16, newlong: Int64, newdouble: Float64, newstruct: Bonk, newlist: TList<Int32>, newset: TSet<Int32>, newmap: TMap<Int32, Int32>, newstring: String, end_in_both: Int32) {
-        
+    public init(begin_in_both: Int32, newint: Int32, newbyte: Int8, newshort: Int16, newlong: Int64, newdouble: Float64,
+        newstruct: Bonk, newlist: TList<Int32>, newset: TSet<Int32>, newmap: TMap<Int32, Int32>, newstring: String,
+        end_in_both: Int32) {
         this.begin_in_both = begin_in_both
         this.newint = newint
         this.newbyte = newbyte
@@ -90,16 +74,13 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newmap = newmap
         this.newstring = newstring
         this.end_in_both = end_in_both
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The VersioningTestV2 instance to copy from
      */
     public init(other: VersioningTestV2) {
-        
         begin_in_both = other.begin_in_both
         newint = other.newint
         newbyte = other.newbyte
@@ -112,7 +93,6 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         newmap = other.newmap
         newstring = other.newstring
         end_in_both = other.end_in_both
-        
     }
 
     /**
@@ -125,7 +105,6 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of begin_in_both
      * @return the current value of begin_in_both
@@ -143,9 +122,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.begin_in_both = begin_in_both
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newint
      * @return the current value of newint
@@ -163,9 +140,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newint = newint
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newbyte
      * @return the current value of newbyte
@@ -183,9 +158,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newbyte = newbyte
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newshort
      * @return the current value of newshort
@@ -203,9 +176,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newshort = newshort
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newlong
      * @return the current value of newlong
@@ -223,9 +194,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newlong = newlong
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newdouble
      * @return the current value of newdouble
@@ -243,9 +212,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newdouble = newdouble
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newstruct
      * @return the current value of newstruct
@@ -263,9 +230,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newstruct = newstruct
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newlist
      * @return the current value of newlist
@@ -283,9 +248,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newlist = newlist
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newset
      * @return the current value of newset
@@ -303,9 +266,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newset = newset
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newmap
      * @return the current value of newmap
@@ -323,9 +284,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newmap = newmap
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of newstring
      * @return the current value of newstring
@@ -343,9 +302,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.newstring = newstring
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of end_in_both
      * @return the current value of end_in_both
@@ -363,8 +320,8 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         this.end_in_both = end_in_both
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this VersioningTestV2 instance with another for equality
      * @param other The VersioningTestV2 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -410,7 +367,7 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
         if (end_in_both != other.end_in_both) {
             return false
         }
-        
+
         true
     }
 
@@ -514,49 +471,48 @@ public class VersioningTestV2 <: TStruct<VersioningTestV2> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("VersioningTestV2(")
-sb.append("begin_in_both:")
-sb.append(begin_in_both.toString())
-sb.append(", ")
-sb.append("newint:")
-sb.append(newint.toString())
-sb.append(", ")
-sb.append("newbyte:")
-sb.append(newbyte.toString())
-sb.append(", ")
-sb.append("newshort:")
-sb.append(newshort.toString())
-sb.append(", ")
-sb.append("newlong:")
-sb.append(newlong.toString())
-sb.append(", ")
-sb.append("newdouble:")
-sb.append(newdouble.toString())
-sb.append(", ")
-sb.append("newstruct:")
-sb.append(newstruct.toString())
-sb.append(", ")
-sb.append("newlist:")
-sb.append(newlist.toString())
-sb.append(", ")
-sb.append("newset:")
-sb.append(newset.toString())
-sb.append(", ")
-sb.append("newmap:")
-sb.append(newmap.toString())
-sb.append(", ")
-sb.append("newstring:")
-sb.append(newstring.toString())
-sb.append(", ")
-sb.append("end_in_both:")
-sb.append(end_in_both.toString())
+        sb.append("begin_in_both:")
+        sb.append(begin_in_both.toString())
+        sb.append(", ")
+        sb.append("newint:")
+        sb.append(newint.toString())
+        sb.append(", ")
+        sb.append("newbyte:")
+        sb.append(newbyte.toString())
+        sb.append(", ")
+        sb.append("newshort:")
+        sb.append(newshort.toString())
+        sb.append(", ")
+        sb.append("newlong:")
+        sb.append(newlong.toString())
+        sb.append(", ")
+        sb.append("newdouble:")
+        sb.append(newdouble.toString())
+        sb.append(", ")
+        sb.append("newstruct:")
+        sb.append(newstruct.toString())
+        sb.append(", ")
+        sb.append("newlist:")
+        sb.append(newlist.toString())
+        sb.append(", ")
+        sb.append("newset:")
+        sb.append(newset.toString())
+        sb.append(", ")
+        sb.append("newmap:")
+        sb.append(newmap.toString())
+        sb.append(", ")
+        sb.append("newstring:")
+        sb.append(newstring.toString())
+        sb.append(", ")
+        sb.append("end_in_both:")
+        sb.append(end_in_both.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-newstruct.validate()
-
+        newstruct.validate()
     }
 
     /**
@@ -566,7 +522,6 @@ newstruct.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): VersioningTestV2 {
-
         var begin_in_both: ?Int32 = None
         var newint: ?Int32 = None
         var newbyte: ?Int8 = None
@@ -588,169 +543,146 @@ newstruct.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.I32) {
-
                         begin_in_both = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.I32) {
-
                         newint = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.BYTE) {
-
                         newbyte = Int8(protocol.readByte())
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 4 =>
+                    }
+                case 4 =>
                     if (field.fieldType == TType.I16) {
-
                         newshort = protocol.readInt16()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 5 =>
+                    }
+                case 5 =>
                     if (field.fieldType == TType.I64) {
-
                         newlong = protocol.readInt64()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 6 =>
+                    }
+                case 6 =>
                     if (field.fieldType == TType.DOUBLE) {
-
                         newdouble = protocol.readFloat64()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 7 =>
+                    }
+                case 7 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         newstruct = Bonk.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 8 =>
+                    }
+                case 8 =>
                     if (field.fieldType == TType.LIST) {
-newlist = TList<Int32>.read(protocol)
-
+                        newlist = TList<Int32>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 9 =>
+                    }
+                case 9 =>
                     if (field.fieldType == TType.SET) {
-newset = TSet<Int32>.read(protocol)
-
+                        newset = TSet<Int32>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 10 =>
+                    }
+                case 10 =>
                     if (field.fieldType == TType.MAP) {
-newmap = TMap<Int32, Int32>.read(protocol)
-
+                        newmap = TMap<Int32, Int32>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 11 =>
+                    }
+                case 11 =>
                     if (field.fieldType == TType.STRING) {
-
                         newstring = protocol.readString()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 12 =>
+                    }
+                case 12 =>
                     if (field.fieldType == TType.I32) {
-
                         end_in_both = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (begin_in_both.isNone()) {
             throw TProtocolException("Required field 'begin_in_both' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newint.isNone()) {
             throw TProtocolException("Required field 'newint' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newbyte.isNone()) {
             throw TProtocolException("Required field 'newbyte' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newshort.isNone()) {
             throw TProtocolException("Required field 'newshort' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newlong.isNone()) {
             throw TProtocolException("Required field 'newlong' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newdouble.isNone()) {
             throw TProtocolException("Required field 'newdouble' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newstruct.isNone()) {
             throw TProtocolException("Required field 'newstruct' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newlist.isNone()) {
             throw TProtocolException("Required field 'newlist' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newset.isNone()) {
             throw TProtocolException("Required field 'newset' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newmap.isNone()) {
             throw TProtocolException("Required field 'newmap' is missing")
         }
-// Validate required field
+        // Validate required field
         if (newstring.isNone()) {
             throw TProtocolException("Required field 'newstring' is missing")
         }
-// Validate required field
+        // Validate required field
         if (end_in_both.isNone()) {
             throw TProtocolException("Required field 'end_in_both' is missing")
         }
 
-
         VersioningTestV2(
-
             begin_in_both.getOrThrow(),
-
             newint.getOrThrow(),
-
             newbyte.getOrThrow(),
-
             newshort.getOrThrow(),
-
             newlong.getOrThrow(),
-
             newdouble.getOrThrow(),
-
             newstruct.getOrThrow(),
-
             newlist.getOrThrow(),
-
             newset.getOrThrow(),
-
             newmap.getOrThrow(),
-
             newstring.getOrThrow(),
-
             end_in_both.getOrThrow()
-
         )
     }
 
@@ -760,27 +692,27 @@ newmap = TMap<Int32, Int32>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("VersioningTestV2")
-protocol.writeFieldInt32(1, "begin_in_both", begin_in_both)
-protocol.writeFieldInt32(2, "newint", newint)
-protocol.writeFieldByte(3, "newbyte", UInt8(newbyte))
-protocol.writeFieldInt16(4, "newshort", newshort)
-protocol.writeFieldInt64(5, "newlong", newlong)
-protocol.writeFieldFloat64(6, "newdouble", newdouble)
-protocol.writeFieldBegin(TField("newstruct", TType.STRUCT, 7))
+        protocol.writeFieldInt32(1, "begin_in_both", begin_in_both)
+        protocol.writeFieldInt32(2, "newint", newint)
+        protocol.writeFieldByte(3, "newbyte", UInt8(newbyte))
+        protocol.writeFieldInt16(4, "newshort", newshort)
+        protocol.writeFieldInt64(5, "newlong", newlong)
+        protocol.writeFieldFloat64(6, "newdouble", newdouble)
+        protocol.writeFieldBegin(TField("newstruct", TType.STRUCT, 7))
         newstruct.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("newlist", TType.LIST, 8))
+        protocol.writeFieldBegin(TField("newlist", TType.LIST, 8))
         newlist.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("newset", TType.SET, 9))
+        protocol.writeFieldBegin(TField("newset", TType.SET, 9))
         newset.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("newmap", TType.MAP, 10))
+        protocol.writeFieldBegin(TField("newmap", TType.MAP, 10))
         newmap.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldString(11, "newstring", newstring)
-protocol.writeFieldInt32(12, "end_in_both", end_in_both)
-protocol.writeFieldStop()
+        protocol.writeFieldString(11, "newstring", newstring)
+        protocol.writeFieldInt32(12, "end_in_both", end_in_both)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

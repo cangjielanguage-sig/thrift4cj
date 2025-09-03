@@ -14,36 +14,25 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class OneField <: TStruct<OneField> {
-    
     public var field: EmptyStruct
-    
-    
 
     public init() {
-        
         field = EmptyStruct()
-        
     }
 
     public init(field: EmptyStruct) {
-        
         this.field = field
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The OneField instance to copy from
      */
     public init(other: OneField) {
-        
         field = other.field
-        
     }
 
     /**
@@ -56,7 +45,6 @@ public class OneField <: TStruct<OneField> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of field
      * @return the current value of field
@@ -74,8 +62,8 @@ public class OneField <: TStruct<OneField> {
         this.field = field
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this OneField instance with another for equality
      * @param other The OneField instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -88,7 +76,7 @@ public class OneField <: TStruct<OneField> {
         if (field != other.field) {
             return false
         }
-        
+
         true
     }
 
@@ -126,16 +114,15 @@ public class OneField <: TStruct<OneField> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("OneField(")
-sb.append("field:")
-sb.append(field.toString())
+        sb.append("field:")
+        sb.append(field.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-field.validate()
-
+        field.validate()
     }
 
     /**
@@ -145,7 +132,6 @@ field.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): OneField {
-
         var field: ?EmptyStruct = None
 
         protocol.readStructBegin()
@@ -156,30 +142,24 @@ field.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         field = EmptyStruct.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (field.isNone()) {
             throw TProtocolException("Required field 'field' is missing")
         }
 
-
-        OneField(
-
-            field.getOrThrow()
-
-        )
+        OneField(field.getOrThrow())
     }
 
     /**
@@ -188,10 +168,10 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("OneField")
-protocol.writeFieldBegin(TField("field", TType.STRUCT, 1))
+        protocol.writeFieldBegin(TField("field", TType.STRUCT, 1))
         field.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

@@ -15,36 +15,25 @@ import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 import thrift4cj.TList
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class NestedListsBonk <: TStruct<NestedListsBonk> {
-    
     public var bonk: TList<TList<TList<Bonk>>>
-    
-    
 
     public init() {
-        
         bonk = TList<TList<TList<Bonk>>>()
-        
     }
 
     public init(bonk: TList<TList<TList<Bonk>>>) {
-        
         this.bonk = bonk
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The NestedListsBonk instance to copy from
      */
     public init(other: NestedListsBonk) {
-        
         bonk = other.bonk
-        
     }
 
     /**
@@ -57,7 +46,6 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of bonk
      * @return the current value of bonk
@@ -75,8 +63,8 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
         this.bonk = bonk
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this NestedListsBonk instance with another for equality
      * @param other The NestedListsBonk instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -89,7 +77,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
         if (bonk != other.bonk) {
             return false
         }
-        
+
         true
     }
 
@@ -127,15 +115,14 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("NestedListsBonk(")
-sb.append("bonk:")
-sb.append(bonk.toString())
+        sb.append("bonk:")
+        sb.append(bonk.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -145,7 +132,6 @@ sb.append(bonk.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): NestedListsBonk {
-
         var bonk: ?TList<TList<TList<Bonk>>> = None
 
         protocol.readStructBegin()
@@ -156,29 +142,24 @@ sb.append(bonk.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.LIST) {
-bonk = TList<TList<TList<Bonk>>>.read(protocol)
-
+                        bonk = TList<TList<TList<Bonk>>>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (bonk.isNone()) {
             throw TProtocolException("Required field 'bonk' is missing")
         }
 
-
-        NestedListsBonk(
-
-            bonk.getOrThrow()
-
-        )
+        NestedListsBonk(bonk.getOrThrow())
     }
 
     /**
@@ -187,10 +168,10 @@ bonk = TList<TList<TList<Bonk>>>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedListsBonk")
-protocol.writeFieldBegin(TField("bonk", TType.LIST, 1))
+        protocol.writeFieldBegin(TField("bonk", TType.LIST, 1))
         bonk.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

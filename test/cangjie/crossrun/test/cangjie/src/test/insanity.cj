@@ -16,42 +16,30 @@ import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TMap
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Insanity <: TStruct<Insanity> {
-    
     public var userMap: TMap<Numberz, Int64>
-    
-    
+
     public var xtructs: TList<Xtruct>
-    
-    
 
     public init() {
-        
         userMap = TMap<Numberz, Int64>()
         xtructs = TList<Xtruct>()
-        
     }
 
     public init(userMap: TMap<Numberz, Int64>, xtructs: TList<Xtruct>) {
-        
         this.userMap = userMap
         this.xtructs = xtructs
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Insanity instance to copy from
      */
     public init(other: Insanity) {
-        
         userMap = other.userMap
         xtructs = other.xtructs
-        
     }
 
     /**
@@ -64,7 +52,6 @@ public class Insanity <: TStruct<Insanity> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of userMap
      * @return the current value of userMap
@@ -82,9 +69,7 @@ public class Insanity <: TStruct<Insanity> {
         this.userMap = userMap
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of xtructs
      * @return the current value of xtructs
@@ -102,8 +87,8 @@ public class Insanity <: TStruct<Insanity> {
         this.xtructs = xtructs
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this Insanity instance with another for equality
      * @param other The Insanity instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -119,7 +104,7 @@ public class Insanity <: TStruct<Insanity> {
         if (xtructs != other.xtructs) {
             return false
         }
-        
+
         true
     }
 
@@ -163,18 +148,17 @@ public class Insanity <: TStruct<Insanity> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Insanity(")
-sb.append("userMap:")
-sb.append(userMap.toString())
-sb.append(", ")
-sb.append("xtructs:")
-sb.append(xtructs.toString())
+        sb.append("userMap:")
+        sb.append(userMap.toString())
+        sb.append(", ")
+        sb.append("xtructs:")
+        sb.append(xtructs.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-
     }
 
     /**
@@ -184,7 +168,6 @@ sb.append(xtructs.toString())
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Insanity {
-
         var userMap: ?TMap<Numberz, Int64> = None
         var xtructs: ?TList<Xtruct> = None
 
@@ -196,40 +179,36 @@ sb.append(xtructs.toString())
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.MAP) {
-userMap = TMap<Numberz, Int64>.read(protocol)
-
+                        userMap = TMap<Numberz, Int64>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.LIST) {
-xtructs = TList<Xtruct>.read(protocol)
-
+                        xtructs = TList<Xtruct>.read(protocol)
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (userMap.isNone()) {
             throw TProtocolException("Required field 'userMap' is missing")
         }
-// Validate required field
+        // Validate required field
         if (xtructs.isNone()) {
             throw TProtocolException("Required field 'xtructs' is missing")
         }
 
-
         Insanity(
-
             userMap.getOrThrow(),
-
             xtructs.getOrThrow()
-
         )
     }
 
@@ -239,13 +218,13 @@ xtructs = TList<Xtruct>.read(protocol)
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Insanity")
-protocol.writeFieldBegin(TField("userMap", TType.MAP, 1))
+        protocol.writeFieldBegin(TField("userMap", TType.MAP, 1))
         userMap.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldBegin(TField("xtructs", TType.LIST, 2))
+        protocol.writeFieldBegin(TField("xtructs", TType.LIST, 2))
         xtructs.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldStop()
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }

@@ -24,40 +24,39 @@ import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
 
-
 /**
  * ThriftTest service interface
  */
 public interface ThriftTest {
-func testVoid(): Unit
-func testString(thing: String): String
-func testBool(thing: Bool): Bool
-func testByte(thing: Int8): Int8
-func testI32(thing: Int32): Int32
-func testI64(thing: Int64): Int64
-func testDouble(thing: Float64): Float64
-func testBinary(thing: String): String
-func testUuid(thing: UUID): UUID
-func testStruct(thing: Xtruct): Xtruct
-func testNest(thing: Xtruct2): Xtruct2
-func testMap(thing: TMap<Int32, Int32>): TMap<Int32, Int32>
-func testStringMap(thing: TMap<String, String>): TMap<String, String>
-func testSet(thing: TSet<Int32>): TSet<Int32>
-func testList(thing: TList<Int32>): TList<Int32>
-func testEnum(thing: Numberz): Numberz
-func testTypedef(thing: UserId): UserId
-func testMapMap(hello: Int32): TMap<Int32, TMap<Int32, Int32>>
-func testInsanity(argument: Insanity): TMap<UserId, TMap<Numberz, Insanity>>
-func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: UserId): Xtruct
-func testException(arg: String): Unit
-func testMultiException(arg0: String, arg1: String): Xtruct
-func testOneway(secondsToSleep: Int32): Unit
+    func testVoid(): Unit
+    func testString(thing: String): String
+    func testBool(thing: Bool): Bool
+    func testByte(thing: Int8): Int8
+    func testI32(thing: Int32): Int32
+    func testI64(thing: Int64): Int64
+    func testDouble(thing: Float64): Float64
+    func testBinary(thing: Data): Data
+    func testUuid(thing: UUID): UUID
+    func testStruct(thing: Xtruct): Xtruct
+    func testNest(thing: Xtruct2): Xtruct2
+    func testMap(thing: TMap<Int32, Int32>): TMap<Int32, Int32>
+    func testStringMap(thing: TMap<String, String>): TMap<String, String>
+    func testSet(thing: TSet<Int32>): TSet<Int32>
+    func testList(thing: TList<Int32>): TList<Int32>
+    func testEnum(thing: Numberz): Numberz
+    func testTypedef(thing: UserId): UserId
+    func testMapMap(hello: Int32): TMap<Int32, TMap<Int32, Int32>>
+    func testInsanity(argument: Insanity): TMap<UserId, TMap<Numberz, Insanity>>
+    func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: UserId): Xtruct
+    func testException(arg: String): Unit
+    func testMultiException(arg0: String, arg1: String): Xtruct
+    func testOneway(secondsToSleep: Int32): Unit
 }
 
 /**
  * ThriftTest client implementation
  */
-public open class ThriftTestClient <: TServiceClient  & ThriftTest {
+public open class ThriftTestClient <: TServiceClient & ThriftTest {
     public init(prot: TProtocol) {
         super(prot)
     }
@@ -68,11 +67,9 @@ public open class ThriftTestClient <: TServiceClient  & ThriftTest {
 
     // ThriftTest methods
 
-
     public func testVoid(): Unit {
         send_testVoid()
-recv_testVoid()
-
+        recv_testVoid()
     }
 
     private func send_testVoid(): Unit {
@@ -80,19 +77,13 @@ recv_testVoid()
         sendBase("testVoid", args)
     }
 
-
     private func recv_testVoid(): Unit {
-
         receiveBase(TestVoidResult.read, "testVoid")
-
     }
-
-
 
     public func testString(thing: String): String {
         send_testString(thing)
-recv_testString()
-
+        recv_testString()
     }
 
     private func send_testString(thing: String): Unit {
@@ -100,24 +91,18 @@ recv_testString()
         sendBase("testString", args)
     }
 
-
     private func recv_testString(): String {
-
         let result = receiveBase(TestStringResult.read, "testString")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testString failed: unknown result")
-
     }
-
-
 
     public func testBool(thing: Bool): Bool {
         send_testBool(thing)
-recv_testBool()
-
+        recv_testBool()
     }
 
     private func send_testBool(thing: Bool): Unit {
@@ -125,24 +110,18 @@ recv_testBool()
         sendBase("testBool", args)
     }
 
-
     private func recv_testBool(): Bool {
-
         let result = receiveBase(TestBoolResult.read, "testBool")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testBool failed: unknown result")
-
     }
-
-
 
     public func testByte(thing: Int8): Int8 {
         send_testByte(thing)
-recv_testByte()
-
+        recv_testByte()
     }
 
     private func send_testByte(thing: Int8): Unit {
@@ -150,24 +129,18 @@ recv_testByte()
         sendBase("testByte", args)
     }
 
-
     private func recv_testByte(): Int8 {
-
         let result = receiveBase(TestByteResult.read, "testByte")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testByte failed: unknown result")
-
     }
-
-
 
     public func testI32(thing: Int32): Int32 {
         send_testI32(thing)
-recv_testI32()
-
+        recv_testI32()
     }
 
     private func send_testI32(thing: Int32): Unit {
@@ -175,24 +148,18 @@ recv_testI32()
         sendBase("testI32", args)
     }
 
-
     private func recv_testI32(): Int32 {
-
         let result = receiveBase(TestI32Result.read, "testI32")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testI32 failed: unknown result")
-
     }
-
-
 
     public func testI64(thing: Int64): Int64 {
         send_testI64(thing)
-recv_testI64()
-
+        recv_testI64()
     }
 
     private func send_testI64(thing: Int64): Unit {
@@ -200,24 +167,18 @@ recv_testI64()
         sendBase("testI64", args)
     }
 
-
     private func recv_testI64(): Int64 {
-
         let result = receiveBase(TestI64Result.read, "testI64")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testI64 failed: unknown result")
-
     }
-
-
 
     public func testDouble(thing: Float64): Float64 {
         send_testDouble(thing)
-recv_testDouble()
-
+        recv_testDouble()
     }
 
     private func send_testDouble(thing: Float64): Unit {
@@ -225,24 +186,18 @@ recv_testDouble()
         sendBase("testDouble", args)
     }
 
-
     private func recv_testDouble(): Float64 {
-
         let result = receiveBase(TestDoubleResult.read, "testDouble")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testDouble failed: unknown result")
-
     }
 
-
-
-    public func testBinary(thing: String): String {
+    public func testBinary(thing: Data): Data {
         send_testBinary(thing)
-recv_testBinary()
-
+        recv_testBinary()
     }
 
     private func send_testBinary(thing: String): Unit {
@@ -250,24 +205,18 @@ recv_testBinary()
         sendBase("testBinary", args)
     }
 
-
     private func recv_testBinary(): String {
-
         let result = receiveBase(TestBinaryResult.read, "testBinary")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testBinary failed: unknown result")
-
     }
-
-
 
     public func testUuid(thing: UUID): UUID {
         send_testUuid(thing)
-recv_testUuid()
-
+        recv_testUuid()
     }
 
     private func send_testUuid(thing: UUID): Unit {
@@ -275,24 +224,18 @@ recv_testUuid()
         sendBase("testUuid", args)
     }
 
-
     private func recv_testUuid(): UUID {
-
         let result = receiveBase(TestUuidResult.read, "testUuid")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testUuid failed: unknown result")
-
     }
-
-
 
     public func testStruct(thing: Xtruct): Xtruct {
         send_testStruct(thing)
-recv_testStruct()
-
+        recv_testStruct()
     }
 
     private func send_testStruct(thing: Xtruct): Unit {
@@ -300,24 +243,18 @@ recv_testStruct()
         sendBase("testStruct", args)
     }
 
-
     private func recv_testStruct(): Xtruct {
-
         let result = receiveBase(TestStructResult.read, "testStruct")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testStruct failed: unknown result")
-
     }
-
-
 
     public func testNest(thing: Xtruct2): Xtruct2 {
         send_testNest(thing)
-recv_testNest()
-
+        recv_testNest()
     }
 
     private func send_testNest(thing: Xtruct2): Unit {
@@ -325,24 +262,18 @@ recv_testNest()
         sendBase("testNest", args)
     }
 
-
     private func recv_testNest(): Xtruct2 {
-
         let result = receiveBase(TestNestResult.read, "testNest")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testNest failed: unknown result")
-
     }
-
-
 
     public func testMap(thing: TMap<Int32, Int32>): TMap<Int32, Int32> {
         send_testMap(thing)
-recv_testMap()
-
+        recv_testMap()
     }
 
     private func send_testMap(thing: TMap<Int32, Int32>): Unit {
@@ -350,24 +281,18 @@ recv_testMap()
         sendBase("testMap", args)
     }
 
-
     private func recv_testMap(): TMap<Int32, Int32> {
-
         let result = receiveBase(TestMapResult.read, "testMap")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testMap failed: unknown result")
-
     }
-
-
 
     public func testStringMap(thing: TMap<String, String>): TMap<String, String> {
         send_testStringMap(thing)
-recv_testStringMap()
-
+        recv_testStringMap()
     }
 
     private func send_testStringMap(thing: TMap<String, String>): Unit {
@@ -375,24 +300,18 @@ recv_testStringMap()
         sendBase("testStringMap", args)
     }
 
-
     private func recv_testStringMap(): TMap<String, String> {
-
         let result = receiveBase(TestStringMapResult.read, "testStringMap")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testStringMap failed: unknown result")
-
     }
-
-
 
     public func testSet(thing: TSet<Int32>): TSet<Int32> {
         send_testSet(thing)
-recv_testSet()
-
+        recv_testSet()
     }
 
     private func send_testSet(thing: TSet<Int32>): Unit {
@@ -400,24 +319,18 @@ recv_testSet()
         sendBase("testSet", args)
     }
 
-
     private func recv_testSet(): TSet<Int32> {
-
         let result = receiveBase(TestSetResult.read, "testSet")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testSet failed: unknown result")
-
     }
-
-
 
     public func testList(thing: TList<Int32>): TList<Int32> {
         send_testList(thing)
-recv_testList()
-
+        recv_testList()
     }
 
     private func send_testList(thing: TList<Int32>): Unit {
@@ -425,24 +338,18 @@ recv_testList()
         sendBase("testList", args)
     }
 
-
     private func recv_testList(): TList<Int32> {
-
         let result = receiveBase(TestListResult.read, "testList")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testList failed: unknown result")
-
     }
-
-
 
     public func testEnum(thing: Numberz): Numberz {
         send_testEnum(thing)
-recv_testEnum()
-
+        recv_testEnum()
     }
 
     private func send_testEnum(thing: Numberz): Unit {
@@ -450,24 +357,18 @@ recv_testEnum()
         sendBase("testEnum", args)
     }
 
-
     private func recv_testEnum(): Numberz {
-
         let result = receiveBase(TestEnumResult.read, "testEnum")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testEnum failed: unknown result")
-
     }
-
-
 
     public func testTypedef(thing: UserId): UserId {
         send_testTypedef(thing)
-recv_testTypedef()
-
+        recv_testTypedef()
     }
 
     private func send_testTypedef(thing: UserId): Unit {
@@ -475,24 +376,18 @@ recv_testTypedef()
         sendBase("testTypedef", args)
     }
 
-
     private func recv_testTypedef(): UserId {
-
         let result = receiveBase(TestTypedefResult.read, "testTypedef")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testTypedef failed: unknown result")
-
     }
-
-
 
     public func testMapMap(hello: Int32): TMap<Int32, TMap<Int32, Int32>> {
         send_testMapMap(hello)
-recv_testMapMap()
-
+        recv_testMapMap()
     }
 
     private func send_testMapMap(hello: Int32): Unit {
@@ -500,24 +395,18 @@ recv_testMapMap()
         sendBase("testMapMap", args)
     }
 
-
     private func recv_testMapMap(): TMap<Int32, TMap<Int32, Int32>> {
-
         let result = receiveBase(TestMapMapResult.read, "testMapMap")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testMapMap failed: unknown result")
-
     }
-
-
 
     public func testInsanity(argument: Insanity): TMap<UserId, TMap<Numberz, Insanity>> {
         send_testInsanity(argument)
-recv_testInsanity()
-
+        recv_testInsanity()
     }
 
     private func send_testInsanity(argument: Insanity): Unit {
@@ -525,49 +414,38 @@ recv_testInsanity()
         sendBase("testInsanity", args)
     }
 
-
     private func recv_testInsanity(): TMap<UserId, TMap<Numberz, Insanity>> {
-
         let result = receiveBase(TestInsanityResult.read, "testInsanity")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testInsanity failed: unknown result")
-
     }
-
-
 
     public func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: UserId): Xtruct {
         send_testMulti(arg0, arg1, arg2, arg3, arg4, arg5)
-recv_testMulti()
-
+        recv_testMulti()
     }
 
-    private func send_testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: UserId): Unit {
+    private func send_testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz,
+        arg5: UserId): Unit {
         let args = TestMultiArgs(arg0, arg1, arg2, arg3, arg4, arg5)
         sendBase("testMulti", args)
     }
 
-
     private func recv_testMulti(): Xtruct {
-
         let result = receiveBase(TestMultiResult.read, "testMulti")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testMulti failed: unknown result")
-
     }
-
-
 
     public func testException(arg: String): Unit {
         send_testException(arg)
-recv_testException()
-
+        recv_testException()
     }
 
     private func send_testException(arg: String): Unit {
@@ -575,19 +453,13 @@ recv_testException()
         sendBase("testException", args)
     }
 
-
     private func recv_testException(): Unit {
-
         receiveBase(TestExceptionResult.read, "testException")
-
     }
-
-
 
     public func testMultiException(arg0: String, arg1: String): Xtruct {
         send_testMultiException(arg0, arg1)
-recv_testMultiException()
-
+        recv_testMultiException()
     }
 
     private func send_testMultiException(arg0: String, arg1: String): Unit {
@@ -595,9 +467,7 @@ recv_testMultiException()
         sendBase("testMultiException", args)
     }
 
-
     private func recv_testMultiException(): Xtruct {
-
         let result = receiveBase(TestMultiExceptionResult.read, "testMultiException")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
@@ -612,59 +482,49 @@ recv_testMultiException()
         }
 
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testMultiException failed: unknown result")
-
     }
-
-
 
     public func testOneway(secondsToSleep: Int32): Unit {
         send_testOneway(secondsToSleep)
-
     }
 
     private func send_testOneway(secondsToSleep: Int32): Unit {
         let args = TestOnewayArgs(secondsToSleep)
         sendBase("testOneway", args)
     }
-
-
 }
 
 /**
  * ThriftTest processor implementation
  */
-
 public open class ThriftTestProcessor<SERVICE_INTERFACE> <: TBaseProcessor<SERVICE_INTERFACE> where SERVICE_INTERFACE <: ThriftTest {
     public init(service: SERVICE_INTERFACE) {
         super(service)
-processMap.add("testVoid", TestVoidProcessFunction().process)
-processMap.add("testString", TestStringProcessFunction().process)
-processMap.add("testBool", TestBoolProcessFunction().process)
-processMap.add("testByte", TestByteProcessFunction().process)
-processMap.add("testI32", TestI32ProcessFunction().process)
-processMap.add("testI64", TestI64ProcessFunction().process)
-processMap.add("testDouble", TestDoubleProcessFunction().process)
-processMap.add("testBinary", TestBinaryProcessFunction().process)
-processMap.add("testUuid", TestUuidProcessFunction().process)
-processMap.add("testStruct", TestStructProcessFunction().process)
-processMap.add("testNest", TestNestProcessFunction().process)
-processMap.add("testMap", TestMapProcessFunction().process)
-processMap.add("testStringMap", TestStringMapProcessFunction().process)
-processMap.add("testSet", TestSetProcessFunction().process)
-processMap.add("testList", TestListProcessFunction().process)
-processMap.add("testEnum", TestEnumProcessFunction().process)
-processMap.add("testTypedef", TestTypedefProcessFunction().process)
-processMap.add("testMapMap", TestMapMapProcessFunction().process)
-processMap.add("testInsanity", TestInsanityProcessFunction().process)
-processMap.add("testMulti", TestMultiProcessFunction().process)
-processMap.add("testException", TestExceptionProcessFunction().process)
-processMap.add("testMultiException", TestMultiExceptionProcessFunction().process)
-processMap.add("testOneway", TestOnewayProcessFunction().process)
-
+        processMap.add("testVoid", TestVoidProcessFunction().process)
+        processMap.add("testString", TestStringProcessFunction().process)
+        processMap.add("testBool", TestBoolProcessFunction().process)
+        processMap.add("testByte", TestByteProcessFunction().process)
+        processMap.add("testI32", TestI32ProcessFunction().process)
+        processMap.add("testI64", TestI64ProcessFunction().process)
+        processMap.add("testDouble", TestDoubleProcessFunction().process)
+        processMap.add("testBinary", TestBinaryProcessFunction().process)
+        processMap.add("testUuid", TestUuidProcessFunction().process)
+        processMap.add("testStruct", TestStructProcessFunction().process)
+        processMap.add("testNest", TestNestProcessFunction().process)
+        processMap.add("testMap", TestMapProcessFunction().process)
+        processMap.add("testStringMap", TestStringMapProcessFunction().process)
+        processMap.add("testSet", TestSetProcessFunction().process)
+        processMap.add("testList", TestListProcessFunction().process)
+        processMap.add("testEnum", TestEnumProcessFunction().process)
+        processMap.add("testTypedef", TestTypedefProcessFunction().process)
+        processMap.add("testMapMap", TestMapMapProcessFunction().process)
+        processMap.add("testInsanity", TestInsanityProcessFunction().process)
+        processMap.add("testMulti", TestMultiProcessFunction().process)
+        processMap.add("testException", TestExceptionProcessFunction().process)
+        processMap.add("testMultiException", TestMultiExceptionProcessFunction().process)
+        processMap.add("testOneway", TestOnewayProcessFunction().process)
     }
 }
-
-
 
 /**
  * Process function for testVoid method
@@ -675,12 +535,8 @@ public class TestVoidProcessFunction <: ProcessFunction<ThriftTest, TestVoidArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestVoidArgs): TestVoidResult {
-
-
         iface.testVoid()
         TestVoidResult()
-
-
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestVoidArgs {
@@ -701,18 +557,8 @@ public class TestStringProcessFunction <: ProcessFunction<ThriftTest, TestString
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestStringArgs): TestStringResult {
-
-
-
-
-
-            let result = iface.testString(args.getThing())
-            TestStringResult(Some(result))
-
-
-
-
-
+        let result = iface.testString(args.getThing())
+        TestStringResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestStringArgs {
@@ -733,18 +579,8 @@ public class TestBoolProcessFunction <: ProcessFunction<ThriftTest, TestBoolArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestBoolArgs): TestBoolResult {
-
-
-
-
-
-            let result = iface.testBool(args.getThing())
-            TestBoolResult(Some(result))
-
-
-
-
-
+        let result = iface.testBool(args.getThing())
+        TestBoolResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestBoolArgs {
@@ -765,18 +601,8 @@ public class TestByteProcessFunction <: ProcessFunction<ThriftTest, TestByteArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestByteArgs): TestByteResult {
-
-
-
-
-
-            let result = iface.testByte(args.getThing())
-            TestByteResult(Some(result))
-
-
-
-
-
+        let result = iface.testByte(args.getThing())
+        TestByteResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestByteArgs {
@@ -797,18 +623,8 @@ public class TestI32ProcessFunction <: ProcessFunction<ThriftTest, TestI32Args, 
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestI32Args): TestI32Result {
-
-
-
-
-
-            let result = iface.testI32(args.getThing())
-            TestI32Result(Some(result))
-
-
-
-
-
+        let result = iface.testI32(args.getThing())
+        TestI32Result(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestI32Args {
@@ -829,18 +645,8 @@ public class TestI64ProcessFunction <: ProcessFunction<ThriftTest, TestI64Args, 
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestI64Args): TestI64Result {
-
-
-
-
-
-            let result = iface.testI64(args.getThing())
-            TestI64Result(Some(result))
-
-
-
-
-
+        let result = iface.testI64(args.getThing())
+        TestI64Result(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestI64Args {
@@ -861,18 +667,8 @@ public class TestDoubleProcessFunction <: ProcessFunction<ThriftTest, TestDouble
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestDoubleArgs): TestDoubleResult {
-
-
-
-
-
-            let result = iface.testDouble(args.getThing())
-            TestDoubleResult(Some(result))
-
-
-
-
-
+        let result = iface.testDouble(args.getThing())
+        TestDoubleResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestDoubleArgs {
@@ -893,18 +689,8 @@ public class TestBinaryProcessFunction <: ProcessFunction<ThriftTest, TestBinary
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestBinaryArgs): TestBinaryResult {
-
-
-
-
-
-            let result = iface.testBinary(args.getThing())
-            TestBinaryResult(Some(result))
-
-
-
-
-
+        let result = iface.testBinary(args.getThing())
+        TestBinaryResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestBinaryArgs {
@@ -925,18 +711,8 @@ public class TestUuidProcessFunction <: ProcessFunction<ThriftTest, TestUuidArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestUuidArgs): TestUuidResult {
-
-
-
-
-
-            let result = iface.testUuid(args.getThing())
-            TestUuidResult(Some(result))
-
-
-
-
-
+        let result = iface.testUuid(args.getThing())
+        TestUuidResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestUuidArgs {
@@ -957,24 +733,12 @@ public class TestStructProcessFunction <: ProcessFunction<ThriftTest, TestStruct
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestStructArgs): TestStructResult {
-
-
-
-
-            if (let Some(thing) <- args.getThing()) {
-
-
+        if (let Some(thing) <- args.getThing()) {
             let result = iface.testStruct(thing)
             TestStructResult(Some(result))
-
-
-            } else {
-                throw Exception("Xtruct parameter is required")
-            }
-
-
-
-
+        } else {
+            throw Exception("Xtruct parameter is required")
+        }
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestStructArgs {
@@ -995,24 +759,12 @@ public class TestNestProcessFunction <: ProcessFunction<ThriftTest, TestNestArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestNestArgs): TestNestResult {
-
-
-
-
-            if (let Some(thing) <- args.getThing()) {
-
-
+        if (let Some(thing) <- args.getThing()) {
             let result = iface.testNest(thing)
             TestNestResult(Some(result))
-
-
-            } else {
-                throw Exception("Xtruct2 parameter is required")
-            }
-
-
-
-
+        } else {
+            throw Exception("Xtruct2 parameter is required")
+        }
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestNestArgs {
@@ -1033,18 +785,8 @@ public class TestMapProcessFunction <: ProcessFunction<ThriftTest, TestMapArgs, 
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestMapArgs): TestMapResult {
-
-
-
-
-
-            let result = iface.testMap(args.getThing())
-            TestMapResult(Some(result))
-
-
-
-
-
+        let result = iface.testMap(args.getThing())
+        TestMapResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestMapArgs {
@@ -1065,18 +807,8 @@ public class TestStringMapProcessFunction <: ProcessFunction<ThriftTest, TestStr
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestStringMapArgs): TestStringMapResult {
-
-
-
-
-
-            let result = iface.testStringMap(args.getThing())
-            TestStringMapResult(Some(result))
-
-
-
-
-
+        let result = iface.testStringMap(args.getThing())
+        TestStringMapResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestStringMapArgs {
@@ -1097,18 +829,8 @@ public class TestSetProcessFunction <: ProcessFunction<ThriftTest, TestSetArgs, 
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestSetArgs): TestSetResult {
-
-
-
-
-
-            let result = iface.testSet(args.getThing())
-            TestSetResult(Some(result))
-
-
-
-
-
+        let result = iface.testSet(args.getThing())
+        TestSetResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestSetArgs {
@@ -1129,18 +851,8 @@ public class TestListProcessFunction <: ProcessFunction<ThriftTest, TestListArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestListArgs): TestListResult {
-
-
-
-
-
-            let result = iface.testList(args.getThing())
-            TestListResult(Some(result))
-
-
-
-
-
+        let result = iface.testList(args.getThing())
+        TestListResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestListArgs {
@@ -1161,18 +873,8 @@ public class TestEnumProcessFunction <: ProcessFunction<ThriftTest, TestEnumArgs
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestEnumArgs): TestEnumResult {
-
-
-
-
-
-            let result = iface.testEnum(args.getThing())
-            TestEnumResult(Some(result))
-
-
-
-
-
+        let result = iface.testEnum(args.getThing())
+        TestEnumResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestEnumArgs {
@@ -1193,18 +895,8 @@ public class TestTypedefProcessFunction <: ProcessFunction<ThriftTest, TestTyped
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestTypedefArgs): TestTypedefResult {
-
-
-
-
-
-            let result = iface.testTypedef(args.getThing())
-            TestTypedefResult(Some(result))
-
-
-
-
-
+        let result = iface.testTypedef(args.getThing())
+        TestTypedefResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestTypedefArgs {
@@ -1225,18 +917,8 @@ public class TestMapMapProcessFunction <: ProcessFunction<ThriftTest, TestMapMap
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestMapMapArgs): TestMapMapResult {
-
-
-
-
-
-            let result = iface.testMapMap(args.getHello())
-            TestMapMapResult(Some(result))
-
-
-
-
-
+        let result = iface.testMapMap(args.getHello())
+        TestMapMapResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestMapMapArgs {
@@ -1257,24 +939,12 @@ public class TestInsanityProcessFunction <: ProcessFunction<ThriftTest, TestInsa
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestInsanityArgs): TestInsanityResult {
-
-
-
-
-            if (let Some(argument) <- args.getArgument()) {
-
-
+        if (let Some(argument) <- args.getArgument()) {
             let result = iface.testInsanity(argument)
             TestInsanityResult(Some(result))
-
-
-            } else {
-                throw Exception("Insanity parameter is required")
-            }
-
-
-
-
+        } else {
+            throw Exception("Insanity parameter is required")
+        }
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestInsanityArgs {
@@ -1295,38 +965,9 @@ public class TestMultiProcessFunction <: ProcessFunction<ThriftTest, TestMultiAr
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestMultiArgs): TestMultiResult {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            let result = iface.testMulti(args.getArg0(), args.getArg1(), args.getArg2(), args.getArg3(), args.getArg4(), args.getArg5())
-            TestMultiResult(Some(result))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        let result = iface.testMulti(args.getArg0(), args.getArg1(), args.getArg2(), args.getArg3(), args.getArg4(),
+            args.getArg5())
+        TestMultiResult(Some(result))
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestMultiArgs {
@@ -1347,12 +988,8 @@ public class TestExceptionProcessFunction <: ProcessFunction<ThriftTest, TestExc
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestExceptionArgs): TestExceptionResult {
-
-
         iface.testException(args.getArg())
         TestExceptionResult()
-
-
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestExceptionArgs {
@@ -1367,47 +1004,27 @@ public class TestExceptionProcessFunction <: ProcessFunction<ThriftTest, TestExc
 /**
  * Process function for testMultiException method
  */
-public class TestMultiExceptionProcessFunction <: ProcessFunction<ThriftTest, TestMultiExceptionArgs, TestMultiExceptionResult> {
+public class TestMultiExceptionProcessFunction <: ProcessFunction<ThriftTest, TestMultiExceptionArgs,
+    TestMultiExceptionResult> {
     public init() {
         super("testMultiException")
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestMultiExceptionArgs): TestMultiExceptionResult {
-
-
         try {
-
-
-
-
-
-
             let result = iface.testMultiException(args.getArg0(), args.getArg1())
             TestMultiExceptionResult(Some(result), None, None)
-
-
-
-
-
-
         } catch (ex: Exception) {
-
             if (ex is Xception) {
                 let e = (ex as Xception).getOrThrow()
                 TestMultiExceptionResult(None, e, None)
-            } else
-
-            if (ex is Xception2) {
+            } else if (ex is Xception2) {
                 let e = (ex as Xception2).getOrThrow()
                 TestMultiExceptionResult(None, None, e)
-            } else
-
-            {
+            } else {
                 throw ex
             }
         }
-
-
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestMultiExceptionArgs {
@@ -1428,12 +1045,8 @@ public class TestOnewayProcessFunction <: ProcessFunction<ThriftTest, TestOneway
     }
 
     protected override func processEndpoint(iface: ThriftTest, args: TestOnewayArgs): PingResult {
-
-
         iface.testOneway(args.getSecondsToSleep())
         PingResult()
-
-
     }
 
     protected override func readArgsInstance(iprot: TProtocol): TestOnewayArgs {
@@ -1444,4 +1057,3 @@ public class TestOnewayProcessFunction <: ProcessFunction<ThriftTest, TestOneway
         true
     }
 }
-

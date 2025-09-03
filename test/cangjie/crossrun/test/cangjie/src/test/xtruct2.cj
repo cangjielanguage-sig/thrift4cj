@@ -14,48 +14,35 @@ import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
 import thrift4cj.TStruct
 
-
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class Xtruct2 <: TStruct<Xtruct2> {
-    
     public var byte_thing: Int8
-    
-    
+
     public var struct_thing: Xtruct
-    
-    
+
     public var i32_thing: Int32
-    
-    
 
     public init() {
-        
         byte_thing = 0
         struct_thing = Xtruct()
         i32_thing = 0
-        
     }
 
     public init(byte_thing: Int8, struct_thing: Xtruct, i32_thing: Int32) {
-        
         this.byte_thing = byte_thing
         this.struct_thing = struct_thing
         this.i32_thing = i32_thing
-        
     }
-
 
     /**
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The Xtruct2 instance to copy from
      */
     public init(other: Xtruct2) {
-        
         byte_thing = other.byte_thing
         struct_thing = other.struct_thing
         i32_thing = other.i32_thing
-        
     }
 
     /**
@@ -68,7 +55,6 @@ public class Xtruct2 <: TStruct<Xtruct2> {
 
     // Getters and setters
 
-    
     /**
      * @brief Gets the value of byte_thing
      * @return the current value of byte_thing
@@ -86,9 +72,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         this.byte_thing = byte_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of struct_thing
      * @return the current value of struct_thing
@@ -106,9 +90,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         this.struct_thing = struct_thing
         this
     }
-    
 
-    
     /**
      * @brief Gets the value of i32_thing
      * @return the current value of i32_thing
@@ -126,8 +108,8 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         this.i32_thing = i32_thing
         this
     }
-    
-/**
+
+    /**
      * @brief Compares this Xtruct2 instance with another for equality
      * @param other The Xtruct2 instance to compare with
      * @return true if all fields are equal, false otherwise
@@ -146,7 +128,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         if (i32_thing != other.i32_thing) {
             return false
         }
-        
+
         true
     }
 
@@ -196,22 +178,21 @@ public class Xtruct2 <: TStruct<Xtruct2> {
     public func toString(): String {
         let sb = StringBuilder()
         sb.append("Xtruct2(")
-sb.append("byte_thing:")
-sb.append(byte_thing.toString())
-sb.append(", ")
-sb.append("struct_thing:")
-sb.append(struct_thing.toString())
-sb.append(", ")
-sb.append("i32_thing:")
-sb.append(i32_thing.toString())
+        sb.append("byte_thing:")
+        sb.append(byte_thing.toString())
+        sb.append(", ")
+        sb.append("struct_thing:")
+        sb.append(struct_thing.toString())
+        sb.append(", ")
+        sb.append("i32_thing:")
+        sb.append(i32_thing.toString())
 
         sb.append(")")
         sb.toString()
     }
 
     public func validate(): Unit {
-struct_thing.validate()
-
+        struct_thing.validate()
     }
 
     /**
@@ -221,7 +202,6 @@ struct_thing.validate()
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): Xtruct2 {
-
         var byte_thing: ?Int8 = None
         var struct_thing: ?Xtruct = None
         var i32_thing: ?Int32 = None
@@ -234,55 +214,47 @@ struct_thing.validate()
             }
 
             match (field.id) {
-case 1 =>
+                case 1 =>
                     if (field.fieldType == TType.BYTE) {
-
                         byte_thing = Int8(protocol.readByte())
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 2 =>
+                    }
+                case 2 =>
                     if (field.fieldType == TType.STRUCT) {
-
                         struct_thing = Xtruct.read(protocol)
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case 3 =>
+                    }
+                case 3 =>
                     if (field.fieldType == TType.I32) {
-
                         i32_thing = protocol.readInt32()
-
                     } else {
                         TProtocolUtil.skip(protocol, field.fieldType)
-                    }case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
         }
         protocol.readStructEnd()
 
-// Validate required field
+        // Validate required field
         if (byte_thing.isNone()) {
             throw TProtocolException("Required field 'byte_thing' is missing")
         }
-// Validate required field
+        // Validate required field
         if (struct_thing.isNone()) {
             throw TProtocolException("Required field 'struct_thing' is missing")
         }
-// Validate required field
+        // Validate required field
         if (i32_thing.isNone()) {
             throw TProtocolException("Required field 'i32_thing' is missing")
         }
 
-
         Xtruct2(
-
             byte_thing.getOrThrow(),
-
             struct_thing.getOrThrow(),
-
             i32_thing.getOrThrow()
-
         )
     }
 
@@ -292,12 +264,12 @@ case 1 =>
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xtruct2")
-protocol.writeFieldByte(1, "byte_thing", UInt8(byte_thing))
-protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
+        protocol.writeFieldByte(1, "byte_thing", UInt8(byte_thing))
+        protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
         struct_thing.write(protocol)
         protocol.writeFieldEnd()
-protocol.writeFieldInt32(3, "i32_thing", i32_thing)
-protocol.writeFieldStop()
+        protocol.writeFieldInt32(3, "i32_thing", i32_thing)
+        protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
 }
