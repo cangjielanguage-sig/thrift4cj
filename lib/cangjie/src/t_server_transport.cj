@@ -79,7 +79,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func port(port: Int32): T {
-        this._bindAddr = IPSocketAddress("0.0.0.0", UInt16(port))
+        this._bindAddr = IPSocketAddress("127.0.0.1", UInt16(port))
         return (this as T).getOrThrow()
     }
 

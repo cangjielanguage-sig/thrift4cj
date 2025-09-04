@@ -45,7 +45,7 @@ public class TServerSocket <: TServerTransport {
      * Creates just a port listening server socket
      */
     public init(port: UInt16, clientTimeout: Int32) {
-        this(IPSocketAddress("0.0.0.0", port), clientTimeout)
+        this(IPSocketAddress("127.0.0.1", port), clientTimeout)
     }
 
     /**

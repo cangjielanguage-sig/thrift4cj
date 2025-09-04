@@ -1,9 +1,13 @@
 package thrift4cj
 
 import stdx.net.tls.TlsClientConfig
+import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.CertificateVerifyMode
 import std.net.SocketException
+import std.net.TcpServerSocket
+import std.net.IPSocketAddress
 import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
 import stdx.crypto.x509.Pem
 import stdx.crypto.x509.PemEntry
 import stdx.crypto.x509.DerBlob
@@ -129,5 +133,77 @@ public class TSSLTransportFactory {
             throw IllegalArgumentException("No CERTIFICATE entries in PEM: ${path}")
         }
         certs
+    }
+
+    // ========== Server Socket Methods ==========
+
+    /**
+     * Get a SSL wrapped TServerSocket bound to the specified port with default TLS server config
+     *
+     * @param port server port
+     * @param serverConfig TLS server configuration
+     * @return A SSL wrapped TServerSocket
+     * @throws TTransportException when failed to create server socket
+     */
+    public static func getServerSocket(port: UInt16, serverConfig: TlsServerConfig): TSSLServerSocket {
+        getServerSocket(port, serverConfig, None)
+    }
+
+    /**
+     * Get a SSL wrapped TServerSocket bound to the specified port and interface
+     *
+     * @param port server port
+     * @param serverConfig TLS server configuration
+     * @param ifAddress interface address to bind to
+     * @return A SSL wrapped TServerSocket
+     * @throws TTransportException
+     */
+    public static func getServerSocket(
+        port: UInt16,
+        serverConfig: TlsServerConfig,
+        ifAddress: ?IPSocketAddress
+    ): TSSLServerSocket {
+        return createServer(serverConfig, port, ifAddress, TSSLServerSocketTransportArgs())
+    }
+
+    /**
+     * Get a configured SSL wrapped TServerSocket bound to the specified port and interface. Here the
+     * TSSLTransportParameters are used to set the values for socket configuration and other settings
+     *
+     * @param port server port
+     * @param serverConfig TLS server configuration
+     * @param ifAddress interface address to bind to
+     * @param params SSL transport parameters for socket configuration
+     * @return A SSL wrapped TServerSocket
+     * @throws TTransportException
+     */
+    public static func getServerSocket(
+        port: UInt16,
+        serverConfig: TlsServerConfig,
+        ifAddress: ?IPSocketAddress,
+        params: TSSLServerSocketTransportArgs
+    ): TSSLServerSocket {
+        return createServer(serverConfig, port, ifAddress, params)
+    }
+
+    private static func createServer(
+        serverConfig: TlsServerConfig,
+        port: UInt16,
+        ifAddress: ?IPSocketAddress,
+        params: TSSLServerSocketTransportArgs
+    ): TSSLServerSocket {
+        try {
+            let bindAddr = ifAddress ?? IPSocketAddress("127.0.0.1", port)
+            let serverSocket = TcpServerSocket(bindAt: bindAddr)
+
+            TSSLServerSocket(
+                serverSocket,
+                serverConfig,
+                params
+            )
+        } catch (e: Exception) {
+            throw TTransportException(TTransportException.NOT_OPEN,
+                "Couldn't bind, open or create a socket on port ${port}")
+        }
     }
 }
