@@ -142,6 +142,14 @@ public:
   std::string display_name() const override;
 
   /**
+   * @brief Get imports for the typedef types.
+   *
+   * @param ttype type to analyze.
+   * @param imports resulting set of imports.
+   */
+  void get_typedef_imports(t_type* ttype, set<string>& imports);
+
+  /**
    * @brief Get imports for the collection of constants.
    *
    * @param consts vector of constants to analyze.

@@ -19,6 +19,14 @@ string t_cangjie_generator::get_type_name(t_type* ttype, bool is_optional, bool 
   } else if (ttype->is_list()) {
     t_list* list = (t_list*)ttype;
     result += "TList<" + get_type_name(list->get_elem_type()) + ">";
+  } else if (ttype->is_typedef()) {
+    t_typedef* ttypedef = (t_typedef*)ttype;
+    t_type* truetype = ttypedef->get_true_type();
+    if (truetype == nullptr) {
+      throw "Unresolved forward declaration: " + ttypedef->get_symbolic();
+    } else {
+      return get_type_name(truetype, false, false);
+    }
   } else {
     result += ttype->get_name();
   }
