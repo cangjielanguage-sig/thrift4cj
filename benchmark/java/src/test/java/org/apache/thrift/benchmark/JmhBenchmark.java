@@ -30,8 +30,8 @@ public class JmhBenchmark {
 
     @BenchmarkMode(Mode.Throughput)
     @Fork(2)
-    @Warmup(iterations = 5, time = 5)
-    @Measurement(iterations = 5, time = 5)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void benchBinaryProtocol(BenchmarkState state) {
         state.binaryProtocolBenchmarkJob.runIteration();
@@ -39,8 +39,8 @@ public class JmhBenchmark {
 
     @BenchmarkMode(Mode.Throughput)
     @Fork(2)
-    @Warmup(iterations = 5, time = 5)
-    @Measurement(iterations = 5, time = 5)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void benchJsonProtocol(BenchmarkState state) {
         state.jsonProtocolBenchmarkJob.runIteration();
@@ -48,8 +48,8 @@ public class JmhBenchmark {
 
     @BenchmarkMode(Mode.Throughput)
     @Fork(2)
-    @Warmup(iterations = 5, time = 5)
-    @Measurement(iterations = 5, time = 5)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void benchCompactProtocol(BenchmarkState state) {
         state.compactProtocolBenchmarkJob.runIteration();
@@ -57,8 +57,8 @@ public class JmhBenchmark {
 
     @BenchmarkMode(Mode.Throughput)
     @Fork(2)
-    @Warmup(iterations = 5, time = 5)
-    @Measurement(iterations = 5, time = 5)
+    @Warmup(iterations = 1, time = 1)
+    @Measurement(iterations = 3, time = 2)
     @Benchmark
     public void benchByteWriteBinaryProtocol(BenchmarkState state) {
         state.binaryProtocolByteWriteBenchmarkJob.runIteration();

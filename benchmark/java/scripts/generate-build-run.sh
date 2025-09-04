@@ -18,8 +18,7 @@ run_command "$project_name" "./gradlew" "clean"
 
 # Run benchmarks
 run_command "$project_name" "./gradlew" "run"
-# TODO: Uncomment this when before the final releases, it is really long wating time for JMH tests
-# run_command "$project_name" "./gradlew" "jmh"
+run_command "$project_name" "./gradlew" "jmh"
 
 print_status "$project_name: generate, build and run Java benchmarks succeeded"
 
