@@ -181,30 +181,19 @@ public class Work <: TStruct<Work> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = num1.compare(other.num1)
-
+        var compareResult = compare(num1, other.num1)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = num2.compare(other.num2)
-
+        compareResult = compare(num2, other.num2)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = op.compare(other.op)
-
+        compareResult = compare(op, other.op)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((comment, other.comment)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        compareResult = compare(comment, other.comment)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }

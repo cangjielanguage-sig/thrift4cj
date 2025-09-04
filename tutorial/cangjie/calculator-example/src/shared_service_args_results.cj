@@ -113,7 +113,7 @@ public class GetStructArgs <: TSerializable<GetStructArgs> & Equatable<GetStruct
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
-        hasher.write(key)
+        hasher.write(key.hashCode())
 
         hasher.finish()
     }

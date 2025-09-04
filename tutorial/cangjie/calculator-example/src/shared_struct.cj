@@ -126,14 +126,11 @@ public class SharedStruct <: TStruct<SharedStruct> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = key.compare(other.key)
-
+        var compareResult = compare(key, other.key)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = value.compare(other.value)
-
+        compareResult = compare(value, other.value)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
