@@ -1,0 +1,111 @@
+package thrift4cj
+
+import std.net.TcpServerSocket
+import std.net.TcpSocket
+import std.net.IPSocketAddress
+import stdx.net.tls.TlsSocket
+import stdx.net.tls.TlsServerConfig
+import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
+
+/**
+ * SSL/TLS server socket implementation that wraps a TcpServerSocket with TLS functionality.
+ */
+public class TSSLServerSocket <: TServerTransport {
+    private let serverSocket: TcpServerSocket
+    private let serverConfig: TlsServerConfig
+    private let args: TSSLServerSocketTransportArgs
+
+    /**
+     * Create a TLS server socket with the specified configuration
+     */
+    public init(
+        serverSocket: TcpServerSocket,
+        serverConfig: TlsServerConfig,
+        args: TSSLServerSocketTransportArgs
+    ) {
+        this.serverSocket = serverSocket
+        this.serverConfig = serverConfig
+        this.args = args
+    }
+
+    public func listen(): Unit {
+        serverSocket.bind()
+    }
+
+    public func accept(): TTransport {
+        var tcpSocketOption: ?TcpSocket = Option<TcpSocket>.None
+        var tlsSocketOption: ?TlsSocket = Option<TlsSocket>.None
+        try {
+            tcpSocketOption = serverSocket.accept()
+            if (let Some(tcpSocket) <- tcpSocketOption) {
+                configureSocket(tcpSocket)
+
+                // Create TLS socket from TCP socket
+                tlsSocketOption = TlsSocket.server(tcpSocket, serverConfig: serverConfig)
+                if (let Some(tlsSocket) <- tlsSocketOption) {
+
+                    // Perform TLS handshake
+                    let handshakeTimeout = if (args.getClientTimeout() > 0) {
+                        Duration.millisecond * Int64(args.getClientTimeout())
+                    } else {
+                        Duration.second * 30 // Default 30 second timeout
+                    }
+                    tlsSocket.handshake(timeout: handshakeTimeout)
+
+                    // Create SSL transport from TLS socket
+                    return TSSLSocketTransport(tcpSocket, tlsSocket)
+                }
+            }
+        } catch (e: Exception) {
+            try {
+                tlsSocketOption?.close()
+            } finally {
+                tcpSocketOption?.close()
+            }
+            throw TTransportException(TTransportException.NOT_OPEN, "Failed to accept TLS connection: ${e.message}")
+        }
+        throw TTransportException(TTransportException.NOT_OPEN, "Failed to accept TLS connection")
+    }
+
+    public func close(): Unit {
+        serverSocket.close()
+    }
+
+    public func interrupt(): Unit {
+        close()
+    }
+
+    public func isClosed(): Bool {
+        serverSocket.isClosed()
+    }
+
+    /**
+     * Get the underlying server socket
+     */
+    public func getServerSocket(): TcpServerSocket {
+        serverSocket
+    }
+
+    private func configureSocket(socket: TcpSocket) {
+        if (let Some(keepAliveConfig) <- args.getSocketKeepAliveConfig()) {
+            socket.keepAlive = keepAliveConfig
+        }
+        if (let Some(linger) <- args.getSocketLinger()) {
+            socket.linger = linger
+        }
+        socket.noDelay = args.getSocketNoDelay()
+        if (let Some(readTimeout) <- args.getSocketReadTimeout()) {
+            socket.readTimeout = readTimeout
+        }
+        if (let Some(writeTimeout) <- args.getSocketWriteTimeout()) {
+            socket.writeTimeout = writeTimeout
+        }
+        if (let Some(receiveBufferSize) <- args.getSocketReceiveBufferSize()) {
+            socket.receiveBufferSize = receiveBufferSize
+        }
+        if (let Some(sendBufferSize) <- args.getSocketSendBufferSize()) {
+            socket.sendBufferSize = sendBufferSize
+        }
+    }
+}

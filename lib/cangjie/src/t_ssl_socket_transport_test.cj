@@ -1,0 +1,400 @@
+package thrift4cj
+
+import std.core.Duration
+import std.fs.Path
+import std.fs.File
+import std.fs.exists
+import std.net.TcpServerSocket
+import std.net.TcpSocket
+import std.net.IPSocketAddress
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
+import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
+import stdx.net.tls.TlsServerConfig
+import stdx.net.tls.TlsClientConfig
+import stdx.net.tls.TlsSocket
+import stdx.net.tls.CertificateVerifyMode
+
+/**
+ * Tests for TSSLSocketTransport class
+ */
+@Test
+public class TSSLSocketTransportTest {
+    @TestCase
+    func testBasicConnectionAndCommunication(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        // Start TLS server using factory
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21001, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            let transport = sslServer.accept()
+
+            // Echo server
+            let data = transport.read(16)
+            if (data.size > 0) {
+                transport.write(data)
+            }
+        }
+        sleep(100 * Duration.millisecond)
+        // Create TLS client using factory
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 5000, certs)
+
+        // Test basic communication
+        @Assert(true, client.isOpen())
+
+        let testMessage = "Hello TLS World!".toArray()
+        client.write(testMessage)
+        client.flush()
+        let response = client.read(Int32(testMessage.size))
+        @Assert(testMessage, response)
+
+        client.close()
+        @Assert(false, client.isOpen())
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testConnectionWithTimeout(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21002, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test with timeout using factory
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+        @Assert(true, client.isOpen())
+        client.close()
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testConnectionWithoutTimeout(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21003, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test without timeout (0 means no timeout) using factory
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 0, certs)
+        @Assert(true, client.isOpen())
+        client.close()
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testConnectionWithDefaultConfig(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21004, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test with default config (should fail without proper verification)
+        let ex = @ExpectThrows[TTransportException]({
+            _ = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000)
+        })
+        @Assert(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Assert(true, ex.getOrThrow().toString().contains("TLS handshake error"))
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testConnectionWithTrustAllMode(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21005, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+        // Test with TrustAll mode (for testing only) using factory
+        let client = TSSLTransportFactory.getClientSocketTrustAll("127.0.0.1", port, 2000)
+        @Assert(true, client.isOpen())
+        client.close()
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testConnectionFailureWithInvalidHost(): Unit {
+        let ex = @ExpectThrows[TTransportException]({
+            _ = TSSLTransportFactory.getClientSocket("invalid.host.that.does.not.exist", 443u16, 1000)
+        })
+        @Assert(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Assert(true, ex.getOrThrow().toString().contains("Connect error"))
+    }
+
+    @TestCase
+    func testReadWriteOperations(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21006, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            let transport = sslServer.accept()
+
+            // Read and echo multiple messages
+            for (_ in 0..3) {
+                let data = transport.read(9)
+                if (data.size > 0) {
+                    transport.write(data)
+                }
+            }
+        }
+        sleep(100 * Duration.millisecond)
+
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 5000, certs)
+
+        // Test multiple read/write operations
+        let messages = ["Message 1", "Message 2", "Message 3"]
+        for (message in messages) {
+            let data = message.toArray()
+            client.write(data)
+            client.flush()
+
+            let response = client.read(Int32(data.size))
+            @Assert(data, response)
+        }
+
+        client.close()
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testReadTimeoutConfiguration(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21007, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+
+        // Test read timeout configuration
+        client.readTimeout = Duration.millisecond * 100
+        @Assert(Some(Duration.millisecond * 100), client.readTimeout)
+
+        client.close()
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testWriteTimeoutConfiguration(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21008, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+
+        // Test write timeout configuration
+        client.writeTimeout = Duration.millisecond * 200
+        @Assert(Some(Duration.millisecond * 200), client.writeTimeout)
+
+        client.close()
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testEmptyWriteHandling(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21009, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+
+        // Test writing empty data (should not throw, just log warning)
+        client.write(Array<Byte>())
+        client.flush()
+
+        client.close()
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testAlternativeConstructor(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21010, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test alternative constructor with existing sockets
+        let tcpSocket = TcpSocket("127.0.0.1", port)
+        tcpSocket.connect(timeout: Duration.second * 5)
+
+        var clientConfig = TlsClientConfig()
+        clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
+        clientConfig.domain = "localhost"
+
+        let tlsSocket = TlsSocket.client(tcpSocket, session: None, clientConfig: clientConfig)
+        tlsSocket.handshake(timeout: Duration.second * 5)
+
+        let client = TSSLSocketTransport(tcpSocket, tlsSocket)
+        @Assert(true, client.isOpen())
+
+        // Test that we can access the underlying sockets
+        @Assert(true, client.tcp is TcpSocket)
+        @Assert(true, client.tls is TlsSocket)
+
+        client.close()
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testFactoryWithCaPemFile(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21012, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test factory method with CA PEM file path
+        let client = TSSLTransportFactory.getClientSocketWithCaPem(
+            "127.0.0.1",
+            port,
+            2000,
+            "../../test/cangjie/tls/server.crt"
+        )
+        @Assert(true, client.isOpen())
+        client.close()
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testFactoryWithCustomConfig(): Unit {
+        let (certs, key) = loadTestCredentials()
+
+        let serverConfig = TlsServerConfig(certs, key)
+        let sslServer = TSSLTransportFactory.getServerSocket(21013, serverConfig)
+        let port = UInt16((sslServer.getServerSocket().localAddress as IPSocketAddress).getOrThrow().port)
+
+        let serverJob = spawn {
+            sslServer.listen()
+            sslServer.accept()
+        }
+        sleep(100 * Duration.millisecond)
+
+        // Test factory method with custom TlsClientConfig
+        var customConfig = TlsClientConfig()
+        customConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
+        customConfig.domain = "localhost"
+
+        let client = TSSLTransportFactory.getClientSocket(
+            "127.0.0.1",
+            port,
+            2000,
+            customConfig
+        )
+        @Assert(true, client.isOpen())
+        client.close()
+
+        serverJob.cancel()
+    }
+
+    @TestCase
+    func testFactoryDefaultMethods(): Unit {
+        // Test factory default methods (should fail without proper verification)
+        let ex1 = @ExpectThrows[TTransportException]({
+            _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014)
+        })
+        @Assert(TTransportException.NOT_OPEN, ex1.getOrThrow().getType())
+
+        let ex2 = @ExpectThrows[TTransportException]({
+            _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014, 1000)
+        })
+        @Assert(TTransportException.NOT_OPEN, ex2.getOrThrow().getType())
+    }
+
+    /**
+     * Load test credentials from files.
+     *
+     * @return Tuple containing an array of X509 certificates and a PrivateKey.
+     * @throws IllegalArgumentException if the cert/key files are not found.
+     */
+    private func loadTestCredentials(): (Array<X509Certificate>, PrivateKey) {
+        let certPath = Path("../../test/cangjie/tls/server.crt")
+        let keyPath = Path("../../test/cangjie/tls/server.key")
+        if (!exists(certPath) || !exists(keyPath)) {
+            throw IllegalArgumentException("Test cert/key files not found")
+        }
+        let certPem = String.fromUtf8(File.readFrom(certPath))
+        let keyPem = String.fromUtf8(File.readFrom(keyPath))
+        let certs = X509Certificate.decodeFromPem(certPem)
+        let key = PrivateKey.decodeFromPem(keyPem)
+        (certs, key)
+    }
+}

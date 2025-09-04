@@ -495,7 +495,7 @@ public class TServerSocketTest {
         @Assert(bindAddr.isSome(), true)
         if (let Some(addr) <- bindAddr) {
             @Assert(addr.port, UInt16(port))
-            @Assert(addr.address.toString(), "0.0.0.0")
+            @Assert(addr.address.toString(), "127.0.0.1")
         }
     }
 

@@ -1,12 +1,15 @@
 package thrift4cj
 
-public interface TTransport {
+public interface TTransport <: Resource {
     func read(size: Int32): Data
     func write(data: Data): Unit
     func flush(): Unit
 
     func isOpen(): Bool {
         true
+    }
+    func isClosed(): Bool {
+        !isOpen()
     }
     func open(): Unit {}
     func close(): Unit {}
