@@ -1,4 +1,4 @@
-package gen_test.consts
+package gen_test.typedef
 
 import std.unittest.Configuration
 import std.unittest.TestClass
