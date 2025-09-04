@@ -5,12 +5,14 @@ B='\033[1;34m' # Blue
 N='\033[0m'    # No color
 
 set -eu
-cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # change directory to the directory of this script
-source ./../../../scripts/cangjie/cangjie-bash-functions.sh # Load common functions
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+WORK_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../../" && pwd)
+source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
+
+pushd "$WORK_DIR" >/dev/null
 
 project_name="[lib/cangjie]"
-
-cd ..
 
 # Validate pre-requisites
 setup_openssl_library_path
@@ -31,3 +33,5 @@ echo ""
 echo -e "$project_name: coverage report: ${B}../reports/coverage/index.html${N}"
 
 print_status "$project_name: build and tests succeeded"
+
+popd >/dev/null

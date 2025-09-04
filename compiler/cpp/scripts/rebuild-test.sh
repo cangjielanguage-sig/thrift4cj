@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 
 set -eu
-cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # change directory to the directory of this script
-source ./../../../scripts/bash-functions.sh # Load common functions
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+WORK_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../../" && pwd)
+source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
+
+pushd "$WORK_DIR" >/dev/null
 
 project_name="[compiler]"
 
 echo "$project_name: starting rebuild and test"
-run_command "$project_name" "cd" ".."
 
 # Format code
 run_command "$project_name" "clang-format" "-i ./src/thrift/generate/cangjie/*.h"
@@ -27,3 +30,5 @@ run_command "$project_name" "make"
 run_command "$project_name" "./bin/thrift" "--version"
 
 print_status "$project_name: build and tests succeeded"
+
+popd >/dev/null
