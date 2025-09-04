@@ -2,14 +2,11 @@
 
 set -eu
 
-# Resolve paths so the script can run from any directory
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-GEN_TEST_DIR=$(cd "$SCRIPT_DIR/.." && pwd) && pushd "$GEN_TEST_DIR" >/dev/null
-
-REPO_ROOT=$(cd "$GEN_TEST_DIR/../../../" && pwd)
-
-# Load common functions
-source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh"
+WORK_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../../../" && pwd)
+source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
+pushd "$WORK_DIR" >/dev/null
 
 project_name="[test/cangjie/gen_test]"
 
@@ -19,7 +16,7 @@ setup_openssl_library_path
 # Build compiler
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
-for thrift_file in "$GEN_TEST_DIR"/src/*/*.thrift; do
+for thrift_file in "$WORK_DIR"/src/*/*.thrift; do
     [ -f "$thrift_file" ] || continue
     dir=$(dirname -- "$thrift_file")
 
@@ -34,7 +31,7 @@ for thrift_file in "$GEN_TEST_DIR"/src/*/*.thrift; do
         "--gen cangjie --out $dir $thrift_file"
 done
 
-run_cjclean "$project_name" "$GEN_TEST_DIR"
+run_cjclean "$project_name" "$WORK_DIR"
 run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm" "build"
 run_command "$project_name" "cjpm" "test --no-color --show-all-output"

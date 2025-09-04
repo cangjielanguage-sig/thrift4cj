@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 
 set -eu
-script_home_directory="$(dirname -- "${BASH_SOURCE[0]}")"
-cd -P -- "$script_home_directory" # change directory to the directory of this script
-source "./../../../scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+WORK_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../../" && pwd)
+source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
+
+pushd "$WORK_DIR" >/dev/null
 
 project_name="[benchmark/cangjie]"
 
-cd ..
-
 # Build Thrift compiler
-"./../../compiler/cpp/scripts/rebuild-test.sh"
+"$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
 # Generate Cangjie code from Thrift schema
-export PATH="./../../compiler/cpp/cmake-build/bin:$PATH"
+export PATH="$REPO_ROOT/compiler/cpp/cmake-build/bin:$PATH"
 run_command "$project_name" "thrift" "--gen cangjie --out ./src/jobs benchmark.thrift"
 
 # Clean, format, build
@@ -22,5 +23,9 @@ run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm"  "build"
 
 # Run benchmarks
-run_command "$project_name" "cjpm"  "run"
-run_command "$project_name" "cjpm"  "bench"
+run_command "$project_name" "cjpm" "run"
+run_command "$project_name" "cjpm" "bench"
+
+print_status "$project_name: generate, build and run Cangjie benchmarks succeeded"
+
+popd >/dev/null
