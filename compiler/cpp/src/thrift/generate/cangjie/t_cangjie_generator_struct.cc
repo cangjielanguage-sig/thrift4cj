@@ -1,5 +1,6 @@
 #include "thrift/generate/cangjie/inja.hpp"
 #include "thrift/generate/cangjie/t_cangjie_generator.h"
+#include <unordered_set>
 
 void t_cangjie_generator::generate_struct(t_struct* tstruct) {
   generate_struct_or_exception(tstruct, false);
@@ -35,6 +36,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   bool has_default_constructor = false;
   bool has_exception_message_field = false;
 
+  std::unordered_set<std::string> accessor_suffix_seen;
   for (auto member_iter = members.begin(); member_iter != members.end(); ++member_iter) {
     auto field = *member_iter;
     inja::json field_data;
@@ -42,7 +44,19 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     // Basic field info
     auto field_name = normalize_name(field->get_name());
     field_data["name"] = field_name;
-    field_data["name_title"] = get_field_accessor_suffix(field->get_name());
+    field_data["name_raw"] = field->get_name();
+    // Build accessor suffix for get/set from the field name.
+    // If another field already produced the same suffix (e.g. "this" and "This" -> "This"),
+    // append "_<field_id>" to make the accessor method name unique.
+    std::string sfx = get_field_accessor_suffix(field->get_name()); // base suffix from field name
+    std::string name_title = sfx; // final suffix used in get/set method names
+    if (accessor_suffix_seen.find(sfx) != accessor_suffix_seen.end()) { // suffix already seen
+      name_title = sfx + std::string("_")
+                   + std::to_string(field->get_key()); // append _<id> to make unique
+    } else {
+      accessor_suffix_seen.insert(sfx); // mark suffix as seen
+    }
+    field_data["name_title"] = name_title;
     field_data["id"] = field->get_key();
 
     // Type information

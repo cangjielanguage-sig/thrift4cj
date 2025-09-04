@@ -41,19 +41,19 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
 {%- for method in methods %}
 
     public func {{ method.name }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
-        send_{{ method.name }}({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
+        send_{{ method.name_raw }}({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
 {%- if not method.is_oneway -%}
-        recv_{{ method.name }}()
+        recv_{{ method.name_raw }}()
 {%- endif %}
     }
 
-    private func send_{{ method.name }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): Unit {
+    private func send_{{ method.name_raw }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): Unit {
         let args = {{ method.class_prefix }}Args({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
         sendBase("{{ method.thrift_name }}", args)
     }
 {%- if not method.is_oneway %}
 
-    private func recv_{{ method.name }}(): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
+    private func recv_{{ method.name_raw }}(): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
 {%- if method.is_void %}
         receiveBase({{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
 {%- else %}
@@ -62,11 +62,11 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
             return successValue
         }
 {%- for x in method.throws %}
-        if (let Some({{ x.name }}Value) <- result.get{{ x.name_title }}()) {
-            throw {{ x.name }}Value
+        if (let Some({{ x.name_raw }}Value) <- result.get{{ x.name_title }}()) {
+            throw {{ x.name_raw }}Value
         }
 {%- endfor %}
-        throw TApplicationException(TApplicationException.MISSING_RESULT, "{{ method.name }} failed: unknown result")
+        throw TApplicationException(TApplicationException.MISSING_RESULT, "{{ method.thrift_name }} failed: unknown result")
 {%- endif %}
     }
 {%- endif %}
