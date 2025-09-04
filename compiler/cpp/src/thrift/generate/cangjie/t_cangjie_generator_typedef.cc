@@ -19,7 +19,7 @@ void t_cangjie_generator::generate_typedef(t_typedef* ttypedef) {
   template_data["symbolic_type_name"] = ttypedef->get_symbolic();
 
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, ttypedef->get_symbolic());
+  create_new_source_file(out, ttypedef->get_symbolic(), "typedef");
   out << render_inja_template("typedef_template.cj.inja", template_data);
   out.close();
 }

@@ -272,7 +272,8 @@ private:
   std::string get_toml_file_content();
 
   void create_new_source_file(ofstream_with_content_based_conditional_update& file_stream,
-                              string name);
+                              string name,
+                              string entity_type);
   void generate_interface_file(const string& module_src_path);
   void generate_implementation_file(const string& module_src_path);
 
@@ -296,6 +297,7 @@ private:
   string scope_up();
   string scope_down();
   string normalize_name(string name);
+  string get_field_accessor_suffix(const string& field_name);
   string camel_case_to_snake_case(const string& camel_case);
 
   std::string get_package_name();

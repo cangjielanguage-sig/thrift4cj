@@ -5,6 +5,7 @@ import thrift4cj.TProtocol
 import thrift4cj.TType
 import thrift4cj.TField
 import thrift4cj.TProtocolUtil
+import thrift4cj.TProtocolException
 {% for import in imports -%}
 import {{ import }}
 {% endfor %}
@@ -66,7 +67,11 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
                     if (field.fieldType == {{ arg.ttype }}) {
 {%- if arg.is_enum %}
                         let rawValue = iprot.readInt32()
-                        result.{{ arg.name }} = {{ arg.enum_type }}.findByValue(rawValue)
+                        if (let Some(enumValue) <- {{ arg.enum_type }}.findByValue(rawValue)) {
+                            result.{{ arg.name }} = enumValue
+                        } else {
+                            throw TProtocolException("Value ${rawValue} is not a valid {{ arg.enum_type }} enum member")
+                        }
 {%- else %}
 {%- if arg.is_container %}
                         // Container: use static read on TList/TSet/TMap
@@ -267,7 +272,6 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
     }
 }
 
-{%- if not method.is_oneway %}
 /**
  * Result class for {{ method.thrift_name }} method
  */
@@ -514,5 +518,4 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
 {%- endif %}
     }
 }
-{%- endif %}
 {%- endfor %}

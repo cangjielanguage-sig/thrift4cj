@@ -1,4 +1,5 @@
 #include "thrift/generate/cangjie/t_cangjie_generator.h"
+#include <algorithm>
 
 std::string t_cangjie_generator::get_package_name() {
   std::string cangjie_namespace = program_->get_namespace("cangjie");
@@ -29,7 +30,23 @@ string t_cangjie_generator::scope_down() {
 }
 
 string t_cangjie_generator::normalize_name(string name) {
+  string lowercase_name = name;
+  std::transform(lowercase_name.begin(), lowercase_name.end(), lowercase_name.begin(), ::tolower);
+
+  if (lowercase_name == "type") {
+    return "`type`";
+  }
   return name;
+}
+
+string t_cangjie_generator::get_field_accessor_suffix(const string& field_name) {
+  string lowercase_name = field_name;
+  std::transform(lowercase_name.begin(), lowercase_name.end(), lowercase_name.begin(), ::tolower);
+
+  if (lowercase_name == "type") {
+    return "Type";
+  }
+  return capitalize_first_letter(field_name);
 }
 
 string t_cangjie_generator::camel_case_to_snake_case(const string& camel_case) {
@@ -58,20 +75,27 @@ string t_cangjie_generator::camel_case_to_snake_case(const string& camel_case) {
 
 void t_cangjie_generator::create_new_source_file(
     ofstream_with_content_based_conditional_update& file_stream,
-    string construct_name) {
+    string construct_name,
+    string entity_type) {
   string out_dir = get_out_dir();
   string snake_case_name = camel_case_to_snake_case(construct_name);
-  string enum_filename;
+  string filename;
 
-  // Create files in src/ directory if generateCjpmTomlFile_ is true, otherwise in the root output
-  // directory
+  // Add entity_type suffix only if the requested entity name ends with "_test".
+  // This will prevent the file to be threated as a test file by Cangjie compiler.
+  auto is_test_file = snake_case_name.length() >= 5
+                      && snake_case_name.substr(snake_case_name.length() - 5) == "_test";
+  auto file_suffix = is_test_file ? "_" + entity_type : "";
+
+  // Create files in src/ directory if generateCjpmTomlFile option is set in the command line,
+  // otherwise in the root output directory
   if (generateCjpmTomlFile_) {
-    enum_filename = out_dir + "/src/" + snake_case_name + ".cj";
+    filename = out_dir + "/src/" + snake_case_name + file_suffix + ".cj";
   } else {
-    enum_filename = out_dir + "/" + snake_case_name + ".cj";
+    filename = out_dir + "/" + snake_case_name + file_suffix + ".cj";
   }
 
-  file_stream.open(enum_filename.c_str());
+  file_stream.open(filename.c_str());
 
   file_stream << autogen_comment() << "\n";
 }

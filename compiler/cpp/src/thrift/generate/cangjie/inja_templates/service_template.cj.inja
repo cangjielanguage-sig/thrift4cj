@@ -100,16 +100,16 @@ public open class {{ service_name }}Processor<SERVICE_INTERFACE> <: TBaseProcess
 /**
  * Process function for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ service_name }}, {{ method.class_prefix }}Args, {{ method.process_result_type }}> {
+public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ service_name }}, {{ method.class_prefix }}Args, {{ method.class_prefix }}Result> {
     public init() {
         super("{{ method.thrift_name }}")
     }
 
-    protected override func processEndpoint(iface: {{ service_name }}, args: {{ method.class_prefix }}Args): {{ method.process_result_type }} {
+    protected override func processEndpoint(iface: {{ service_name }}, args: {{ method.class_prefix }}Args): {{ method.class_prefix }}Result {
 {%- if method.is_void %}
 {%- if method.is_oneway %}
         iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
-        PingResult()
+        {{ method.class_prefix }}Result()
 {%- else %}
         iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
         {{ method.class_prefix }}Result()
