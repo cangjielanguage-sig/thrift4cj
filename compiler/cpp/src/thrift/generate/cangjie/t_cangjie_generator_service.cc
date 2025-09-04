@@ -4,7 +4,7 @@
 void t_cangjie_generator::generate_service(t_service* tservice) {
   // Generate main service file (interface, client, processor)
   ofstream_with_content_based_conditional_update out_service;
-  create_new_source_file(out_service, tservice->get_name());
+  create_new_source_file(out_service, tservice->get_name(), "service");
 
   inja::json service_data;
   service_data["package_name"] = get_package_name();
@@ -28,7 +28,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
     std::string name = normalize_name(fn->get_name());
     m["name"] = name;
     m["thrift_name"] = name;
-    m["name_title"] = capitalize_first_letter(name);
+    m["name_title"] = get_field_accessor_suffix(name);
     m["class_prefix"] = capitalize_first_letter(name);
     m["is_oneway"] = fn->is_oneway();
 
@@ -134,7 +134,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       inja::json a;
       std::string aname = normalize_name(fld->get_name());
       a["name"] = aname;
-      a["name_title"] = capitalize_first_letter(aname);
+      a["name_title"] = get_field_accessor_suffix(fld->get_name());
       a["id"] = fld->get_key();
       bool thrift_optional = fld->get_req() == t_field::T_OPTIONAL;
       t_type* ft = get_true_type(fld->get_type());
@@ -204,7 +204,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       xj["id"] = xf->get_key();
       std::string xname = normalize_name(xf->get_name());
       xj["name"] = xname;
-      xj["name_title"] = capitalize_first_letter(xname);
+      xj["name_title"] = get_field_accessor_suffix(xf->get_name());
       xj["type"] = get_type_name(xf->get_type(), false);
       throws.push_back(xj);
     }
@@ -213,8 +213,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
     m["has_args"] = !arg_fields.empty();
 
     // Process result type for processor
-    m["process_result_type"]
-        = (is_void && fn->is_oneway()) ? "PingResult" : (std::string(m["class_prefix"]) + "Result");
+    m["process_result_type"] = std::string(m["class_prefix"]) + "Result";
 
     methods.push_back(m);
   };
@@ -233,7 +232,8 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
 
   // Generate args/results helper file
   ofstream_with_content_based_conditional_update out_args;
-  create_new_source_file(out_args, tservice->get_name() + std::string("ArgsResults"));
+  create_new_source_file(out_args, tservice->get_name() + std::string("ArgsResults"),
+                         "service_args");
 
   inja::json args_results_data = service_data;
   // imports remain same (empty by default)

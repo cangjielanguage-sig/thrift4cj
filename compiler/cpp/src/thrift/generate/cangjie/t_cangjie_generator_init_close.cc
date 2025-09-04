@@ -15,8 +15,6 @@ void t_cangjie_generator::init_generator() {
     auto module_src_path = module_path + "/src";
     MKDIR(module_src_path.c_str());
     generate_cjpm_toml_file(module_path);
-    // generate_interface_file(module_src_path);
-    // generate_implementation_file(module_src_path);
   }
 }
 

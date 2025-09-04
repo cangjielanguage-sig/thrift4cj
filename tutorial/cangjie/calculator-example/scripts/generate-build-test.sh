@@ -16,7 +16,7 @@ setup_openssl_library_path
 
 # Generate Cangjie code from Thrift schema
 export PATH="$REPO_ROOT/compiler/cpp/cmake-build/bin:$PATH"
-run_command "$project_name" "thrift" "--gen cangjie --out ./src $REPO_ROOT/tutorial/tutorial.thrift"
+run_command "$project_name" "thrift" "--gen cangjie -r --out ./src $REPO_ROOT/tutorial/tutorial.thrift"
 
 # Clean, lint, format, build, test
 run_cjclean "$project_name" "." 

@@ -5,6 +5,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 {% if is_exception -%}
 import thrift4cj.TException
 {% else -%}
@@ -29,7 +33,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endif %}
         {% for field in fields -%}
         {% if not field.is_exception_message_field -%}
-        {{ field.name }} = {{ field.default_init }}
+        this.{{ field.name }} = {{ field.default_init }}
         {% endif -%}
         {% endfor %}
     }
@@ -65,7 +69,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endif %}
         {% for field in fields -%}
         {% if not field.is_exception_message_field -%}
-        {{ field.name }} = other.{{ field.name }}
+        this.{{ field.name }} = other.{{ field.name }}
         {% endif -%}
         {% endfor %}
     }
@@ -86,7 +90,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @return the current value of {{ field.name }}
      */
     public func get{{ field.name_title }}(): {{ field.type }} {
-        {{ field.name }}
+        return this.{{ field.name }}
     }
 
     /**
@@ -96,7 +100,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      */
     public func set{{ field.name_title }}({{ field.name }}: {{ field.type }}): {{ struct_name }} {
         this.{{ field.name }} = {{ field.name }}
-        this
+        return this
     }
     {% endif %}
 {% endfor -%}
@@ -112,7 +116,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         }
 
         {% for field in fields -%}
-        if ({{ field.name }} != other.{{ field.name }}) {
+        if (this.{{ field.name }} != other.{{ field.name }}) {
             return false
         }
         {% endfor %}
@@ -126,7 +130,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         {% for field in fields -%}
-        hasher.write({{ field.name }}.hashCode())
+        hasher.write(this.{{ field.name }}.hashCode())
         {% endfor -%}
         hasher.finish()
     }
@@ -143,9 +147,9 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         }
         {% for field in fields -%}
         {% if loop.is_first -%}
-        var compareResult = compare({{ field.name }}, other.{{ field.name }})
+        var compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
         {% else -%}
-        compareResult = compare({{ field.name }}, other.{{ field.name }})
+        compareResult = compare(this.{{ field.name }}, other.{{ field.name }})
         {% endif -%}
         if (compareResult != Ordering.EQ) {
             return compareResult
@@ -165,13 +169,13 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
 {% for field in fields -%}
         sb.append("{{ field.name }}:")
 {% if field.is_optional -%}
-        if (let Some({{ field.name }}Value) <- {{ field.name }}) {
+        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
             sb.append({{ field.name }}Value.toString())
         } else {
             sb.append("None")
         }
 {% else -%}
-        sb.append({{ field.name }}.toString())
+        sb.append(this.{{ field.name }}.toString())
 {% endif -%}
 {% if not loop.is_last -%}
         sb.append(", ")
@@ -200,23 +204,28 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): {{ struct_name }} {
-{%- for field in fields %}
-        var {{ field.name }}: ?{{ field.base_type }} = None{%- endfor %}
+        {%- for field in fields %}
+        var {{ field.name }}: ?{{ field.base_type }} = None
+        {%- endfor %}
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
 {%- for field in fields -%}
                 case {{ field.id }} =>
-                    if (field.fieldType == {{ field.ttype }}) {
+                    if (protocolField.fieldType == {{ field.ttype }}) {
 {%- if field.is_enum -%}
                         let rawValue = protocol.readInt32()
-                        {{ field.name }} = {{ field.enum_type }}.findByValue(rawValue)
+                        if (let Some(enumValue) <- {{ field.enum_type }}.findByValue(rawValue)) {
+                            {{ field.name }} = enumValue
+                        } else {
+                            throw TProtocolException("Value ${rawValue} is not a valid {{ field.enum_type }} enum member")
+                        }
 {%- else -%}
 {%- if field.is_container -%}
                         {{ field.name }} = {{ field.container_type }}.read(protocol)
@@ -233,9 +242,9 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
 {%- endif -%}
 {%- endif %}
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }{%- endfor -%}
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -265,31 +274,31 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         protocol.writeStructBegin("{{ struct_name }}")
 {%- for field in fields -%}
 {%- if field.is_enum -%}
-        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", {{ field.name }})
+        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
 {%- else -%}
 {%- if field.is_container or field.is_struct -%}
 {%- if field.is_optional -%}
-        if (let Some({{ field.name }}Value) <- {{ field.name }}) {
+        if (let Some({{ field.name }}Value) <- this.{{ field.name }}) {
             protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
             {{ field.name }}Value.write(protocol)
             protocol.writeFieldEnd()
         }
 {%- else -%}
         protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
-        {{ field.name }}.write(protocol)
+        this.{{ field.name }}.write(protocol)
         protocol.writeFieldEnd()
 {%- endif -%}
 {%- else -%}
 {%- if field.is_i8_base -%}
 {%- if field.is_optional %}
-        if (let Some(value) <- {{ field.name }}) {
+        if (let Some(value) <- this.{{ field.name }}) {
             protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8(value))
         }
 {%- else -%}
         protocol.writeFieldByte({{ field.id }}, "{{ field.name }}", UInt8({{ field.name }}))
 {%- endif -%}
 {%- else -%}
-        protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", {{ field.name }})
+        protocol.{{ field.write_method }}({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
 {%- endif -%}
 {%- endif -%}
 {%- endif -%}

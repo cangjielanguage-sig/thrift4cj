@@ -11,7 +11,8 @@ void t_cangjie_generator::generate_xception(t_struct* txception) {
 
 void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool is_exception) {
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, tstruct->get_name());
+  string entity_type = is_exception ? "exception" : "struct";
+  create_new_source_file(out, tstruct->get_name(), entity_type);
 
   // Prepare data for template
   inja::json template_data;
@@ -41,7 +42,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     // Basic field info
     auto field_name = normalize_name(field->get_name());
     field_data["name"] = field_name;
-    field_data["name_title"] = capitalize_first_letter(field_name);
+    field_data["name_title"] = get_field_accessor_suffix(field->get_name());
     field_data["id"] = field->get_key();
 
     // Type information

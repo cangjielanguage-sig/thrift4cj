@@ -3,7 +3,7 @@
 
 void t_cangjie_generator::generate_enum(t_enum* tenum) {
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, tenum->get_name());
+  create_new_source_file(out, tenum->get_name(), "enum");
 
   // Prepare data for template
   inja::json template_data;
