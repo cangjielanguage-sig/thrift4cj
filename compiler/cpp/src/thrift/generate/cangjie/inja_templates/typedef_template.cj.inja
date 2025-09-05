@@ -1,12 +1,5 @@
 package {{ package_name }}
 
-import thrift4cj.TProtocol
-import thrift4cj.TType
-import thrift4cj.TSerializable
-{% if needs_imports -%}
-{%- for import in imports -%}
-import {{ import }}
-{% endfor %}
+import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
 
-{% endif -%}
 public type {{ symbolic_type_name }} = {{ type_name }}

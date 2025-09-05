@@ -1,6 +1,5 @@
 #include "thrift/generate/cangjie/inja.hpp"
 #include "thrift/generate/cangjie/t_cangjie_generator.h"
-#include <functional>
 
 void t_cangjie_generator::generate_consts(vector<t_const*> consts) {
   if (consts.empty()) {
@@ -13,11 +12,6 @@ void t_cangjie_generator::generate_consts(vector<t_const*> consts) {
   // Prepare data for template
   inja::json template_data;
   template_data["package_name"] = get_package_name();
-
-  // Analyze imports needed
-  auto imports = get_const_imports(consts);
-  template_data["imports"] = imports;
-  template_data["needs_imports"] = !imports.empty();
 
   // Prepare constants data
   auto constants_array = inja::json::array();
@@ -32,47 +26,6 @@ void t_cangjie_generator::generate_consts(vector<t_const*> consts) {
 
   out << render_inja_template("constants_template.cj.inja", template_data);
   out.close();
-}
-
-vector<string> t_cangjie_generator::get_const_imports(const vector<t_const*>& consts) {
-  bool needs_arraylist = false;
-  bool needs_hashmap = false;
-  bool needs_hashset = false;
-
-  // Helper function to recursively check for collection types
-  std::function<void(t_type*)> check_type = [&](t_type* type) {
-    type = get_true_type(type);
-    if (type->is_list()) {
-      needs_arraylist = true;
-      check_type(((t_list*)type)->get_elem_type()); // Check element type
-    } else if (type->is_map()) {
-      needs_hashmap = true;
-      check_type(((t_map*)type)->get_key_type()); // Check key type
-      check_type(((t_map*)type)->get_val_type()); // Check value type
-    } else if (type->is_set()) {
-      needs_hashset = true;
-      check_type(((t_set*)type)->get_elem_type()); // Check element type
-    }
-  };
-
-  // Analyze all constants
-  for (auto c_iter = consts.begin(); c_iter != consts.end(); ++c_iter) {
-    check_type((*c_iter)->get_type());
-  }
-
-  // Collect needed imports
-  vector<string> imports;
-  if (needs_arraylist) {
-    imports.push_back("std.collection.ArrayList");
-  }
-  if (needs_hashmap) {
-    imports.push_back("std.collection.HashMap");
-  }
-  if (needs_hashset) {
-    imports.push_back("std.collection.HashSet");
-  }
-
-  return imports;
 }
 
 string t_cangjie_generator::get_const_value(t_type* type, t_const_value* value) {

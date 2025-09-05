@@ -1,20 +1,6 @@
 package {{ package_name }}
 
-import thrift4cj.TSerializable
-import thrift4cj.TServiceClient
-import thrift4cj.TProtocol
-import thrift4cj.TType
-import thrift4cj.TField
-import thrift4cj.TProtocolUtil
-import thrift4cj.TBaseProcessor
-import thrift4cj.ProcessFunction
-import thrift4cj.TApplicationException
-import thrift4cj.TException
-import thrift4cj.TMessageType
-import std.collection.HashMap
-{% for import in imports -%}
-import {{ import }}
-{% endfor %}
+import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
 
 /**
  * {{ service_name }} service interface

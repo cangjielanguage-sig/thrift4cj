@@ -157,15 +157,6 @@ public:
   void get_typedef_imports(t_type* ttype, set<string>& imports);
 
   /**
-   * @brief Get imports for the collection of constants.
-   *
-   * @param consts vector of constants to analyze.
-   *
-   * @return vector of import strings needed.
-   */
-  vector<string> get_const_imports(const vector<t_const*>& consts);
-
-  /**
    * @brief Gets the string representation of a constant expression's value.
    *
    * @param type type of the constant.
@@ -227,23 +218,6 @@ public:
    * @return string representation of the constant value.
    */
   string get_const_value_for_set_collection(t_set* type, t_const_value* value);
-
-  /**
-   * @brief Gets import classes for the structure or exception.
-   *
-   * @param tstruct the struct to get imports for.
-   * @param is_exception whether this is an exception or regular struct.
-   *
-   * @return collection of classes to import.
-   */
-  vector<string> get_struct_or_exception_imports(t_struct* tstruct, bool is_exception);
-
-  /**
-   * @brief Gets import classes for a service based on method signatures.
-   *        Collects thrift runtime types needed (TList/TSet/TMap/UUID) and
-   *        parent service import if it resides in a different package.
-   */
-  vector<string> get_service_imports(t_service* tservice);
 
   /**
    * @brief Parses documentation string into lines.

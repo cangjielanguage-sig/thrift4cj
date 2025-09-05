@@ -19,10 +19,6 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
   auto functions = tservice->get_functions();
   auto methods = inja::json::array();
 
-  // Compute imports from service signature
-  auto imports_vec = get_service_imports(tservice);
-  std::set<std::string> import_set(imports_vec.begin(), imports_vec.end());
-
   auto push_method = [&](t_function* fn) {
     inja::json m;
     std::string raw_name = fn->get_name();
@@ -225,9 +221,6 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
   }
 
   service_data["methods"] = methods;
-  // finalize imports
-  vector<string> imports(import_set.begin(), import_set.end());
-  service_data["imports"] = imports;
 
   out_service << render_inja_template("service_template.cj.inja", service_data);
   out_service.close();
@@ -241,66 +234,4 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
   // imports remain same (empty by default)
   out_args << render_inja_template("service_args_results_template.cj.inja", args_results_data);
   out_args.close();
-}
-
-vector<string> t_cangjie_generator::get_service_imports(t_service* tservice) {
-  bool has_list = false;
-  bool has_set = false;
-  bool has_map = false;
-  bool has_uuid = false;
-
-  vector<string> imports;
-  if (auto parent = tservice->get_extends()) {
-    auto current_pkg = get_package_name(program_);
-    auto parent_pkg = get_package_name(parent->get_program());
-    if (parent_pkg != current_pkg) {
-      imports.push_back(parent_pkg + std::string(".") + parent->get_name());
-    }
-  }
-
-  auto functions = tservice->get_functions();
-  auto consider_type = [&](t_type* t) {
-    t = get_true_type(t);
-    if (t->is_list()) {
-      has_list = true;
-      auto et = get_true_type(((t_list*)t)->get_elem_type());
-      if (et->is_base_type() && ((t_base_type*)et)->get_base() == t_base_type::TYPE_UUID)
-        has_uuid = true;
-    } else if (t->is_set()) {
-      has_set = true;
-      auto et = get_true_type(((t_set*)t)->get_elem_type());
-      if (et->is_base_type() && ((t_base_type*)et)->get_base() == t_base_type::TYPE_UUID)
-        has_uuid = true;
-    } else if (t->is_map()) {
-      has_map = true;
-      auto kt = get_true_type(((t_map*)t)->get_key_type());
-      auto vt = get_true_type(((t_map*)t)->get_val_type());
-      if (kt->is_base_type() && ((t_base_type*)kt)->get_base() == t_base_type::TYPE_UUID)
-        has_uuid = true;
-      if (vt->is_base_type() && ((t_base_type*)vt)->get_base() == t_base_type::TYPE_UUID)
-        has_uuid = true;
-    } else if (t->is_base_type()) {
-      if (((t_base_type*)t)->get_base() == t_base_type::TYPE_UUID) {
-        has_uuid = true;
-      }
-    }
-  };
-
-  for (auto f : functions) {
-    consider_type(f->get_returntype());
-    auto args = f->get_arglist()->get_members();
-    for (auto* fld : args)
-      consider_type(fld->get_type());
-  }
-
-  if (has_list)
-    imports.push_back("thrift4cj.TList");
-  if (has_set)
-    imports.push_back("thrift4cj.TSet");
-  if (has_map)
-    imports.push_back("thrift4cj.TMap");
-  if (has_uuid)
-    imports.push_back("thrift4cj.UUID");
-
-  return imports;
 }
