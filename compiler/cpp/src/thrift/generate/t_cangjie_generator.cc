@@ -68,8 +68,46 @@ string t_cangjie_generator::normalize_name(string name) {
   return maybe_escape_identifier(name);
 }
 
+string t_cangjie_generator::snake_case_to_camel_case(const string& snake_case) {
+  if (snake_case.empty()) {
+    return snake_case;
+  }
+
+  // Check if this is already camelCase (no underscores, has mixed case)
+  bool has_underscores = snake_case.find('_') != string::npos;
+
+  if (!has_underscores) {
+    // Already camelCase, just ensure first letter is capitalized
+    string result = snake_case;
+    result[0] = toupper(result[0]);
+    return result;
+  }
+
+  // Convert snake_case to CamelCase
+  string result;
+  result.reserve(snake_case.length());
+
+  bool capitalize_next = true; // First letter should be capitalized
+  for (size_t i = 0; i < snake_case.length(); ++i) {
+    char c = snake_case[i];
+
+    if (c == '_') {
+      capitalize_next = true; // Next letter after underscore should be capitalized
+    } else {
+      if (capitalize_next) {
+        result += toupper(c);
+        capitalize_next = false;
+      } else {
+        result += tolower(c);
+      }
+    }
+  }
+
+  return result;
+}
+
 string t_cangjie_generator::get_field_accessor_suffix(const string& field_name) {
-  return capitalize_first_letter(field_name);
+  return snake_case_to_camel_case(field_name);
 }
 
 string t_cangjie_generator::camel_case_to_snake_case(const string& camel_case) {

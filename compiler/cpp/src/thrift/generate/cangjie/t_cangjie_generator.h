@@ -117,6 +117,13 @@ public:
   void generate_struct(t_struct* tstruct) override;
 
   /**
+   * @brief Generates code for a union.
+   *
+   * @param tunion union definition.
+   */
+  void generate_union(t_struct* tunion);
+
+  /**
    * @brief Generates code for an exception.
    *
    * @param txception exception definition.
@@ -299,6 +306,7 @@ private:
   string normalize_name(string name);
   string get_field_accessor_suffix(const string& field_name);
   string camel_case_to_snake_case(const string& camel_case);
+  string snake_case_to_camel_case(const string& snake_case);
 
   std::string get_package_name();
   std::string get_template_directory();

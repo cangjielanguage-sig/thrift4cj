@@ -19,6 +19,14 @@ public abstract class TUnion <: TSerializable<TUnion> & Hashable & Equatable<TUn
         throw TException("Not implemented. Use read from subclass instead.")
     }
 
+    public func getStructName(): String {
+        return structName
+    }
+
+    public func getCurrentField(): TField {
+        return currentField
+    }
+
     public static func thriftType(): TType {
         return TType.STRUCT
     }

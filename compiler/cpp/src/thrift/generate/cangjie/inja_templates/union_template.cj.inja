@@ -1,0 +1,177 @@
+package {{ package_name }}
+
+// Ignore import warning - to make the code clean
+import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
+{% for import in imports -%}
+import {{ import }}
+{% endfor %}
+
+{% if documentation %}
+/**
+{%- for doc_line in documentation %}
+ * {{ doc_line }}
+{%- endfor %}
+ */
+{% endif %}
+public class {{ union_name }} <: TUnion {
+    private let fieldMap: HashMap<Int16, TField>
+    
+    public init(structName: String) {
+        super(structName)
+        this.fieldMap = createFieldMap()
+    }
+
+    protected func getFieldMap(): HashMap<Int16, TField> {
+        fieldMap
+    }
+
+{%- for field in fields %}
+    
+    public func get{{ field.accessor_name }}(): {{ field.type_name }} {
+        if (currentField.id == {{ field.id }}) {
+{%- if field.is_primitive %}
+            return (value as {{ field.type_name }}).getOrThrow()
+{%- else %}
+            return (value as {{ field.type_name }}).getOrThrow()
+{%- endif %}
+        }
+        throw TException("can not get {{ field.name }} field currently holding ${currentField.name}")
+    }
+
+    public func set{{ field.accessor_name }}({{ field.name }}: {{ field.type_name }}): Unit {
+        this.value = {{ field.name }}
+        this.currentField = fieldMap[{{ field.id }}]
+    }
+{%- endfor %}
+
+    private static func createFieldMap(): HashMap<Int16, TField> {
+        let fieldMap = HashMap<Int16, TField>()
+{%- for field in fields %}
+        fieldMap.add({{ field.id }}, TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+{%- endfor %}
+        fieldMap
+    }
+
+    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+        match {
+{%- for field in fields %}
+{% if field.is_primitive -%}
+            case value is {{ field.type_name }} => protocol.{{ field.write_method }}((value as {{ field.type_name }}).getOrThrow())
+{% else -%}
+{% if field.is_enum -%}
+            case value is {{ field.type_name }} => protocol.writeEnum((value as {{ field.type_name }}).getOrThrow())
+{% else -%}
+{% if field.is_container -%}
+            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol)
+{% else -%}
+            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol)
+{% endif -%}
+{% endif -%}
+{% endif -%}
+{%- endfor %}
+            case _ => throw TException("Unsupported value type: ${currentField}")
+        }
+    }
+
+    public static func read(protocol: TProtocol): {{ union_name }} {
+{%- for field in fields %}
+        var {{ field.name }}: ?{{ field.type_name }} = None
+{%- endfor %}
+        let structName = protocol.readStructBegin()
+        while (true) {
+            let field = protocol.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+            match (field.id) {
+{%- for field in fields %}
+                case {{ field.id }} =>
+                    if (field.fieldType == {{ field.ttype }}) {
+{% if field.is_enum -%}
+                        let rawValue = protocol.readInt32()
+                        if (let Some(enumValue) <- {{ field.enum_type }}.findByValue(rawValue)) {
+                            {{ field.name }} = enumValue
+                        } else {
+                            throw TProtocolException("Value ${rawValue} is not a valid {{ field.enum_type }} enum member")
+                        }
+{% else -%}
+{% if field.is_container -%}
+                        {{ field.name }} = {{ field.container_type }}.read(protocol)
+{% else -%}
+{% if field.is_struct -%}
+                        {{ field.name }} = {{ field.struct_type }}.read(protocol)
+{% else -%}
+{% if field.is_i8_base -%}
+                        {{ field.name }} = Int8(protocol.readByte())
+{% else -%}
+                        {{ field.name }} = protocol.{{ field.read_method }}()
+{% endif -%}
+{% endif -%}
+{% endif -%}
+{% endif -%}
+                    } else {
+                        TProtocolUtil.skip(protocol, field.fieldType)
+                    }
+{%- endfor %}
+                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+            }
+            protocol.readFieldEnd()
+        }
+        protocol.readStructEnd()
+
+        // Validate only one field is present
+        var presentCount = 0
+        var result = {{ union_name }}(structName)
+{%- for field in fields %}
+        if (let Some({{ field.name }}) <- {{ field.name }}) {
+            result.set{{ field.accessor_name }}({{ field.name }})
+            presentCount++
+        }
+{%- endfor %}
+        if (presentCount != 1) {
+            throw TProtocolException("Only one field can be present in the union")
+        }
+        result
+    }
+
+    public operator func ==(other: {{ union_name }}): Bool {
+        if (refEq(this, other)) {
+            return true
+        }
+        return match {
+{%- for field in fields %}
+            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}() == other.get{{ field.accessor_name }}()
+{%- endfor %}
+            case _ => false
+        }
+    }
+
+    public func hashCode(): Int64 {
+        return match {
+{%- for field in fields %}
+            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}().hashCode()
+{%- endfor %}
+            case _ => 0
+        }
+    }
+
+    public func compare(other: TUnion): Ordering {
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
+        if (!(other is {{ union_name }})) {
+            return Ordering.LT
+        }
+        let otherUnion = (other as {{ union_name }}).getOrThrow()
+        var compareResult: Ordering = this.currentField.id.compare(otherUnion.currentField.id)
+        if (compareResult != Ordering.EQ) {
+            return compareResult
+        }
+        return match {
+{%- for field in fields %}
+            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}().compare(otherUnion.get{{ field.accessor_name }}())
+{%- endfor %}
+            case _ => Ordering.EQ
+        }
+    }
+}
