@@ -12,25 +12,25 @@ import stdx.encoding.base64.toBase64String
  * No built-in JSON parser is used all parsing and emitting is done manually.
  */
 public class TJSONProtocol <: TProtocol {
-    public static let COLON: Data = ":".toArray()
-    public static let COMMA: Data = ",".toArray()
-    public static let QUOTE: Data = "\"".toArray()
-    public static let BACKSLASH: Data = "\\".toArray()
-    public static let LEFT_BRACE: Data = "{".toArray()
-    public static let RIGHT_BRACE: Data = "}".toArray()
-    public static let LEFT_BRACKET: Data = "[".toArray()
-    public static let RIGHT_BRACKET: Data = "]".toArray()
+    public static let COLON: Data = ":".toData()
+    public static let COMMA: Data = ",".toData()
+    public static let QUOTE: Data = "\"".toData()
+    public static let BACKSLASH: Data = "\\".toData()
+    public static let LEFT_BRACE: Data = "{".toData()
+    public static let RIGHT_BRACE: Data = "}".toData()
+    public static let LEFT_BRACKET: Data = "[".toData()
+    public static let RIGHT_BRACKET: Data = "]".toData()
 
-    public static let QUOTE_BYTE: Data = [0x22u8]
-    public static let BACKSLASH_BYTE: Data = [0x5Cu8]
+    public static let QUOTE_BYTE: Data = [0x22u8].toData()
+    public static let BACKSLASH_BYTE: Data = [0x5Cu8].toData()
 
-    public static let CHAR_0: Data = [0x30u8]
-    public static let CHAR_B: Data = [0x62u8]
-    public static let CHAR_F: Data = [0x66u8]
-    public static let CHAR_N: Data = [0x6Eu8]
-    public static let CHAR_R: Data = [0x72u8]
-    public static let CHAR_T: Data = [0x74u8]
-    public static let CHAR_U: Data = [0x75u8]
+    public static let CHAR_0: Data = [0x30u8].toData()
+    public static let CHAR_B: Data = [0x62u8].toData()
+    public static let CHAR_F: Data = [0x66u8].toData()
+    public static let CHAR_N: Data = [0x6Eu8].toData()
+    public static let CHAR_R: Data = [0x72u8].toData()
+    public static let CHAR_T: Data = [0x74u8].toData()
+    public static let CHAR_U: Data = [0x75u8].toData()
 
     private static let VERSION: Int32 = 1
 
@@ -518,7 +518,7 @@ public class TJSONProtocol <: TProtocol {
                 transport.write(byteToHexLower(hi))
                 transport.write(byteToHexLower(lo))
             } else {
-                transport.write([b])
+                transport.write(Data(b))
             }
             i += 1
         }
@@ -536,7 +536,7 @@ public class TJSONProtocol <: TProtocol {
         }
         readJsonSyntaxChar(QUOTE[0])
 
-        var out = Data()
+        var out: Data = Data()
         var pendingHigh: Int32 = -1
 
         while (true) {
@@ -599,7 +599,7 @@ public class TJSONProtocol <: TProtocol {
         if (needQuote) {
             writeJSONQuote()
         }
-        transport.write(num.toString().toArray())
+        transport.write(num.toString().toData())
         if (needQuote) {
             writeJSONQuote()
         }
@@ -629,7 +629,7 @@ public class TJSONProtocol <: TProtocol {
         if (needQuote) {
             writeJSONQuote()
         }
-        transport.write(s.toArray())
+        transport.write(s.toData())
         if (needQuote) {
             writeJSONQuote()
         }
@@ -650,8 +650,8 @@ public class TJSONProtocol <: TProtocol {
     private func writeJsonBase64(data: Data): Unit {
         currentContext.writeConditionalDelimiter()
         writeJSONQuote()
-        let s = toBase64String(data)
-        transport.write(s.toArray())
+        let s = toBase64String(data.toArray())
+        transport.write(s.toData())
         writeJSONQuote()
     }
 
@@ -662,7 +662,7 @@ public class TJSONProtocol <: TProtocol {
     private func readJsonBase64(): Data {
         let s = readJsonString(false)
         match (fromBase64String(s)) {
-            case Option.Some(bytes) => bytes
+            case Option.Some(bytes) => Data(bytes)
 
             case Option.None => throw TProtocolException(TProtocolException.INVALID_DATA, "Invalid base64")
         }
@@ -849,15 +849,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     private func byteToHexLower(n: Byte): Data {
-        [if (n < 10u8) {
+        Data(if (n < 10u8) {
             (0x30u8 + n)
         } else {
             (0x61u8 + (n - 10u8))
-        }]
+        })
     }
 
     private func encodeCodePointToUtf8(cp: Int32): Data {
-        var out = Data()
+        var out: Data = Data()
         if (cp <= 0x7F) {
             out = out.concat([UInt8(cp)])
         } else if (cp <= 0x7FF) {

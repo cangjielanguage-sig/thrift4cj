@@ -116,7 +116,7 @@ public class TCompactProtocol <: TProtocol {
     }
 
     private func writeByteDirect(b: Byte): Unit {
-        let one = Array<Byte>(1, repeat: 0_u8)
+        let one: Data = Data(1, repeat: 0_u8)
         let tmp = one
         tmp[0] = b
         transport.write(tmp)
@@ -138,7 +138,7 @@ public class TCompactProtocol <: TProtocol {
                 v >>= 7
             }
         }
-        transport.write(buf.toArray())
+        transport.write(Data(buf))
     }
 
     private func writeVarint64(value: UInt64): Unit {
@@ -153,7 +153,7 @@ public class TCompactProtocol <: TProtocol {
                 v >>= 7
             }
         }
-        transport.write(buf.toArray())
+        transport.write(Data(buf))
     }
 
     private func readVarint32(): UInt32 {
@@ -338,7 +338,7 @@ public class TCompactProtocol <: TProtocol {
             return String.empty
         }
         let data = transport.readAll(Int32(length))
-        return String.fromUtf8(data)
+        return String.fromUtf8(data.toArray())
     }
 
     public func readBool(): Bool {
@@ -366,7 +366,7 @@ public class TCompactProtocol <: TProtocol {
     }
 
     public func readFloat64(): Float64 {
-        return littleEndianBytesToFloat64(transport.readAll(8))
+        return littleEndianBytesToFloat64(transport.readAll(8).toArray())
     }
 
     public func readBinary(): Data {
@@ -489,15 +489,11 @@ public class TCompactProtocol <: TProtocol {
 
     public func writeListEnd(): Unit {}
 
-    private func getUtf8Bytes(s: String): Array<Byte> {
-        s.toArray()
-    }
-
     public func writeString(value: String): Unit {
-        let bytes = getUtf8Bytes(value)
+        let bytes = value.toArray()
         writeVarint32(UInt32(bytes.size))
         if (bytes.size > 0) {
-            transport.write(bytes)
+            transport.write(bytes.toData())
         }
     }
 
@@ -599,6 +595,6 @@ public class TCompactProtocol <: TProtocol {
             case Little => littleOrBigEndianValue.writeLittleEndian(buffer)
         }
 
-        return buffer
+        Data(buffer)
     }
 }

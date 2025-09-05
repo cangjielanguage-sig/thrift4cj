@@ -196,7 +196,7 @@ class TFramedTransportTest {
 
     private func bytes(values: Array<Int32>): Data {
         let n = Int64(values.size)
-        var d = Data(n, repeat: 0)
+        var d: Data = Data(n, repeat: 0)
         var i = 0
         for (v in values) {
             d[i] = UInt8(v)

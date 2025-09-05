@@ -22,7 +22,7 @@ class TByteArrayTransportTest {
 
     @TestCase
     func testConstructorWithData(): Unit {
-        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         let transport = TByteArrayTransport(testData)
         @Assert(transport.getSize(), 5)
         @Assert(transport.getReadPosition(), 0)
@@ -33,7 +33,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testWriteAndRead(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [10u8, 20u8, 30u8]
+        let testData: Data = Data(10u8, 20u8, 30u8)
 
         transport.write(testData)
         @Assert(transport.getSize(), 3)
@@ -51,7 +51,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testReadAll(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [100u8, 200u8, 150u8]
+        let testData: Data = Data(100u8, 200u8, 150u8)
         transport.write(testData)
 
         let readData = transport.readAll(3)
@@ -66,7 +66,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testReadAllInsufficientData(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [1u8, 2u8]
+        let testData: Data = Data(1u8, 2u8)
         transport.write(testData)
 
         let exception = @ExpectThrows[TTransportException]({ transport.readAll(5) })
@@ -76,7 +76,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testReadBeyondEnd(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [1u8, 2u8]
+        let testData: Data = Data(1u8, 2u8)
         transport.write(testData)
 
         let exception = @ExpectThrows[TTransportException]({ transport.read(5) })
@@ -86,7 +86,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testReset(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [5u8, 10u8, 15u8]
+        let testData: Data = Data(5u8, 10u8, 15u8)
         transport.write(testData)
 
         // Read some data
@@ -104,7 +104,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testClear(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [1u8, 2u8, 3u8]
+        let testData: Data = Data(1u8, 2u8, 3u8)
         transport.write(testData)
 
         @Assert(transport.getSize(), 3)
@@ -120,10 +120,10 @@ class TByteArrayTransportTest {
     @TestCase
     func testSetBuffer(): Unit {
         let transport = TByteArrayTransport()
-        let initialData = [1u8, 2u8]
+        let initialData: Data = Data(1u8, 2u8)
         transport.write(initialData)
 
-        let newData = [100u8, 200u8, 234u8]
+        let newData: Data = Data(100u8, 200u8, 234u8)
         transport.setBuffer(newData)
 
         @Assert(transport.getSize(), 3)
@@ -136,9 +136,9 @@ class TByteArrayTransportTest {
     func testMultipleWrites(): Unit {
         let transport = TByteArrayTransport()
 
-        transport.write([1u8, 2u8])
-        transport.write([3u8, 4u8])
-        transport.write([5u8])
+        transport.write([1u8, 2u8].toData())
+        transport.write([3u8, 4u8].toData())
+        transport.write([5u8].toData())
 
         @Assert(transport.getSize(), 5)
         @Assert(transport.getReadPosition(), 0)
@@ -155,7 +155,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testPartialReads(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [10u8, 20u8, 30u8, 40u8, 50u8]
+        let testData: Data = Data(10u8, 20u8, 30u8, 40u8, 50u8)
         transport.write(testData)
 
         // Read in chunks
@@ -181,7 +181,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testEmptyDataHandling(): Unit {
         let transport = TByteArrayTransport()
-        let emptyData = Data()
+        let emptyData: Data = Data()
 
         transport.write(emptyData)
         @Assert(transport.getSize(), 0)
@@ -213,7 +213,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testLargeDataHandling(): Unit {
         let transport = TByteArrayTransport()
-        let largeData = Array<UInt8>(1000) {i => UInt8(i % 256)}
+        let largeData: Data = Data(1000) {i => UInt8(i % 256)}
 
         transport.write(largeData)
         @Assert(transport.getSize(), 1000)
@@ -233,7 +233,7 @@ class TByteArrayTransportTest {
     @TestCase
     func testBoundaryConditions(): Unit {
         let transport = TByteArrayTransport()
-        let testData = [1u8, 2u8, 3u8]
+        let testData: Data = Data(1u8, 2u8, 3u8)
         transport.write(testData)
 
         // Read exactly what's available
@@ -253,11 +253,11 @@ class TByteArrayTransportTest {
         let transport = TByteArrayTransport()
 
         // Write, read, write, read pattern
-        transport.write([1u8, 2u8])
+        transport.write([1u8, 2u8].toData())
         let data1 = transport.read(2)
         @Assert(data1.size, 2)
 
-        transport.write([3u8, 4u8])
+        transport.write([3u8, 4u8].toData())
         let data2 = transport.read(2)
         @Assert(data2.size, 2)
         @Assert(data2[0], 3u8)
@@ -277,7 +277,7 @@ class TByteArrayTransportTest {
         @Assert(maxSize, 1000)
 
         // Test that we can write data up to max size
-        let largeData = Array<UInt8>(maxSize) {i => UInt8(i % 256)}
+        let largeData: Data = Data(maxSize) {i => UInt8(i % 256)}
         transport.write(largeData)
         @Assert(transport.getSize(), Int32(maxSize))
 
@@ -305,7 +305,7 @@ class TByteArrayTransportTest {
     func testConstructorWithDataAndConfiguration(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
-        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
 
         let transport = TByteArrayTransport(config, testData)
         @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)

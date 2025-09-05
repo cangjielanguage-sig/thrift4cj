@@ -52,6 +52,10 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       bool return_is_uuid = true_ret->is_base_type()
                             && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_UUID;
       m["return_is_uuid"] = return_is_uuid;
+      bool return_is_data = true_ret->is_base_type()
+                            && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_STRING
+                            && ((t_base_type*)true_ret)->is_binary();
+      m["return_is_data_base"] = return_is_data;
       if (!is_struct_ret && !is_enum_ret && !is_container_ret) {
         m["return_read_method"] = get_struct_read_method_name(ret);
         m["return_write_method"] = get_struct_write_method_name(ret);
@@ -62,7 +66,11 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
             auto b = ((t_base_type*)t)->get_base();
             switch (b) {
             case t_base_type::TYPE_STRING:
-              return "writeString";
+              if (((t_base_type*)t)->is_binary()) {
+                return "writeBinary";
+              } else {
+                return "writeString";
+              }
             case t_base_type::TYPE_BOOL:
               return "writeBool";
             case t_base_type::TYPE_I8:
@@ -104,7 +112,11 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
         auto b = ((t_base_type*)t)->get_base();
         switch (b) {
         case t_base_type::TYPE_STRING:
-          return "writeString";
+          if (((t_base_type*)t)->is_binary()) {
+            return "writeBinary";
+          } else {
+            return "writeString";
+          }
         case t_base_type::TYPE_BOOL:
           return "writeBool";
         case t_base_type::TYPE_I8:
@@ -188,6 +200,11 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
           a["value_write_method"] = get_value_write_method_name(fld->get_type());
         }
       }
+      // Base Data (binary) flag for toString handling
+      bool is_data_base = ft->is_base_type()
+                          && ((t_base_type*)ft)->get_base() == t_base_type::TYPE_STRING
+                          && ((t_base_type*)ft)->is_binary();
+      a["is_data_base"] = is_data_base;
       args.push_back(a);
     }
     m["args"] = args;

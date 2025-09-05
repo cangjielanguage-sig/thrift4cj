@@ -42,10 +42,10 @@ class THttpServerHandlerTest {
                 let response = client.send(request)
                 @Assert(200, Int32(response.status))
                 // Drain response body
-                var out = Data()
-                let buf = Data(4096, repeat: 0)
+                var out: Data = Data()
+                let buf: Data = Data(4096, repeat: 0)
                 while (true) {
-                    let n = response.body.read(buf)
+                    let n = response.body.read(buf.toArray())
                     if (n <= 0) {
                         break
                     }
@@ -94,10 +94,10 @@ class THttpServerHandlerTest {
                 @Assert(200, Int32(response.status))
 
                 // Read response body fully
-                var out = Data()
-                let buf = Data(4096, repeat: 0)
+                var out: Data = Data()
+                let buf: Data = Data(4096, repeat: 0)
                 while (true) {
-                    let n = response.body.read(buf)
+                    let n = response.body.read(buf.toArray())
                     if (n <= 0) {
                         break
                     }
@@ -133,10 +133,10 @@ class THttpServerHandlerTest {
                 @Assert(200, Int32(response.status))
 
                 // Read response body fully
-                var out = Data()
-                let buf = Data(4096, repeat: 0)
+                var out: Data = Data()
+                let buf: Data = Data(4096, repeat: 0)
                 while (true) {
-                    let n = response.body.read(buf)
+                    let n = response.body.read(buf.toArray())
                     if (n <= 0) {
                         break
                     }
@@ -220,7 +220,11 @@ class THttpServerHandlerTest {
         let requestBody = transport.writeBuffer
 
         let client = ClientBuilder().build()
-        let request = HttpRequestBuilder().post().url("http://127.0.0.1:${PORT}/rpc").body(requestBody).build()
+        let request = HttpRequestBuilder()
+            .post()
+            .url("http://127.0.0.1:${PORT}/rpc")
+            .body(requestBody.toArray())
+            .build()
         client.send(request)
     }
 

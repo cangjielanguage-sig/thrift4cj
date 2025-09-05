@@ -2,11 +2,13 @@ package {{ package_name }}
 
 import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 {%- for method in methods %}
 /**
  * Arguments class for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_prefix }}Args> & Equatable<{{ method.class_prefix }}Args> & Comparable<{{ method.class_prefix }}Args> & Hashable {
+public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_prefix }}Args> & Comparable<{{ method.class_prefix }}Args> & Hashable {
 {%- for arg in method.args %}
     public var {{ arg.name }}: {{ arg.field_decl_type }} = {{ arg.default_init }}
 {%- endfor %}
@@ -194,7 +196,11 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
             sb.append(v.size.toString())
             sb.append(")")
 {%- else %}
+{%- if arg.is_data_base %}
+            sb.append("<binary>")
+{%- else %}
             sb.append(v.toString())
+{%- endif %}
 {%- endif %}
         } else {
             sb.append("None")
@@ -205,7 +211,11 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
         sb.append({{ arg.name }}.size.toString())
         sb.append(")")
 {%- else %}
+{%- if arg.is_data_base %}
+        sb.append("<binary>")
+{%- else %}
         sb.append({{ arg.name }}.toString())
+{%- endif %}
 {%- endif %}
 {%- endif %}
 {%- if not loop.is_last %}
@@ -267,7 +277,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
 /**
  * Result class for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_prefix }}Result> & Equatable<{{ method.class_prefix }}Result> & Comparable<{{ method.class_prefix }}Result> & Hashable{
+public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_prefix }}Result> & Comparable<{{ method.class_prefix }}Result> & Hashable{
 {%- if not method.is_void %}
     public var success: ?{{ method.return_type }} = None
 {%- endif %}
@@ -443,7 +453,17 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         sb.append("success:")
         if (success.isSome()) {
             if (let Some(value) <- success) {
+{%- if method.return_is_container %}
+                sb.append("collection(size=")
+                sb.append(value.size.toString())
+                sb.append(")")
+{%- else %}
+{%- if method.return_is_data_base %}
+                sb.append("<binary>")
+{%- else %}
                 sb.append(value.toString())
+{%- endif %}
+{%- endif %}
             }
         } else {
             sb.append("null")
@@ -511,3 +531,5 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
     }
 }
 {%- endfor %}
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.FUN.01

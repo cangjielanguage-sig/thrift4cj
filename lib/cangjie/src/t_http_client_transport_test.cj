@@ -58,7 +58,7 @@ class THttpClientTransportTest {
     func flushMaps401ToAuthErrorAndClearsResponse(): Unit {
         withServer(
             responseStatus: 401_i32,
-            responseBody: "ERR".toArray(),
+            responseBody: "ERR".toData(),
             clientAction: {
                 =>
                 let factory = newFactory()
@@ -66,7 +66,7 @@ class THttpClientTransportTest {
                 factory.validateResponse = {_, _ => called.value = true}
                 let transport = THttpClientTransport(factory)
 
-                transport.write("PING".toArray())
+                transport.write("PING".toData())
                 let lock1 = Mutex()
                 let cond1 = synchronized(lock1) {
                     lock1.condition()
@@ -138,7 +138,7 @@ class THttpClientTransportTest {
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
-                transport.write("PING".toArray())
+                transport.write("PING".toData())
                 @ExpectThrows[THTTPTransportException]({ transport.flush() })
             }
         )
@@ -148,7 +148,7 @@ class THttpClientTransportTest {
     func successStagesResponseAndSupportsReads(): Unit {
         withServer(
             responseStatus: 200_i32,
-            responseBody: "ABC".toArray(),
+            responseBody: "ABC".toData(),
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
@@ -172,8 +172,8 @@ class THttpClientTransportTest {
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
-                transport.write("A".toArray())
-                transport.write("B".toArray())
+                transport.write("A".toData())
+                transport.write("B".toData())
                 transport.flush()
                 @Assert(captured.value.get("content-type").getOrThrow(), "application/x-thrift")
                 @Assert(captured.value.get("accept").getOrThrow(), "application/x-thrift")
@@ -195,7 +195,7 @@ class THttpClientTransportTest {
     func newTransportCreatesUsableTransport(): Unit {
         withServer(
             responseStatus: 200_i32,
-            responseBody: "OK".toArray(),
+            responseBody: "OK".toData(),
             clientAction: {=> newFactory().newTransport().flush()}
         )
     }
@@ -204,7 +204,7 @@ class THttpClientTransportTest {
     func readAllSuccessReturnsExactBytes(): Unit {
         withServer(
             responseStatus: 200_i32,
-            responseBody: "XYZ".toArray(),
+            responseBody: "XYZ".toData(),
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
@@ -236,7 +236,7 @@ class THttpClientTransportTest {
     func readZeroSizeReturnsEmpty(): Unit {
         withServer(
             responseStatus: 200_i32,
-            responseBody: "AB".toArray(),
+            responseBody: "AB".toData(),
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
@@ -253,7 +253,7 @@ class THttpClientTransportTest {
         let expectedRequest = "The quick brown fox jumps over the lazy dog."
         let expectedResponse = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-        let expectedResponseData = expectedResponse.toArray()
+        let expectedResponseData = expectedResponse.toData()
         withServer(
             responseStatus: 200_i32,
             responseBody: expectedResponseData,
@@ -263,23 +263,23 @@ class THttpClientTransportTest {
                 let transport = THttpClientTransport(newFactory())
 
                 // many small writes
-                transport.write("The ".toArray())
-                transport.write("quick ".toArray())
-                transport.write("brown ".toArray())
-                transport.write("fox ".toArray())
-                transport.write("jumps ".toArray())
-                transport.write("over ".toArray())
-                transport.write("the ".toArray())
-                transport.write("lazy ".toArray())
-                transport.write("dog".toArray())
-                transport.write(".".toArray())
+                transport.write("The ".toData())
+                transport.write("quick ".toData())
+                transport.write("brown ".toData())
+                transport.write("fox ".toData())
+                transport.write("jumps ".toData())
+                transport.write("over ".toData())
+                transport.write("the ".toData())
+                transport.write("lazy ".toData())
+                transport.write("dog".toData())
+                transport.write(".".toData())
 
                 // flush and assert request body roundtrip (server saw concatenation)
                 transport.flush()
                 @Assert(String.fromUtf8(capturedBody.value), expectedRequest)
 
                 // read response in multiple chunks
-                var acc = Data()
+                var acc: Data = Data()
                 while (true) {
                     let chunk = transport.read(7_i32)
                     if (chunk.size == 0) {
@@ -334,7 +334,7 @@ class THttpClientTransportTest {
         @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
 
         // Test that the transport still works with the factory
-        transport.write("test".toArray())
+        transport.write("test".toData())
         // Should not throw when using the configured transport
         @Assert(transport.getConfiguration().getMaxFrameSize() > 0, true)
     }
@@ -426,16 +426,16 @@ private class LocalCaptureHandler <: HttpRequestHandler {
             }
         }
         headersCapture?.value = h
-        var buf = Data(4096, repeat: 0)
-        var out = Data()
+        var buf: Data = Data(4096, repeat: 0)
+        var out: Data = Data()
         while (true) {
-            let n = ctx.request.body.read(buf)
+            let n = ctx.request.body.read(buf.toArray())
             if (n <= 0) {
                 break
             }
             out = out.concat(buf.slice(0, n))
         }
         bodyCapture?.value = out
-        ctx.responseBuilder.status(UInt16(status)).body(body)
+        ctx.responseBuilder.status(UInt16(status)).body(body.toArray())
     }
 }

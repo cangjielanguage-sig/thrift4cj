@@ -33,18 +33,18 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func readAdvancesPositionAndBounds(): Unit {
-        let buf = dataOf([1, 2, 3, 4, 5])
+        let buf = [1_u8, 2_u8, 3_u8, 4_u8, 5_u8].toData()
         let t = TMemoryBufferTransport(buf)
 
         @Assert(5_i32, t.bytesRemainingInBuffer)
 
         let r1 = t.read(2_i32)
-        @Expect(dataOf([1, 2]), r1)
+        @Expect([1_u8, 2_u8].toData(), r1)
         @Assert(2_i32, t.position)
         @Assert(3_i32, t.bytesRemainingInBuffer)
 
         let r2 = t.read(10_i32)
-        @Expect(dataOf([3, 4, 5]), r2)
+        @Expect([3_u8, 4_u8, 5_u8].toData(), r2)
         @Assert(5_i32, t.position)
         @Assert(0_i32, t.bytesRemainingInBuffer)
 
@@ -56,7 +56,7 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func consumeBufferSkipsBytes(): Unit {
-        let buf = dataOf([9, 8, 7])
+        let buf = [9_u8, 8_u8, 7_u8].toData()
         let t = TMemoryBufferTransport(buf)
 
         t.consumeBuffer(1_i32)
@@ -64,14 +64,14 @@ class TMemoryBufferTransportTest {
         @Assert(2_i32, t.bytesRemainingInBuffer)
 
         let r = t.read(2_i32)
-        @Expect(dataOf([8, 7]), r)
+        @Expect([8_u8, 7_u8].toData(), r)
         @Assert(3_i32, t.position)
         @Assert(0_i32, t.bytesRemainingInBuffer)
     }
 
     @TestCase
     func consumeBufferDoesNotOverrun(): Unit {
-        let t = TMemoryBufferTransport(dataOf([1, 2]))
+        let t = TMemoryBufferTransport([1_u8, 2_u8].toData())
         // request to consume more than available should clamp to remaining (2)
         t.consumeBuffer(5_i32)
         @Assert(2_i32, t.position)
@@ -85,17 +85,17 @@ class TMemoryBufferTransportTest {
         let handler = {_: TMemoryBufferTransport, _: Data => throw TTransportException("flushed")}
 
         let t = TMemoryBufferTransport(Data(), flushHandler: handler)
-        t.write(dataOf([10, 11]))
-        t.write(dataOf([12]))
+        t.write([10_u8, 11_u8].toData())
+        t.write([12_u8].toData())
 
         // Before flush, writeBuffer has all bytes
-        @Expect(dataOf([10, 11, 12]), t.writeBuffer)
+        @Expect([10_u8, 11_u8, 12_u8].toData(), t.writeBuffer)
 
         let e = @ExpectThrows[TTransportException]({ t.flush() })
         @Assert("flushed", e.getOrThrow().message)
 
         // flush does not clear by design
-        @Expect(dataOf([10, 11, 12]), t.writeBuffer)
+        @Expect([10_u8, 11_u8, 12_u8].toData(), t.writeBuffer)
     }
 
     @TestCase
@@ -103,15 +103,15 @@ class TMemoryBufferTransportTest {
         let handler: ?(TMemoryBufferTransport, Data) -> Unit = {_, _ => throw TTransportException("flush-only-ctor")}
         let t = TMemoryBufferTransport(flushHandler: handler)
         @Assert(0, t.readBuffer.size)
-        t.write(dataOf([1]))
+        t.write([1_u8].toData())
         let e = @ExpectThrows[TTransportException]({ t.flush() })
         @Assert("flush-only-ctor", e.getOrThrow().message)
     }
 
     @TestCase
     func clearResetsBuffers(): Unit {
-        let t = TMemoryBufferTransport(dataOf([1, 2, 3]))
-        t.write(dataOf([4, 5]))
+        let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
+        t.write([4_u8, 5_u8].toData())
         @Assert(3, t.readBuffer.size)
         @Assert(2, t.writeBuffer.size)
 
@@ -124,15 +124,15 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func resetReplacesBuffersKeepsPosition(): Unit {
-        let t = TMemoryBufferTransport(dataOf([1, 2, 3]))
+        let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
         _ = t.read(2_i32) // position -> 2
         @Assert(2_i32, t.position)
 
-        t.reset(readBuffer: dataOf([7, 8]), writeBuffer: dataOf([9]))
+        t.reset(readBuffer: [7_u8, 8_u8].toData(), writeBuffer: [9_u8].toData())
         @Assert(1, t.writeBuffer.size)
-        @Expect(dataOf([9]), t.writeBuffer) // replaced, not appended
+        @Expect([9_u8].toData(), t.writeBuffer) // replaced, not appended
         @Assert(2, t.readBuffer.size)
-        @Expect(dataOf([7, 8]), t.readBuffer)
+        @Expect([7_u8, 8_u8].toData(), t.readBuffer)
         // position unchanged
         @Assert(2_i32, t.position)
 
@@ -143,11 +143,11 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func bytesRemainingClampedAfterResetSmaller(): Unit {
-        let t = TMemoryBufferTransport(dataOf([1, 2, 3]))
+        let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
         _ = t.read(3_i32) // position -> 3
 
         // now shrink read buffer so remain would be negative without clamp
-        t.reset(readBuffer: dataOf([9]))
+        t.reset(readBuffer: [9_u8].toData())
         @Assert(0_i32, t.bytesRemainingInBuffer)
         let r = t.read(1_i32)
         @Assert(0, r.size)
@@ -156,12 +156,12 @@ class TMemoryBufferTransportTest {
     @TestCase
     func writeIgnoresEmptyData(): Unit {
         let t = TMemoryBufferTransport(Data(), flushHandler: None)
-        t.write(dataOf([42]))
-        @Expect(dataOf([42]), t.writeBuffer)
+        t.write([42_u8].toData())
+        @Expect([42_u8].toData(), t.writeBuffer)
 
         // write empty should be a no-op (covers early return)
         t.write(Data())
-        @Expect(dataOf([42]), t.writeBuffer)
+        @Expect([42_u8].toData(), t.writeBuffer)
     }
 
     @TestCase
@@ -174,23 +174,12 @@ class TMemoryBufferTransportTest {
             lastSize.value = d.size
         }
         let t = TMemoryBufferTransport(Data(), flushHandler: handler)
-        t.write(dataOf([1, 2, 3]))
+        t.write([1_u8, 2_u8, 3_u8].toData())
         t.flush()
         @Assert(1, calls.value)
         @Assert(3, lastSize.value)
         // buffer intact
-        @Expect(dataOf([1, 2, 3]), t.writeBuffer)
-    }
-
-    private func dataOf(values: Array<Int32>): Data {
-        let n = Int64(values.size)
-        var d = Data(n, repeat: 0)
-        var i = 0
-        for (v in values) {
-            d[i] = UInt8(v)
-            i += 1
-        }
-        d
+        @Expect([1_u8, 2_u8, 3_u8].toData(), t.writeBuffer)
     }
 
     @TestCase
@@ -203,7 +192,7 @@ class TMemoryBufferTransportTest {
         @Assert(maxSize, 1000)
 
         // Test that we can write data up to max size
-        let largeData = Array<UInt8>(maxSize) {i => UInt8(i % 256)}
+        let largeData: Data = Data(maxSize) {i => UInt8(i % 256)}
         transport.write(largeData)
 
         // Test that reading beyond max size throws exception
@@ -239,7 +228,7 @@ class TMemoryBufferTransportTest {
         @Assert(transport.writeBuffer.size, 0)
 
         // Test that flush handler is properly set
-        transport.write([1u8, 2u8])
+        transport.write([1u8, 2u8].toData())
         let exception = @ExpectThrows[TTransportException]({ transport.flush() })
         @Assert(exception.getOrThrow().message, "test-handler")
     }
@@ -248,7 +237,7 @@ class TMemoryBufferTransportTest {
     func testConstructorWithReadBufferConfigurationAndFlushHandler(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(750)
-        let testData = [10u8, 20u8, 30u8]
+        let testData: Data = Data(10u8, 20u8, 30u8)
         let handler: ?(TMemoryBufferTransport, Data) -> Unit = {_, _ =>}
 
         let transport = TMemoryBufferTransport(config, testData, flushHandler: handler)

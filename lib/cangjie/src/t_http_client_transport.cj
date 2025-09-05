@@ -189,14 +189,14 @@ public class THttpClientTransportFactory <: TAsyncTransportFactory {
             httpHeaders.set(k, v)
         }
         // Build request
-        let request = HttpRequestBuilder().post().url(url).body(body).setHeaders(httpHeaders).build()
+        let request = HttpRequestBuilder().post().url(url).body(body.toArray()).setHeaders(httpHeaders).build()
         // Send synchronously
         let response = client.send(request)
         // Drain response body to Data
-        let buf = Data(4096, repeat: 0)
-        var out = Data()
+        let buf: Data = Data(4096, repeat: 0)
+        var out: Data = Data()
         while (true) {
-            let n = response.body.read(buf)
+            let n = response.body.read(buf.toArray())
             if (n <= 0) {
                 break
             }

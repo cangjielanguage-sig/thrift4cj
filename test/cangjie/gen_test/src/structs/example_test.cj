@@ -11,6 +11,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import thrift4cj.Data
 import thrift4cj.TByteArrayTransport
 import thrift4cj.TJSONProtocol
 import thrift4cj.TList
@@ -94,8 +95,8 @@ class ExampleStructsTest {
             Some(0.80),
             "Trip Report",
             Some("Summer 2024"),
-            "payload-bytes",
-            Some("meta-bytes"),
+            Data("payload-bytes"),
+            Some(Data("meta-bytes")),
             corrId,
             Some(reqId),
             CountryCode.US,
@@ -157,7 +158,7 @@ class ExampleStructsTest {
             None,
             "Only Required",
             None,
-            "p",
+            Data("p"),
             None,
             corrId,
             None,
@@ -211,7 +212,7 @@ class ExampleStructsTest {
             None,
             "",
             None,
-            "",
+            Data(""),
             None,
             UUID("00000000-0000-0000-0000-000000000000"),
             None,

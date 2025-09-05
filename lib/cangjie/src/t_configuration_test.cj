@@ -297,7 +297,7 @@ class TConfigurationTest {
         let config = TConfiguration(1024 * 1024, 2048 * 1024)
 
         // Test that configuration doesn't interfere with protocol operations
-        let testData: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         protocol.writeBinary(testData)
 
         // Verify data was written
@@ -317,7 +317,7 @@ class TConfigurationTest {
         let config = TConfiguration(100 * 1024 * 1024, 200 * 1024 * 1024)
 
         // Create large data
-        let largeData = Array<Byte>(1000000) {i => UInt8(i % 256)}
+        let largeData: Data = Data(1000000) {i => UInt8(i % 256)}
 
         // Write large data
         protocol.writeBinary(largeData)
@@ -364,7 +364,7 @@ class TConfigurationTest {
         let config = TConfiguration(1024, 2048)
 
         // Test with data within limits
-        let smallData: Data = [1u8, 2u8, 3u8]
+        let smallData: Data = Data(1u8, 2u8, 3u8)
         protocol.writeBinary(smallData)
 
         // Verify data was written
@@ -384,7 +384,7 @@ class TConfigurationTest {
         let config = TConfiguration(1024, 512)
 
         // Test with frame within limits
-        let frameData: Data = [1u8, 2u8, 3u8, 4u8]
+        let frameData: Data = Data(1u8, 2u8, 3u8, 4u8)
         protocol.writeBinary(frameData)
 
         // Verify data was written
@@ -408,7 +408,7 @@ class TConfigurationTest {
         protocol.writeInt32(42)
         protocol.writeBool(true)
 
-        let binaryData: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let binaryData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         protocol.writeBinary(binaryData)
 
         // Verify data was written
@@ -436,7 +436,7 @@ class TConfigurationTest {
         @Assert(2048 * 1024, config.getMaxFrameSize())
 
         // Write some data
-        let testData: Data = [10u8, 20u8, 30u8]
+        let testData: Data = Data(10u8, 20u8, 30u8)
         protocol.writeBinary(testData)
 
         // Verify transport state changed
@@ -457,7 +457,7 @@ class TConfigurationTest {
         let config = TConfiguration(1024 * 1024, 2048 * 1024)
 
         // Write initial data
-        let initialData: Data = [1u8, 2u8, 3u8]
+        let initialData: Data = Data(1u8, 2u8, 3u8)
         protocol.writeBinary(initialData)
 
         // Verify initial state
@@ -474,7 +474,7 @@ class TConfigurationTest {
         @Assert(2048 * 1024, config.getMaxFrameSize())
 
         // Write new data
-        let newData: Data = [10u8, 20u8, 30u8, 40u8]
+        let newData: Data = Data(10u8, 20u8, 30u8, 40u8)
         protocol.writeBinary(newData)
 
         // Verify new state
@@ -490,7 +490,7 @@ class TConfigurationTest {
         let config = TConfiguration(100 * 1024 * 1024, 200 * 1024 * 1024)
 
         // Create large data
-        let largeData = Array<Byte>(100_000) {i => UInt8(i % 256)}
+        let largeData: Data = Data(100_000) {i => UInt8(i % 256)}
 
         // Write large data
         protocol.writeBinary(largeData)
@@ -521,9 +521,9 @@ class TConfigurationTest {
         let config = TConfiguration(1024 * 1024, 2048 * 1024)
 
         // Write multiple data chunks
-        let data1: Data = [1u8, 2u8, 3u8]
-        let data2: Data = [4u8, 5u8, 6u8, 7u8]
-        let data3: Data = [8u8, 9u8]
+        let data1: Data = Data(1u8, 2u8, 3u8)
+        let data2: Data = Data(4u8, 5u8, 6u8, 7u8)
+        let data3: Data = Data(8u8, 9u8)
 
         protocol.writeBinary(data1)
         protocol.writeBinary(data2)
@@ -547,7 +547,7 @@ class TConfigurationTest {
         let config = TConfiguration(1024 * 1024, 2048 * 1024)
 
         // Test that configuration doesn't interfere with error handling
-        let testData: Data = [1u8, 2u8, 3u8]
+        let testData: Data = Data(1u8, 2u8, 3u8)
         protocol.writeBinary(testData)
 
         // Verify data was written

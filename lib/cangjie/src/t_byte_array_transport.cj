@@ -93,7 +93,7 @@ public class TByteArrayTransport <: TEndpointTransport {
             writePosition = Int32(requiredSize)
         } else {
             let newSize = computeNewSize(requiredSize)
-            let newBuffer = Data(newSize) {_ => 0u8}
+            let newBuffer: Data = Data(newSize) {_ => 0u8}
             if (writePosition > 0) {
                 buffer.copyTo(newBuffer, 0, 0, Int64(writePosition))
             }

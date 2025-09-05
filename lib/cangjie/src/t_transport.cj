@@ -22,7 +22,7 @@ public interface TTransport <: Resource {
      * @throws TTransportError If there is an error reading from the transport.
      */
     func readAll(size: Int32): Data {
-        var buff = Data()
+        var buff: Data = Data()
         var have: Int32 = 0
         while (have < size) {
             let chunk = this.read(size - have)

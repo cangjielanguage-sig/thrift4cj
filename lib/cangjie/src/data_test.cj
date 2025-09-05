@@ -1,17 +1,26 @@
 package thrift4cj
 
-import std.unittest.testmacro.Test
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 import std.unittest.testmacro.Assert
-import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 @Test
 class DataTest {
     @TestCase
     public func testDataTypeDefinition(): Unit {
         // Test that Data is properly defined as Array<Byte>
-        let data: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let data: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         @Assert(5, data.size)
         @Assert(1u8, data[0])
         @Assert(5u8, data[4])
@@ -30,7 +39,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [10u8, 20u8, 30u8, 40u8, 50u8]
+        let originalData: Data = Data(10u8, 20u8, 30u8, 40u8, 50u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -46,7 +55,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = []
+        let originalData: Data = Data()
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -60,7 +69,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [255u8]
+        let originalData: Data = Data(255u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -74,7 +83,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(1000) {i => UInt8(i % 256)}
+        let originalData: Data = Data(1000) {i => UInt8(i % 256)}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -90,7 +99,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [0u8, 255u8, 128u8, 1u8, 254u8]
+        let originalData: Data = Data(0u8, 255u8, 128u8, 1u8, 254u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -108,7 +117,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(100, repeat: 0u8)
+        let originalData: Data = Data(100, repeat: 0u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -124,7 +133,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(50, repeat: 255u8)
+        let originalData: Data = Data(50, repeat: 255u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -140,8 +149,8 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let pattern: Data = [1u8, 2u8, 3u8, 4u8]
-        let originalData = Array<Byte>(200) {i => pattern[i % 4]}
+        let pattern: Data = Data(1u8, 2u8, 3u8, 4u8)
+        let originalData: Data = Data(200) {i => pattern[i % 4]}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -157,7 +166,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [73u8, 142u8, 29u8, 198u8, 55u8, 164u8, 91u8, 233u8]
+        let originalData: Data = Data(73u8, 142u8, 29u8, 198u8, 55u8, 164u8, 91u8, 233u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -173,7 +182,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [0u8, 1u8, 127u8, 128u8, 254u8, 255u8]
+        let originalData: Data = Data(0u8, 1u8, 127u8, 128u8, 254u8, 255u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -193,10 +202,10 @@ class DataTest {
         let protocol = TBinaryProtocol(transport)
 
         let dataArrays: Array<Data> = [
-            [1u8, 2u8, 3u8],
-            [10u8, 20u8, 30u8, 40u8],
-            [100u8, 200u8],
-            [255u8]
+            Data(1u8, 2u8, 3u8),
+            Data(10u8, 20u8, 30u8, 40u8),
+            Data(100u8, 200u8),
+            Data(255u8)
         ]
 
         // Write all arrays
@@ -220,7 +229,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [0u8, 255u8, 1u8, 254u8, 128u8, 127u8, 64u8, 192u8]
+        let originalData: Data = Data(0u8, 255u8, 1u8, 254u8, 128u8, 127u8, 64u8, 192u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -236,7 +245,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(256) {i => UInt8(i)}
+        let originalData: Data = Data(256) {i => UInt8(i)}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -252,7 +261,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(100) {i => UInt8(255 - i)}
+        let originalData: Data = Data(100) {i => UInt8(255 - i)}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -268,7 +277,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(200) {
+        let originalData: Data = Data(200) {
             i => if (i % 2 == 0) {
                 0u8
             } else {
@@ -295,7 +304,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [1u8, 2u8, 4u8, 8u8, 16u8, 32u8, 64u8, 128u8]
+        let originalData: Data = Data(1u8, 2u8, 4u8, 8u8, 16u8, 32u8, 64u8, 128u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -311,7 +320,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [2u8, 3u8, 5u8, 7u8, 11u8, 13u8, 17u8, 19u8, 23u8, 29u8]
+        let originalData: Data = Data(2u8, 3u8, 5u8, 7u8, 11u8, 13u8, 17u8, 19u8, 23u8, 29u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -327,7 +336,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData: Data = [1u8, 1u8, 2u8, 3u8, 5u8, 8u8, 13u8, 21u8, 34u8, 55u8, 89u8, 144u8, 233u8]
+        let originalData: Data = Data(1u8, 1u8, 2u8, 3u8, 5u8, 8u8, 13u8, 21u8, 34u8, 55u8, 89u8, 144u8, 233u8)
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -343,8 +352,8 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let pattern: Data = [0u8, 255u8, 128u8, 64u8, 192u8]
-        let originalData = Array<Byte>(500) {i => pattern[i % 5]}
+        let pattern: Data = Data(0u8, 255u8, 128u8, 64u8, 192u8)
+        let originalData: Data = Data(500) {i => pattern[i % 5]}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -360,7 +369,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let originalData = Array<Byte>(1000) {i => UInt8((i * 7 + 13) % 256)}
+        let originalData: Data = Data(1000) {i => UInt8((i * 7 + 13) % 256)}
         originalData.write(protocol)
 
         let readData = Data.read(protocol)
@@ -379,7 +388,7 @@ class DataTest {
         let transport2 = TByteArrayTransport()
         let protocol2 = TBinaryProtocol(transport2)
 
-        let data: Data = [42u8, 73u8, 128u8, 255u8, 0u8, 1u8]
+        let data: Data = Data(42u8, 73u8, 128u8, 255u8, 0u8, 1u8)
 
         // Write to both protocols
         data.write(protocol1)
@@ -403,7 +412,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let testData: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
 
         // Test transport state before operations
         @Assert(true, transport.isOpen())
@@ -432,7 +441,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let data: Data = [100u8, 200u8, 150u8, 250u8]
+        let data: Data = Data(100u8, 200u8, 150u8, 250u8)
 
         // Test writeBinary method directly
         protocol.writeBinary(data)
@@ -453,7 +462,7 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let largeData = Array<Byte>(10000) {i => UInt8(i % 256)}
+        let largeData = Data(10000) {i => UInt8(i % 256)}
 
         // Write large data
         largeData.write(protocol)
@@ -478,8 +487,8 @@ class DataTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let data1: Data = [1u8, 2u8, 3u8]
-        let data2: Data = [10u8, 20u8, 30u8, 40u8]
+        let data1: Data = Data(1u8, 2u8, 3u8)
+        let data2: Data = Data(10u8, 20u8, 30u8, 40u8)
 
         // Write mixed data types
         protocol.writeString("test")

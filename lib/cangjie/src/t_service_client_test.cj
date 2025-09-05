@@ -1,5 +1,12 @@
 package thrift4cj
 
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -365,7 +372,7 @@ class TServiceClientTest {
         protocol.writeFieldEnd()
 
         protocol.writeFieldBegin(TField("binaryField", TType.STRING, 8))
-        protocol.writeBinary([1u8, 2u8, 3u8, 4u8, 5u8])
+        protocol.writeBinary([1u8, 2u8, 3u8, 4u8, 5u8].toData())
         protocol.writeFieldEnd()
 
         // Write struct end
@@ -478,7 +485,7 @@ class TServiceClientTest {
         protocol.writeString(repeatedString)
 
         // Write large binary data
-        let largeBinary = Array<Byte>(1000) {i => UInt8(i % 256)}
+        let largeBinary: Data = Data(1000) {i => UInt8(i % 256)}
         protocol.writeBinary(largeBinary)
 
         protocol.writeMessageEnd()
@@ -520,7 +527,7 @@ class TServiceClientTest {
         // Write message with empty data
         protocol.writeMessageBegin("emptyMethod", TMessageType.CALL, 1)
         protocol.writeString("")
-        protocol.writeBinary([])
+        protocol.writeBinary(Data())
         protocol.writeMessageEnd()
 
         // Verify message was written

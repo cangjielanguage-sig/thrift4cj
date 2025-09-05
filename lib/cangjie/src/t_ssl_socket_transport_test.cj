@@ -7,17 +7,26 @@ import std.fs.exists
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
-import std.unittest.testmacro.Assert
-import std.unittest.testmacro.Expect
-import std.unittest.testmacro.ExpectThrows
-import std.unittest.testmacro.Test
-import std.unittest.testmacro.TestCase
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 /**
  * Tests for TSSLSocketTransport class
@@ -50,7 +59,7 @@ public class TSSLSocketTransportTest {
         // Test basic communication
         @Assert(true, client.isOpen())
 
-        let testMessage = "Hello TLS World!".toArray()
+        let testMessage = "Hello TLS World!".toData()
         client.write(testMessage)
         client.flush()
         let response = client.read(Int32(testMessage.size))
@@ -187,7 +196,7 @@ public class TSSLSocketTransportTest {
         // Test multiple read/write operations
         let messages = ["Message 1", "Message 2", "Message 3"]
         for (message in messages) {
-            let data = message.toArray()
+            let data = message.toData()
             client.write(data)
             client.flush()
 
@@ -264,7 +273,7 @@ public class TSSLSocketTransportTest {
         let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
 
         // Test writing empty data (should not throw, just log warning)
-        client.write(Array<Byte>())
+        client.write(Data())
         client.flush()
 
         client.close()
