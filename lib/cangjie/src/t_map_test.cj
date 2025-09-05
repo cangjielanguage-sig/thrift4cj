@@ -22,6 +22,7 @@ import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import std.collection.HashMap
 
 @Test
 class TMapTest {
@@ -91,6 +92,67 @@ class TMapTest {
         withCapacity.add(all: pairs)
         @Assert(2, withCapacity.size)
         @Expect(false, withCapacity.get(2).isNone())
+    }
+
+    @TestCase
+    func constructorWithHashMap(): Unit {
+        let hashMap = HashMap<Int32, String>()
+        hashMap.add(1, "a")
+        hashMap.add(2, "b")
+        hashMap.add(3, "c")
+
+        let tMap = TMap<Int32, String>(hashMap)
+        @Assert(3, tMap.size)
+        @Expect(true, tMap.contains(1))
+        @Expect(true, tMap.contains(2))
+        @Expect(true, tMap.contains(3))
+    }
+
+    @TestCase
+    func constructorWithEmptyHashMap(): Unit {
+        let emptyHashMap = HashMap<Int32, String>()
+        let tMap = TMap<Int32, String>(emptyHashMap)
+        @Assert(0, tMap.size)
+        @Expect(false, tMap.contains(1))
+    }
+
+    @TestCase
+    func getStorageMethod(): Unit {
+        let tMap = TMap<Int32, String>()
+        tMap.add(1, "a")
+        tMap.add(2, "b")
+
+        let storage = tMap.getStorage()
+        @Assert(2, storage.size)
+        @Expect(true, storage.contains(1))
+        @Expect(true, storage.contains(2))
+        @Expect(false, storage.get(1).isNone())
+        @Expect(false, storage.get(2).isNone())
+    }
+
+    @TestCase
+    func getStorageWithEmptyMap(): Unit {
+        let tMap = TMap<Int32, String>()
+        let storage = tMap.getStorage()
+        @Assert(0, storage.size)
+        @Expect(false, storage.contains(1))
+    }
+
+    @TestCase
+    func getStorageReturnsSameInstance(): Unit {
+        let tMap = TMap<Int32, String>()
+        tMap.add(1, "a")
+
+        let storage1 = tMap.getStorage()
+        let storage2 = tMap.getStorage()
+
+        // They should be the same instance
+        @Expect(true, refEq(storage1, storage2))
+
+        // Modifying the returned storage should affect the TMap
+        storage1.add(2, "b")
+        @Assert(2, tMap.size)
+        @Expect(true, tMap.contains(2))
     }
 
     @TestCase

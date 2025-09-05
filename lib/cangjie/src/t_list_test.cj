@@ -22,6 +22,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
+import std.collection.ArrayList
 
 @Test
 class TListTest {
@@ -157,5 +158,64 @@ class TListTest {
         @Assert(true, bigger != smaller)
         @Assert(true, smaller != bigger)
         @Assert(false, smaller != smaller)
+    }
+
+    @TestCase
+    func constructorWithArrayList(): Unit {
+        let arrayList = ArrayList<Int32>()
+        arrayList.add(1)
+        arrayList.add(2)
+        arrayList.add(3)
+
+        let tList = TList<Int32>(arrayList)
+        @Assert(3, tList.size)
+        @Expect(true, tList.contains(1))
+        @Expect(true, tList.contains(2))
+        @Expect(true, tList.contains(3))
+    }
+
+    @TestCase
+    func constructorWithEmptyArrayList(): Unit {
+        let emptyArrayList = ArrayList<Int32>()
+        let tList = TList<Int32>(emptyArrayList)
+        @Assert(0, tList.size)
+        @Expect(false, tList.contains(1))
+    }
+
+    @TestCase
+    func getStorageMethod(): Unit {
+        let tList = TList<Int32>()
+        tList.add(1)
+        tList.add(2)
+
+        let storage = tList.getStorage()
+        @Assert(2, storage.size)
+        @Expect(true, storage.contains(1))
+        @Expect(true, storage.contains(2))
+    }
+
+    @TestCase
+    func getStorageWithEmptyList(): Unit {
+        let tList = TList<Int32>()
+        let storage = tList.getStorage()
+        @Assert(0, storage.size)
+        @Expect(false, storage.contains(1))
+    }
+
+    @TestCase
+    func getStorageReturnsSameInstance(): Unit {
+        let tList = TList<Int32>()
+        tList.add(1)
+
+        let storage1 = tList.getStorage()
+        let storage2 = tList.getStorage()
+
+        // They should be the same instance
+        @Expect(true, refEq(storage1, storage2))
+
+        // Modifying the returned storage should affect the TList
+        storage1.add(2)
+        @Assert(2, tList.size)
+        @Expect(true, tList.contains(2))
     }
 }

@@ -25,6 +25,15 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
         storage = ArrayList<E>(elements)
     }
 
+    /**
+     * Create a list from an existing ArrayList.
+     *
+     * @param list the ArrayList to initialize with
+     */
+    public init(list: ArrayList<E>) {
+        storage = list
+    }
+
     public func contains(element: E): Bool {
         return storage.contains(element)
     }
@@ -45,6 +54,15 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
         get() {
             return storage.size
         }
+    }
+
+    /**
+     * Get the underlying ArrayList storage.
+     *
+     * @return the internal ArrayList storage
+     */
+    public func getStorage(): ArrayList<E> {
+        storage
     }
 
     public func iterator(): Iterator<E> {
