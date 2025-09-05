@@ -35,6 +35,15 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
         storage = HashMap<K, V>(elements)
     }
 
+    /**
+     * Create a map from an existing HashMap.
+     *
+     * @param map the HashMap to initialize with
+     */
+    public init(map: HashMap<K, V>) {
+        storage = map
+    }
+
     public static func thriftType(): TType {
         TType.MAP
     }
@@ -46,6 +55,15 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
         get() {
             storage.size
         }
+    }
+
+    /**
+     * Get the underlying HashMap storage.
+     *
+     * @return the internal HashMap storage
+     */
+    public func getStorage(): HashMap<K, V> {
+        storage
     }
 
     /**

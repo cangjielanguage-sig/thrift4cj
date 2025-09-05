@@ -20,6 +20,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
+import std.collection.HashSet
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 
@@ -189,5 +190,64 @@ class TSetTest {
         @Assert(true, bigger != smaller)
         @Assert(true, smaller != bigger)
         @Assert(false, smaller != smaller)
+    }
+
+    @TestCase
+    func constructorWithHashSet(): Unit {
+        let hashSet = HashSet<Int32>()
+        hashSet.add(1)
+        hashSet.add(2)
+        hashSet.add(3)
+
+        let tSet = TSet<Int32>(hashSet)
+        @Assert(3, tSet.size)
+        @Expect(true, tSet.contains(1))
+        @Expect(true, tSet.contains(2))
+        @Expect(true, tSet.contains(3))
+    }
+
+    @TestCase
+    func constructorWithEmptyHashSet(): Unit {
+        let emptyHashSet = HashSet<Int32>()
+        let tSet = TSet<Int32>(emptyHashSet)
+        @Assert(0, tSet.size)
+        @Expect(false, tSet.contains(1))
+    }
+
+    @TestCase
+    func getStorageMethod(): Unit {
+        let tSet = TSet<Int32>()
+        tSet.add(1)
+        tSet.add(2)
+
+        let storage = tSet.getStorage()
+        @Assert(2, storage.size)
+        @Expect(true, storage.contains(1))
+        @Expect(true, storage.contains(2))
+    }
+
+    @TestCase
+    func getStorageWithEmptySet(): Unit {
+        let tSet = TSet<Int32>()
+        let storage = tSet.getStorage()
+        @Assert(0, storage.size)
+        @Expect(false, storage.contains(1))
+    }
+
+    @TestCase
+    func getStorageReturnsSameInstance(): Unit {
+        let tSet = TSet<Int32>()
+        tSet.add(1)
+
+        let storage1 = tSet.getStorage()
+        let storage2 = tSet.getStorage()
+
+        // They should be the same instance
+        @Expect(true, refEq(storage1, storage2))
+
+        // Modifying the returned storage should affect the TSet
+        storage1.add(2)
+        @Assert(2, tSet.size)
+        @Expect(true, tSet.contains(2))
     }
 }

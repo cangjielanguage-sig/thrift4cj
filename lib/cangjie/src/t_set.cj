@@ -34,6 +34,15 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> &
         storage = HashSet<E>(elements)
     }
 
+    /**
+     * Create a set from an existing HashSet.
+     *
+     * @param set the HashSet to initialize with
+     */
+    public init(set: HashSet<E>) {
+        storage = set
+    }
+
     public static func thriftType(): TType {
         TType.SET
     }
@@ -45,6 +54,15 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> &
         get() {
             storage.size
         }
+    }
+
+    /**
+     * Get the underlying HashSet storage.
+     *
+     * @return the internal HashSet storage
+     */
+    public func getStorage(): HashSet<E> {
+        storage
     }
 
     /**
