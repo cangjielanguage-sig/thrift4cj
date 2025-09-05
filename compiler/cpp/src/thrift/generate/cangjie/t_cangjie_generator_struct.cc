@@ -25,10 +25,6 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   template_data["struct_name"] = get_type_name(tstruct, false);
   template_data["is_exception"] = is_exception;
 
-  // Analyze and prepare imports
-  auto imports = get_struct_or_exception_imports(tstruct, is_exception);
-  template_data["imports"] = imports;
-
   // Prepare documentation
   if (tstruct->has_doc()) {
     template_data["documentation"] = parse_doc_lines(tstruct->get_doc());
@@ -172,54 +168,6 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
 
   out << render_inja_template("struct_or_exception_template.cj.inja", template_data);
   out.close();
-}
-
-vector<string> t_cangjie_generator::get_struct_or_exception_imports(t_struct* tstruct,
-                                                                    bool is_exception) {
-  auto members = tstruct->get_members();
-  auto has_enum = false;
-  auto has_list = false;
-  auto has_map = false;
-  auto has_set = false;
-  auto has_uuid = false;
-
-  for (auto member_iter = members.begin(); member_iter != members.end(); ++member_iter) {
-    t_field* field = *member_iter;
-    t_type* field_type = get_true_type(field->get_type());
-    if (field_type->is_enum()) {
-      has_enum = true;
-    } else if (field_type->is_list()) {
-      has_list = true;
-    } else if (field_type->is_map()) {
-      has_map = true;
-    } else if (field_type->is_set()) {
-      has_set = true;
-    } else if (field_type->is_base_type()) {
-      t_base_type* base_type = (t_base_type*)field_type;
-      if (base_type->get_base() == t_base_type::TYPE_UUID) {
-        has_uuid = true;
-      }
-    }
-  }
-
-  vector<string> imports;
-  if (has_enum) {
-    imports.push_back("thrift4cj.TEnum");
-  }
-  if (has_list) {
-    imports.push_back("thrift4cj.TList");
-  }
-  if (has_map) {
-    imports.push_back("thrift4cj.TMap");
-  }
-  if (has_set) {
-    imports.push_back("thrift4cj.TSet");
-  }
-  if (has_uuid) {
-    imports.push_back("thrift4cj.UUID");
-  }
-
-  return imports;
 }
 
 vector<string> t_cangjie_generator::parse_doc_lines(const string& doc) {

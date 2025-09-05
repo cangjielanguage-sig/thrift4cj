@@ -11,21 +11,6 @@ void t_cangjie_generator::generate_union(t_struct* tunion) {
   template_data["package_name"] = get_package_name();
   template_data["union_name"] = get_type_name(tunion, false);
 
-  // Analyze and prepare imports
-  auto imports = get_struct_or_exception_imports(tunion, false);
-  // Add HashMap import for union field map
-  bool has_hashmap = false;
-  for (const auto& import : imports) {
-    if (import == "std.collection.HashMap") {
-      has_hashmap = true;
-      break;
-    }
-  }
-  if (!has_hashmap) {
-    imports.push_back("std.collection.HashMap");
-  }
-  template_data["imports"] = imports;
-
   // Prepare documentation
   if (tunion->has_doc()) {
     template_data["documentation"] = parse_doc_lines(tunion->get_doc());
