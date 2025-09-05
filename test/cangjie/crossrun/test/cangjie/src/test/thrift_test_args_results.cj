@@ -17,6 +17,7 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
+import thrift4cj.Data
 
 /**
  * Arguments class for testVoid method
@@ -1579,11 +1580,11 @@ public class TestDoubleResult <: TSerializable<TestDoubleResult> & Equatable<Tes
  * Arguments class for testBinary method
  */
 public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBinaryArgs> & Comparable<TestBinaryArgs> & Hashable {
-    public var thing: String = ""
+    public var thing: Data = Data()
 
     public init() {}
 
-    public init(thing: String) {
+    public init(thing: Data) {
         this.thing = thing
     }
 
@@ -1591,11 +1592,11 @@ public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBin
         thing = other.thing
     }
 
-    public func getThing(): String {
+    public func getThing(): Data {
         thing
     }
 
-    public func setThing(thing: String): TestBinaryArgs {
+    public func setThing(thing: Data): TestBinaryArgs {
         this.thing = thing
         this
     }
@@ -1618,7 +1619,7 @@ public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBin
             match (field.id) {
                 case 1i16 =>
                     if (field.fieldType == TType.STRING) {
-                        result.thing = iprot.readString()
+                        result.thing = iprot.readBinary()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
@@ -1638,7 +1639,7 @@ public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBin
 
         oprot.writeFieldBegin(TField("thing", TType.STRING, 1i16))
 
-        oprot.writeString(thing)
+        oprot.writeBinary(thing)
 
         oprot.writeFieldEnd()
         oprot.writeFieldStop()
@@ -1675,7 +1676,7 @@ public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBin
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
-        hasher.write(thing.hashCode())
+        hasher.write((thing as Hashable).getOrThrow().hashCode())
 
         hasher.finish()
     }
@@ -1685,11 +1686,11 @@ public class TestBinaryArgs <: TSerializable<TestBinaryArgs> & Equatable<TestBin
  * Result class for testBinary method
  */
 public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<TestBinaryResult> & Comparable<TestBinaryResult> & Hashable {
-    public var success: ?String = None
+    public var success: ?Data = None
 
     public init() {}
 
-    public init(success: ?String) {
+    public init(success: ?Data) {
         this.success = success
     }
 
@@ -1697,11 +1698,11 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
         this.success = other.success
     }
 
-    public func getSuccess(): ?String {
+    public func getSuccess(): ?Data {
         success
     }
 
-    public func setSuccess(success: ?String): TestBinaryResult {
+    public func setSuccess(success: ?Data): TestBinaryResult {
         this.success = success
         this
     }
@@ -1723,7 +1724,7 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
             match (field.id) {
                 case 0i16 =>
                     if (field.fieldType == TType.STRING) {
-                        result.success = iprot.readString()
+                        result.success = iprot.readBinary()
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
@@ -1747,7 +1748,7 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
         if (success.isSome()) {
             if (let Some(value) <- success) {
                 oprot.writeFieldBegin(TField("success", TType.STRING, 0i16))
-                oprot.writeString(value)
+                oprot.writeBinary(value)
 
                 oprot.writeFieldEnd()
             }
@@ -1805,7 +1806,7 @@ public class TestBinaryResult <: TSerializable<TestBinaryResult> & Equatable<Tes
         var hasher = DefaultHasher()
 
         if (let Some(v) <- success) {
-            hasher.write(v.hashCode())
+            hasher.write((v as Hashable).getOrThrow().hashCode())
         }
 
         hasher.finish()

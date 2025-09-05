@@ -10,7 +10,9 @@ import std.convert.Parsable
 import std.env.exit
 import std.time.MonoTime
 import std.net.TcpSocket
+import std.math.abs
 import thrift4cj.TTransport
+import thrift4cj.Data
 import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.TList
@@ -28,6 +30,7 @@ import thrift4cj.TTransportException
 import thrift4cj.TApplicationException
 import thrift4cj.THttpClientTransportFactory
 import thrift4cj.THttpClientTransport
+import thrift4cj.TServerTransport
 
 // Error constants
 const ERR_BASETYPES: Int32 = 1
@@ -299,10 +302,10 @@ public func run(args: Array<String>): Unit {
             print(key.toString() + " => " + mapout.get(key).toString())
         }
         print("})")
-        let mapin: HashMap<Int32, Int32> = testClient.testMap(TMap<Int32, Int32>(mapout))
+        let mapin: TMap<Int32, Int32> = testClient.testMap(TMap<Int32, Int32>(mapout))
         print(" = {")
         first = true
-        for (key in mapin.keys()) {
+        for (key in mapin.getStorage().keys()) {
             if (first) {
                 first = false
             } else {
@@ -311,7 +314,7 @@ public func run(args: Array<String>): Unit {
             print(key.toString() + " => " + mapout.get(key).toString())
         }
         print("}\n")
-        if (mapout != mapin) {
+        if (mapout != mapin.getStorage()) {
             returnCode |= ERR_CONTAINERS
             println("*** FAILURE ***\n")
         }
@@ -332,10 +335,10 @@ public func run(args: Array<String>): Unit {
             print(elem.toString())
         }
         print("})")
-        let setin: HashSet<Int32> = testClient.testSet(TSet<Int32>(setout))
+        let setin: TSet<Int32> = testClient.testSet(TSet<Int32>(setout))
         print(" = {")
         first = true
-        for (elem in setin) {
+        for (elem in setin.getStorage()) {
             if (first) {
                 first = false
             } else {
@@ -344,7 +347,7 @@ public func run(args: Array<String>): Unit {
             print(elem.toString())
         }
         print("}\n")
-        if (setout != setin) {
+        if (setout != setin.getStorage()) {
             returnCode |= ERR_CONTAINERS
             println("*** FAILURE ***\n")
         }
@@ -365,10 +368,10 @@ public func run(args: Array<String>): Unit {
             print(elem.toString())
         }
         print("})")
-        let listin: ArrayList<Int32> = testClient.testList(TList<Int32>(listout))
+        let listin: TList<Int32> = testClient.testList(TList<Int32>(listout))
         print(" = {")
         first = true
-        for (elem in listin) {
+        for (elem in listin.getStorage()) {
             if (first) {
                 first = false
             } else {
@@ -377,7 +380,7 @@ public func run(args: Array<String>): Unit {
             print(elem.toString())
         }
         print("}\n")
-        if (listout != listin) {
+        if (listout != listin.getStorage()) {
             returnCode |= ERR_CONTAINERS
             println("*** FAILURE ***\n")
         }

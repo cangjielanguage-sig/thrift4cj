@@ -4,6 +4,7 @@ import std.collection.HashMap
 import std.collection.HashSet
 import std.collection.ArrayList
 import std.time.MonoTime
+import std.convert.Formattable
 import thrift4cj.TException
 import thrift4cj.UUID
 import thrift4cj.TMap
@@ -21,7 +22,6 @@ import thrift4cj.TApplicationException
 import thrift4cj.TException
 import thrift4cj.TMessageType
 import thrift4cj.Data
-
 
 /**
  * ThriftTestHandler implements the ThriftTest interface
@@ -72,7 +72,7 @@ public class ThriftTestHandler <: ThriftTest {
 
         for (i in 0..limit) {
             let byte = thing[i]
-            sb.append(String.format("%02X ", byte))
+            sb.append(byte.format("#X"))
         }
 
         if (thing.size > limit) {
@@ -121,7 +121,7 @@ public class ThriftTestHandler <: ThriftTest {
     public func testSet(thing: TSet<Int32>): TSet<Int32> {
         print("testSet({")
         var first = true
-        for (elem in thing) {
+        for (elem in thing.getStorage()) {
             if (first) {
                 first = false
             } else {
@@ -136,7 +136,7 @@ public class ThriftTestHandler <: ThriftTest {
     public func testList(thing: TList<Int32>): TList<Int32> {
         print("testList({")
         var first = true
-        for (elem in thing) {
+        for (elem in thing.getStorage()) {
             if (first) {
                 first = false
             } else {
@@ -166,12 +166,12 @@ public class ThriftTestHandler <: ThriftTest {
         let neg: TMap<Int32, Int32> = TMap<Int32, Int32>()
 
         for (i in 1..5) {
-            pos.add(i, i)
-            neg.add(-i, -i)
+            pos.add(Int32(i), Int32(i))
+            neg.add(Int32(-i), Int32(-i))
         }
 
-        mapmap.add(4, pos)
-        mapmap.add(-4, neg)
+        mapmap.add(Int32(4), pos)
+        mapmap.add(Int32(-4), neg)
 
         return mapmap
     }
@@ -209,9 +209,7 @@ public class ThriftTestHandler <: ThriftTest {
     public func testException(arg: String): Unit {
         print("testException(" + arg + ")\n")
         if (arg == "Xception") {
-            let x = Xception()
-            x.errorCode = 1001
-            x.message = arg
+            let x = Xception(1001, arg)
             throw x
         } else if (arg == "TException") {
             // Unspecified exception should yield a TApplicationException on client side
@@ -225,9 +223,7 @@ public class ThriftTestHandler <: ThriftTest {
     public func testMultiException(arg0: String, arg1: String): Xtruct {
         print("testMultiException(" + arg0 + ", " + arg1 + ")\n")
         if (arg0 == "Xception") {
-            let x = Xception()
-            x.errorCode = 1001
-            x.message = "This is an Xception"
+            let x = Xception(1001, arg0)
             throw x
         } else if (arg0 == "Xception2") {
             let x = Xception2()

@@ -23,6 +23,7 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
+import thrift4cj.Data
 
 /**
  * ThriftTest service interface
@@ -35,7 +36,7 @@ public interface ThriftTest {
     func testI32(thing: Int32): Int32
     func testI64(thing: Int64): Int64
     func testDouble(thing: Float64): Float64
-    func testBinary(thing: String): String
+    func testBinary(thing: Data): Data
     func testUuid(thing: UUID): UUID
     func testStruct(thing: Xtruct): Xtruct
     func testNest(thing: Xtruct2): Xtruct2
@@ -195,17 +196,17 @@ public open class ThriftTestClient <: TServiceClient & ThriftTest {
         throw TApplicationException(TApplicationException.MISSING_RESULT, "testDouble failed: unknown result")
     }
 
-    public func testBinary(thing: String): String {
+    public func testBinary(thing: Data): Data {
         send_testBinary(thing)
         recv_testBinary()
     }
 
-    private func send_testBinary(thing: String): Unit {
+    private func send_testBinary(thing: Data): Unit {
         let args = TestBinaryArgs(thing)
         sendBase("testBinary", args)
     }
 
-    private func recv_testBinary(): String {
+    private func recv_testBinary(): Data {
         let result = receiveBase(TestBinaryResult.read, "testBinary")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
