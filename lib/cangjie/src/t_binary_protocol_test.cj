@@ -175,6 +175,12 @@ class TBinaryProtocolTest {
     }
 
     @TestCase
+    func testDataHashcode(): Unit {
+        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+        @Assert(testData.hashCode() != 0, true)
+    }
+
+    @TestCase
     func testWriteAndReadBinary(): Unit {
         // Test writeBinary and readBinary
         this.transport.clear()
