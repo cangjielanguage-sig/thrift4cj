@@ -16,7 +16,7 @@ void t_cangjie_generator::generate_typedef(t_typedef* ttypedef) {
   template_data["needs_imports"] = !imports.empty();
 
   template_data["type_name"] = get_type_name(ttypedef, false);
-  template_data["symbolic_type_name"] = ttypedef->get_symbolic();
+  template_data["symbolic_type_name"] = normalize_name(ttypedef->get_symbolic());
 
   ofstream_with_content_based_conditional_update out;
   create_new_source_file(out, ttypedef->get_symbolic(), "typedef");

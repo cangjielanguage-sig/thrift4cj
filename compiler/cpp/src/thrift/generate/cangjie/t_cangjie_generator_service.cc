@@ -8,11 +8,11 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
 
   inja::json service_data;
   service_data["package_name"] = get_package_name();
-  service_data["service_name"] = tservice->get_name();
+  service_data["service_name"] = normalize_name(tservice->get_name());
   bool has_parent = tservice->get_extends() != nullptr;
   service_data["has_parent"] = has_parent;
   if (has_parent) {
-    service_data["parent_service_name"] = tservice->get_extends()->get_name();
+    service_data["parent_service_name"] = normalize_name(tservice->get_extends()->get_name());
   }
 
   // Methods
@@ -25,12 +25,14 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
 
   auto push_method = [&](t_function* fn) {
     inja::json m;
-    std::string name = normalize_name(fn->get_name());
-    m["name"] = name;
-    m["thrift_name"] = name;
-    m["name_title"] = get_field_accessor_suffix(name);
-    m["class_prefix"] = capitalize_first_letter(name);
+    std::string raw_name = fn->get_name();
+    std::string name = normalize_name(raw_name);
+    m["name"] = name;         // for standalone identifier usage (may be backticked)
+    m["name_raw"] = raw_name; // for concatenations like send_/recv_/class suffix
+    m["name_title"] = get_field_accessor_suffix(raw_name);
+    m["class_prefix"] = capitalize_first_letter(raw_name);
     m["is_oneway"] = fn->is_oneway();
+    m["thrift_name"] = raw_name;
 
     // Return type
     t_type* ret = fn->get_returntype();
@@ -202,8 +204,8 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       t_field* xf = *x_iter;
       inja::json xj;
       xj["id"] = xf->get_key();
-      std::string xname = normalize_name(xf->get_name());
-      xj["name"] = xname;
+      xj["name"] = normalize_name(xf->get_name());
+      xj["name_raw"] = xf->get_name();
       xj["name_title"] = get_field_accessor_suffix(xf->get_name());
       xj["type"] = get_type_name(xf->get_type(), false);
       throws.push_back(xj);

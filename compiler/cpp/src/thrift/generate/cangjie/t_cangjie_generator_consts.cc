@@ -139,10 +139,11 @@ string t_cangjie_generator::get_const_value_for_enum(t_enum* type, t_const_value
   t_enum_value* enum_val = type->get_constant_by_value(int_val);
 
   if (enum_val != nullptr) {
-    return type->get_name() + "." + enum_val->get_name();
+    return normalize_name(type->get_name()) + "." + enum_val->get_name();
   } else {
     // Fallback to integer value if enum value not found
-    return type->get_name() + ".findByValue(" + std::to_string(int_val) + ").getOrThrow()";
+    return normalize_name(type->get_name()) + ".findByValue(" + std::to_string(int_val)
+           + ").getOrThrow()";
   }
 }
 

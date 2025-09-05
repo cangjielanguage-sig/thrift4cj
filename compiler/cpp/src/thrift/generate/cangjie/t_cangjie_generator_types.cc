@@ -28,7 +28,7 @@ string t_cangjie_generator::get_type_name(t_type* ttype, bool is_optional, bool 
       return get_type_name(truetype, false, false);
     }
   } else {
-    result += ttype->get_name();
+    result += normalize_name(ttype->get_name());
   }
 
   return result;
@@ -40,7 +40,7 @@ string t_cangjie_generator::get_const_type_name(t_type* ttype) {
   if (ttype->is_base_type()) {
     return get_base_type_name((t_base_type*)ttype);
   } else if (ttype->is_enum()) {
-    return ttype->get_name();
+    return normalize_name(ttype->get_name());
   } else if (ttype->is_map()) {
     t_map* map = (t_map*)ttype;
     return "HashMap<" + get_const_type_name(map->get_key_type()) + ", "
@@ -52,7 +52,7 @@ string t_cangjie_generator::get_const_type_name(t_type* ttype) {
     t_list* list = (t_list*)ttype;
     return "ArrayList<" + get_const_type_name(list->get_elem_type()) + ">";
   } else {
-    return ttype->get_name();
+    return normalize_name(ttype->get_name());
   }
 }
 

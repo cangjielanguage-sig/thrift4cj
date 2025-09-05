@@ -29,23 +29,46 @@ string t_cangjie_generator::scope_down() {
   return indent() + "}" + "\n";
 }
 
-string t_cangjie_generator::normalize_name(string name) {
-  string lowercase_name = name;
-  std::transform(lowercase_name.begin(), lowercase_name.end(), lowercase_name.begin(), ::tolower);
+// Cangjie keywords and built-in identifiers (case-sensitive).
+// Source of truth: Cangjie compiler Tokens list
+//   cangjie_compiler/include/cangjie/Lex/Tokens.inc (literal column)
+static const char* keywords[] = {
+    // Built-in types
+    "Int8", "Int16", "Int32", "Int64", "IntNative", "UInt8", "UInt16", "UInt32", "UInt64",
+    "UIntNative", "Float16", "Float32", "Float64", "Rune", "Bool", "Nothing", "Unit", "VArray",
+    "This",
 
-  if (lowercase_name == "type") {
-    return "`type`";
+    // Keywords
+    "package", "import", "class", "interface", "func", "macro", "quote", "let", "var", "const",
+    "type", "init", "this", "super", "if", "else", "case", "try", "catch", "finally", "for", "do",
+    "while", "throw", "return", "continue", "break", "in", "match", "where", "extend", "with",
+    "prop", "static", "public", "private", "internal", "protected", "override", "redef", "abstract",
+    "sealed", "open", "foreign", "inout", "mut", "unsafe", "operator", "spawn", "synchronized",
+    "struct", "enum", "is", "as", "main"};
+
+static bool is_cangjie_keyword(const std::string& id) {
+  for (const char* kw : keywords) {
+    if (id == kw)
+      return true;
   }
-  return name;
+  return false;
+}
+
+// Escape identifier if it's a Cangjie keyword (case-sensitive check).
+string t_cangjie_generator::maybe_escape_identifier(const string& identifier) {
+  if (is_cangjie_keyword(identifier)) {
+    return "`" + identifier + "`";
+  }
+  return identifier;
+}
+
+// Normalizes identifiers for use as variable/field/method names:
+// preserve original casing, only wrap Cangjie keywords in backticks.
+string t_cangjie_generator::normalize_name(string name) {
+  return maybe_escape_identifier(name);
 }
 
 string t_cangjie_generator::get_field_accessor_suffix(const string& field_name) {
-  string lowercase_name = field_name;
-  std::transform(lowercase_name.begin(), lowercase_name.end(), lowercase_name.begin(), ::tolower);
-
-  if (lowercase_name == "type") {
-    return "Type";
-  }
   return capitalize_first_letter(field_name);
 }
 
