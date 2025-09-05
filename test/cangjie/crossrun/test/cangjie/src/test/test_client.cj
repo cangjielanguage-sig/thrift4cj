@@ -11,6 +11,9 @@ import std.env.exit
 import std.time.MonoTime
 import std.net.TcpSocket
 import thrift4cj.TTransport
+import thrift4cj.TMap
+import thrift4cj.TSet
+import thrift4cj.TList
 import thrift4cj.UUID
 import thrift4cj.TProtocol
 import thrift4cj.TSocket
@@ -243,7 +246,7 @@ public func run(args: Array<String>): Unit {
         try {
             print("testBinary(-128...127) = ")
             let data: Array<Byte> = getBytesData()
-            let bin: Array<Int8> = testClient.testBinary(data)
+            let bin: Array<Byte> = testClient.testBinary(data)
             print("{")
             var first: Bool = true
             for (i in 0..bin.size) {
