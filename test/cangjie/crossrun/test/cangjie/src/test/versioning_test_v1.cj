@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -24,9 +28,9 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
     public var end_in_both: Int32
 
     public init() {
-        begin_in_both = 0
-        old_string = ""
-        end_in_both = 0
+        this.begin_in_both = 0
+        this.old_string = ""
+        this.end_in_both = 0
     }
 
     public init(begin_in_both: Int32, old_string: String, end_in_both: Int32) {
@@ -40,9 +44,9 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      * @param other The VersioningTestV1 instance to copy from
      */
     public init(other: VersioningTestV1) {
-        begin_in_both = other.begin_in_both
-        old_string = other.old_string
-        end_in_both = other.end_in_both
+        this.begin_in_both = other.begin_in_both
+        this.old_string = other.old_string
+        this.end_in_both = other.end_in_both
     }
 
     /**
@@ -60,7 +64,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      * @return the current value of begin_in_both
      */
     public func getBegin_in_both(): Int32 {
-        begin_in_both
+        return this.begin_in_both
     }
 
     /**
@@ -70,7 +74,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public func setBegin_in_both(begin_in_both: Int32): VersioningTestV1 {
         this.begin_in_both = begin_in_both
-        this
+        return this
     }
 
     /**
@@ -78,7 +82,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      * @return the current value of old_string
      */
     public func getOld_string(): String {
-        old_string
+        return this.old_string
     }
 
     /**
@@ -88,7 +92,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public func setOld_string(old_string: String): VersioningTestV1 {
         this.old_string = old_string
-        this
+        return this
     }
 
     /**
@@ -96,7 +100,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      * @return the current value of end_in_both
      */
     public func getEnd_in_both(): Int32 {
-        end_in_both
+        return this.end_in_both
     }
 
     /**
@@ -106,7 +110,7 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public func setEnd_in_both(end_in_both: Int32): VersioningTestV1 {
         this.end_in_both = end_in_both
-        this
+        return this
     }
 
     /**
@@ -119,13 +123,13 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
             return true
         }
 
-        if (begin_in_both != other.begin_in_both) {
+        if (this.begin_in_both != other.begin_in_both) {
             return false
         }
-        if (old_string != other.old_string) {
+        if (this.old_string != other.old_string) {
             return false
         }
-        if (end_in_both != other.end_in_both) {
+        if (this.end_in_both != other.end_in_both) {
             return false
         }
 
@@ -138,9 +142,9 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(begin_in_both.hashCode())
-        hasher.write(old_string.hashCode())
-        hasher.write(end_in_both.hashCode())
+        hasher.write(this.begin_in_both.hashCode())
+        hasher.write(this.old_string.hashCode())
+        hasher.write(this.end_in_both.hashCode())
         hasher.finish()
     }
 
@@ -153,19 +157,15 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = begin_in_both.compare(other.begin_in_both)
-
+        var compareResult = compare(this.begin_in_both, other.begin_in_both)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = old_string.compare(other.old_string)
-
+        compareResult = compare(this.old_string, other.old_string)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = end_in_both.compare(other.end_in_both)
-
+        compareResult = compare(this.end_in_both, other.end_in_both)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -179,13 +179,13 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
         let sb = StringBuilder()
         sb.append("VersioningTestV1(")
         sb.append("begin_in_both:")
-        sb.append(begin_in_both.toString())
+        sb.append(this.begin_in_both.toString())
         sb.append(", ")
         sb.append("old_string:")
-        sb.append(old_string.toString())
+        sb.append(this.old_string.toString())
         sb.append(", ")
         sb.append("end_in_both:")
-        sb.append(end_in_both.toString())
+        sb.append(this.end_in_both.toString())
 
         sb.append(")")
         sb.toString()
@@ -202,36 +202,38 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public static func read(protocol: TProtocol): VersioningTestV1 {
         var begin_in_both: ?Int32 = None
+
         var old_string: ?String = None
+
         var end_in_both: ?Int32 = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         begin_in_both = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         old_string = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 12 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         end_in_both = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -263,9 +265,9 @@ public class VersioningTestV1 <: TStruct<VersioningTestV1> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("VersioningTestV1")
-        protocol.writeFieldInt32(1, "begin_in_both", begin_in_both)
-        protocol.writeFieldString(3, "old_string", old_string)
-        protocol.writeFieldInt32(12, "end_in_both", end_in_both)
+        protocol.writeFieldInt32(1, "begin_in_both", this.begin_in_both)
+        protocol.writeFieldString(3, "old_string", this.old_string)
+        protocol.writeFieldInt32(12, "end_in_both", this.end_in_both)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

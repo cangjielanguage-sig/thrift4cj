@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TMap
@@ -24,8 +28,8 @@ public class Insanity <: TStruct<Insanity> {
     public var xtructs: TList<Xtruct>
 
     public init() {
-        userMap = TMap<Numberz, Int64>()
-        xtructs = TList<Xtruct>()
+        this.userMap = TMap<Numberz, Int64>()
+        this.xtructs = TList<Xtruct>()
     }
 
     public init(userMap: TMap<Numberz, Int64>, xtructs: TList<Xtruct>) {
@@ -38,8 +42,8 @@ public class Insanity <: TStruct<Insanity> {
      * @param other The Insanity instance to copy from
      */
     public init(other: Insanity) {
-        userMap = other.userMap
-        xtructs = other.xtructs
+        this.userMap = other.userMap
+        this.xtructs = other.xtructs
     }
 
     /**
@@ -57,7 +61,7 @@ public class Insanity <: TStruct<Insanity> {
      * @return the current value of userMap
      */
     public func getUserMap(): TMap<Numberz, Int64> {
-        userMap
+        return this.userMap
     }
 
     /**
@@ -67,7 +71,7 @@ public class Insanity <: TStruct<Insanity> {
      */
     public func setUserMap(userMap: TMap<Numberz, Int64>): Insanity {
         this.userMap = userMap
-        this
+        return this
     }
 
     /**
@@ -75,7 +79,7 @@ public class Insanity <: TStruct<Insanity> {
      * @return the current value of xtructs
      */
     public func getXtructs(): TList<Xtruct> {
-        xtructs
+        return this.xtructs
     }
 
     /**
@@ -85,7 +89,7 @@ public class Insanity <: TStruct<Insanity> {
      */
     public func setXtructs(xtructs: TList<Xtruct>): Insanity {
         this.xtructs = xtructs
-        this
+        return this
     }
 
     /**
@@ -98,10 +102,10 @@ public class Insanity <: TStruct<Insanity> {
             return true
         }
 
-        if (userMap != other.userMap) {
+        if (this.userMap != other.userMap) {
             return false
         }
-        if (xtructs != other.xtructs) {
+        if (this.xtructs != other.xtructs) {
             return false
         }
 
@@ -114,8 +118,8 @@ public class Insanity <: TStruct<Insanity> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(userMap.hashCode())
-        hasher.write(xtructs.hashCode())
+        hasher.write(this.userMap.hashCode())
+        hasher.write(this.xtructs.hashCode())
         hasher.finish()
     }
 
@@ -128,14 +132,11 @@ public class Insanity <: TStruct<Insanity> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = userMap.compare(other.userMap)
-
+        var compareResult = compare(this.userMap, other.userMap)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = xtructs.compare(other.xtructs)
-
+        compareResult = compare(this.xtructs, other.xtructs)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -149,10 +150,10 @@ public class Insanity <: TStruct<Insanity> {
         let sb = StringBuilder()
         sb.append("Insanity(")
         sb.append("userMap:")
-        sb.append(userMap.toString())
+        sb.append(this.userMap.toString())
         sb.append(", ")
         sb.append("xtructs:")
-        sb.append(xtructs.toString())
+        sb.append(this.xtructs.toString())
 
         sb.append(")")
         sb.toString()
@@ -169,29 +170,30 @@ public class Insanity <: TStruct<Insanity> {
      */
     public static func read(protocol: TProtocol): Insanity {
         var userMap: ?TMap<Numberz, Int64> = None
+
         var xtructs: ?TList<Xtruct> = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.MAP) {
+                    if (protocolField.fieldType == TType.MAP) {
                         userMap = TMap<Numberz, Int64>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         xtructs = TList<Xtruct>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -219,10 +221,10 @@ public class Insanity <: TStruct<Insanity> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Insanity")
         protocol.writeFieldBegin(TField("userMap", TType.MAP, 1))
-        userMap.write(protocol)
+        this.userMap.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("xtructs", TType.LIST, 2))
-        xtructs.write(protocol)
+        this.xtructs.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

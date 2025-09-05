@@ -12,6 +12,7 @@ import thrift4cj.TProtocol
 import thrift4cj.TType
 import thrift4cj.TField
 import thrift4cj.TProtocolUtil
+import thrift4cj.TProtocolException
 import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
@@ -3556,7 +3557,11 @@ public class TestEnumArgs <: TSerializable<TestEnumArgs> & Equatable<TestEnumArg
                 case 1i16 =>
                     if (field.fieldType == TType.I32) {
                         let rawValue = iprot.readInt32()
-                        result.thing = Numberz.findByValue(rawValue)
+                        if (let Some(enumValue) <- Numberz.findByValue(rawValue)) {
+                            result.thing = enumValue
+                        } else {
+                            throw TProtocolException("Value ${rawValue} is not a valid Numberz enum member")
+                        }
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
@@ -4608,7 +4613,11 @@ public class TestMultiArgs <: TSerializable<TestMultiArgs> & Equatable<TestMulti
                 case 5i16 =>
                     if (field.fieldType == TType.I32) {
                         let rawValue = iprot.readInt32()
-                        result.arg4 = Numberz.findByValue(rawValue)
+                        if (let Some(enumValue) <- Numberz.findByValue(rawValue)) {
+                            result.arg4 = enumValue
+                        } else {
+                            throw TProtocolException("Value ${rawValue} is not a valid Numberz enum member")
+                        }
                     } else {
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
@@ -5605,5 +5614,77 @@ public class TestOnewayArgs <: TSerializable<TestOnewayArgs> & Equatable<TestOne
         hasher.write(secondsToSleep.hashCode())
 
         hasher.finish()
+    }
+}
+
+/**
+ * Result class for testOneway method
+ */
+public class TestOnewayResult <: TSerializable<TestOnewayResult> & Equatable<TestOnewayResult> & Comparable<TestOnewayResult> & Hashable {
+    public init() {}
+
+    public init(other: TestOnewayResult) {
+    }
+
+    public static func thriftType(): TType {
+        TType.STRUCT
+    }
+
+    public static func read(iprot: TProtocol): TestOnewayResult {
+        let result = TestOnewayResult()
+        iprot.readStructBegin()
+
+        while (true) {
+            let field = iprot.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+            TProtocolUtil.skip(iprot, field.fieldType)
+
+            iprot.readFieldEnd()
+        }
+
+        iprot.readStructEnd()
+        result.validate()
+        result
+    }
+
+    public func write(oprot: TProtocol): Unit {
+        validate()
+
+        oprot.writeStructBegin("testOneway_result")
+
+        oprot.writeFieldStop()
+        oprot.writeStructEnd()
+    }
+
+    public func validate(): Unit {
+    }
+
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("testOneway_result(")
+
+        sb.append(")")
+        sb.toString()
+    }
+
+    public operator func !=(other: TestOnewayResult): Bool {
+        !refEq(this, other)
+    }
+
+    public operator func ==(other: TestOnewayResult): Bool {
+        true
+    }
+
+    public func compare(other: TestOnewayResult): Ordering {
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
+        Ordering.LT
+    }
+
+    public func hashCode(): Int64 {
+        1
     }
 }

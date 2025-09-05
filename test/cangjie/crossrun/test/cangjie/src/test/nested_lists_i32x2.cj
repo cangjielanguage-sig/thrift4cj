@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 
@@ -21,7 +25,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
     public var integerlist: TList<TList<Int32>>
 
     public init() {
-        integerlist = TList<TList<Int32>>()
+        this.integerlist = TList<TList<Int32>>()
     }
 
     public init(integerlist: TList<TList<Int32>>) {
@@ -33,7 +37,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
      * @param other The NestedListsI32x2 instance to copy from
      */
     public init(other: NestedListsI32x2) {
-        integerlist = other.integerlist
+        this.integerlist = other.integerlist
     }
 
     /**
@@ -51,7 +55,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
      * @return the current value of integerlist
      */
     public func getIntegerlist(): TList<TList<Int32>> {
-        integerlist
+        return this.integerlist
     }
 
     /**
@@ -61,7 +65,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
      */
     public func setIntegerlist(integerlist: TList<TList<Int32>>): NestedListsI32x2 {
         this.integerlist = integerlist
-        this
+        return this
     }
 
     /**
@@ -74,7 +78,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
             return true
         }
 
-        if (integerlist != other.integerlist) {
+        if (this.integerlist != other.integerlist) {
             return false
         }
 
@@ -87,7 +91,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(integerlist.hashCode())
+        hasher.write(this.integerlist.hashCode())
         hasher.finish()
     }
 
@@ -100,9 +104,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = integerlist.compare(other.integerlist)
-
+        var compareResult = compare(this.integerlist, other.integerlist)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -116,7 +118,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
         let sb = StringBuilder()
         sb.append("NestedListsI32x2(")
         sb.append("integerlist:")
-        sb.append(integerlist.toString())
+        sb.append(this.integerlist.toString())
 
         sb.append(")")
         sb.toString()
@@ -136,19 +138,19 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         integerlist = TList<TList<Int32>>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -169,7 +171,7 @@ public class NestedListsI32x2 <: TStruct<NestedListsI32x2> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedListsI32x2")
         protocol.writeFieldBegin(TField("integerlist", TType.LIST, 1))
-        integerlist.write(protocol)
+        this.integerlist.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

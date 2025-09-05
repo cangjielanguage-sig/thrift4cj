@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -22,8 +26,8 @@ public class Bools <: TStruct<Bools> {
     public var im_false: Bool
 
     public init() {
-        im_true = false
-        im_false = false
+        this.im_true = false
+        this.im_false = false
     }
 
     public init(im_true: Bool, im_false: Bool) {
@@ -36,8 +40,8 @@ public class Bools <: TStruct<Bools> {
      * @param other The Bools instance to copy from
      */
     public init(other: Bools) {
-        im_true = other.im_true
-        im_false = other.im_false
+        this.im_true = other.im_true
+        this.im_false = other.im_false
     }
 
     /**
@@ -55,7 +59,7 @@ public class Bools <: TStruct<Bools> {
      * @return the current value of im_true
      */
     public func getIm_true(): Bool {
-        im_true
+        return this.im_true
     }
 
     /**
@@ -65,7 +69,7 @@ public class Bools <: TStruct<Bools> {
      */
     public func setIm_true(im_true: Bool): Bools {
         this.im_true = im_true
-        this
+        return this
     }
 
     /**
@@ -73,7 +77,7 @@ public class Bools <: TStruct<Bools> {
      * @return the current value of im_false
      */
     public func getIm_false(): Bool {
-        im_false
+        return this.im_false
     }
 
     /**
@@ -83,7 +87,7 @@ public class Bools <: TStruct<Bools> {
      */
     public func setIm_false(im_false: Bool): Bools {
         this.im_false = im_false
-        this
+        return this
     }
 
     /**
@@ -96,10 +100,10 @@ public class Bools <: TStruct<Bools> {
             return true
         }
 
-        if (im_true != other.im_true) {
+        if (this.im_true != other.im_true) {
             return false
         }
-        if (im_false != other.im_false) {
+        if (this.im_false != other.im_false) {
             return false
         }
 
@@ -112,8 +116,8 @@ public class Bools <: TStruct<Bools> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(im_true.hashCode())
-        hasher.write(im_false.hashCode())
+        hasher.write(this.im_true.hashCode())
+        hasher.write(this.im_false.hashCode())
         hasher.finish()
     }
 
@@ -126,22 +130,11 @@ public class Bools <: TStruct<Bools> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        if (im_true == other.im_true) {
-            compareResult = Ordering.EQ
-        } else {
-            compareResult = Ordering.LT
-        }
-
+        var compareResult = compare(this.im_true, other.im_true)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        if (im_false == other.im_false) {
-            compareResult = Ordering.EQ
-        } else {
-            compareResult = Ordering.LT
-        }
-
+        compareResult = compare(this.im_false, other.im_false)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -155,10 +148,10 @@ public class Bools <: TStruct<Bools> {
         let sb = StringBuilder()
         sb.append("Bools(")
         sb.append("im_true:")
-        sb.append(im_true.toString())
+        sb.append(this.im_true.toString())
         sb.append(", ")
         sb.append("im_false:")
-        sb.append(im_false.toString())
+        sb.append(this.im_false.toString())
 
         sb.append(")")
         sb.toString()
@@ -175,29 +168,30 @@ public class Bools <: TStruct<Bools> {
      */
     public static func read(protocol: TProtocol): Bools {
         var im_true: ?Bool = None
+
         var im_false: ?Bool = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.BOOL) {
+                    if (protocolField.fieldType == TType.BOOL) {
                         im_true = protocol.readBool()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.BOOL) {
+                    if (protocolField.fieldType == TType.BOOL) {
                         im_false = protocol.readBool()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -224,8 +218,8 @@ public class Bools <: TStruct<Bools> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Bools")
-        protocol.writeFieldBool(1, "im_true", im_true)
-        protocol.writeFieldBool(2, "im_false", im_false)
+        protocol.writeFieldBool(1, "im_true", this.im_true)
+        protocol.writeFieldBool(2, "im_false", this.im_false)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

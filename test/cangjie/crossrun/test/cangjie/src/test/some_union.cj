@@ -12,13 +12,17 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TMap
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public class SomeUnion <: TStruct<SomeUnion> {
-    public var map_thing: ?TMap<Numberz, UserId>
+    public var map_thing: ?TMap<Numberz, Int64>
 
     public var string_thing: ?String
 
@@ -29,14 +33,14 @@ public class SomeUnion <: TStruct<SomeUnion> {
     public var insanity_thing: ?Insanity
 
     public init() {
-        map_thing = None
-        string_thing = None
-        i32_thing = None
-        xtruct_thing = None
-        insanity_thing = None
+        this.map_thing = None
+        this.string_thing = None
+        this.i32_thing = None
+        this.xtruct_thing = None
+        this.insanity_thing = None
     }
 
-    public init(map_thing: ?TMap<Numberz, UserId>, string_thing: ?String, i32_thing: ?Int32, xtruct_thing: ?Xtruct3,
+    public init(map_thing: ?TMap<Numberz, Int64>, string_thing: ?String, i32_thing: ?Int32, xtruct_thing: ?Xtruct3,
         insanity_thing: ?Insanity) {
         this.map_thing = map_thing
         this.string_thing = string_thing
@@ -50,11 +54,11 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @param other The SomeUnion instance to copy from
      */
     public init(other: SomeUnion) {
-        map_thing = other.map_thing
-        string_thing = other.string_thing
-        i32_thing = other.i32_thing
-        xtruct_thing = other.xtruct_thing
-        insanity_thing = other.insanity_thing
+        this.map_thing = other.map_thing
+        this.string_thing = other.string_thing
+        this.i32_thing = other.i32_thing
+        this.xtruct_thing = other.xtruct_thing
+        this.insanity_thing = other.insanity_thing
     }
 
     /**
@@ -71,8 +75,8 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @brief Gets the value of map_thing
      * @return the current value of map_thing
      */
-    public func getMap_thing(): ?TMap<Numberz, UserId> {
-        map_thing
+    public func getMap_thing(): ?TMap<Numberz, Int64> {
+        return this.map_thing
     }
 
     /**
@@ -80,9 +84,9 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @param map_thing the new value to set
      * @return this instance
      */
-    public func setMap_thing(map_thing: ?TMap<Numberz, UserId>): SomeUnion {
+    public func setMap_thing(map_thing: ?TMap<Numberz, Int64>): SomeUnion {
         this.map_thing = map_thing
-        this
+        return this
     }
 
     /**
@@ -90,7 +94,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @return the current value of string_thing
      */
     public func getString_thing(): ?String {
-        string_thing
+        return this.string_thing
     }
 
     /**
@@ -100,7 +104,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func setString_thing(string_thing: ?String): SomeUnion {
         this.string_thing = string_thing
-        this
+        return this
     }
 
     /**
@@ -108,7 +112,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @return the current value of i32_thing
      */
     public func getI32_thing(): ?Int32 {
-        i32_thing
+        return this.i32_thing
     }
 
     /**
@@ -118,7 +122,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func setI32_thing(i32_thing: ?Int32): SomeUnion {
         this.i32_thing = i32_thing
-        this
+        return this
     }
 
     /**
@@ -126,7 +130,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @return the current value of xtruct_thing
      */
     public func getXtruct_thing(): ?Xtruct3 {
-        xtruct_thing
+        return this.xtruct_thing
     }
 
     /**
@@ -136,7 +140,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func setXtruct_thing(xtruct_thing: ?Xtruct3): SomeUnion {
         this.xtruct_thing = xtruct_thing
-        this
+        return this
     }
 
     /**
@@ -144,7 +148,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @return the current value of insanity_thing
      */
     public func getInsanity_thing(): ?Insanity {
-        insanity_thing
+        return this.insanity_thing
     }
 
     /**
@@ -154,7 +158,7 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func setInsanity_thing(insanity_thing: ?Insanity): SomeUnion {
         this.insanity_thing = insanity_thing
-        this
+        return this
     }
 
     /**
@@ -167,19 +171,19 @@ public class SomeUnion <: TStruct<SomeUnion> {
             return true
         }
 
-        if (map_thing != other.map_thing) {
+        if (this.map_thing != other.map_thing) {
             return false
         }
-        if (string_thing != other.string_thing) {
+        if (this.string_thing != other.string_thing) {
             return false
         }
-        if (i32_thing != other.i32_thing) {
+        if (this.i32_thing != other.i32_thing) {
             return false
         }
-        if (xtruct_thing != other.xtruct_thing) {
+        if (this.xtruct_thing != other.xtruct_thing) {
             return false
         }
-        if (insanity_thing != other.insanity_thing) {
+        if (this.insanity_thing != other.insanity_thing) {
             return false
         }
 
@@ -192,11 +196,11 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(map_thing.hashCode())
-        hasher.write(string_thing.hashCode())
-        hasher.write(i32_thing.hashCode())
-        hasher.write(xtruct_thing.hashCode())
-        hasher.write(insanity_thing.hashCode())
+        hasher.write(this.map_thing.hashCode())
+        hasher.write(this.string_thing.hashCode())
+        hasher.write(this.i32_thing.hashCode())
+        hasher.write(this.xtruct_thing.hashCode())
+        hasher.write(this.insanity_thing.hashCode())
         hasher.finish()
     }
 
@@ -209,59 +213,23 @@ public class SomeUnion <: TStruct<SomeUnion> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((map_thing, other.map_thing)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        var compareResult = compare(this.map_thing, other.map_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((string_thing, other.string_thing)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        compareResult = compare(this.string_thing, other.string_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((i32_thing, other.i32_thing)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        compareResult = compare(this.i32_thing, other.i32_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((xtruct_thing, other.xtruct_thing)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        compareResult = compare(this.xtruct_thing, other.xtruct_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((insanity_thing, other.insanity_thing)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        compareResult = compare(this.insanity_thing, other.insanity_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -275,35 +243,35 @@ public class SomeUnion <: TStruct<SomeUnion> {
         let sb = StringBuilder()
         sb.append("SomeUnion(")
         sb.append("map_thing:")
-        if (let Some(map_thingValue) <- map_thing) {
+        if (let Some(map_thingValue) <- this.map_thing) {
             sb.append(map_thingValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("string_thing:")
-        if (let Some(string_thingValue) <- string_thing) {
+        if (let Some(string_thingValue) <- this.string_thing) {
             sb.append(string_thingValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("i32_thing:")
-        if (let Some(i32_thingValue) <- i32_thing) {
+        if (let Some(i32_thingValue) <- this.i32_thing) {
             sb.append(i32_thingValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("xtruct_thing:")
-        if (let Some(xtruct_thingValue) <- xtruct_thing) {
+        if (let Some(xtruct_thingValue) <- this.xtruct_thing) {
             sb.append(xtruct_thingValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("insanity_thing:")
-        if (let Some(insanity_thingValue) <- insanity_thing) {
+        if (let Some(insanity_thingValue) <- this.insanity_thing) {
             sb.append(insanity_thingValue.toString())
         } else {
             sb.append("None")
@@ -329,51 +297,55 @@ public class SomeUnion <: TStruct<SomeUnion> {
      * @throws TProtocolException if required field is missing
      */
     public static func read(protocol: TProtocol): SomeUnion {
-        var map_thing: ?TMap<Numberz, UserId> = None
+        var map_thing: ?TMap<Numberz, Int64> = None
+
         var string_thing: ?String = None
+
         var i32_thing: ?Int32 = None
+
         var xtruct_thing: ?Xtruct3 = None
+
         var insanity_thing: ?Insanity = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.MAP) {
-                        map_thing = TMap<Numberz, UserId>.read(protocol)
+                    if (protocolField.fieldType == TType.MAP) {
+                        map_thing = TMap<Numberz, Int64>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         string_thing = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         i32_thing = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 4 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         xtruct_thing = Xtruct3.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 5 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         insanity_thing = Insanity.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -394,19 +366,19 @@ public class SomeUnion <: TStruct<SomeUnion> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("SomeUnion")
-        if (let Some(map_thingValue) <- map_thing) {
+        if (let Some(map_thingValue) <- this.map_thing) {
             protocol.writeFieldBegin(TField("map_thing", TType.MAP, 1))
             map_thingValue.write(protocol)
             protocol.writeFieldEnd()
         }
-        protocol.writeFieldString(2, "string_thing", string_thing)
-        protocol.writeFieldInt32(3, "i32_thing", i32_thing)
-        if (let Some(xtruct_thingValue) <- xtruct_thing) {
+        protocol.writeFieldString(2, "string_thing", this.string_thing)
+        protocol.writeFieldInt32(3, "i32_thing", this.i32_thing)
+        if (let Some(xtruct_thingValue) <- this.xtruct_thing) {
             protocol.writeFieldBegin(TField("xtruct_thing", TType.STRUCT, 4))
             xtruct_thingValue.write(protocol)
             protocol.writeFieldEnd()
         }
-        if (let Some(insanity_thingValue) <- insanity_thing) {
+        if (let Some(insanity_thingValue) <- this.insanity_thing) {
             protocol.writeFieldBegin(TField("insanity_thing", TType.STRUCT, 5))
             insanity_thingValue.write(protocol)
             protocol.writeFieldEnd()

@@ -12,6 +12,7 @@ import thrift4cj.TProtocol
 import thrift4cj.TType
 import thrift4cj.TField
 import thrift4cj.TProtocolUtil
+import thrift4cj.TProtocolException
 
 /**
  * Arguments class for secondtestString method

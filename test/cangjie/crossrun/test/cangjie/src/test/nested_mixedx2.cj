@@ -12,10 +12,13 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TMap
-import thrift4cj.TSet
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
@@ -27,9 +30,9 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
     public var map_int_strset_list: TList<TMap<Int32, TSet<String>>>
 
     public init() {
-        int_set_list = TList<TSet<Int32>>()
-        map_int_strset = TMap<Int32, TSet<String>>()
-        map_int_strset_list = TList<TMap<Int32, TSet<String>>>()
+        this.int_set_list = TList<TSet<Int32>>()
+        this.map_int_strset = TMap<Int32, TSet<String>>()
+        this.map_int_strset_list = TList<TMap<Int32, TSet<String>>>()
     }
 
     public init(int_set_list: TList<TSet<Int32>>, map_int_strset: TMap<Int32, TSet<String>>,
@@ -44,9 +47,9 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      * @param other The NestedMixedx2 instance to copy from
      */
     public init(other: NestedMixedx2) {
-        int_set_list = other.int_set_list
-        map_int_strset = other.map_int_strset
-        map_int_strset_list = other.map_int_strset_list
+        this.int_set_list = other.int_set_list
+        this.map_int_strset = other.map_int_strset
+        this.map_int_strset_list = other.map_int_strset_list
     }
 
     /**
@@ -64,7 +67,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      * @return the current value of int_set_list
      */
     public func getInt_set_list(): TList<TSet<Int32>> {
-        int_set_list
+        return this.int_set_list
     }
 
     /**
@@ -74,7 +77,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      */
     public func setInt_set_list(int_set_list: TList<TSet<Int32>>): NestedMixedx2 {
         this.int_set_list = int_set_list
-        this
+        return this
     }
 
     /**
@@ -82,7 +85,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      * @return the current value of map_int_strset
      */
     public func getMap_int_strset(): TMap<Int32, TSet<String>> {
-        map_int_strset
+        return this.map_int_strset
     }
 
     /**
@@ -92,7 +95,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      */
     public func setMap_int_strset(map_int_strset: TMap<Int32, TSet<String>>): NestedMixedx2 {
         this.map_int_strset = map_int_strset
-        this
+        return this
     }
 
     /**
@@ -100,7 +103,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      * @return the current value of map_int_strset_list
      */
     public func getMap_int_strset_list(): TList<TMap<Int32, TSet<String>>> {
-        map_int_strset_list
+        return this.map_int_strset_list
     }
 
     /**
@@ -110,7 +113,7 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      */
     public func setMap_int_strset_list(map_int_strset_list: TList<TMap<Int32, TSet<String>>>): NestedMixedx2 {
         this.map_int_strset_list = map_int_strset_list
-        this
+        return this
     }
 
     /**
@@ -123,13 +126,13 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
             return true
         }
 
-        if (int_set_list != other.int_set_list) {
+        if (this.int_set_list != other.int_set_list) {
             return false
         }
-        if (map_int_strset != other.map_int_strset) {
+        if (this.map_int_strset != other.map_int_strset) {
             return false
         }
-        if (map_int_strset_list != other.map_int_strset_list) {
+        if (this.map_int_strset_list != other.map_int_strset_list) {
             return false
         }
 
@@ -142,9 +145,9 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(int_set_list.hashCode())
-        hasher.write(map_int_strset.hashCode())
-        hasher.write(map_int_strset_list.hashCode())
+        hasher.write(this.int_set_list.hashCode())
+        hasher.write(this.map_int_strset.hashCode())
+        hasher.write(this.map_int_strset_list.hashCode())
         hasher.finish()
     }
 
@@ -157,19 +160,15 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = int_set_list.compare(other.int_set_list)
-
+        var compareResult = compare(this.int_set_list, other.int_set_list)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = map_int_strset.compare(other.map_int_strset)
-
+        compareResult = compare(this.map_int_strset, other.map_int_strset)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = map_int_strset_list.compare(other.map_int_strset_list)
-
+        compareResult = compare(this.map_int_strset_list, other.map_int_strset_list)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -183,13 +182,13 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
         let sb = StringBuilder()
         sb.append("NestedMixedx2(")
         sb.append("int_set_list:")
-        sb.append(int_set_list.toString())
+        sb.append(this.int_set_list.toString())
         sb.append(", ")
         sb.append("map_int_strset:")
-        sb.append(map_int_strset.toString())
+        sb.append(this.map_int_strset.toString())
         sb.append(", ")
         sb.append("map_int_strset_list:")
-        sb.append(map_int_strset_list.toString())
+        sb.append(this.map_int_strset_list.toString())
 
         sb.append(")")
         sb.toString()
@@ -206,36 +205,38 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
      */
     public static func read(protocol: TProtocol): NestedMixedx2 {
         var int_set_list: ?TList<TSet<Int32>> = None
+
         var map_int_strset: ?TMap<Int32, TSet<String>> = None
+
         var map_int_strset_list: ?TList<TMap<Int32, TSet<String>>> = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         int_set_list = TList<TSet<Int32>>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.MAP) {
+                    if (protocolField.fieldType == TType.MAP) {
                         map_int_strset = TMap<Int32, TSet<String>>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         map_int_strset_list = TList<TMap<Int32, TSet<String>>>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -268,13 +269,13 @@ public class NestedMixedx2 <: TStruct<NestedMixedx2> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedMixedx2")
         protocol.writeFieldBegin(TField("int_set_list", TType.LIST, 1))
-        int_set_list.write(protocol)
+        this.int_set_list.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("map_int_strset", TType.MAP, 2))
-        map_int_strset.write(protocol)
+        this.map_int_strset.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("map_int_strset_list", TType.LIST, 3))
-        map_int_strset_list.write(protocol)
+        this.map_int_strset_list.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

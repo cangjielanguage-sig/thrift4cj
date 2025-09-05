@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 
@@ -23,8 +27,8 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
     public var hello: String
 
     public init() {
-        strings = TList<String>()
-        hello = ""
+        this.strings = TList<String>()
+        this.hello = ""
     }
 
     public init(strings: TList<String>, hello: String) {
@@ -37,8 +41,8 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      * @param other The ListTypeVersioningV2 instance to copy from
      */
     public init(other: ListTypeVersioningV2) {
-        strings = other.strings
-        hello = other.hello
+        this.strings = other.strings
+        this.hello = other.hello
     }
 
     /**
@@ -56,7 +60,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      * @return the current value of strings
      */
     public func getStrings(): TList<String> {
-        strings
+        return this.strings
     }
 
     /**
@@ -66,7 +70,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      */
     public func setStrings(strings: TList<String>): ListTypeVersioningV2 {
         this.strings = strings
-        this
+        return this
     }
 
     /**
@@ -74,7 +78,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      * @return the current value of hello
      */
     public func getHello(): String {
-        hello
+        return this.hello
     }
 
     /**
@@ -84,7 +88,7 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      */
     public func setHello(hello: String): ListTypeVersioningV2 {
         this.hello = hello
-        this
+        return this
     }
 
     /**
@@ -97,10 +101,10 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
             return true
         }
 
-        if (strings != other.strings) {
+        if (this.strings != other.strings) {
             return false
         }
-        if (hello != other.hello) {
+        if (this.hello != other.hello) {
             return false
         }
 
@@ -113,8 +117,8 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(strings.hashCode())
-        hasher.write(hello.hashCode())
+        hasher.write(this.strings.hashCode())
+        hasher.write(this.hello.hashCode())
         hasher.finish()
     }
 
@@ -127,14 +131,11 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = strings.compare(other.strings)
-
+        var compareResult = compare(this.strings, other.strings)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = hello.compare(other.hello)
-
+        compareResult = compare(this.hello, other.hello)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -148,10 +149,10 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
         let sb = StringBuilder()
         sb.append("ListTypeVersioningV2(")
         sb.append("strings:")
-        sb.append(strings.toString())
+        sb.append(this.strings.toString())
         sb.append(", ")
         sb.append("hello:")
-        sb.append(hello.toString())
+        sb.append(this.hello.toString())
 
         sb.append(")")
         sb.toString()
@@ -168,29 +169,30 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
      */
     public static func read(protocol: TProtocol): ListTypeVersioningV2 {
         var strings: ?TList<String> = None
+
         var hello: ?String = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         strings = TList<String>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         hello = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -218,9 +220,9 @@ public class ListTypeVersioningV2 <: TStruct<ListTypeVersioningV2> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("ListTypeVersioningV2")
         protocol.writeFieldBegin(TField("strings", TType.LIST, 1))
-        strings.write(protocol)
+        this.strings.write(protocol)
         protocol.writeFieldEnd()
-        protocol.writeFieldString(2, "hello", hello)
+        protocol.writeFieldString(2, "hello", this.hello)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

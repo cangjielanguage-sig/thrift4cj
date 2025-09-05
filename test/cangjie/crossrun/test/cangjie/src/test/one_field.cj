@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -20,7 +24,7 @@ public class OneField <: TStruct<OneField> {
     public var field: EmptyStruct
 
     public init() {
-        field = EmptyStruct()
+        this.field = EmptyStruct()
     }
 
     public init(field: EmptyStruct) {
@@ -32,7 +36,7 @@ public class OneField <: TStruct<OneField> {
      * @param other The OneField instance to copy from
      */
     public init(other: OneField) {
-        field = other.field
+        this.field = other.field
     }
 
     /**
@@ -50,7 +54,7 @@ public class OneField <: TStruct<OneField> {
      * @return the current value of field
      */
     public func getField(): EmptyStruct {
-        field
+        return this.field
     }
 
     /**
@@ -60,7 +64,7 @@ public class OneField <: TStruct<OneField> {
      */
     public func setField(field: EmptyStruct): OneField {
         this.field = field
-        this
+        return this
     }
 
     /**
@@ -73,7 +77,7 @@ public class OneField <: TStruct<OneField> {
             return true
         }
 
-        if (field != other.field) {
+        if (this.field != other.field) {
             return false
         }
 
@@ -86,7 +90,7 @@ public class OneField <: TStruct<OneField> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(field.hashCode())
+        hasher.write(this.field.hashCode())
         hasher.finish()
     }
 
@@ -99,9 +103,7 @@ public class OneField <: TStruct<OneField> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = field.compare(other.field)
-
+        var compareResult = compare(this.field, other.field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -115,7 +117,7 @@ public class OneField <: TStruct<OneField> {
         let sb = StringBuilder()
         sb.append("OneField(")
         sb.append("field:")
-        sb.append(field.toString())
+        sb.append(this.field.toString())
 
         sb.append(")")
         sb.toString()
@@ -136,19 +138,19 @@ public class OneField <: TStruct<OneField> {
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         field = EmptyStruct.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -169,7 +171,7 @@ public class OneField <: TStruct<OneField> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("OneField")
         protocol.writeFieldBegin(TField("field", TType.STRUCT, 1))
-        field.write(protocol)
+        this.field.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

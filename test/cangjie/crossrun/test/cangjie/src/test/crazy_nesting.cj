@@ -12,10 +12,13 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TSet
-import thrift4cj.TMap
 import thrift4cj.UUID
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -32,11 +35,11 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
     public var uuid_field: UUID
 
     public init() {
-        string_field = ""
-        set_field = None
-        list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>()
-        binary_field = ""
-        uuid_field = UUID()
+        this.string_field = ""
+        this.set_field = None
+        this.list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>()
+        this.binary_field = ""
+        this.uuid_field = UUID()
     }
 
     public init(string_field: String, set_field: ?TSet<Insanity>,
@@ -54,11 +57,11 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @param other The CrazyNesting instance to copy from
      */
     public init(other: CrazyNesting) {
-        string_field = other.string_field
-        set_field = other.set_field
-        list_field = other.list_field
-        binary_field = other.binary_field
-        uuid_field = other.uuid_field
+        this.string_field = other.string_field
+        this.set_field = other.set_field
+        this.list_field = other.list_field
+        this.binary_field = other.binary_field
+        this.uuid_field = other.uuid_field
     }
 
     /**
@@ -76,7 +79,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @return the current value of string_field
      */
     public func getString_field(): String {
-        string_field
+        return this.string_field
     }
 
     /**
@@ -86,7 +89,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func setString_field(string_field: String): CrazyNesting {
         this.string_field = string_field
-        this
+        return this
     }
 
     /**
@@ -94,7 +97,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @return the current value of set_field
      */
     public func getSet_field(): ?TSet<Insanity> {
-        set_field
+        return this.set_field
     }
 
     /**
@@ -104,7 +107,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func setSet_field(set_field: ?TSet<Insanity>): CrazyNesting {
         this.set_field = set_field
-        this
+        return this
     }
 
     /**
@@ -112,7 +115,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @return the current value of list_field
      */
     public func getList_field(): TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>> {
-        list_field
+        return this.list_field
     }
 
     /**
@@ -122,7 +125,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func setList_field(list_field: TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>): CrazyNesting {
         this.list_field = list_field
-        this
+        return this
     }
 
     /**
@@ -130,7 +133,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @return the current value of binary_field
      */
     public func getBinary_field(): String {
-        binary_field
+        return this.binary_field
     }
 
     /**
@@ -140,7 +143,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func setBinary_field(binary_field: String): CrazyNesting {
         this.binary_field = binary_field
-        this
+        return this
     }
 
     /**
@@ -148,7 +151,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      * @return the current value of uuid_field
      */
     public func getUuid_field(): UUID {
-        uuid_field
+        return this.uuid_field
     }
 
     /**
@@ -158,7 +161,7 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func setUuid_field(uuid_field: UUID): CrazyNesting {
         this.uuid_field = uuid_field
-        this
+        return this
     }
 
     /**
@@ -171,19 +174,19 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
             return true
         }
 
-        if (string_field != other.string_field) {
+        if (this.string_field != other.string_field) {
             return false
         }
-        if (set_field != other.set_field) {
+        if (this.set_field != other.set_field) {
             return false
         }
-        if (list_field != other.list_field) {
+        if (this.list_field != other.list_field) {
             return false
         }
-        if (binary_field != other.binary_field) {
+        if (this.binary_field != other.binary_field) {
             return false
         }
-        if (uuid_field != other.uuid_field) {
+        if (this.uuid_field != other.uuid_field) {
             return false
         }
 
@@ -196,11 +199,11 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(string_field.hashCode())
-        hasher.write(set_field.hashCode())
-        hasher.write(list_field.hashCode())
-        hasher.write(binary_field.hashCode())
-        hasher.write(uuid_field.hashCode())
+        hasher.write(this.string_field.hashCode())
+        hasher.write(this.set_field.hashCode())
+        hasher.write(this.list_field.hashCode())
+        hasher.write(this.binary_field.hashCode())
+        hasher.write(this.uuid_field.hashCode())
         hasher.finish()
     }
 
@@ -213,35 +216,23 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = string_field.compare(other.string_field)
-
+        var compareResult = compare(this.string_field, other.string_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((set_field, other.set_field)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => Ordering.EQ
-        }
-
+        compareResult = compare(this.set_field, other.set_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        // compareResult = list_field.compare(other.list_field)
-
+        compareResult = compare(this.list_field, other.list_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = binary_field.compare(other.binary_field)
-
+        compareResult = compare(this.binary_field, other.binary_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = uuid_field.compare(other.uuid_field)
-
+        compareResult = compare(this.uuid_field, other.uuid_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -255,23 +246,23 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
         let sb = StringBuilder()
         sb.append("CrazyNesting(")
         sb.append("string_field:")
-        sb.append(string_field.toString())
+        sb.append(this.string_field.toString())
         sb.append(", ")
         sb.append("set_field:")
-        if (let Some(set_fieldValue) <- set_field) {
+        if (let Some(set_fieldValue) <- this.set_field) {
             sb.append(set_fieldValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("list_field:")
-        sb.append(list_field.toString())
+        sb.append(this.list_field.toString())
         sb.append(", ")
         sb.append("binary_field:")
-        sb.append(binary_field.toString())
+        sb.append(this.binary_field.toString())
         sb.append(", ")
         sb.append("uuid_field:")
-        sb.append(uuid_field.toString())
+        sb.append(this.uuid_field.toString())
 
         sb.append(")")
         sb.toString()
@@ -288,51 +279,55 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public static func read(protocol: TProtocol): CrazyNesting {
         var string_field: ?String = None
+
         var set_field: ?TSet<Insanity> = None
+
         var list_field: ?TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>> = None
+
         var binary_field: ?String = None
+
         var uuid_field: ?UUID = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         string_field = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.SET) {
+                    if (protocolField.fieldType == TType.SET) {
                         set_field = TSet<Insanity>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         list_field = TList<TMap<TSet<Int32>, TMap<Int32, TSet<TList<TMap<Insanity, String>>>>>>.read(
                             protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 4 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         binary_field = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 5 =>
-                    if (field.fieldType == TType.UUID) {
+                    if (protocolField.fieldType == TType.UUID) {
                         uuid_field = protocol.readUuid()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -370,17 +365,17 @@ public class CrazyNesting <: TStruct<CrazyNesting> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("CrazyNesting")
-        protocol.writeFieldString(1, "string_field", string_field)
-        if (let Some(set_fieldValue) <- set_field) {
+        protocol.writeFieldString(1, "string_field", this.string_field)
+        if (let Some(set_fieldValue) <- this.set_field) {
             protocol.writeFieldBegin(TField("set_field", TType.SET, 2))
             set_fieldValue.write(protocol)
             protocol.writeFieldEnd()
         }
         protocol.writeFieldBegin(TField("list_field", TType.LIST, 3))
-        list_field.write(protocol)
+        this.list_field.write(protocol)
         protocol.writeFieldEnd()
-        protocol.writeFieldString(4, "binary_field", binary_field)
-        protocol.writeFieldUuid(5, "uuid_field", uuid_field)
+        protocol.writeFieldString(4, "binary_field", this.binary_field)
+        protocol.writeFieldUuid(5, "uuid_field", this.uuid_field)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

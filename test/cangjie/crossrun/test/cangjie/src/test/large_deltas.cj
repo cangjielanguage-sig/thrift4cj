@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 import thrift4cj.TSet
@@ -40,16 +44,16 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
     public var big_numbers: TList<Int32>
 
     public init() {
-        b1 = Bools()
-        b10 = Bools()
-        b100 = Bools()
-        check_true = false
-        b1000 = Bools()
-        check_false = false
-        vertwo2000 = VersioningTestV2()
-        a_set2500 = TSet<String>()
-        vertwo3000 = VersioningTestV2()
-        big_numbers = TList<Int32>()
+        this.b1 = Bools()
+        this.b10 = Bools()
+        this.b100 = Bools()
+        this.check_true = false
+        this.b1000 = Bools()
+        this.check_false = false
+        this.vertwo2000 = VersioningTestV2()
+        this.a_set2500 = TSet<String>()
+        this.vertwo3000 = VersioningTestV2()
+        this.big_numbers = TList<Int32>()
     }
 
     public init(b1: Bools, b10: Bools, b100: Bools, check_true: Bool, b1000: Bools, check_false: Bool,
@@ -71,16 +75,16 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @param other The LargeDeltas instance to copy from
      */
     public init(other: LargeDeltas) {
-        b1 = other.b1
-        b10 = other.b10
-        b100 = other.b100
-        check_true = other.check_true
-        b1000 = other.b1000
-        check_false = other.check_false
-        vertwo2000 = other.vertwo2000
-        a_set2500 = other.a_set2500
-        vertwo3000 = other.vertwo3000
-        big_numbers = other.big_numbers
+        this.b1 = other.b1
+        this.b10 = other.b10
+        this.b100 = other.b100
+        this.check_true = other.check_true
+        this.b1000 = other.b1000
+        this.check_false = other.check_false
+        this.vertwo2000 = other.vertwo2000
+        this.a_set2500 = other.a_set2500
+        this.vertwo3000 = other.vertwo3000
+        this.big_numbers = other.big_numbers
     }
 
     /**
@@ -98,7 +102,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of b1
      */
     public func getB1(): Bools {
-        b1
+        return this.b1
     }
 
     /**
@@ -108,7 +112,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setB1(b1: Bools): LargeDeltas {
         this.b1 = b1
-        this
+        return this
     }
 
     /**
@@ -116,7 +120,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of b10
      */
     public func getB10(): Bools {
-        b10
+        return this.b10
     }
 
     /**
@@ -126,7 +130,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setB10(b10: Bools): LargeDeltas {
         this.b10 = b10
-        this
+        return this
     }
 
     /**
@@ -134,7 +138,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of b100
      */
     public func getB100(): Bools {
-        b100
+        return this.b100
     }
 
     /**
@@ -144,7 +148,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setB100(b100: Bools): LargeDeltas {
         this.b100 = b100
-        this
+        return this
     }
 
     /**
@@ -152,7 +156,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of check_true
      */
     public func getCheck_true(): Bool {
-        check_true
+        return this.check_true
     }
 
     /**
@@ -162,7 +166,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setCheck_true(check_true: Bool): LargeDeltas {
         this.check_true = check_true
-        this
+        return this
     }
 
     /**
@@ -170,7 +174,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of b1000
      */
     public func getB1000(): Bools {
-        b1000
+        return this.b1000
     }
 
     /**
@@ -180,7 +184,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setB1000(b1000: Bools): LargeDeltas {
         this.b1000 = b1000
-        this
+        return this
     }
 
     /**
@@ -188,7 +192,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of check_false
      */
     public func getCheck_false(): Bool {
-        check_false
+        return this.check_false
     }
 
     /**
@@ -198,7 +202,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setCheck_false(check_false: Bool): LargeDeltas {
         this.check_false = check_false
-        this
+        return this
     }
 
     /**
@@ -206,7 +210,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of vertwo2000
      */
     public func getVertwo2000(): VersioningTestV2 {
-        vertwo2000
+        return this.vertwo2000
     }
 
     /**
@@ -216,7 +220,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setVertwo2000(vertwo2000: VersioningTestV2): LargeDeltas {
         this.vertwo2000 = vertwo2000
-        this
+        return this
     }
 
     /**
@@ -224,7 +228,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of a_set2500
      */
     public func getA_set2500(): TSet<String> {
-        a_set2500
+        return this.a_set2500
     }
 
     /**
@@ -234,7 +238,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setA_set2500(a_set2500: TSet<String>): LargeDeltas {
         this.a_set2500 = a_set2500
-        this
+        return this
     }
 
     /**
@@ -242,7 +246,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of vertwo3000
      */
     public func getVertwo3000(): VersioningTestV2 {
-        vertwo3000
+        return this.vertwo3000
     }
 
     /**
@@ -252,7 +256,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setVertwo3000(vertwo3000: VersioningTestV2): LargeDeltas {
         this.vertwo3000 = vertwo3000
-        this
+        return this
     }
 
     /**
@@ -260,7 +264,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      * @return the current value of big_numbers
      */
     public func getBig_numbers(): TList<Int32> {
-        big_numbers
+        return this.big_numbers
     }
 
     /**
@@ -270,7 +274,7 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func setBig_numbers(big_numbers: TList<Int32>): LargeDeltas {
         this.big_numbers = big_numbers
-        this
+        return this
     }
 
     /**
@@ -283,34 +287,34 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
             return true
         }
 
-        if (b1 != other.b1) {
+        if (this.b1 != other.b1) {
             return false
         }
-        if (b10 != other.b10) {
+        if (this.b10 != other.b10) {
             return false
         }
-        if (b100 != other.b100) {
+        if (this.b100 != other.b100) {
             return false
         }
-        if (check_true != other.check_true) {
+        if (this.check_true != other.check_true) {
             return false
         }
-        if (b1000 != other.b1000) {
+        if (this.b1000 != other.b1000) {
             return false
         }
-        if (check_false != other.check_false) {
+        if (this.check_false != other.check_false) {
             return false
         }
-        if (vertwo2000 != other.vertwo2000) {
+        if (this.vertwo2000 != other.vertwo2000) {
             return false
         }
-        if (a_set2500 != other.a_set2500) {
+        if (this.a_set2500 != other.a_set2500) {
             return false
         }
-        if (vertwo3000 != other.vertwo3000) {
+        if (this.vertwo3000 != other.vertwo3000) {
             return false
         }
-        if (big_numbers != other.big_numbers) {
+        if (this.big_numbers != other.big_numbers) {
             return false
         }
 
@@ -323,16 +327,16 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(b1.hashCode())
-        hasher.write(b10.hashCode())
-        hasher.write(b100.hashCode())
-        hasher.write(check_true.hashCode())
-        hasher.write(b1000.hashCode())
-        hasher.write(check_false.hashCode())
-        hasher.write(vertwo2000.hashCode())
-        hasher.write(a_set2500.hashCode())
-        hasher.write(vertwo3000.hashCode())
-        hasher.write(big_numbers.hashCode())
+        hasher.write(this.b1.hashCode())
+        hasher.write(this.b10.hashCode())
+        hasher.write(this.b100.hashCode())
+        hasher.write(this.check_true.hashCode())
+        hasher.write(this.b1000.hashCode())
+        hasher.write(this.check_false.hashCode())
+        hasher.write(this.vertwo2000.hashCode())
+        hasher.write(this.a_set2500.hashCode())
+        hasher.write(this.vertwo3000.hashCode())
+        hasher.write(this.big_numbers.hashCode())
         hasher.finish()
     }
 
@@ -345,62 +349,43 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = b1.compare(other.b1)
-
+        var compareResult = compare(this.b1, other.b1)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = b10.compare(other.b10)
-
+        compareResult = compare(this.b10, other.b10)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = b100.compare(other.b100)
-
+        compareResult = compare(this.b100, other.b100)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        if (check_true == other.check_true) {
-            compareResult = Ordering.EQ
-        } else {
-            compareResult = Ordering.LT
-        }
-
+        compareResult = compare(this.check_true, other.check_true)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = b1000.compare(other.b1000)
-
+        compareResult = compare(this.b1000, other.b1000)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        if (check_false == other.check_false) {
-            compareResult = Ordering.EQ
-        } else {
-            compareResult = Ordering.LT
-        }
-
+        compareResult = compare(this.check_false, other.check_false)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = vertwo2000.compare(other.vertwo2000)
-
+        compareResult = compare(this.vertwo2000, other.vertwo2000)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = a_set2500.compare(other.a_set2500)
-
+        compareResult = compare(this.a_set2500, other.a_set2500)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = vertwo3000.compare(other.vertwo3000)
-
+        compareResult = compare(this.vertwo3000, other.vertwo3000)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = big_numbers.compare(other.big_numbers)
-
+        compareResult = compare(this.big_numbers, other.big_numbers)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -414,34 +399,34 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
         let sb = StringBuilder()
         sb.append("LargeDeltas(")
         sb.append("b1:")
-        sb.append(b1.toString())
+        sb.append(this.b1.toString())
         sb.append(", ")
         sb.append("b10:")
-        sb.append(b10.toString())
+        sb.append(this.b10.toString())
         sb.append(", ")
         sb.append("b100:")
-        sb.append(b100.toString())
+        sb.append(this.b100.toString())
         sb.append(", ")
         sb.append("check_true:")
-        sb.append(check_true.toString())
+        sb.append(this.check_true.toString())
         sb.append(", ")
         sb.append("b1000:")
-        sb.append(b1000.toString())
+        sb.append(this.b1000.toString())
         sb.append(", ")
         sb.append("check_false:")
-        sb.append(check_false.toString())
+        sb.append(this.check_false.toString())
         sb.append(", ")
         sb.append("vertwo2000:")
-        sb.append(vertwo2000.toString())
+        sb.append(this.vertwo2000.toString())
         sb.append(", ")
         sb.append("a_set2500:")
-        sb.append(a_set2500.toString())
+        sb.append(this.a_set2500.toString())
         sb.append(", ")
         sb.append("vertwo3000:")
-        sb.append(vertwo3000.toString())
+        sb.append(this.vertwo3000.toString())
         sb.append(", ")
         sb.append("big_numbers:")
-        sb.append(big_numbers.toString())
+        sb.append(this.big_numbers.toString())
 
         sb.append(")")
         sb.toString()
@@ -464,85 +449,94 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
      */
     public static func read(protocol: TProtocol): LargeDeltas {
         var b1: ?Bools = None
+
         var b10: ?Bools = None
+
         var b100: ?Bools = None
+
         var check_true: ?Bool = None
+
         var b1000: ?Bools = None
+
         var check_false: ?Bool = None
+
         var vertwo2000: ?VersioningTestV2 = None
+
         var a_set2500: ?TSet<String> = None
+
         var vertwo3000: ?VersioningTestV2 = None
+
         var big_numbers: ?TList<Int32> = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         b1 = Bools.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 10 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         b10 = Bools.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 100 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         b100 = Bools.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 500 =>
-                    if (field.fieldType == TType.BOOL) {
+                    if (protocolField.fieldType == TType.BOOL) {
                         check_true = protocol.readBool()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 1000 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         b1000 = Bools.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 1500 =>
-                    if (field.fieldType == TType.BOOL) {
+                    if (protocolField.fieldType == TType.BOOL) {
                         check_false = protocol.readBool()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2000 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         vertwo2000 = VersioningTestV2.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2500 =>
-                    if (field.fieldType == TType.SET) {
+                    if (protocolField.fieldType == TType.SET) {
                         a_set2500 = TSet<String>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3000 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         vertwo3000 = VersioningTestV2.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 4000 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         big_numbers = TList<Int32>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -610,30 +604,30 @@ public class LargeDeltas <: TStruct<LargeDeltas> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("LargeDeltas")
         protocol.writeFieldBegin(TField("b1", TType.STRUCT, 1))
-        b1.write(protocol)
+        this.b1.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("b10", TType.STRUCT, 10))
-        b10.write(protocol)
+        this.b10.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("b100", TType.STRUCT, 100))
-        b100.write(protocol)
+        this.b100.write(protocol)
         protocol.writeFieldEnd()
-        protocol.writeFieldBool(500, "check_true", check_true)
+        protocol.writeFieldBool(500, "check_true", this.check_true)
         protocol.writeFieldBegin(TField("b1000", TType.STRUCT, 1000))
-        b1000.write(protocol)
+        this.b1000.write(protocol)
         protocol.writeFieldEnd()
-        protocol.writeFieldBool(1500, "check_false", check_false)
+        protocol.writeFieldBool(1500, "check_false", this.check_false)
         protocol.writeFieldBegin(TField("vertwo2000", TType.STRUCT, 2000))
-        vertwo2000.write(protocol)
+        this.vertwo2000.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("a_set2500", TType.SET, 2500))
-        a_set2500.write(protocol)
+        this.a_set2500.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("vertwo3000", TType.STRUCT, 3000))
-        vertwo3000.write(protocol)
+        this.vertwo3000.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldBegin(TField("big_numbers", TType.LIST, 4000))
-        big_numbers.write(protocol)
+        this.big_numbers.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

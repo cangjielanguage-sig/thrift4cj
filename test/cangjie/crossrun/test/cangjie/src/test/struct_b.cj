@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -22,8 +26,8 @@ public class StructB <: TStruct<StructB> {
     public var ab: StructA
 
     public init() {
-        aa = None
-        ab = StructA()
+        this.aa = None
+        this.ab = StructA()
     }
 
     public init(aa: ?StructA, ab: StructA) {
@@ -36,8 +40,8 @@ public class StructB <: TStruct<StructB> {
      * @param other The StructB instance to copy from
      */
     public init(other: StructB) {
-        aa = other.aa
-        ab = other.ab
+        this.aa = other.aa
+        this.ab = other.ab
     }
 
     /**
@@ -55,7 +59,7 @@ public class StructB <: TStruct<StructB> {
      * @return the current value of aa
      */
     public func getAa(): ?StructA {
-        aa
+        return this.aa
     }
 
     /**
@@ -65,7 +69,7 @@ public class StructB <: TStruct<StructB> {
      */
     public func setAa(aa: ?StructA): StructB {
         this.aa = aa
-        this
+        return this
     }
 
     /**
@@ -73,7 +77,7 @@ public class StructB <: TStruct<StructB> {
      * @return the current value of ab
      */
     public func getAb(): StructA {
-        ab
+        return this.ab
     }
 
     /**
@@ -83,7 +87,7 @@ public class StructB <: TStruct<StructB> {
      */
     public func setAb(ab: StructA): StructB {
         this.ab = ab
-        this
+        return this
     }
 
     /**
@@ -96,10 +100,10 @@ public class StructB <: TStruct<StructB> {
             return true
         }
 
-        if (aa != other.aa) {
+        if (this.aa != other.aa) {
             return false
         }
-        if (ab != other.ab) {
+        if (this.ab != other.ab) {
             return false
         }
 
@@ -112,8 +116,8 @@ public class StructB <: TStruct<StructB> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(aa.hashCode())
-        hasher.write(ab.hashCode())
+        hasher.write(this.aa.hashCode())
+        hasher.write(this.ab.hashCode())
         hasher.finish()
     }
 
@@ -126,20 +130,11 @@ public class StructB <: TStruct<StructB> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        // Option compare: Some vs None first, then inner compare or equality
-        compareResult = match ((aa, other.aa)) {
-            case (None, None) => Ordering.EQ
-            case (None, Some(_)) => Ordering.LT
-            case (Some(_), None) => Ordering.GT
-            case (Some(lv), Some(rv)) => lv.compare(rv)
-        }
-
+        var compareResult = compare(this.aa, other.aa)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = ab.compare(other.ab)
-
+        compareResult = compare(this.ab, other.ab)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -153,14 +148,14 @@ public class StructB <: TStruct<StructB> {
         let sb = StringBuilder()
         sb.append("StructB(")
         sb.append("aa:")
-        if (let Some(aaValue) <- aa) {
+        if (let Some(aaValue) <- this.aa) {
             sb.append(aaValue.toString())
         } else {
             sb.append("None")
         }
         sb.append(", ")
         sb.append("ab:")
-        sb.append(ab.toString())
+        sb.append(this.ab.toString())
 
         sb.append(")")
         sb.toString()
@@ -181,29 +176,30 @@ public class StructB <: TStruct<StructB> {
      */
     public static func read(protocol: TProtocol): StructB {
         var aa: ?StructA = None
+
         var ab: ?StructA = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         aa = StructA.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         ab = StructA.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -226,13 +222,13 @@ public class StructB <: TStruct<StructB> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("StructB")
-        if (let Some(aaValue) <- aa) {
+        if (let Some(aaValue) <- this.aa) {
             protocol.writeFieldBegin(TField("aa", TType.STRUCT, 1))
             aaValue.write(protocol)
             protocol.writeFieldEnd()
         }
         protocol.writeFieldBegin(TField("ab", TType.STRUCT, 2))
-        ab.write(protocol)
+        this.ab.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

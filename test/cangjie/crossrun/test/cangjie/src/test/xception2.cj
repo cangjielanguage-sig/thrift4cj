@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TException
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -24,8 +28,8 @@ public class Xception2 <: TException {
     public init() {
         super()
 
-        errorCode = 0
-        struct_thing = Xtruct()
+        this.errorCode = 0
+        this.struct_thing = Xtruct()
     }
 
     public init(errorCode: Int32, struct_thing: Xtruct) {
@@ -42,8 +46,8 @@ public class Xception2 <: TException {
     public init(other: Xception2) {
         super()
 
-        errorCode = other.errorCode
-        struct_thing = other.struct_thing
+        this.errorCode = other.errorCode
+        this.struct_thing = other.struct_thing
     }
 
     /**
@@ -61,7 +65,7 @@ public class Xception2 <: TException {
      * @return the current value of errorCode
      */
     public func getErrorCode(): Int32 {
-        errorCode
+        return this.errorCode
     }
 
     /**
@@ -71,7 +75,7 @@ public class Xception2 <: TException {
      */
     public func setErrorCode(errorCode: Int32): Xception2 {
         this.errorCode = errorCode
-        this
+        return this
     }
 
     /**
@@ -79,7 +83,7 @@ public class Xception2 <: TException {
      * @return the current value of struct_thing
      */
     public func getStruct_thing(): Xtruct {
-        struct_thing
+        return this.struct_thing
     }
 
     /**
@@ -89,7 +93,7 @@ public class Xception2 <: TException {
      */
     public func setStruct_thing(struct_thing: Xtruct): Xception2 {
         this.struct_thing = struct_thing
-        this
+        return this
     }
 
     /**
@@ -102,10 +106,10 @@ public class Xception2 <: TException {
             return true
         }
 
-        if (errorCode != other.errorCode) {
+        if (this.errorCode != other.errorCode) {
             return false
         }
-        if (struct_thing != other.struct_thing) {
+        if (this.struct_thing != other.struct_thing) {
             return false
         }
 
@@ -118,8 +122,8 @@ public class Xception2 <: TException {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(errorCode.hashCode())
-        hasher.write(struct_thing.hashCode())
+        hasher.write(this.errorCode.hashCode())
+        hasher.write(this.struct_thing.hashCode())
         hasher.finish()
     }
 
@@ -131,10 +135,10 @@ public class Xception2 <: TException {
         let sb = StringBuilder()
         sb.append("Xception2(")
         sb.append("errorCode:")
-        sb.append(errorCode.toString())
+        sb.append(this.errorCode.toString())
         sb.append(", ")
         sb.append("struct_thing:")
-        sb.append(struct_thing.toString())
+        sb.append(this.struct_thing.toString())
 
         sb.append(")")
         sb.toString()
@@ -152,29 +156,30 @@ public class Xception2 <: TException {
      */
     public static func read(protocol: TProtocol): Xception2 {
         var errorCode: ?Int32 = None
+
         var struct_thing: ?Xtruct = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         errorCode = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         struct_thing = Xtruct.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -201,9 +206,9 @@ public class Xception2 <: TException {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xception2")
-        protocol.writeFieldInt32(1, "errorCode", errorCode)
+        protocol.writeFieldInt32(1, "errorCode", this.errorCode)
         protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
-        struct_thing.write(protocol)
+        this.struct_thing.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

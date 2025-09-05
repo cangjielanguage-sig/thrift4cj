@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -26,10 +30,10 @@ public class Xtruct3 <: TStruct<Xtruct3> {
     public var i64_thing: Int64
 
     public init() {
-        string_thing = ""
-        changed = 0
-        i32_thing = 0
-        i64_thing = 0
+        this.string_thing = ""
+        this.changed = 0
+        this.i32_thing = 0
+        this.i64_thing = 0
     }
 
     public init(string_thing: String, changed: Int32, i32_thing: Int32, i64_thing: Int64) {
@@ -44,10 +48,10 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      * @param other The Xtruct3 instance to copy from
      */
     public init(other: Xtruct3) {
-        string_thing = other.string_thing
-        changed = other.changed
-        i32_thing = other.i32_thing
-        i64_thing = other.i64_thing
+        this.string_thing = other.string_thing
+        this.changed = other.changed
+        this.i32_thing = other.i32_thing
+        this.i64_thing = other.i64_thing
     }
 
     /**
@@ -65,7 +69,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      * @return the current value of string_thing
      */
     public func getString_thing(): String {
-        string_thing
+        return this.string_thing
     }
 
     /**
@@ -75,7 +79,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func setString_thing(string_thing: String): Xtruct3 {
         this.string_thing = string_thing
-        this
+        return this
     }
 
     /**
@@ -83,7 +87,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      * @return the current value of changed
      */
     public func getChanged(): Int32 {
-        changed
+        return this.changed
     }
 
     /**
@@ -93,7 +97,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func setChanged(changed: Int32): Xtruct3 {
         this.changed = changed
-        this
+        return this
     }
 
     /**
@@ -101,7 +105,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      * @return the current value of i32_thing
      */
     public func getI32_thing(): Int32 {
-        i32_thing
+        return this.i32_thing
     }
 
     /**
@@ -111,7 +115,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func setI32_thing(i32_thing: Int32): Xtruct3 {
         this.i32_thing = i32_thing
-        this
+        return this
     }
 
     /**
@@ -119,7 +123,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      * @return the current value of i64_thing
      */
     public func getI64_thing(): Int64 {
-        i64_thing
+        return this.i64_thing
     }
 
     /**
@@ -129,7 +133,7 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func setI64_thing(i64_thing: Int64): Xtruct3 {
         this.i64_thing = i64_thing
-        this
+        return this
     }
 
     /**
@@ -142,16 +146,16 @@ public class Xtruct3 <: TStruct<Xtruct3> {
             return true
         }
 
-        if (string_thing != other.string_thing) {
+        if (this.string_thing != other.string_thing) {
             return false
         }
-        if (changed != other.changed) {
+        if (this.changed != other.changed) {
             return false
         }
-        if (i32_thing != other.i32_thing) {
+        if (this.i32_thing != other.i32_thing) {
             return false
         }
-        if (i64_thing != other.i64_thing) {
+        if (this.i64_thing != other.i64_thing) {
             return false
         }
 
@@ -164,10 +168,10 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(string_thing.hashCode())
-        hasher.write(changed.hashCode())
-        hasher.write(i32_thing.hashCode())
-        hasher.write(i64_thing.hashCode())
+        hasher.write(this.string_thing.hashCode())
+        hasher.write(this.changed.hashCode())
+        hasher.write(this.i32_thing.hashCode())
+        hasher.write(this.i64_thing.hashCode())
         hasher.finish()
     }
 
@@ -180,24 +184,19 @@ public class Xtruct3 <: TStruct<Xtruct3> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = string_thing.compare(other.string_thing)
-
+        var compareResult = compare(this.string_thing, other.string_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = changed.compare(other.changed)
-
+        compareResult = compare(this.changed, other.changed)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = i32_thing.compare(other.i32_thing)
-
+        compareResult = compare(this.i32_thing, other.i32_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = i64_thing.compare(other.i64_thing)
-
+        compareResult = compare(this.i64_thing, other.i64_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -211,16 +210,16 @@ public class Xtruct3 <: TStruct<Xtruct3> {
         let sb = StringBuilder()
         sb.append("Xtruct3(")
         sb.append("string_thing:")
-        sb.append(string_thing.toString())
+        sb.append(this.string_thing.toString())
         sb.append(", ")
         sb.append("changed:")
-        sb.append(changed.toString())
+        sb.append(this.changed.toString())
         sb.append(", ")
         sb.append("i32_thing:")
-        sb.append(i32_thing.toString())
+        sb.append(this.i32_thing.toString())
         sb.append(", ")
         sb.append("i64_thing:")
-        sb.append(i64_thing.toString())
+        sb.append(this.i64_thing.toString())
 
         sb.append(")")
         sb.toString()
@@ -237,43 +236,46 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public static func read(protocol: TProtocol): Xtruct3 {
         var string_thing: ?String = None
+
         var changed: ?Int32 = None
+
         var i32_thing: ?Int32 = None
+
         var i64_thing: ?Int64 = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         string_thing = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 4 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         changed = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 9 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         i32_thing = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 11 =>
-                    if (field.fieldType == TType.I64) {
+                    if (protocolField.fieldType == TType.I64) {
                         i64_thing = protocol.readInt64()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -310,10 +312,10 @@ public class Xtruct3 <: TStruct<Xtruct3> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Xtruct3")
-        protocol.writeFieldString(1, "string_thing", string_thing)
-        protocol.writeFieldInt32(4, "changed", changed)
-        protocol.writeFieldInt32(9, "i32_thing", i32_thing)
-        protocol.writeFieldInt64(11, "i64_thing", i64_thing)
+        protocol.writeFieldString(1, "string_thing", this.string_thing)
+        protocol.writeFieldInt32(4, "changed", this.changed)
+        protocol.writeFieldInt32(9, "i32_thing", this.i32_thing)
+        protocol.writeFieldInt64(11, "i64_thing", this.i64_thing)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

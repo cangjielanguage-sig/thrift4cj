@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TList
 
@@ -21,7 +25,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
     public var bonk: TList<TList<TList<Bonk>>>
 
     public init() {
-        bonk = TList<TList<TList<Bonk>>>()
+        this.bonk = TList<TList<TList<Bonk>>>()
     }
 
     public init(bonk: TList<TList<TList<Bonk>>>) {
@@ -33,7 +37,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
      * @param other The NestedListsBonk instance to copy from
      */
     public init(other: NestedListsBonk) {
-        bonk = other.bonk
+        this.bonk = other.bonk
     }
 
     /**
@@ -51,7 +55,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
      * @return the current value of bonk
      */
     public func getBonk(): TList<TList<TList<Bonk>>> {
-        bonk
+        return this.bonk
     }
 
     /**
@@ -61,7 +65,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
      */
     public func setBonk(bonk: TList<TList<TList<Bonk>>>): NestedListsBonk {
         this.bonk = bonk
-        this
+        return this
     }
 
     /**
@@ -74,7 +78,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
             return true
         }
 
-        if (bonk != other.bonk) {
+        if (this.bonk != other.bonk) {
             return false
         }
 
@@ -87,7 +91,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(bonk.hashCode())
+        hasher.write(this.bonk.hashCode())
         hasher.finish()
     }
 
@@ -100,9 +104,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = bonk.compare(other.bonk)
-
+        var compareResult = compare(this.bonk, other.bonk)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -116,7 +118,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
         let sb = StringBuilder()
         sb.append("NestedListsBonk(")
         sb.append("bonk:")
-        sb.append(bonk.toString())
+        sb.append(this.bonk.toString())
 
         sb.append(")")
         sb.toString()
@@ -136,19 +138,19 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.LIST) {
+                    if (protocolField.fieldType == TType.LIST) {
                         bonk = TList<TList<TList<Bonk>>>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -169,7 +171,7 @@ public class NestedListsBonk <: TStruct<NestedListsBonk> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("NestedListsBonk")
         protocol.writeFieldBegin(TField("bonk", TType.LIST, 1))
-        bonk.write(protocol)
+        this.bonk.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

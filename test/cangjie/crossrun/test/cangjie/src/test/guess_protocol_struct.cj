@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 import thrift4cj.TMap
 
@@ -21,7 +25,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
     public var map_field: TMap<String, String>
 
     public init() {
-        map_field = TMap<String, String>()
+        this.map_field = TMap<String, String>()
     }
 
     public init(map_field: TMap<String, String>) {
@@ -33,7 +37,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
      * @param other The GuessProtocolStruct instance to copy from
      */
     public init(other: GuessProtocolStruct) {
-        map_field = other.map_field
+        this.map_field = other.map_field
     }
 
     /**
@@ -51,7 +55,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
      * @return the current value of map_field
      */
     public func getMap_field(): TMap<String, String> {
-        map_field
+        return this.map_field
     }
 
     /**
@@ -61,7 +65,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
      */
     public func setMap_field(map_field: TMap<String, String>): GuessProtocolStruct {
         this.map_field = map_field
-        this
+        return this
     }
 
     /**
@@ -74,7 +78,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
             return true
         }
 
-        if (map_field != other.map_field) {
+        if (this.map_field != other.map_field) {
             return false
         }
 
@@ -87,7 +91,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(map_field.hashCode())
+        hasher.write(this.map_field.hashCode())
         hasher.finish()
     }
 
@@ -100,9 +104,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = map_field.compare(other.map_field)
-
+        var compareResult = compare(this.map_field, other.map_field)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -116,7 +118,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
         let sb = StringBuilder()
         sb.append("GuessProtocolStruct(")
         sb.append("map_field:")
-        sb.append(map_field.toString())
+        sb.append(this.map_field.toString())
 
         sb.append(")")
         sb.toString()
@@ -136,19 +138,19 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 7 =>
-                    if (field.fieldType == TType.MAP) {
+                    if (protocolField.fieldType == TType.MAP) {
                         map_field = TMap<String, String>.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -169,7 +171,7 @@ public class GuessProtocolStruct <: TStruct<GuessProtocolStruct> {
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("GuessProtocolStruct")
         protocol.writeFieldBegin(TField("map_field", TType.MAP, 7))
-        map_field.write(protocol)
+        this.map_field.write(protocol)
         protocol.writeFieldEnd()
         protocol.writeFieldStop()
         protocol.writeStructEnd()

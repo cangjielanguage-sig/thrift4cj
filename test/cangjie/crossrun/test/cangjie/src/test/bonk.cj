@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -19,16 +23,16 @@ import thrift4cj.TStruct
 public class Bonk <: TStruct<Bonk> {
     public var message: String
 
-    public var _type: Int32
+    public var `type`: Int32
 
     public init() {
-        message = ""
-        _type = 0
+        this.message = ""
+        this.`type` = 0
     }
 
-    public init(message: String, _type: Int32) {
+    public init(message: String, `type`: Int32) {
         this.message = message
-        this._type = _type
+        this.`type` = `type`
     }
 
     /**
@@ -36,8 +40,8 @@ public class Bonk <: TStruct<Bonk> {
      * @param other The Bonk instance to copy from
      */
     public init(other: Bonk) {
-        message = other.message
-        _type = other._type
+        this.message = other.message
+        this.`type` = other.`type`
     }
 
     /**
@@ -55,7 +59,7 @@ public class Bonk <: TStruct<Bonk> {
      * @return the current value of message
      */
     public func getMessage(): String {
-        message
+        return this.message
     }
 
     /**
@@ -65,25 +69,25 @@ public class Bonk <: TStruct<Bonk> {
      */
     public func setMessage(message: String): Bonk {
         this.message = message
-        this
+        return this
     }
 
     /**
-     * @brief Gets the value of _type
-     * @return the current value of _type
+     * @brief Gets the value of `type`
+     * @return the current value of `type`
      */
     public func getType(): Int32 {
-        _type
+        return this.`type`
     }
 
     /**
-     * @brief Sets the value of _type
-     * @param _type the new value to set
+     * @brief Sets the value of `type`
+     * @param `type` the new value to set
      * @return this instance
      */
-    public func setType(_type: Int32): Bonk {
-        this._type = _type
-        this
+    public func setType(`type`: Int32): Bonk {
+        this.`type` = `type`
+        return this
     }
 
     /**
@@ -96,10 +100,10 @@ public class Bonk <: TStruct<Bonk> {
             return true
         }
 
-        if (message != other.message) {
+        if (this.message != other.message) {
             return false
         }
-        if (_type != other._type) {
+        if (this.`type` != other.`type`) {
             return false
         }
 
@@ -112,8 +116,8 @@ public class Bonk <: TStruct<Bonk> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(message.hashCode())
-        hasher.write(_type.hashCode())
+        hasher.write(this.message.hashCode())
+        hasher.write(this.`type`.hashCode())
         hasher.finish()
     }
 
@@ -126,14 +130,11 @@ public class Bonk <: TStruct<Bonk> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = message.compare(other.message)
-
+        var compareResult = compare(this.message, other.message)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = _type.compare(other._type)
-
+        compareResult = compare(this.`type`, other.`type`)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -147,10 +148,10 @@ public class Bonk <: TStruct<Bonk> {
         let sb = StringBuilder()
         sb.append("Bonk(")
         sb.append("message:")
-        sb.append(message.toString())
+        sb.append(this.message.toString())
         sb.append(", ")
-        sb.append("_type:")
-        sb.append(_type.toString())
+        sb.append("`type`:")
+        sb.append(this.`type`.toString())
 
         sb.append(")")
         sb.toString()
@@ -167,29 +168,30 @@ public class Bonk <: TStruct<Bonk> {
      */
     public static func read(protocol: TProtocol): Bonk {
         var message: ?String = None
-        var _type: ?Int32 = None
+
+        var `type`: ?Int32 = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.STRING) {
+                    if (protocolField.fieldType == TType.STRING) {
                         message = protocol.readString()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.I32) {
-                        _type = protocol.readInt32()
+                    if (protocolField.fieldType == TType.I32) {
+                        `type` = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -200,13 +202,13 @@ public class Bonk <: TStruct<Bonk> {
             throw TProtocolException("Required field 'message' is missing")
         }
         // Validate required field
-        if (_type.isNone()) {
-            throw TProtocolException("Required field '_type' is missing")
+        if (`type`.isNone()) {
+            throw TProtocolException("Required field '`type`' is missing")
         }
 
         Bonk(
             message.getOrThrow(),
-            _type.getOrThrow()
+            `type`.getOrThrow()
         )
     }
 
@@ -216,8 +218,8 @@ public class Bonk <: TStruct<Bonk> {
      */
     public func write(protocol: TProtocol): Unit {
         protocol.writeStructBegin("Bonk")
-        protocol.writeFieldString(1, "message", message)
-        protocol.writeFieldInt32(2, "_type", _type)
+        protocol.writeFieldString(1, "message", this.message)
+        protocol.writeFieldInt32(2, "`type`", this.`type`)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }

@@ -12,6 +12,10 @@ import thrift4cj.TField
 import thrift4cj.TProtocol
 import thrift4cj.TProtocolException
 import thrift4cj.TProtocolUtil
+import thrift4cj.TSet
+import thrift4cj.TMap
+import thrift4cj.TList
+import thrift4cj.UUID
 import thrift4cj.TStruct
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
@@ -24,9 +28,9 @@ public class Xtruct2 <: TStruct<Xtruct2> {
     public var i32_thing: Int32
 
     public init() {
-        byte_thing = 0
-        struct_thing = Xtruct()
-        i32_thing = 0
+        this.byte_thing = 0
+        this.struct_thing = Xtruct()
+        this.i32_thing = 0
     }
 
     public init(byte_thing: Int8, struct_thing: Xtruct, i32_thing: Int32) {
@@ -40,9 +44,9 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      * @param other The Xtruct2 instance to copy from
      */
     public init(other: Xtruct2) {
-        byte_thing = other.byte_thing
-        struct_thing = other.struct_thing
-        i32_thing = other.i32_thing
+        this.byte_thing = other.byte_thing
+        this.struct_thing = other.struct_thing
+        this.i32_thing = other.i32_thing
     }
 
     /**
@@ -60,7 +64,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      * @return the current value of byte_thing
      */
     public func getByte_thing(): Int8 {
-        byte_thing
+        return this.byte_thing
     }
 
     /**
@@ -70,7 +74,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      */
     public func setByte_thing(byte_thing: Int8): Xtruct2 {
         this.byte_thing = byte_thing
-        this
+        return this
     }
 
     /**
@@ -78,7 +82,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      * @return the current value of struct_thing
      */
     public func getStruct_thing(): Xtruct {
-        struct_thing
+        return this.struct_thing
     }
 
     /**
@@ -88,7 +92,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      */
     public func setStruct_thing(struct_thing: Xtruct): Xtruct2 {
         this.struct_thing = struct_thing
-        this
+        return this
     }
 
     /**
@@ -96,7 +100,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      * @return the current value of i32_thing
      */
     public func getI32_thing(): Int32 {
-        i32_thing
+        return this.i32_thing
     }
 
     /**
@@ -106,7 +110,7 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      */
     public func setI32_thing(i32_thing: Int32): Xtruct2 {
         this.i32_thing = i32_thing
-        this
+        return this
     }
 
     /**
@@ -119,13 +123,13 @@ public class Xtruct2 <: TStruct<Xtruct2> {
             return true
         }
 
-        if (byte_thing != other.byte_thing) {
+        if (this.byte_thing != other.byte_thing) {
             return false
         }
-        if (struct_thing != other.struct_thing) {
+        if (this.struct_thing != other.struct_thing) {
             return false
         }
-        if (i32_thing != other.i32_thing) {
+        if (this.i32_thing != other.i32_thing) {
             return false
         }
 
@@ -138,9 +142,9 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        hasher.write(byte_thing.hashCode())
-        hasher.write(struct_thing.hashCode())
-        hasher.write(i32_thing.hashCode())
+        hasher.write(this.byte_thing.hashCode())
+        hasher.write(this.struct_thing.hashCode())
+        hasher.write(this.i32_thing.hashCode())
         hasher.finish()
     }
 
@@ -153,19 +157,15 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        var compareResult: Ordering = Ordering.EQ
-        compareResult = byte_thing.compare(other.byte_thing)
-
+        var compareResult = compare(this.byte_thing, other.byte_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = struct_thing.compare(other.struct_thing)
-
+        compareResult = compare(this.struct_thing, other.struct_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
-        compareResult = i32_thing.compare(other.i32_thing)
-
+        compareResult = compare(this.i32_thing, other.i32_thing)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
@@ -179,13 +179,13 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         let sb = StringBuilder()
         sb.append("Xtruct2(")
         sb.append("byte_thing:")
-        sb.append(byte_thing.toString())
+        sb.append(this.byte_thing.toString())
         sb.append(", ")
         sb.append("struct_thing:")
-        sb.append(struct_thing.toString())
+        sb.append(this.struct_thing.toString())
         sb.append(", ")
         sb.append("i32_thing:")
-        sb.append(i32_thing.toString())
+        sb.append(this.i32_thing.toString())
 
         sb.append(")")
         sb.toString()
@@ -203,36 +203,38 @@ public class Xtruct2 <: TStruct<Xtruct2> {
      */
     public static func read(protocol: TProtocol): Xtruct2 {
         var byte_thing: ?Int8 = None
+
         var struct_thing: ?Xtruct = None
+
         var i32_thing: ?Int32 = None
 
         protocol.readStructBegin()
         while (true) {
-            let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
+            let protocolField = protocol.readFieldBegin()
+            if (protocolField.fieldType == TType.STOP) {
                 break
             }
 
-            match (field.id) {
+            match (protocolField.id) {
                 case 1 =>
-                    if (field.fieldType == TType.BYTE) {
+                    if (protocolField.fieldType == TType.BYTE) {
                         byte_thing = Int8(protocol.readByte())
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 2 =>
-                    if (field.fieldType == TType.STRUCT) {
+                    if (protocolField.fieldType == TType.STRUCT) {
                         struct_thing = Xtruct.read(protocol)
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
                 case 3 =>
-                    if (field.fieldType == TType.I32) {
+                    if (protocolField.fieldType == TType.I32) {
                         i32_thing = protocol.readInt32()
                     } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
+                        TProtocolUtil.skip(protocol, protocolField.fieldType)
                     }
-                case _ => TProtocolUtil.skip(protocol, field.fieldType)
+                case _ => TProtocolUtil.skip(protocol, protocolField.fieldType)
             }
             protocol.readFieldEnd()
         }
@@ -266,9 +268,9 @@ public class Xtruct2 <: TStruct<Xtruct2> {
         protocol.writeStructBegin("Xtruct2")
         protocol.writeFieldByte(1, "byte_thing", UInt8(byte_thing))
         protocol.writeFieldBegin(TField("struct_thing", TType.STRUCT, 2))
-        struct_thing.write(protocol)
+        this.struct_thing.write(protocol)
         protocol.writeFieldEnd()
-        protocol.writeFieldInt32(3, "i32_thing", i32_thing)
+        protocol.writeFieldInt32(3, "i32_thing", this.i32_thing)
         protocol.writeFieldStop()
         protocol.writeStructEnd()
     }
