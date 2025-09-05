@@ -3,7 +3,11 @@
 #include <unordered_set>
 
 void t_cangjie_generator::generate_struct(t_struct* tstruct) {
-  generate_struct_or_exception(tstruct, false);
+  if (tstruct->is_union()) {
+    generate_union(tstruct);
+  } else {
+    generate_struct_or_exception(tstruct, false);
+  }
 }
 
 void t_cangjie_generator::generate_xception(t_struct* txception) {

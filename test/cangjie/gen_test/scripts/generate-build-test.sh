@@ -32,6 +32,8 @@ for thrift_file in "$WORK_DIR"/src/*/*.thrift; do
 done
 
 run_cjclean "$project_name" "$WORK_DIR"
+# // TODO: uncomment this when all cjlint issues are fixed
+# run_cjlint  "$project_name" "."
 run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm" "build"
 run_command "$project_name" "cjpm" "test --no-color --show-all-output"
