@@ -4,8 +4,7 @@ import thrift4cj.TBinaryProtocol
 import thrift4cj.TByteArrayTransport
 
 public class BinaryProtocolByteWriteBenchmarkJob <: BenchmarkJob {
-    let transportBuffer = Array<UInt8>(1024, repeat: 0)
-    let transport = TByteArrayTransport(transportBuffer)
+    let transport = TByteArrayTransport(1024 * 1024)
     let protocol = TBinaryProtocol(transport)
     let bytes = Array<UInt8>(32, {i => UInt8(i)})
 
