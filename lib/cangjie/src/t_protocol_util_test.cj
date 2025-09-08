@@ -1,5 +1,12 @@
 package thrift4cj
 
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -167,7 +174,7 @@ class TProtocolUtilTest {
         let protocol = TBinaryProtocol(transport)
 
         // Write binary data
-        let binaryData: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let binaryData: Data = [1u8, 2u8, 3u8, 4u8, 5u8].toData()
         protocol.writeBinary(binaryData)
 
         // Skip the binary data
@@ -522,7 +529,7 @@ class TProtocolUtilTest {
         let protocol = TBinaryProtocol(transport)
 
         // Write binary data
-        let binaryData = Array<Byte>(1000) {_ => UInt8(0x03)}
+        let binaryData: Data = Data(1000) {_ => UInt8(0x03)}
         protocol.writeBinary(binaryData)
 
         // Skip the binary data

@@ -52,7 +52,7 @@ public class THttpServerHandler <: HttpRequestHandler {
                 .responseBuilder
                 .status(HttpStatusCode.STATUS_OK)
                 .setHeaders(headers)
-                .body(outTransport.writeBuffer)
+                .body(outTransport.writeBuffer.toArray())
         } catch (e: Exception) {
             // Map all unexpected failures to 500
             httpContext

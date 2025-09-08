@@ -33,7 +33,7 @@ class TJSONProtocolTest {
     }
 
     private func resetWithString(json: String): Unit {
-        transport.setBuffer(json.toArray())
+        transport.setBuffer(json.toData())
         // create a fresh protocol so lookahead reader state is reset
         protocol = TJSONProtocol(transport)
     }
@@ -70,7 +70,7 @@ class TJSONProtocolTest {
     func testStringEscapesRoundtrip(): Unit {
         transport.clear()
         // Build a string with special characters: \" \\ / \b \f \n \r \t and control 0x01
-        var bytes = Data()
+        var bytes: Data = Data()
         bytes = bytes.concat([65u8])
         bytes = bytes.concat([0x22u8]) // '"'
         bytes = bytes.concat([0x5Cu8]) // '\\'
@@ -103,7 +103,7 @@ class TJSONProtocolTest {
     @TestCase
     func testBinaryBase64Roundtrip(): Unit {
         transport.clear()
-        let data = [0u8, 1u8, 2u8, 3u8, 254u8, 255u8]
+        let data: Data = Data(0u8, 1u8, 2u8, 3u8, 254u8, 255u8)
         protocol.writeBinary(data)
         let got = protocol.readBinary()
         @Assert(got.size, data.size)
@@ -318,7 +318,7 @@ class TJSONProtocolTest {
     func testGetTransportAndWriteFieldStop(): Unit {
         transport.clear()
         let tr = protocol.getTransport()
-        tr.write([0x20u8])
+        tr.write([0x20u8].toData())
         @Assert(transport.getSize(), 1)
         protocol.writeFieldStop()
         @Assert(true)
@@ -693,7 +693,7 @@ class TJSONProtocolTest {
 
         // 8: BINARY (encoded as base64 string value)
         protocol.writeFieldBegin(TField("bin", TType.STRING, 8i16))
-        protocol.writeBinary([0u8, 255u8])
+        protocol.writeBinary([0u8, 255u8].toData())
         protocol.writeFieldEnd()
 
         // 9: STRUCT (nested)
@@ -797,7 +797,7 @@ class TJSONProtocolTest {
         f = protocol.readFieldBegin()
         @Assert(f.fieldType, TType.STRING)
         @Assert(f.id, 8i16)
-        @Assert(protocol.readBinary(), [0u8, 255u8])
+        @Assert(protocol.readBinary(), [0u8, 255u8].toData())
         protocol.readFieldEnd()
 
         f = protocol.readFieldBegin()

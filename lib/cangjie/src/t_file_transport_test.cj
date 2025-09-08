@@ -31,7 +31,7 @@ class TFileTransportTest {
     func writeThenReadRoundtrip(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            let data = "hello".toArray()
+            let data = "hello".toData()
             tr.write(data)
             // rewind and read back
             _ = tmp.seek(SeekPosition.Begin(0_i64))
@@ -44,7 +44,7 @@ class TFileTransportTest {
     func readAllThrowsOnShortFile(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("abc".toArray())
+            tr.write("abc".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             @AssertThrows[TTransportException]({
                 _ = tr.readAll(5)
@@ -126,7 +126,7 @@ class TFileTransportTest {
     func readWithZeroSize(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("hello".toArray())
+            tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             let read = tr.read(0)
             @Assert(0, read.size)
@@ -137,7 +137,7 @@ class TFileTransportTest {
     func readWithNegativeSize(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("hello".toArray())
+            tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             let read = tr.read(-1)
             @Assert(0, read.size)
@@ -158,7 +158,7 @@ class TFileTransportTest {
     func flushKeepsTransportOpen(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("hello".toArray())
+            tr.write("hello".toData())
             tr.flush()
             // flush should not throw, just complete
             @Expect(true, tr.isOpen())
@@ -169,7 +169,7 @@ class TFileTransportTest {
     func readAfterFileCloseReturnsEmpty(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("hello".toArray())
+            tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             // Close the file to cause read exception
             tmp.close()
@@ -185,7 +185,7 @@ class TFileTransportTest {
             // Close the file to cause write exception
             tmp.close()
             @AssertThrows[TTransportException]({
-                tr.write("hello".toArray())
+                tr.write("hello".toData())
             })
         }
     }
@@ -206,11 +206,11 @@ class TFileTransportTest {
     func readPartialData(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            tr.write("hello".toArray())
+            tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             let read = tr.read(3)
             @Assert(3, read.size)
-            @Expect("hel".toArray(), read)
+            @Expect("hel".toData(), read)
         }
     }
 
@@ -226,7 +226,7 @@ class TFileTransportTest {
             @Assert(maxSize, 1000)
 
             // Test that we can write data up to max size
-            let largeData = Array<UInt8>(maxSize) {i => UInt8(i % 256)}
+            let largeData: Data = Data(maxSize) {i => UInt8(i % 256)}
             transport.write(largeData)
 
             // Test that reading beyond max size throws exception

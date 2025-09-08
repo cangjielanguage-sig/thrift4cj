@@ -48,7 +48,8 @@ public class TFramedTransport <: TTransport {
 
     /**
      * Read and validate the next frame header.
-     * Throws TTransportError(SizeLimit) if the decoded size exceeds maxFrameSize.
+     *
+     * @throws TTransportException(SizeLimit) if the decoded size exceeds maxFrameSize.
      */
     private func readHeader(): Unit {
         let header = transport.readAll(HEADER_SIZE)
@@ -98,7 +99,7 @@ public class TFramedTransport <: TTransport {
      * Flush the buffered payload as a single frame.
      * Writes a 4-byte big-endian header followed by the payload bytes.
      *
-     * @throws TTransportError(SizeLimit) when the payload exceeds {@code maxFrameSize}
+     * @throws TTransportException(SizeLimit) when the payload exceeds {@code maxFrameSize}
      */
     public override func flush(): Unit {
         let buff = writeBuffer
@@ -140,7 +141,7 @@ public class TFramedTransport <: TTransport {
      * @return a 4-byte buffer containing the big-endian representation
      */
     private static func encodeFrameSize(size: Int32): Data {
-        var d = Data(4, repeat: 0)
+        var d: Data = Data(4, repeat: 0)
         d[0] = UInt8(0xff & (size >> 24))
         d[1] = UInt8(0xff & (size >> 16))
         d[2] = UInt8(0xff & (size >> 8))

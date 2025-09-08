@@ -16,6 +16,7 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import thrift4cj.Data
 import thrift4cj.TBinaryProtocol
 import thrift4cj.TByteArrayTransport
 import thrift4cj.TList
@@ -55,7 +56,7 @@ class ExampleExceptionsTest {
             None,
             "OK",
             None,
-            "b",
+            Data("b"),
             None,
             UUID("00000000-0000-0000-0000-000000000000"),
             None,
@@ -143,8 +144,8 @@ class ExampleExceptionsTest {
             Some(0.5),
             "Failed to fetch user",
             Some("Downstream dependency timed out"),
-            "diag",
-            Some("debug"),
+            Data("diag"),
+            Some(Data("debug")),
             corr,
             Some(req),
             ErrorCategory.DEPENDENCY,
@@ -197,7 +198,7 @@ class ExampleExceptionsTest {
             None,
             "Authentication failed",
             None,
-            "d",
+            Data("d"),
             None,
             UUID("00000000-0000-0000-0000-000000000101"),
             None,
@@ -250,7 +251,7 @@ class ExampleExceptionsTest {
             None,
             "Not found",
             None,
-            "d",
+            Data("d"),
             None,
             UUID("00000000-0000-0000-0000-000000000201"),
             None,
@@ -315,8 +316,8 @@ class ExampleExceptionsTest {
             None,
             "Binary roundtrip",
             None,
-            "Διαγνωστικά-данные-数据-データ-💾",
-            Some("Отладка-🔧-line1\nline2"),
+            Data("Διαγνωστικά-данные-数据-データ-💾"),
+            Some(Data("Отладка-🔧-line1\nline2")),
             UUID("aaaaaaaa-bbbb-cccc-dddd-00000000babe"),
             None,
             ErrorCategory.INTERNAL,
@@ -365,7 +366,7 @@ class ExampleExceptionsTest {
             None,
             "Authentication failed",
             None,
-            "diag",
+            Data("diag"),
             None,
             UUID("00000000-0000-0000-0000-000000000101"),
             None,

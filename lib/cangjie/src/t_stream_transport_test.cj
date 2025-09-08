@@ -25,15 +25,15 @@ import std.unittest.testmacro.TestCase
 class TStreamTransportTest {
     @TestCase
     func readAtMostAndEOF(): Unit {
-        let inp = FakeInputStream("abcdef".toArray())
+        let inp = FakeInputStream("abcdef".toData())
         let t = TStreamTransport(inputStream: inp)
 
         let r1 = t.read(3_i32)
         @Assert(3, r1.size)
-        @Expect("abc".toArray(), r1)
+        @Expect("abc".toData(), r1)
 
         let r2 = t.read(10_i32)
-        @Expect("def".toArray(), r2)
+        @Expect("def".toData(), r2)
 
         let r3 = t.read(1_i32)
         @Assert(0, r3.size)
@@ -51,10 +51,10 @@ class TStreamTransportTest {
         let out = FakeOutputStream()
         let t = TStreamTransport(outputStream: out)
 
-        t.write("hello".toArray())
+        t.write("hello".toData())
         t.write(Data()) // no-op
-        t.write(", world".toArray())
-        @Expect("hello, world".toArray(), out.written)
+        t.write(", world".toData())
+        @Expect("hello, world".toData(), out.written)
 
         @Assert(false, out.flushed)
         t.flush()
@@ -64,7 +64,7 @@ class TStreamTransportTest {
     @TestCase
     func writeWithoutOutputThrowsNotOpen(): Unit {
         let t = TStreamTransport()
-        let e = @ExpectThrows[TTransportException]({ t.write("x".toArray()) })
+        let e = @ExpectThrows[TTransportException]({ t.write("x".toData()) })
         @Assert(TTransportException.NOT_OPEN, e.getOrThrow().getType())
     }
 
@@ -73,7 +73,7 @@ class TStreamTransportTest {
         let t = TStreamTransport()
         @Assert(false, t.isOpen())
 
-        t.inputStream = FakeInputStream("a".toArray())
+        t.inputStream = FakeInputStream("a".toData())
         @Assert(true, t.isOpen())
 
         t.close()
@@ -130,7 +130,7 @@ class TStreamTransportTest {
     func testConstructorWithConfigurationAndStreams(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
-        let input = FakeInputStream("test".toArray())
+        let input = FakeInputStream("test".toData())
         let output = FakeOutputStream()
 
         let transport = TStreamTransport(config, inputStream: input, outputStream: output)
@@ -144,7 +144,7 @@ class TStreamTransportTest {
     func testConstructorWithConfigurationAndInputStreamOnly(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(750)
-        let input = FakeInputStream("hello".toArray())
+        let input = FakeInputStream("hello".toData())
 
         let transport = TStreamTransport(config, inputStream: input)
         @Assert(transport.getConfiguration().getMaxMessageSize(), 750)
@@ -163,12 +163,12 @@ private class FakeInputStream <: InputStream {
         this.data = bytes
     }
 
-    public func read(buf: Data): Int64 {
+    public func read(buf: Array<Byte>): Int64 {
         if (pos >= data.size) {
             return 0
         }
         let toCopy = min(buf.size, data.size - pos)
-        data.copyTo(buf, pos, 0, toCopy)
+        data.copyTo(Data(buf), pos, 0, toCopy)
         pos += toCopy
         toCopy
     }
@@ -179,7 +179,7 @@ private class FakeOutputStream <: OutputStream {
     public var written: Data = Data()
     public var flushed: Bool = false
 
-    public func write(buf: Data): Unit {
+    public func write(buf: Array<Byte>): Unit {
         if (buf.size == 0) {
             return
         }

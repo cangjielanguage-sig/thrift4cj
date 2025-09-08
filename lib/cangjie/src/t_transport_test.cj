@@ -11,6 +11,7 @@ import std.unittest.assertCaughtUnexpectedE
 import std.unittest.assertEqual
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
+import std.unittest.fail
 import std.unittest.failExpect
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.AssertThrows
@@ -23,8 +24,8 @@ public class TTransportTest {
     @TestCase
     func readAllSuccessWithPartialChunks(): Unit {
         // src: "abcdef"
-        let src = bytes([97, 98, 99, 100, 101, 102])
-        var plan = Data(3, repeat: 0)
+        let src: Data = Data(97_u8, 98_u8, 99_u8, 100_u8, 101_u8, 102_u8)
+        var plan: Data = Data(3, repeat: 0)
         plan[0] = 1
         plan[1] = 2
         plan[2] = 3
@@ -35,8 +36,8 @@ public class TTransportTest {
 
     @TestCase
     func readAllThrowsOnEOF(): Unit {
-        let src = bytes([1, 2, 3])
-        var plan = Data(2, repeat: 0)
+        let src: Data = Data(1_u8, 2_u8, 3_u8)
+        var plan: Data = Data(2, repeat: 0)
         plan[0] = 2
         plan[1] = 2
         let tr = StubTransport(source: src, plan: plan)
@@ -47,7 +48,7 @@ public class TTransportTest {
 
     @TestCase
     func readAllZeroSizeReturnsEmpty(): Unit {
-        let src = bytes([10, 20, 30])
+        let src: Data = Data(10_u8, 20_u8, 30_u8)
         let tr = StubTransport(source: src)
         let out = tr.readAll(0)
         @Assert(0, out.size)
@@ -55,15 +56,11 @@ public class TTransportTest {
 
     @TestCase
     func defaultIsOpenOpenCloseNoop(): Unit {
-        let tr = StubTransport(source: bytes(1, 2))
+        let tr = StubTransport(source: Data(1_u8, 2_u8))
         @Expect(true, tr.isOpen())
         tr.open()
         tr.close()
         tr.flush()
-    }
-
-    private func bytes(data: Data): Data {
-        data.clone()
     }
 }
 

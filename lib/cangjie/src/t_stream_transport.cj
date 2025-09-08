@@ -55,8 +55,8 @@ public class TStreamTransport <: TEndpointTransport {
             return Data()
         }
         if (let Some(input) <- inputStream) {
-            var buf = Data(Int64(size), repeat: 0)
-            let n = input.read(buf)
+            var buf: Data = Data(Int64(size), repeat: 0)
+            let n = input.read(buf.toArray())
             countConsumedMessageBytes(n)
             if (n <= 0) {
                 return Data()
@@ -78,7 +78,7 @@ public class TStreamTransport <: TEndpointTransport {
             return
         }
         if (let Some(output) <- outputStream) {
-            output.write(data)
+            output.write(data.toArray())
             return
         }
         throw TTransportException(TTransportException.NOT_OPEN, "Output stream not available")

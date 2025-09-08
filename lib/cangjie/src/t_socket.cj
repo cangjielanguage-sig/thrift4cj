@@ -96,14 +96,14 @@ public class TSocket <: TEndpointTransport {
             offset += bytesRead
         }
         countConsumedMessageBytes(data.size)
-        return data
+        Data(data)
     }
 
     /**
      * Write data to the socket
      */
     public func write(data: Data): Unit {
-        socket.write(data)
+        socket.write(data.toArray())
     }
 
     /**

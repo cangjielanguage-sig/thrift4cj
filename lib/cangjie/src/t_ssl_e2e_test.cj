@@ -73,7 +73,7 @@ public class TLSE2ETest {
 
         let client = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 5000, config: clientCfg)
 
-        let payload = "hello tls".toArray()
+        let payload = "hello tls".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))
@@ -110,7 +110,7 @@ public class TLSE2ETest {
         clientCfg.domain = "localhost"
         let client = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 5000, config: clientCfg)
 
-        let payload = "e2e preset sni".toArray()
+        let payload = "e2e preset sni".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))

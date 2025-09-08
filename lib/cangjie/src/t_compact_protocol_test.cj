@@ -1,5 +1,12 @@
 package thrift4cj
 
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -65,7 +72,7 @@ class TCompactProtocolTest {
     @TestCase
     func testWriteAndReadBinary(): Unit {
         this.transport.clear()
-        let data = [1u8, 2u8, 3u8, 4u8]
+        let data: Data = Data(1u8, 2u8, 3u8, 4u8)
         this.protocol.writeBinary(data)
         let out = this.protocol.readBinary()
         @Assert(out.size, data.size)
@@ -75,7 +82,7 @@ class TCompactProtocolTest {
     @TestCase
     func testWriteAndReadUuid(): Unit {
         this.transport.clear()
-        let uuidBytes: Data = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]
+        let uuidBytes: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8)
         let u = UUID(uuidBytes)
         this.protocol.writeUuid(u)
         let r = this.protocol.readUuid()

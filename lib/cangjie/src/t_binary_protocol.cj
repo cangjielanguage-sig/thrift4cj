@@ -189,7 +189,7 @@ public class TBinaryProtocol <: TProtocol {
         // Centralized checks (negative and availability)
         checkStringReadLength(size)
         if (size == 0) {
-            return []
+            return Data()
         }
 
         // Read the binary data
@@ -279,7 +279,7 @@ public class TBinaryProtocol <: TProtocol {
         }
 
         // Reconstruct UUID bytes in correct order
-        let uuidBytes = Array<Byte>(16, repeat: 0u8)
+        let uuidBytes: Data = Data(16, repeat: 0u8)
 
         // Copy least significant bits (first 8 bytes read)
         for (i in 0..8) {
@@ -305,41 +305,41 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     public func writeByte(value: Byte): Unit {
-        this.transport.write([value])
+        this.transport.write(Data(value))
     }
 
     public func writeInt16(value: Int16): Unit {
         // Convert Int16 to big-endian bytes
-        let bytes = [UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)]
+        let bytes: Data = Data(UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
         this.transport.write(bytes)
     }
 
     public func writeInt32(value: Int32): Unit {
         // Convert Int32 to big-endian bytes
-        let bytes = [UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
-            UInt8(value & 0xFF)]
+        let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
+            UInt8(value & 0xFF))
         this.transport.write(bytes)
     }
 
     public func writeInt64(value: Int64): Unit {
         // Convert Int64 to big-endian bytes
-        let bytes = [UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
+        let bytes: Data = Data(UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
             UInt8((value >> 32) & 0xFF), UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF),
-            UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)]
+            UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
         this.transport.write(bytes)
     }
 
     public func writeFloat64(value: Float64): Unit {
         // Convert Float64 to big-endian bytes using bit manipulation
         let bits = value.toBits()
-        let bytes = [UInt8((bits >> 56) & 0xFF), UInt8((bits >> 48) & 0xFF), UInt8((bits >> 40) & 0xFF),
+        let bytes: Data = Data(UInt8((bits >> 56) & 0xFF), UInt8((bits >> 48) & 0xFF), UInt8((bits >> 40) & 0xFF),
             UInt8((bits >> 32) & 0xFF), UInt8((bits >> 24) & 0xFF), UInt8((bits >> 16) & 0xFF), UInt8((bits >> 8) & 0xFF),
-            UInt8(bits & 0xFF)]
+            UInt8(bits & 0xFF))
         this.transport.write(bytes)
     }
 
     public func writeString(value: String): Unit {
-        let bytes = value.toArray()
+        let bytes: Data = Data(value.toArray())
         this.writeInt32(Int32(bytes.size))
         this.transport.write(bytes)
     }
@@ -355,7 +355,7 @@ public class TBinaryProtocol <: TProtocol {
         let uuidBytes = uuid.getBytes()
 
         // Create temporary buffer for UUID bytes
-        let inoutTemp = Array<Byte>(16, repeat: 0u8)
+        let inoutTemp: Data = Data(16, repeat: 0u8)
 
         // Extract least significant bits (last 8 bytes)
         for (i in 0..8) {

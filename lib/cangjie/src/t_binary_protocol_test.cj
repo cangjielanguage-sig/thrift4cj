@@ -176,7 +176,7 @@ class TBinaryProtocolTest {
 
     @TestCase
     func testDataHashcode(): Unit {
-        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         @Assert(testData.hashCode() != 0, true)
     }
 
@@ -184,7 +184,7 @@ class TBinaryProtocolTest {
     func testWriteAndReadBinary(): Unit {
         // Test writeBinary and readBinary
         this.transport.clear()
-        let testData = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
         this.protocol.writeBinary(testData)
 
         let result = this.protocol.readBinary()
@@ -662,7 +662,7 @@ class TBinaryProtocolTest {
     func testBinaryDataWithSpecialBytes(): Unit {
         // Test binary data with special byte values
         this.transport.clear()
-        let specialBytes = [0u8, 255u8, 128u8, 1u8, 254u8]
+        let specialBytes = Data(0u8, 255u8, 128u8, 1u8, 254u8)
         this.protocol.writeBinary(specialBytes)
 
         let result = this.protocol.readBinary()
@@ -845,7 +845,7 @@ class TBinaryProtocolTest {
         this.transport.clear()
 
         // Create a test UUID with known bytes
-        let uuidBytes: Data = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]
+        let uuidBytes: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8)
         let testUuid = UUID(uuidBytes)
 
         // Write UUID using writeUuid method

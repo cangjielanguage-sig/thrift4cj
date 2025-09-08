@@ -91,11 +91,13 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     bool is_i8_base = false;
     bool is_numeric_base = false;
     bool is_uuid_base = false;
+    bool is_data_base = false;
     if (field_type->is_base_type()) {
       auto base = ((t_base_type*)field_type)->get_base();
       is_bool_base = (base == t_base_type::TYPE_BOOL);
       is_i8_base = (base == t_base_type::TYPE_I8);
       is_uuid_base = (base == t_base_type::TYPE_UUID);
+      is_data_base = (base == t_base_type::TYPE_STRING) && ((t_base_type*)field_type)->is_binary();
       if (base == t_base_type::TYPE_I8 || base == t_base_type::TYPE_I16
           || base == t_base_type::TYPE_I32 || base == t_base_type::TYPE_I64
           || base == t_base_type::TYPE_DOUBLE) {
@@ -106,6 +108,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     field_data["is_i8_base"] = is_i8_base;
     field_data["is_numeric_base"] = is_numeric_base;
     field_data["is_uuid_base"] = is_uuid_base;
+    field_data["is_data_base"] = is_data_base;
     if (field_type->is_enum()) {
       field_data["is_enum"] = true;
       field_data["enum_type"] = normalize_name(field_type->get_name());
@@ -200,7 +203,11 @@ string t_cangjie_generator::get_struct_read_method_name(t_type* type) {
     t_base_type::t_base tbase = ((t_base_type*)type)->get_base();
     switch (tbase) {
     case t_base_type::TYPE_STRING:
-      return "readString";
+      if (((t_base_type*)type)->is_binary()) {
+        return "readBinary";
+      } else {
+        return "readString";
+      }
     case t_base_type::TYPE_BOOL:
       return "readBool";
     case t_base_type::TYPE_I8:
@@ -232,7 +239,11 @@ string t_cangjie_generator::get_struct_write_method_name(t_type* type) {
     t_base_type::t_base tbase = ((t_base_type*)type)->get_base();
     switch (tbase) {
     case t_base_type::TYPE_STRING:
-      return "writeFieldString";
+      if (((t_base_type*)type)->is_binary()) {
+        return "writeFieldBinary";
+      } else {
+        return "writeFieldString";
+      }
     case t_base_type::TYPE_BOOL:
       return "writeFieldBool";
     case t_base_type::TYPE_I8:
@@ -272,7 +283,11 @@ string t_cangjie_generator::get_default_value_for_type(t_type* type) {
     t_base_type::t_base tbase = ((t_base_type*)type)->get_base();
     switch (tbase) {
     case t_base_type::TYPE_STRING:
-      return "\"\"";
+      if (((t_base_type*)type)->is_binary()) {
+        return "Data()";
+      } else {
+        return "\"\"";
+      }
     case t_base_type::TYPE_BOOL:
       return "false";
     case t_base_type::TYPE_I8:

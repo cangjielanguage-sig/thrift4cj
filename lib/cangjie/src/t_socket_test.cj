@@ -1,6 +1,19 @@
 package thrift4cj
 
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.failExpect
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AfterAll
+import std.unittest.testmacro.BeforeAll
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Test
@@ -120,7 +133,7 @@ public class TSocketTest {
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
             // Should not throw any exception
-            socket.write(Data())
+            socket.write([])
             socket.flush()
         }
         let clientSocket = getServerSocket().accept()
@@ -135,7 +148,7 @@ public class TSocketTest {
         let testData = dataOf([1, 2, 3, 4, 5])
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
-            socket.write(testData)
+            socket.write(testData.toArray())
             socket.flush()
         }
         let clientSocket = getServerSocket().accept()
@@ -155,7 +168,7 @@ public class TSocketTest {
         let testData = dataOf([1, 2, 3, 4, 5])
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
-            socket.write(testData)
+            socket.write(testData.toArray())
             socket.flush()
         }
         let clientSocket = getServerSocket().accept()
@@ -178,7 +191,7 @@ public class TSocketTest {
 
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
-            socket.write(largeData)
+            socket.write(largeData.toArray())
             socket.flush()
         }
         let clientSocket = getServerSocket().accept()
@@ -199,7 +212,7 @@ public class TSocketTest {
         let serverData = dataOf([4, 5, 6])
         let socket = TcpSocket(TEST_HOST, TEST_PORT)
         socket.connect()
-        socket.write(clientData)
+        socket.write(clientData.toArray())
         socket.flush()
         let clientSocket = getServerSocket().accept()
         let clientTSocket = TSocket(clientSocket)
@@ -215,7 +228,7 @@ public class TSocketTest {
         // Server receives from client
         let receivedFromServer = Array<UInt8>(3) {_ => 0_u8}
         socket.read(receivedFromServer)
-        @Expect(serverData, receivedFromServer)
+        @Expect(serverData, receivedFromServer.toData())
 
         // Cleanup
         clientSocket.close()
@@ -225,10 +238,10 @@ public class TSocketTest {
      * Creates test data from an array of integers
      */
     private func dataOf(bytes: Array<Int32>): Data {
-        var data = Data()
+        var data: Data = Data()
         for (byte in bytes) {
             let byteValue = UInt8(byte % 256)
-            let singleByte = Data(1) {_ => byteValue}
+            let singleByte: Data = Data(1) {_ => byteValue}
             data = data.concat(singleByte)
         }
         data
@@ -238,10 +251,10 @@ public class TSocketTest {
      * Creates large test data for testing
      */
     private func createLargeData(size: Int32): Data {
-        var data = Data()
+        var data: Data = Data()
         for (i in 0..size) {
             let byteValue = UInt8(i % 256)
-            let singleByte = Data(1) {_ => byteValue}
+            let singleByte: Data = Data(1) {_ => byteValue}
             data = data.concat(singleByte)
         }
         data
@@ -255,7 +268,7 @@ public class TSocketTest {
 
         try (socket = TcpSocket(TEST_HOST, TEST_PORT)) {
             socket.connect()
-            socket.write(createLargeData(1100))
+            socket.write(createLargeData(1100).toArray())
             socket.flush()
         }
         let clientSocket = getServerSocket().accept()

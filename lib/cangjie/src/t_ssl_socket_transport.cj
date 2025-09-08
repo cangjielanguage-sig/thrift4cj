@@ -118,7 +118,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
             remaining -= Int32(n)
             offset += n
         }
-        buf
+        Data(buf)
     }
 
     public func write(data: Data): Unit {
@@ -126,7 +126,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
             LOGGER.warn("TSSLSocketTransport.write called with empty data")
             return
         }
-        _tls.write(data)
+        _tls.write(data.toArray())
     }
 
     public func flush(): Unit {

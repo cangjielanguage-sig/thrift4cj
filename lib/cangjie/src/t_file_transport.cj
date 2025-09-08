@@ -96,10 +96,10 @@ public class TFileTransport <: TEndpointTransport {
             return Data()
         }
         ensureReadBytesAvailable(Int64(size))
-        var buf = Data(Int64(size), repeat: 0)
+        var buf: Data = Data(Int64(size), repeat: 0)
         var readBytes: Int32 = 0
         try {
-            readBytes = Int32(file.read(buf))
+            readBytes = Int32(file.read(buf.toArray()))
         } catch (_: Exception) {
             return Data()
         }
@@ -121,7 +121,7 @@ public class TFileTransport <: TEndpointTransport {
             return
         }
         try {
-            file.write(data)
+            file.write(data.toArray())
         } catch (_: Exception) {
             throw TTransportException(TTransportException.UNKNOWN, "Failed to write to file")
         }

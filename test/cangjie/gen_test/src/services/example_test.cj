@@ -17,6 +17,7 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import thrift4cj.Data
 import thrift4cj.TByteArrayTransport
 import thrift4cj.TJSONProtocol
 import thrift4cj.TList
@@ -85,11 +86,11 @@ class ExampleServicesTest {
 
     @TestCase
     func testUploadAvatarArgsRoundtrip(): Unit {
-        let args = UploadAvatarArgs(5, "RAW_IMAGE_BYTES")
+        let args = UploadAvatarArgs(5, Data("RAW_IMAGE_BYTES"))
         args.write(protocol)
         let back = UploadAvatarArgs.read(protocol)
         @Assert(back.getId(), 5)
-        @Assert(back.getImage(), "RAW_IMAGE_BYTES")
+        @Assert(back.getImage(), Data("RAW_IMAGE_BYTES"))
         @Expect(args == back, true)
     }
 

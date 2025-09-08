@@ -4,7 +4,7 @@ import std.random.Random
 import std.convert.RadixConvertible
 
 // cjlint-ignore -start !G.ENU.01
-public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
+public class UUID <: Hashable & Comparable<UUID> & ToString {
     // cjlint-ignore -end !G.ENU.01
     private let bytes: Data
 
@@ -37,9 +37,7 @@ public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
 
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
-        for (b in bytes) {
-            hasher.write(b)
-        }
+        hasher.write(bytes.hashCode())
         hasher.finish()
     }
 
@@ -64,8 +62,7 @@ public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
     }
 
     private static func generateRandomBytes(count: Int32): Data {
-        // Placeholder for random byte generation
-        Random().nextBytes(count)
+        Data(Random().nextBytes(count))
     }
 
     private static func parseUUIDString(uuidString: String): Data {
@@ -75,7 +72,7 @@ public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
             return Data()
         }
 
-        var out = Data(16, repeat: 0)
+        var out: Data = Data(16, repeat: 0)
         for (i in 0..16) {
             let start = i * 2
             let hexByte = clean[start..(start + 2)]
@@ -97,6 +94,6 @@ public class UUID <: Hashable & Equatable<UUID> & Comparable<UUID> & ToString {
     }
 
     public func compare(that: UUID): Ordering {
-        bytes.toString().compare(that.bytes.toString())
+        bytes.compare(that.bytes)
     }
 }

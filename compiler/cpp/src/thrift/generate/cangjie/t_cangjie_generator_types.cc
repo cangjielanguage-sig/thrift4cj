@@ -38,7 +38,11 @@ string t_cangjie_generator::get_const_type_name(t_type* ttype) {
   ttype = get_true_type(ttype);
 
   if (ttype->is_base_type()) {
-    return get_base_type_name((t_base_type*)ttype);
+    auto b = (t_base_type*)ttype;
+    if (b->get_base() == t_base_type::TYPE_STRING && b->is_binary()) {
+      return "String";
+    }
+    return get_base_type_name(b);
   } else if (ttype->is_enum()) {
     return normalize_name(ttype->get_name());
   } else if (ttype->is_map()) {
@@ -64,7 +68,7 @@ string t_cangjie_generator::get_base_type_name(t_base_type* type) {
     return "Void";
   case t_base_type::TYPE_STRING:
     if (type->is_binary()) {
-      return "String"; // TODO: Simplified for now, maybe it is worth to use binary.
+      return "Data";
     } else {
       return "String";
     }

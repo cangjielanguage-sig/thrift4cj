@@ -652,7 +652,7 @@ class TTransportExceptionTest {
         let transport = TByteArrayTransport()
         let protocol = TBinaryProtocol(transport)
 
-        let testData: Data = [1u8, 2u8, 3u8, 4u8, 5u8]
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
 
         // Test that transport exceptions can be thrown during protocol operations
         let exceptions = [

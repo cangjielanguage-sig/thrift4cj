@@ -67,7 +67,7 @@ public class TSSLFactoryTest {
         // Verify SNI (hostname) is set
         @Expect("localhost", client.tls.domain.getOrThrow())
 
-        let payload = "factory tls".toArray()
+        let payload = "factory tls".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))
@@ -173,11 +173,11 @@ public class TSSLFactoryTest {
 
         let transport = TSSLSocketTransport(tcpSocket, tlsSocket)
         @Expect(true, transport.isOpen())
-        transport.write("ok".toArray())
+        transport.write("ok".toData())
         transport.flush()
 
         let echoed = transport.read(2)
-        @Assert("ok".toArray(), echoed)
+        @Assert("ok".toData(), echoed)
         transport.close()
         serverJob.get()
     }
@@ -304,7 +304,7 @@ public class TSSLFactoryTest {
         clientCfg.domain = "localhost"
         let cli = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 5000, config: clientCfg)
 
-        let empty = Array<Byte>(0, repeat: 0)
+        let empty: Data = Data(0, repeat: 0)
         cli.write(empty)
         cli.flush()
         @Expect(true, cli.isOpen())
@@ -448,7 +448,7 @@ public class TSSLFactoryTest {
 
         let client = TSSLTransportFactory.getClientSocket("localhost", port, 5000, certs)
         @Expect("localhost", client.tls.domain.getOrThrow())
-        let payload = "ca array".toArray()
+        let payload = "ca array".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))
@@ -487,10 +487,10 @@ public class TSSLFactoryTest {
         // Connect by IP but force SNI=localhost
         let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 5000, cfg)
         @Expect("localhost", client.tls.domain.getOrThrow())
-        client.write("preset domain".toArray())
+        client.write("preset domain".toData())
         client.flush()
         let echoed = client.read(13_i32)
-        @Expect("preset domain".toArray(), echoed)
+        @Expect("preset domain".toData(), echoed)
         client.close()
         serverJob.get()
     }
@@ -525,7 +525,7 @@ public class TSSLFactoryTest {
             5000,
             "../../test/cangjie/tls/server.crt"
         )
-        let payload = "ca pem".toArray()
+        let payload = "ca pem".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))
@@ -559,7 +559,7 @@ public class TSSLFactoryTest {
         }
 
         let client = TSSLTransportFactory.getClientSocketTrustAll("localhost", port, 5000)
-        let payload = "trust all".toArray()
+        let payload = "trust all".toData()
         client.write(payload)
         client.flush()
         let echoed = client.read(Int32(payload.size))
