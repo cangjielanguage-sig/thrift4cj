@@ -53,7 +53,7 @@
     "server": {
       "delay": 15,
       "command": [
-        "runserver"
+        "runserver.sh"
       ],
       "protocols": [
         "binary:multi",
@@ -64,7 +64,7 @@
     "client": {
       "timeout": 13,
       "command": [
-        "runclient"
+        "runclient.sh"
       ],
       "transports": [
         "http"
