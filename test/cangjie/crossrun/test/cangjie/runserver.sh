@@ -3,4 +3,5 @@
 set -eu
 
 cd "$(dirname "$0")"
-cjpm run --run-args="--type server"
+
+cjpm run --run-args="--type server $*"
