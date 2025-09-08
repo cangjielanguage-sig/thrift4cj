@@ -132,8 +132,8 @@ public class TestServer {
     }
 
     private func loadTestCredentials(): (Array<X509Certificate>, PrivateKey) {
-        let certPath = Path("../../keys/server.crt")
-        let keyPath = Path("../../keys/server.key")
+        let certPath = Path("../keys/server.crt")
+        let keyPath = Path("../keys/server.key")
         if (!exists(certPath) || !exists(keyPath)) {
             throw IllegalArgumentException("Test cert/key files not found")
         }

@@ -88,7 +88,7 @@ public class CommandLineArgs {
         }
 
         if (let Some(sslValue) <- result.options.get(argSsl)) {
-            this.ssl = sslValue == "true" || sslValue == "1"
+            this.ssl = true
         }
 
         if (let Some(httpClientValue) <- result.options.get(argHttpClient)) {
