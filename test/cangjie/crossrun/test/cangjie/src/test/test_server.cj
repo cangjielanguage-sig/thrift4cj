@@ -37,55 +37,30 @@ import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
 
 public class TestServer {
-    public func run(args: Array<String>): Unit {
-        var port: UInt16 = 9090
-        var ssl: Bool = false
-        var transport_type: String = "buffered"
-        var protocol_type: String = "binary"
-        var server_type: String = "simple"
+    public func run(cmdArgs: CommandLineArgs): Unit {
 
-        // Parse command line arguments
-        for (i in 0..args.size) {
-            let arg = args[i]
-            if (arg.startsWith("--port=")) {
-                port = UInt16.parse(arg[7..])
-            } else if (arg.startsWith("--server-type=")) {
-                server_type = arg[14..].trimAscii()
-            } else if (arg.startsWith("--protocol=")) {
-                protocol_type = arg[11..].trimAscii()
-            } else if (arg.startsWith("--transport=")) {
-                transport_type = arg[12..].trimAscii()
-            } else if (arg == "--ssl") {
-                ssl = true
-            } else if (arg == "--help") {
-                println("Allowed options:")
-                println("  --help\t\t\tProduce help message")
-                println("  --port=arg (=" + port.toString() + ")\tPort number to connect")
-                println("  --transport=arg (=" + transport_type + ")\n\t\t\t\tTransport: buffered, framed")
-                println(
-                    "  --protocol=arg (=" + protocol_type + ")\tProtocol: binary, compact, json, multi, multic, multij")
-                println("  --ssl\t\t\tEncrypted Transport using SSL")
-                println("  --server-type=arg (=" + server_type + ")\n\t\t\t\tType of server: simple")
-                exit(0)
-            }
-        }
-
+        // Extract values from CommandLineArgs
+        let port = cmdArgs.port
+        let ssl = cmdArgs.ssl
+        let transportType = cmdArgs.transport
+        let protocolType = cmdArgs.protocol
+        let serverType = cmdArgs.serverType
         // Validate server type
-        if (server_type != "simple") {
-            println("Error: Unknown server type! " + server_type)
+        if (serverType != "simple") {
+            println("Error: Unknown server type! " + serverType)
             exit(1)
         }
 
         // Validate protocol type
-        if (protocol_type != "binary" && protocol_type != "compact" && protocol_type != "json" && protocol_type !=
-            "multi" && protocol_type != "multic" && protocol_type != "multij") {
-            println("Error: Unknown protocol type! " + protocol_type)
+        if (protocolType != "binary" && protocolType != "compact" && protocolType != "json" && protocolType != "multi" &&
+            protocolType != "multic" && protocolType != "multij") {
+            println("Error: Unknown protocol type! " + protocolType)
             exit(1)
         }
 
         // Validate transport type
-        if (transport_type != "buffered" && transport_type != "framed") {
-            println("Error: Unknown transport type! " + transport_type)
+        if (transportType != "buffered" && transportType != "framed") {
+            println("Error: Unknown transport type! " + transportType)
             exit(1)
         }
 
@@ -97,9 +72,9 @@ public class TestServer {
         let secondProcessor = SecondServiceProcessor(secondHandler)
 
         // Protocol factory
-        let tProtocolFactory: ((TTransport) -> TProtocol) = if (protocol_type == "json" || protocol_type == "multij") {
+        let tProtocolFactory: ((TTransport) -> TProtocol) = if (protocolType == "json" || protocolType == "multij") {
             {transport => TJSONProtocol(transport)}
-        } else if (protocol_type == "compact" || protocol_type == "multic") {
+        } else if (protocolType == "compact" || protocolType == "multic") {
             {transport => TCompactProtocol(transport)}
         } else { // also covers multi and binary
             {transport => TBinaryProtocol(transport)}
@@ -107,7 +82,7 @@ public class TestServer {
 
         // Transport factory
 
-        let tTransportFactory: ((TTransport) -> TTransport) = if (transport_type == "framed") {
+        let tTransportFactory: ((TTransport) -> TTransport) = if (transportType == "framed") {
             {transport => TFramedTransport(transport: transport)}
         } else {
             {transport => transport}
@@ -133,7 +108,7 @@ public class TestServer {
 
         // Simple Server
         let serverArgs = ServerArgs(tServerSocket)
-        if (protocol_type.startsWith("multi")) {
+        if (protocolType.startsWith("multi")) {
             serverArgs.setProcessor() {transport => multiplexedProcessor}
         } else {
             serverArgs.setProcessor() {transport => testProcessor}
@@ -149,7 +124,7 @@ public class TestServer {
             "server"
         }
         println(
-            "Starting the " + sslServer + " [" + protocol_type + "/" + transport_type + "/" + server_type + "] on " +
+            "Starting the " + sslServer + " [" + protocolType + "/" + transportType + "/" + serverType + "] on " +
                 port.toString())
         serverEngine.serve()
 

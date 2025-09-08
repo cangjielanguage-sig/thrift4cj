@@ -11,6 +11,9 @@ import std.env.exit
 import std.time.MonoTime
 import std.net.TcpSocket
 import std.math.abs
+import std.fs.Path
+import std.fs.File
+import std.fs.exists
 import thrift4cj.TTransport
 import thrift4cj.Data
 import thrift4cj.TMap
@@ -31,6 +34,12 @@ import thrift4cj.TApplicationException
 import thrift4cj.THttpClientTransportFactory
 import thrift4cj.THttpClientTransport
 import thrift4cj.TServerTransport
+import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
+import stdx.net.tls.TlsServerConfig
+import stdx.net.tls.TlsClientConfig
+import stdx.net.tls.TlsSocket
+import stdx.net.tls.CertificateVerifyMode
 
 // Error constants
 const ERR_BASETYPES: Int32 = 1
@@ -41,51 +50,20 @@ const ERR_PROTOCOLS: Int32 = 16
 const ERR_UNKNOWN: Int32 = 64
 
 public class TestClient {
-    public func run(args: Array<String>): Unit {
-        var host: String = "localhost"
-        var port: UInt16 = 9090
-        var numTests: Int32 = 1
-        var protocol_type: String = "binary"
-        var transport_type: String = "buffered"
-        var ssl: Bool = false
-        var http_client: Bool = false
-        var socketTimeout: Int32 = 1000
+    public func run(cmdArgs: CommandLineArgs): Unit {
 
-        // Parse command line arguments
-        for (i in 0..args.size) {
-            let arg = args[i]
-            if (arg.startsWith("--host=")) {
-                host = arg[7..]
-            } else if (arg.startsWith("--port=")) {
-                port = UInt16.parse(arg[7..])
-            } else if (arg.startsWith("--n=") || arg.startsWith("--testloops=")) {
-                numTests = Int32.parse(arg[arg.indexOf("=").getOrThrow() + 1..])
-            } else if (arg.startsWith("--timeout=")) {
-                socketTimeout = Int32.parse(arg[10..])
-            } else if (arg.startsWith("--protocol=")) {
-                protocol_type = arg[11..]
-            } else if (arg.startsWith("--transport=")) {
-                transport_type = arg[12..]
-            } else if (arg == "--ssl") {
-                ssl = true
-            } else if (arg == "--client") {
-                http_client = true
-            } else if (arg == "--help") {
-                println("Allowed options:")
-                println("  --help\t\t\tProduce help message")
-                println("  --host=arg (=" + host + ")\tHost to connect")
-                println("  --port=arg (=" + port.toString() + ")\tPort number to connect")
-                println("  --transport=arg (=" + transport_type + ")\n\t\t\t\tTransport: buffered, framed, http")
-                println(
-                    "  --protocol=arg (=" + protocol_type + ")\tProtocol: binary, compact, json, multi, multic, multij")
-                println("  --ssl\t\t\tEncrypted Transport using SSL")
-                println("  --testloops[--n]=arg (=" + numTests.toString() + ")\tNumber of Tests")
-                exit(0)
-            }
-        }
+        // Extract values from CommandLineArgs
+        let host = cmdArgs.host
+        let port = cmdArgs.port
+        let numTests = cmdArgs.testLoops
+        let protocolType = cmdArgs.protocol
+        let transportType = cmdArgs.transport
+        let ssl = cmdArgs.ssl
+        let httpClient = cmdArgs.httpClient
+        let socketTimeout = cmdArgs.timeout
 
         // Validate protocol and transport types
-        match (protocol_type) {
+        match (protocolType) {
             case "binary" => true
             case "compact" => true
             case "json" => true
@@ -93,37 +71,41 @@ public class TestClient {
             case "multic" => true
             case "multij" => true
             case _ =>
-                println("Error: Unknown protocol type! " + protocol_type)
+                println("Error: Unknown protocol type! " + protocolType)
                 exit(Int64(ERR_UNKNOWN))
         }
 
-        match (transport_type) {
+        match (transportType) {
             case "buffered" => true
             case "framed" => true
             case "http" => true
             case _ =>
-                println("Error: Unknown transport type! " + transport_type)
+                println("Error: Unknown transport type! " + transportType)
                 exit(Int64(ERR_UNKNOWN))
         }
 
-        if (transport_type == "http" && ssl == true) {
+        if (transportType == "http" && ssl == true) {
             println("Error: SSL is not supported over http.")
             exit(Int64(ERR_UNKNOWN))
         }
 
         // Setup transport
-        let transport: TTransport = if (transport_type == "http") {
+        let transport: TTransport = if (transportType == "http") {
             let url: String = "http://" + host + ":" + port.toString() + "/test/service"
             let httpClientTransportFactory = THttpClientTransportFactory(url: url)
             THttpClientTransport(httpClientTransportFactory)
         } else {
             let notFramedTransport: TTransport = if (ssl) {
-                TSSLTransportFactory.getClientSocket(host, port)
+                let (certs, _) = loadTestCredentials()
+                var clientConfig = TlsClientConfig()
+                clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
+                clientConfig.domain = host
+                TSSLTransportFactory.getClientSocket(host, port, socketTimeout, clientConfig)
             } else {
                 let tcpSocket = TcpSocket(host, port)
                 TSocket(tcpSocket, socketTimeout)
             }
-            if (transport_type == "framed") {
+            if (transportType == "framed") {
                 TFramedTransport(transport: notFramedTransport)
             } else {
                 notFramedTransport
@@ -133,15 +115,15 @@ public class TestClient {
         // Setup protocol
         var tProtocol2: ?TProtocol = None
 
-        var tProtocol: TProtocol = if (protocol_type == "json" || protocol_type == "multij") {
+        var tProtocol: TProtocol = if (protocolType == "json" || protocolType == "multij") {
             TJSONProtocol(transport)
-        } else if (protocol_type == "compact" || protocol_type == "multic") {
+        } else if (protocolType == "compact" || protocolType == "multic") {
             TCompactProtocol(transport)
         } else {
             TBinaryProtocol(transport)
         }
 
-        if (protocol_type.startsWith("multi")) {
+        if (protocolType.startsWith("multi")) {
             tProtocol2 = TMultiplexedProtocol(tProtocol, "SecondService")
             tProtocol = TMultiplexedProtocol(tProtocol, "ThriftTest")
         }
@@ -159,7 +141,8 @@ public class TestClient {
             // CONNECT TEST
             println("Test #" + (test + 1).toString() + ", " + "connect " + host + ":" + port.toString())
 
-            if (!transport.isOpen()) {
+            println("transport.isOpen(): " + transport.isOpen().toString())
+            if (test == 0) {
                 try {
                     transport.open()
                 } catch (e: TTransportException) {
@@ -175,7 +158,7 @@ public class TestClient {
                 print("testVoid()")
                 testClient.testVoid()
                 print(" = void\n")
-            } catch (e: TApplicationException) {
+            } catch (e: Exception) {
                 returnCode |= ERR_BASETYPES
             }
 
@@ -198,7 +181,7 @@ public class TestClient {
             }
 
             // Multiplexed test
-            if (protocol_type.startsWith("multi")) {
+            if (protocolType.startsWith("multi")) {
                 if (let Some(prot2) <- tProtocol2) {
                     let secondClient = SecondServiceClient(tProtocol2.getOrThrow())
                     print("secondtestString(\"Test2\")")
@@ -458,8 +441,6 @@ public class TestClient {
             let stop: MonoTime = MonoTime.now()
             let tot: Int64 = (stop - start).toNanoseconds()
 
-            println("Total time: " + (tot / 1000).toString() + "us")
-
             if (timeMin == 0 || tot < timeMin) {
                 timeMin = tot
             }
@@ -467,15 +448,14 @@ public class TestClient {
                 timeMax = tot
             }
             timeTot += tot
-
-            transport.close()
         }
-
+        transport.close()
         let timeAvg: Int64 = timeTot / Int64(numTests)
 
         println("Min time: " + (timeMin / 1000).toString() + "us")
         println("Max time: " + (timeMax / 1000).toString() + "us")
         println("Avg time: " + (timeAvg / 1000).toString() + "us")
+        println("Total time: " + (timeTot / 1000).toString() + "us")
 
         exit(Int64(returnCode))
     }
@@ -486,5 +466,18 @@ public class TestClient {
             data[i] = UInt8(i)
         }
         return data
+    }
+
+    private func loadTestCredentials(): (Array<X509Certificate>, PrivateKey) {
+        let certPath = Path("../../keys/client.crt")
+        let keyPath = Path("../../keys/client.key")
+        if (!exists(certPath) || !exists(keyPath)) {
+            throw IllegalArgumentException("Test cert/key files not found")
+        }
+        let certPem = String.fromUtf8(File.readFrom(certPath))
+        let keyPem = String.fromUtf8(File.readFrom(keyPath))
+        let certs = X509Certificate.decodeFromPem(certPem)
+        let key = PrivateKey.decodeFromPem(keyPem)
+        (certs, key)
     }
 }

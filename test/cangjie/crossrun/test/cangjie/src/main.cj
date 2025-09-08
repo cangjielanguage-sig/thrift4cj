@@ -10,6 +10,7 @@ import std.env.exit
 import std.net.TcpSocket
 import thrift.test.TestServer
 import thrift.test.TestClient
+import thrift.test.CommandLineArgs
 import stdx.log.LogLevel
 import stdx.net.http.Server
 import stdx.net.http.ServerBuilder
@@ -41,30 +42,23 @@ import thrift4cj.TSocket
  * cjpm build && ./target/release/bin/main --type client --host localhost --port 9090
  */
 main(args: Array<String>): Int64 {
-    const argTypeName = "type"
-
-    // Simple manual argument parsing
-    var argRunType: Option<String> = None
-    var argHost: Option<String> = None
-    var argPort: Option<String> = None
-
-    for (i in 0..args.size) {
-        let arg = args[i]
-        if (arg.startsWith("--type=")) {
-            argRunType = Some(arg[7..])
+    try {
+        let cmdArgs = CommandLineArgs(args)
+        // Check for help
+        if (cmdArgs.help) {
+            printUsage("help")
+            return 0
         }
-    }
 
-    if (let Some(runType) <- argRunType) {
-        if (runType == "server") {
-            TestServer().run(args)
-        } else if (runType == "client") {
-            TestClient().run(args)
+        if (cmdArgs.isServer()) {
+            TestServer().run(cmdArgs)
+        } else if (cmdArgs.isClient()) {
+            TestClient().run(cmdArgs)
         } else {
-            printUsage("Invalid run type: ${runType}")
+            printUsage("Invalid run type: ${cmdArgs.runType}")
         }
-    } else {
-        printUsage("--${argTypeName} is the required argument")
+    } catch (e: ArgumentParseException) {
+        printUsage(e.message)
     }
     return 0
 }
@@ -73,11 +67,16 @@ func printUsage(errorMessage: String) {
     println("ERROR: ${errorMessage}")
     println("")
     println("USAGE:")
-    println(
-        "  thrift4cj_tutorial --type <server|client|http-server|http-client> --host <hostname> --port <port-number>")
-    println("    --type server|client or --type http-server|http-client")
-    println("    --host localhost|any other hostname")
-    println("    --port port number")
-    println("")
+    println("  thrift4cj_crosstest")
+    println("    --type server|client")
+    println("    --host <hostname> default: 127.0.0.1")
+    println("    --port <port-number> default: 9090")
+    println("    --testloops <number of tests> default 1 (applicable only for client type)")
+    println("    --timeout <socket timeout> default 30s")
+    println("    --protocol <binary|compact|json|multi|multic|multij> default: binary")
+    println("    --transport <buffered|framed|http> default: buffered")
+    println("    --ssl use SSL")
+    println("    --client use HTTP client (applicable only for client type)")
+    println("    --help produce help message")
     exit(1)
 }
