@@ -65,6 +65,8 @@ public abstract class TServiceClient {
             throw TApplicationException(TApplicationException.BAD_SEQUENCE_ID,
                 "${methodName} failed: out of sequence response: expected ${this.seqid} but got ${sequenceID}")
         }
-        creator(this.iprot)
+        let response = creator(this.iprot)
+        iprot.readMessageEnd()
+        response
     }
 }
