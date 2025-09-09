@@ -232,8 +232,8 @@ public class TestClient {
             // BINARY TEST
             try {
                 print("testBinary(-128...127) = ")
-                let data: Array<Byte> = getBytesData()
-                let bin: Array<Byte> = testClient.testBinary(data)
+                let data = getBytesData()
+                let bin: Data = testClient.testBinary(data)
                 print("{")
                 var first: Bool = true
                 for (i in 0..bin.size) {
@@ -242,7 +242,7 @@ public class TestClient {
                     } else {
                         print(", ")
                     }
-                    print(bin[i].toString())
+                    print(bin.toArray()[i].toString())
                 }
                 println("}")
                 if (data != bin) {
@@ -460,9 +460,9 @@ public class TestClient {
     }
 
     func getBytesData(): Data {
-        let data: Data = Data(256) {_ => 0}
+        let data: Data = Data(256, repeat: 0)
         for (i in 0..256) {
-            data[i] = UInt8(i)
+            data.toArray()[i] = UInt8(i)
         }
         return data
     }
