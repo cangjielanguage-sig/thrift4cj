@@ -53,30 +53,25 @@ main(args: Array<String>): Int64 {
     const argHostName = "host"
     const argPortName = "port"
 
-    // Simple manual argument parsing
-    var argRunType: Option<String> = None
-    var argHost: Option<String> = None
-    var argPort: Option<String> = None
-    
-    for (i in 0..args.size) {
-        let arg = args[i]
-        if (arg.startsWith("--type=")) {
-            argRunType = Some(arg[7..])
-        } else if (arg.startsWith("--host=")) {
-            argHost = Some(arg[7..])
-        } else if (arg.startsWith("--port=")) {
-            argPort = Some(arg[7..])
+    try {
+        var result = parseArguments(args,
+            [Long(argTypeName, RequiredValue), Long(argHostName, RequiredValue), Long(argPortName, RequiredValue)])
+
+        if (let Some(argRunType) <- result.options.get(argTypeName)) {
+            if (let Some(argHost) <- result.options.get(argHostName)) {
+                if (let Some(argPort) <- result.options.get(argPortName)) {
+                    runServerOrClient(getRunType(argRunType), getHostname(argHost), getPort(argPort))
+                } else {
+                    printUsage("--${argHostName} is the required argument")
+                }
+            } else {
+                printUsage("--${argHostName} is the required argument")
+            }
+        } else {
+            printUsage("--${argTypeName} is the required argument")
         }
-    }
-    
-    if (argRunType.isNone()) {
-        printUsage("--${argTypeName} is the required argument")
-    } else if (argHost.isNone()) {
-        printUsage("--${argHostName} is the required argument")
-    } else if (argPort.isNone()) {
-        printUsage("--${argPortName} is the required argument")
-    } else {
-        runServerOrClient(getRunType(argRunType.getOrThrow()), getHostname(argHost.getOrThrow()), getPort(argPort.getOrThrow()))
+    } catch (e: ArgumentParseException) {
+        printUsage(e.message)
     }
 
     return 0
@@ -247,13 +242,9 @@ func getPort(argPort: String): UInt16 {
     if (argPort.size == 0) {
         printUsage("Port argument should not be empty")
     }
-    try {
-        let port = Int.parse(argPort)
-        if (port < 0 || port > 65535) {
-            printUsage("Port argument should be between 0 and 65535, but got \"${argPort}\"")
-        }
-        return UInt16(port)
-    } catch (e: Exception) {
+    if (let Some(port) <- UInt16.tryParse(argPort)) {
+        return port
+    } else {
         printUsage("Port argument should be a number, but got \"${argPort}\"")
     }
 }

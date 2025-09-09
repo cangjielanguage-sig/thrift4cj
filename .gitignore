@@ -478,3 +478,4 @@ cjlintignore.cfg
 # Project directories and files
 reports
 benchmarks/bench-java/build/
+!test/cangjie/crossrun/test/java/functionalTest-0.23.0-SNAPSHOT-all.jar
