@@ -54,7 +54,8 @@ public class MultiplexedProcessor <: TProcessor {
             }
         } else {
             match (this.defaultProcessor) {
-                case Some(proc) => proc.process(inProtocol, outProtocol)
+                case Some(proc) => proc.process(StoredMessage((fullName, messageType, sequenceID), inProtocol),
+                    outProtocol)
                 case None => throw TException("Missing default processor")
             }
         }
