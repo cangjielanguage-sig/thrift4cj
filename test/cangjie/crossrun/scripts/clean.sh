@@ -11,6 +11,7 @@ pushd "$WORK_DIR" >/dev/null
 project_name="[test/cangjie/crossrun/test/cangjie]"
 
 run_cjclean "$project_name" "$WORK_DIR/test/cangjie"
+rm -r "$WORK_DIR/test/log"
 
 popd >/dev/null
 

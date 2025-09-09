@@ -9,7 +9,7 @@ source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common func
 pushd "$WORK_DIR" >/dev/null
 
 project_name="[test/cangjie/crossrun/test/cangjie]"
-rm -r ./log/*
+rm -f -r ./log
 python3 ./test.py --server cangjie --client cangjie
 
 popd >/dev/null
