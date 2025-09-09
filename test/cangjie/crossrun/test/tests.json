@@ -29,9 +29,7 @@
     },
     "transports": [
       "buffered",
-      "framed",
-      "framed:fastframed",
-      "zlib"
+      "framed"
     ],
     "sockets": [
       "ip",

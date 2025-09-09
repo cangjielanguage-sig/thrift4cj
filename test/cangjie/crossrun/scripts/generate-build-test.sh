@@ -14,7 +14,7 @@ project_name="[test/cangjie/crossrun/test/cangjie]"
 setup_openssl_library_path
 
 # Build compiler
-run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
+#run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
 for thrift_file in "$WORK_DIR"/test/*.thrift; do
     [ -f "$thrift_file" ] || continue

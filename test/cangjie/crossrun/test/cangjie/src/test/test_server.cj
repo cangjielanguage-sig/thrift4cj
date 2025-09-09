@@ -89,8 +89,7 @@ public class TestServer {
         }
 
         // If we are multiplexing services in one server...
-        let multiplexedProcessor: MultiplexedProcessor = MultiplexedProcessor()
-        multiplexedProcessor.registerDefault(testProcessor)
+        let multiplexedProcessor: MultiplexedProcessor = MultiplexedProcessor(defaultProcessor: testProcessor)
         multiplexedProcessor.register(testProcessor, "ThriftTest")
         multiplexedProcessor.register(secondProcessor, "SecondService")
 

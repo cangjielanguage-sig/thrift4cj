@@ -3,5 +3,6 @@
 set -eu
 
 cd "$(dirname "$0")"
-cjpm run --run-args="--type client $*"
+./target/release/bin/main --type client $*
+#cjpm run --run-args="--type client $*"
 
