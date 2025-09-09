@@ -99,7 +99,6 @@ public class TestClient {
                 let (certs, _) = loadTestCredentials()
                 var clientConfig = TlsClientConfig()
                 clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
-                clientConfig.domain = host
                 TSSLTransportFactory.getClientSocket(host, port, socketTimeout, clientConfig)
             } else {
                 let tcpSocket = TcpSocket(host, port)
