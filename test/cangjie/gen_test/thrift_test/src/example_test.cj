@@ -1,9 +1,10 @@
-package gen_test.thrift_test
+package gen_test
 
 // Ignore import warning - to make the code clean
 import thrift4cj.* // cjlint-ignore !G.PKG.01 Avoid using the wildcard '*' in the import declaration
 import std.unittest.* // cjlint-ignore !G.PKG.01
 import std.collection.HashMap
+import gen_test.thrift_test.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
 @Test
 class TUnionTest {

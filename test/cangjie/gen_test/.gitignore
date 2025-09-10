@@ -20,8 +20,9 @@ cjlintignore.cfg
 
 *.log
 
-# Ignore generated *.cj files
+# Ignore generated *.cj and cjpm.toml files
 **/*.cj
+**/cjpm.toml
 
 # But don't ignore *.cj tests
 !**/*_test.cj

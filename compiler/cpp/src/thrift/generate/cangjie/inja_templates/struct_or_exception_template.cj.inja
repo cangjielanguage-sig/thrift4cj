@@ -1,6 +1,6 @@
 package {{ package_name }}
 
-import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
+import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.

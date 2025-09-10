@@ -1,19 +1,19 @@
 [package]
-  name = "gen_test"
-  description = "Thrift Cangjie Code Generation Tests"
+  name = "{{ package_root_name }}"
+  description = "Thrift Cangjie generated package"
   output-type = "dynamic"
   version = "1.0.0"
   cjc-version = "1.0.0"
   compile-option = "-O1 -Woff all --diagnostic-format=noColor"
   override-compile-option = ""
-  src-dir = "src"
+  src-dir = "{{ src_dir }}"
   target-dir = "target"
   link-option = ""
   [package.package-configuration]
 
 [dependencies]
   [dependencies.thrift4cj]
-    path = "../../../lib/cangjie"
+    path = "{{ dep_path }}"
 
 [target]
   [target.aarch64-unknown-linux]
@@ -27,4 +27,4 @@
       path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx"]
   [target.x86_64-w64-mingw32]
     [target.x86_64-w64-mingw32.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]
+      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]  

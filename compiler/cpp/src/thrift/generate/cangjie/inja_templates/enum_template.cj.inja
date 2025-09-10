@@ -1,6 +1,6 @@
 package {{ package_name }}
 
-import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
+import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 public enum {{ enum_name }} <: TEnum<{{ enum_name }}> {
     {% for value in enum_values -%}

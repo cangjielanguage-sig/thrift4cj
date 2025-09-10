@@ -6,7 +6,6 @@ source ./../../../../scripts/cangjie/cangjie-bash-functions.sh # Load common fun
 
 project_name="thrift-cangjie-tutorial"
 
-./clean.sh
 # ./lint.sh
 
 cd ..

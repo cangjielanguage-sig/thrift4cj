@@ -12,13 +12,30 @@ void t_cangjie_generator::init_generator() {
 
   // Only create src directory and cjpm.toml if the option is enabled
   if (generateCjpmTomlFile_) {
+    // Conventional layout under get_out_dir(): cjpm.toml at module root, sources in 'src'
     auto module_src_path = module_path + "/src";
     MKDIR(module_src_path.c_str());
     generate_cjpm_toml_file(module_path);
   }
 }
 
-void t_cangjie_generator::close_generator() {}
+void t_cangjie_generator::close_generator() {
+  if (!generateCjpmTomlFile_)
+    return;
+
+  // Always emit a minimal package.cj with the root package name at src root
+  // (covers the case when namespace encodes the package name, like gen_test.structs)
+  std::string root = get_package_name(program_);
+  size_t dot = root.find('.');
+  if (dot != std::string::npos) {
+    root = root.substr(0, dot);
+  }
+  std::string package_file = get_out_dir() + "/src/package.cj";
+  ofstream_with_content_based_conditional_update os;
+  os.open(package_file);
+  os << "package " << root << "\n";
+  os.close();
+}
 
 std::string t_cangjie_generator::get_module_name(const t_program* program) {
   std::string real_module = program->get_namespace("cangjie");
@@ -49,44 +66,21 @@ void t_cangjie_generator::generate_cjpm_toml_file(const string& module_src_path)
 }
 
 std::string t_cangjie_generator::get_toml_file_content() {
-  std::string tomlContent = R"(
-[package]
-  name = "thrift_package_name_placeholder"
-  output-type = "dynamic"
-  version = "1.0.0"
-  cjc-version = "1.0.0"
-  compile-option = "-O1 -Woff all --diagnostic-format=noColor"
-  override-compile-option = ""
-  src-dir = "src"
-  target-dir = "target"
-  link-option = ""
-  [package.package-configuration]
-
-# TODO: fix this with URL to git repository when the Cangjie dependency issue is resolved
-[dependencies]
-  thrift4cj = { path="../../../../../lib/cangjie" }
-
-[target]
-  [target.aarch64-unknown-linux]
-    [target.aarch64-unknown-linux.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}/linux_aarch64_llvm/dynamic/stdx"]
-  [target.x86_64-unknown-linux-gnu]
-    [target.x86_64-unknown-linux-gnu.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx"]
-  [target.aarch64-apple-darwin]
-    [target.aarch64-apple-darwin.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx"]
-  [target.x86_64-w64-mingw32]
-    [target.x86_64-w64-mingw32.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]  
-  )";
-  // Replace placeholder to the actual package name
-  const std::string placeholder = "thrift_package_name_placeholder";
-  size_t pos = tomlContent.find(placeholder);
-  if (pos != std::string::npos) {
-    tomlContent.replace(pos, placeholder.length(), get_package_name(program_));
+  // Use only the root (before first '.') from cangjie namespace for package name in cjpm.toml
+  std::string pkg = get_package_name(program_);
+  size_t dot_pos = pkg.find('.');
+  if (dot_pos != std::string::npos) {
+    pkg = pkg.substr(0, dot_pos);
   }
-  return tomlContent;
+  if (depPath_.empty()) {
+    throw std::string("cangjie:depPath must be specified when generateCjpmTomlFile is enabled");
+  }
+
+  inja::json data;
+  data["package_root_name"] = pkg;
+  data["src_dir"] = "src";
+  data["dep_path"] = depPath_;
+  return render_inja_template("cjpm_toml_template.inja", data);
 }
 
 void t_cangjie_generator::generate_interface_file(const string& module_src_path) {

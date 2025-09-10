@@ -58,11 +58,14 @@ public:
 
     // Initialize default values
     generateCjpmTomlFile_ = false;
+    depPath_ = "";
 
     // Process parsed options
     for (iter = parsed_options.begin(); iter != parsed_options.end(); ++iter) {
       if (iter->first.compare("generateCjpmTomlFile") == 0) {
         generateCjpmTomlFile_ = true;
+      } else if (iter->first.compare("depPath") == 0) {
+        depPath_ = iter->second;
       } else {
         throw "unknown option cangjie:" + iter->first;
       }
@@ -309,6 +312,7 @@ private:
 
   // Configuration options
   bool generateCjpmTomlFile_;
+  std::string depPath_;
 
 protected:
   std::set<std::string> lang_keywords_for_validation() const override { return {}; }

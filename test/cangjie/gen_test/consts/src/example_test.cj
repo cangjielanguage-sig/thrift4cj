@@ -1,4 +1,4 @@
-package gen_test.consts
+package gen_test
 
 import std.collection.ArrayList
 import std.collection.HashMap
@@ -14,6 +14,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import gen_test.consts.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
 @Test
 class ExampleConstantsTest {
