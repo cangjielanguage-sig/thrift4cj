@@ -1,4 +1,4 @@
-package gen_test.keywords
+package gen_test
 
 import std.unittest.Configuration
 import std.unittest.TestClass
@@ -17,6 +17,7 @@ import thrift4cj.TList
 import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
+import gen_test.keywords.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 @Test

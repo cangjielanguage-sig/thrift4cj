@@ -1,4 +1,4 @@
-package gen_test.exceptions
+package gen_test
 
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
@@ -24,6 +24,7 @@ import thrift4cj.TMap
 import thrift4cj.TSet
 import thrift4cj.UUID
 import thrift4cj.TProtocolException
+import gen_test.exceptions.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
 @Test

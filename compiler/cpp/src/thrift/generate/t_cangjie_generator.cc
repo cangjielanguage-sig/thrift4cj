@@ -148,13 +148,54 @@ void t_cangjie_generator::create_new_source_file(
                       && snake_case_name.substr(snake_case_name.length() - 5) == "_test";
   auto file_suffix = is_test_file ? "_" + entity_type : "";
 
-  // Create files in src/ directory if generateCjpmTomlFile option is set in the command line,
-  // otherwise in the root output directory
+  // Base directory (module root or module/src for cjpm projects)
+  std::string base_dir = out_dir;
   if (generateCjpmTomlFile_) {
-    filename = out_dir + "/src/" + snake_case_name + file_suffix + ".cj";
-  } else {
-    filename = out_dir + "/" + snake_case_name + file_suffix + ".cj";
+    base_dir += "/src";
   }
+
+  // Build subdirectory path from cangjie namespace beyond the root package
+  // Example: gen_test.structs.extra -> subpath "structs/extra"
+  std::string full_pkg = get_package_name(program_); // lowercase full namespace or program name
+  std::string sub_path;
+  {
+    // split by '.' and skip the first component
+    size_t start = 0;
+    size_t dot = full_pkg.find('.');
+    // skip root
+    if (dot != std::string::npos) {
+      start = dot + 1;
+      while (start < full_pkg.size()) {
+        size_t next = full_pkg.find('.', start);
+        std::string part = (next == std::string::npos) ? full_pkg.substr(start)
+                                                       : full_pkg.substr(start, next - start);
+        if (!part.empty()) {
+          sub_path += "/" + part;
+        }
+        if (next == std::string::npos)
+          break;
+        start = next + 1;
+      }
+    }
+  }
+
+  // Ensure directories exist (base_dir + sub_path)
+  std::string dir_path = base_dir + sub_path;
+  if (!dir_path.empty()) {
+    // create step by step
+    std::string accum;
+    for (size_t i = 0; i < dir_path.size(); ++i) {
+      accum.push_back(dir_path[i]);
+      if (dir_path[i] == '/' || i + 1 == dir_path.size()) {
+        // avoid calling MKDIR on empty/just slash
+        if (!accum.empty() && accum != "/") {
+          MKDIR(accum.c_str());
+        }
+      }
+    }
+  }
+
+  filename = dir_path + "/" + snake_case_name + file_suffix + ".cj";
 
   file_stream.open(filename.c_str());
 
@@ -237,4 +278,9 @@ std::string t_cangjie_generator::display_name() const {
 THRIFT_REGISTER_GENERATOR(
     cangjie,
     CANGJIE_NAME,
-    "    generateCjpmTomlFile: Generate cjpm.toml file and src directory (default: false)\n")
+    "    generateCjpmTomlFile: Generate cjpm.toml and 'src' directory (default: false).\n"
+    "      Output layout: <out>/gen-cangjie/cjpm.toml and <out>/gen-cangjie/src/*.cj\n"
+    // Note: 'depPath' is a temporary workaround and will be removed once the issue is fixed.
+    // Currently, cjpm's [dependencies] cannot reference Git repositories - only filesystem paths work.
+    // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/50
+    "    depPath=<path>: REQUIRED. Path to thrift4cj for cjpm.toml [dependencies].\n")

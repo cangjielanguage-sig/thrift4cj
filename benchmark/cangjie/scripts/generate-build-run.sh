@@ -15,7 +15,7 @@ project_name="[benchmark/cangjie]"
 
 # Generate Cangjie code from Thrift schema
 export PATH="$REPO_ROOT/compiler/cpp/cmake-build/bin:$PATH"
-run_command "$project_name" "thrift" "--gen cangjie --out ./src/jobs benchmark.thrift"
+run_command "$project_name" "thrift" "--gen cangjie --out ./src/ benchmark.thrift"
 
 # Clean, format, build
 run_cjclean "$project_name" "."

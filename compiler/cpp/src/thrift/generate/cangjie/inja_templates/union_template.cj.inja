@@ -1,7 +1,7 @@
 package {{ package_name }}
 
 import std.collection.HashMap
-import thrift4cj.* // cjlint-ignore !G.PKG.01: Avoid using the wildcard '*' in the import declaration
+import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 {% if documentation %}
 /**

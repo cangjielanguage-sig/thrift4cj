@@ -1,4 +1,4 @@
-package gen_test.enums
+package gen_test
 
 import std.unittest.Configuration
 import std.unittest.TestClass
@@ -11,6 +11,7 @@ import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
+import gen_test.enums.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
 @Test
 class ExampleEnumsTest {
