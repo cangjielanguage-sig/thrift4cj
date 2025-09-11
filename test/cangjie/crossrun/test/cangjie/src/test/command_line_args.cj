@@ -20,10 +20,11 @@ public class CommandLineArgs {
     public var host: String = "127.0.0.1"
     public var port: UInt16 = 9090
     public var testLoops: Int32 = 1
-    public var timeout: Int32 = 30000
+    public var timeout: Int32 = 10000
     public var protocol: String = "binary"
     public var transport: String = "buffered"
     public var ssl: Bool = false
+    public var zlib: Bool = false
     public var httpClient: Bool = false
     public var help: Bool = false
     public var serverType: String = "simple"
@@ -45,6 +46,7 @@ public class CommandLineArgs {
         const argProtocol = "protocol"
         const argTransport = "transport"
         const argSsl = "ssl"
+        const argZlib = "zlib"
         const argHttpClient = "client"
         const argHelp = "help"
         const argServerType = "server-type"
@@ -52,8 +54,8 @@ public class CommandLineArgs {
         let result = parseArguments(args,
             [Long(argTypeName, RequiredValue), Long(argHost, RequiredValue), Long(argPort, RequiredValue),
                 Long(argNumTests, RequiredValue), Long(argTimeout, RequiredValue), Long(argProtocol, RequiredValue),
-                Long(argTransport, RequiredValue), Long(argSsl, OptionalValue), Long(argHttpClient, OptionalValue),
-                Long(argHelp, OptionalValue), Long(argServerType, RequiredValue)])
+                Long(argTransport, RequiredValue), Long(argSsl, OptionalValue), Long(argZlib, OptionalValue),
+                Long(argHttpClient, OptionalValue), Long(argHelp, OptionalValue), Long(argServerType, RequiredValue)])
 
         // Parse required argument
         if (let Some(runType) <- result.options.get(argTypeName)) {
@@ -89,6 +91,10 @@ public class CommandLineArgs {
 
         if (let Some(sslValue) <- result.options.get(argSsl)) {
             this.ssl = true
+        }
+
+        if (let Some(zlibValue) <- result.options.get(argZlib)) {
+            this.zlib = true
         }
 
         if (let Some(httpClientValue) <- result.options.get(argHttpClient)) {

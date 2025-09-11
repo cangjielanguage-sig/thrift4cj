@@ -34,6 +34,8 @@ import thrift4cj.TApplicationException
 import thrift4cj.THttpClientTransportFactory
 import thrift4cj.THttpClientTransport
 import thrift4cj.TServerTransport
+import thrift4cj.TFastFramedTransport
+import thrift4cj.TZlibTransport
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
@@ -61,6 +63,7 @@ public class TestClient {
         let ssl = cmdArgs.ssl
         let httpClient = cmdArgs.httpClient
         let socketTimeout = cmdArgs.timeout
+        let zlib = cmdArgs.zlib
 
         // Validate protocol and transport types
         match (protocolType) {
@@ -79,6 +82,8 @@ public class TestClient {
             case "buffered" => true
             case "framed" => true
             case "http" => true
+            case "fastframed" => true
+            case "zlib" => true
             case _ =>
                 println("Error: Unknown transport type! " + transportType)
                 exit(Int64(ERR_UNKNOWN))
@@ -104,8 +109,14 @@ public class TestClient {
                 let tcpSocket = TcpSocket(host, port)
                 TSocket(tcpSocket, socketTimeout)
             }
-            if (transportType == "framed") {
+            if (zlib) {
+                TZlibTransport(notFramedTransport)
+            } else if (transportType == "framed") {
                 TFramedTransport(transport: notFramedTransport)
+            } else if (transportType == "fastframed") {
+                TFastFramedTransport(notFramedTransport)
+            } else if (transportType == "zlib") {
+                TZlibTransport(notFramedTransport)
             } else {
                 notFramedTransport
             }

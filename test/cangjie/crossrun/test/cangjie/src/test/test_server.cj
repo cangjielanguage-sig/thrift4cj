@@ -25,8 +25,12 @@ import thrift4cj.TTransportException
 import thrift4cj.TApplicationException
 import thrift4cj.TServer
 import thrift4cj.TServerTransport
+import thrift4cj.ServerSocketTransportArgs
+import thrift4cj.TSSLServerSocketTransportArgs
 import thrift4cj.TServerSocket
 import thrift4cj.TSimpleServer
+import thrift4cj.TFastFramedTransport
+import thrift4cj.TZlibTransport
 import thrift4cj.MultiplexedProcessor
 import thrift4cj.ServerArgs
 import stdx.crypto.x509.X509Certificate
@@ -35,6 +39,7 @@ import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
+import std.net.IPSocketAddress
 
 public class TestServer {
     public func run(cmdArgs: CommandLineArgs): Unit {
@@ -45,6 +50,7 @@ public class TestServer {
         let transportType = cmdArgs.transport
         let protocolType = cmdArgs.protocol
         let serverType = cmdArgs.serverType
+        let host = cmdArgs.host
         // Validate server type
         if (serverType != "simple") {
             println("Error: Unknown server type! " + serverType)
@@ -59,7 +65,8 @@ public class TestServer {
         }
 
         // Validate transport type
-        if (transportType != "buffered" && transportType != "framed") {
+        if (transportType != "buffered" && transportType != "framed" && transportType != "fastframed" &&
+            transportType != "zlib") {
             println("Error: Unknown transport type! " + transportType)
             exit(1)
         }
@@ -84,6 +91,10 @@ public class TestServer {
 
         let tTransportFactory: ((TTransport) -> TTransport) = if (transportType == "framed") {
             {transport => TFramedTransport(transport: transport)}
+        } else if (transportType == "fastframed") {
+            {transport => TFastFramedTransport(transport)}
+        } else if (transportType == "zlib") {
+            {transport => TZlibTransport(transport)}
         } else {
             {transport => transport}
         }
@@ -100,9 +111,11 @@ public class TestServer {
 
             // Start TLS server using factory
             let serverConfig = TlsServerConfig(certs, key)
-            TSSLTransportFactory.getServerSocket(port, serverConfig)
+            let args = TSSLServerSocketTransportArgs().socketReadTimeout(Duration.millisecond * 1000).bindAddr(IPSocketAddress(host, port))
+            TSSLTransportFactory.getServerSocket(port, serverConfig, None, args)
         } else {
-            TServerSocket(port)
+            let args = ServerSocketTransportArgs().socketReadTimeout(Duration.millisecond * 1000).bindAddr(IPSocketAddress(host, port))
+            TServerSocket(args)
         }
 
         // Simple Server

@@ -29,7 +29,9 @@
     },
     "transports": [
       "buffered",
-      "framed"
+      "framed",
+      "framed:fastframed",
+      "zlib"
     ],
     "sockets": [
       "ip",
@@ -75,7 +77,9 @@
     },
     "transports": [
       "buffered",
-      "framed"
+      "framed",
+      "framed:fastframed",
+      "zlib"
     ],
     "sockets": [
       "ip",
