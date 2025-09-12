@@ -104,14 +104,17 @@ public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: Proce
     }
 
     protected override func processEndpoint(iface: {{ service_name }}, args: {{ service_name }}{{ method.class_prefix }}Args): {{ service_name }}{{ method.class_prefix }}Result {
+{%- if method.has_throws %}
+        try {
+{%- endif %}
 {%- if method.is_void %}
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
         if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
 {%- endif %}
 {%- endfor %}
-        iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
-        {{ service_name }}{{ method.class_prefix }}Result()
+            iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
+            {{ service_name }}{{ method.class_prefix }}Result()
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
         } else {
@@ -120,9 +123,6 @@ public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: Proce
 {%- endif %}
 {%- endfor %}
 {%- else %}
-{%- if method.has_throws %}
-        try {
-{%- endif %}
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
             if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
@@ -137,19 +137,18 @@ public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: Proce
             }
 {%- endif %}
 {%- endfor %}
+{%- endif %}
 {%- if method.has_throws %}
         } catch (ex: TException) {
 {%- for x in method.throws %}
             if (ex is {{ x.type }}) {
-                let e = (ex as {{ x.type }}).getOrThrow()
-                {{ service_name }}{{ method.class_prefix }}Result({% if not method.is_void %}None{% endif %}{% for y in method.throws %}{% if y.name == x.name %}, e{% else %}, None{% endif %}{% endfor %})
+                {{ service_name }}{{ method.class_prefix }}Result({% if not method.is_void %}None{% else %}{% endif %}{% if method.is_void %}{% for y in method.throws %}{% if not loop.is_first %}, {% endif %}{% if y.name == x.name %}(ex as {{ x.type }}).getOrThrow(){% else %}None{% endif %}{% endfor %}{% else %}{% for y in method.throws %}{% if y.name == x.name %}, (ex as {{ x.type }}).getOrThrow(){% else %}, None{% endif %}{% endfor %}{% endif %})
             } else
 {%- endfor %}
             {
                 throw ex
             }
         }
-{%- endif %}
 {%- endif %}
     }
 
