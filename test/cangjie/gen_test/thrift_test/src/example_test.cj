@@ -2,7 +2,22 @@ package gen_test
 
 // Ignore import warning - to make the code clean
 import thrift4cj.* // cjlint-ignore !G.PKG.01 Avoid using the wildcard '*' in the import declaration
-import std.unittest.* // cjlint-ignore !G.PKG.01
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.failExpect
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import std.collection.HashMap
 import gen_test.thrift_test.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
 
@@ -10,9 +25,9 @@ import gen_test.thrift_test.* // cjlint-ignore !G.PKG.01 // Avoid using the wild
 class TUnionTest {
     @TestCase
     public func testDefaultConstructor(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing(String.empty)
-        @Assert("SomeUnion", union.getStructName())
+        @Assert("Thrift_SomeUnion", union.getStructName())
         @Assert(String.empty, union.getStringThing())
         @Assert(TType.STRING, union.getCurrentField().fieldType)
         @Assert(2, union.getCurrentField().id)
@@ -20,7 +35,7 @@ class TUnionTest {
 
     @TestCase
     public func testParameterizedConstructor(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing("testValue")
         @Assert("testValue", union.getStringThing())
         @Assert(TType.STRING, union.getCurrentField().fieldType)
@@ -29,49 +44,49 @@ class TUnionTest {
 
     @TestCase
     public func testParameterizedConstructorWithIntValue(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(42i32)
         @Assert(42i32, union.getI32Thing())
     }
 
     @TestCase
     public func testEqualitySameInstance(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         @Assert(union == union)
     }
 
     @TestCase
     public func testEqualitySameValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
         union1.setStringThing("test")
-        let union2 = SomeUnion("SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
         union2.setStringThing("test")
         @Assert(union1 == union2)
     }
 
     @TestCase
     public func testEqualityDifferentValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
         union1.setStringThing("test")
-        let union2 = SomeUnion("SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
         union2.setStringThing("t")
         @Assert(union1 != union2)
     }
 
     @TestCase
     public func testEqualityDifferentFields(): Unit {
-        let union1 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
         union1.setStringThing("test")
-        let union2 = SomeUnion("SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
         union2.setI32Thing(42i32)
         @Assert(union1 != union2)
     }
 
     @TestCase
     public func testHashCodeConsistency(): Unit {
-        let union1 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
         union1.setStringThing("test")
-        let union2 = SomeUnion("SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
         union2.setStringThing("test")
 
         let hash1 = union1.hashCode()
@@ -82,9 +97,9 @@ class TUnionTest {
 
     @TestCase
     public func testHashCodeDifferentValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
         union1.setStringThing("test")
-        let union2 = SomeUnion("SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
         union2.setStringThing("t")
 
         let hash1 = union1.hashCode()
@@ -95,7 +110,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteStringValue(): Unit {
-        let union = SomeUnion("StringUnion")
+        let union = Thrift_SomeUnion("StringUnion")
         union.setStringThing("hello")
 
         // This should not throw an exception
@@ -105,7 +120,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteIntValue(): Unit {
-        let union = SomeUnion("IntUnion")
+        let union = Thrift_SomeUnion("IntUnion")
         union.setI32Thing(42i32)
 
         // This should not throw an exception
@@ -115,8 +130,8 @@ class TUnionTest {
 
     @TestCase
     public func testCompareSameValues(): Unit {
-        let union1 = SomeUnion("Test")
-        let union2 = SomeUnion("Test")
+        let union1 = Thrift_SomeUnion("Test")
+        let union2 = Thrift_SomeUnion("Test")
         union1.setStringThing("test")
         union2.setStringThing("test")
         @Assert(Ordering.EQ, union1.compare(union2))
@@ -124,8 +139,8 @@ class TUnionTest {
 
     @TestCase
     public func testCompareDifferentValues(): Unit {
-        let union1 = SomeUnion("Test")
-        let union2 = SomeUnion("Test")
+        let union1 = Thrift_SomeUnion("Test")
+        let union2 = Thrift_SomeUnion("Test")
         union1.setStringThing("a")
         union2.setStringThing("b")
 
@@ -134,9 +149,9 @@ class TUnionTest {
 
     @TestCase
     public func testCompareDifferentFields(): Unit {
-        let union1 = SomeUnion("Test")
+        let union1 = Thrift_SomeUnion("Test")
         union1.setStringThing("a")
-        let union2 = SomeUnion("Test")
+        let union2 = Thrift_SomeUnion("Test")
         union2.setI32Thing(42i32)
 
         @Assert(Ordering.LT, union1.compare(union2))
@@ -144,7 +159,7 @@ class TUnionTest {
 
     @TestCase
     public func testGetFieldMap(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         let fieldMap = union.getFieldMap()
 
         @Assert(5, fieldMap.size)
@@ -167,7 +182,7 @@ class TUnionTest {
 
     @TestCase
     public func testSetAndGetStringThing(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing("hello world")
 
         @Assert("hello world", union.getStringThing())
@@ -178,7 +193,7 @@ class TUnionTest {
 
     @TestCase
     public func testSetAndGetI32Thing(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(42i32)
 
         @Assert(42i32, union.getI32Thing())
@@ -189,16 +204,16 @@ class TUnionTest {
 
     @TestCase
     public func testSetAndGetMapThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
-        map.add(Numberz.TWO, 200i64)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
+        map.add(Thrift_Numberz.TWO, 200i64)
         union.setMapThing(map)
 
         let retrievedMap = union.getMapThing()
         @Assert(2, retrievedMap.size)
-        @Assert(100i64, retrievedMap.get(Numberz.ONE).getOrThrow())
-        @Assert(200i64, retrievedMap.get(Numberz.TWO).getOrThrow())
+        @Assert(100i64, retrievedMap.get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(200i64, retrievedMap.get(Thrift_Numberz.TWO).getOrThrow())
         @Assert(1, union.getCurrentField().id)
         @Assert("map_thing", union.getCurrentField().name)
         @Assert(TType.MAP, union.getCurrentField().fieldType)
@@ -206,8 +221,8 @@ class TUnionTest {
 
     @TestCase
     public func testSetAndGetXtructThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let xtruct = Xtruct3("test", 42i32, 123i32, 456i64)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let xtruct = Thrift_Xtruct3("test", 42i32, 123i32, 456i64)
         union.setXtructThing(xtruct)
 
         let retrievedXtruct = union.getXtructThing()
@@ -222,12 +237,12 @@ class TUnionTest {
 
     @TestCase
     public func testSetAndGetInsanityThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
-        let xtructs = TList<Xtruct>()
-        xtructs.add(Xtruct("test", 42i8, 123i32, 456i64))
-        let insanity = Insanity(map, xtructs)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
+        let xtructs = TList<Thrift_Xtruct>()
+        xtructs.add(Thrift_Xtruct("test", 42i8, 123i32, 456i64))
+        let insanity = Thrift_Insanity(map, xtructs)
         union.setInsanityThing(insanity)
 
         let retrievedInsanity = union.getInsanityThing()
@@ -240,7 +255,7 @@ class TUnionTest {
 
     @TestCase
     public func testGetWrongFieldThrowsException(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing("hello")
 
         let e = @ExpectThrows[TException]({ union.getMapThing() })
@@ -249,8 +264,8 @@ class TUnionTest {
 
     @TestCase
     public func testEqualityWithSameFieldValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("hello")
         union2.setStringThing("hello")
@@ -260,8 +275,8 @@ class TUnionTest {
 
     @TestCase
     public func testEqualityWithDifferentFieldValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("hello")
         union2.setStringThing("world")
@@ -271,8 +286,8 @@ class TUnionTest {
 
     @TestCase
     public func testEqualityWithDifferentFieldTypes(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("hello")
         union2.setI32Thing(42i32)
@@ -282,8 +297,8 @@ class TUnionTest {
 
     @TestCase
     public func testCompareWithSameFieldValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("hello")
         union2.setStringThing("hello")
@@ -293,8 +308,8 @@ class TUnionTest {
 
     @TestCase
     public func testCompareWithDifferentFieldValues(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("a")
         union2.setStringThing("b")
@@ -304,8 +319,8 @@ class TUnionTest {
 
     @TestCase
     public func testCompareWithDifferentFieldTypes(): Unit {
-        let union1 = SomeUnion("SomeUnion")
-        let union2 = SomeUnion("SomeUnion")
+        let union1 = Thrift_SomeUnion("Thrift_SomeUnion")
+        let union2 = Thrift_SomeUnion("Thrift_SomeUnion")
 
         union1.setStringThing("hello") // field id 2
         union2.setI32Thing(42i32) // field id 3
@@ -315,7 +330,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteStringThing(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing("hello world")
 
         // This should not throw an exception
@@ -325,7 +340,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteI32Thing(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(42i32)
 
         // This should not throw an exception
@@ -335,9 +350,9 @@ class TUnionTest {
 
     @TestCase
     public func testWriteMapThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
         union.setMapThing(map)
 
         // This should not throw an exception
@@ -347,8 +362,8 @@ class TUnionTest {
 
     @TestCase
     public func testWriteXtructThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let xtruct = Xtruct3("test", 42i32, 123i32, 456i64)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let xtruct = Thrift_Xtruct3("test", 42i32, 123i32, 456i64)
         union.setXtructThing(xtruct)
 
         // This should not throw an exception
@@ -358,12 +373,12 @@ class TUnionTest {
 
     @TestCase
     public func testWriteInsanityThing(): Unit {
-        let union = SomeUnion("SomeUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
-        let xtructs = TList<Xtruct>()
-        xtructs.add(Xtruct("test", 42i8, 123i32, 456i64))
-        let insanity = Insanity(map, xtructs)
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
+        let xtructs = TList<Thrift_Xtruct>()
+        xtructs.add(Thrift_Xtruct("test", 42i8, 123i32, 456i64))
+        let insanity = Thrift_Insanity(map, xtructs)
         union.setInsanityThing(insanity)
 
         // This should not throw an exception
@@ -373,7 +388,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteWithEmptyString(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing("")
 
         // This should not throw an exception
@@ -383,7 +398,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteWithZeroInt(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(0i32)
 
         // This should not throw an exception
@@ -393,7 +408,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteWithNegativeInt(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(-42i32)
 
         // This should not throw an exception
@@ -404,7 +419,7 @@ class TUnionTest {
     @TestCase
     public func testWriteWithLargeString(): Unit {
         let largeString = "a" * 1000
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setStringThing(largeString)
 
         // This should not throw an exception
@@ -414,7 +429,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteWithMaxInt32(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(2147483647i32)
 
         // This should not throw an exception
@@ -424,7 +439,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteWithMinInt32(): Unit {
-        let union = SomeUnion("SomeUnion")
+        let union = Thrift_SomeUnion("Thrift_SomeUnion")
         union.setI32Thing(-2147483648i32)
 
         // This should not throw an exception
@@ -434,7 +449,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadStringThing(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setStringThing("hello world")
 
         // Write to protocol
@@ -442,7 +457,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert("hello world", readUnion.getStringThing())
@@ -453,7 +468,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadI32Thing(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setI32Thing(42i32)
 
         // Write to protocol
@@ -461,7 +476,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(42i32, readUnion.getI32Thing())
@@ -471,11 +486,11 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadMapThing(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
-        map.add(Numberz.TWO, 200i64)
-        map.add(Numberz.THREE, 300i64)
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
+        map.add(Thrift_Numberz.TWO, 200i64)
+        map.add(Thrift_Numberz.THREE, 300i64)
         originalUnion.setMapThing(map)
 
         // Write to protocol
@@ -483,7 +498,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(1, readUnion.getCurrentField().id)
@@ -492,15 +507,15 @@ class TUnionTest {
 
         let readMap = readUnion.getMapThing()
         @Assert(3, readMap.size)
-        @Assert(100i64, readMap.get(Numberz.ONE).getOrThrow())
-        @Assert(200i64, readMap.get(Numberz.TWO).getOrThrow())
-        @Assert(300i64, readMap.get(Numberz.THREE).getOrThrow())
+        @Assert(100i64, readMap.get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(200i64, readMap.get(Thrift_Numberz.TWO).getOrThrow())
+        @Assert(300i64, readMap.get(Thrift_Numberz.THREE).getOrThrow())
     }
 
     @TestCase
     public func testWriteAndReadXtructThing(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let xtruct = Xtruct3("test string", 42i32, 123i32, 456i64)
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let xtruct = Thrift_Xtruct3("test string", 42i32, 123i32, 456i64)
         originalUnion.setXtructThing(xtruct)
 
         // Write to protocol
@@ -508,7 +523,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(4, readUnion.getCurrentField().id)
@@ -524,14 +539,14 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadInsanityThing(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
-        map.add(Numberz.FIVE, 500i64)
-        let xtructs = TList<Xtruct>()
-        xtructs.add(Xtruct("first", 1i8, 10i32, 100i64))
-        xtructs.add(Xtruct("second", 2i8, 20i32, 200i64))
-        let insanity = Insanity(map, xtructs)
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
+        map.add(Thrift_Numberz.FIVE, 500i64)
+        let xtructs = TList<Thrift_Xtruct>()
+        xtructs.add(Thrift_Xtruct("first", 1i8, 10i32, 100i64))
+        xtructs.add(Thrift_Xtruct("second", 2i8, 20i32, 200i64))
+        let insanity = Thrift_Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
         // Write to protocol
@@ -539,7 +554,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(5, readUnion.getCurrentField().id)
@@ -549,13 +564,13 @@ class TUnionTest {
         let readInsanity = readUnion.getInsanityThing()
         @Assert(2, readInsanity.getUserMap().size)
         @Assert(2, readInsanity.getXtructs().size)
-        @Assert(100i64, readInsanity.getUserMap().get(Numberz.ONE).getOrThrow())
-        @Assert(500i64, readInsanity.getUserMap().get(Numberz.FIVE).getOrThrow())
+        @Assert(100i64, readInsanity.getUserMap().get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(500i64, readInsanity.getUserMap().get(Thrift_Numberz.FIVE).getOrThrow())
     }
 
     @TestCase
     public func testWriteAndReadEmptyString(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setStringThing("")
 
         // Write to protocol
@@ -563,7 +578,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert("", readUnion.getStringThing())
@@ -574,7 +589,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadZeroInt(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setI32Thing(0i32)
 
         // Write to protocol
@@ -582,7 +597,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(0i32, readUnion.getI32Thing())
@@ -592,7 +607,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadNegativeInt(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setI32Thing(-42i32)
 
         // Write to protocol
@@ -600,7 +615,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(-42i32, readUnion.getI32Thing())
@@ -610,7 +625,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadMaxInt32(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setI32Thing(2147483647i32)
 
         // Write to protocol
@@ -618,7 +633,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(2147483647i32, readUnion.getI32Thing())
@@ -628,7 +643,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadMinInt32(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setI32Thing(-2147483648i32)
 
         // Write to protocol
@@ -636,7 +651,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(-2147483648i32, readUnion.getI32Thing())
@@ -647,7 +662,7 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadLargeString(): Unit {
         let largeString = "a" * 1000
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setStringThing(largeString)
 
         // Write to protocol
@@ -655,7 +670,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(largeString, readUnion.getStringThing())
@@ -666,8 +681,8 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadEmptyMap(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let map = TMap<Numberz, Int64>()
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
         originalUnion.setMapThing(map)
 
         // Write to protocol
@@ -675,7 +690,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(1, readUnion.getCurrentField().id)
@@ -688,8 +703,8 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadEmptyXtruct(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let xtruct = Xtruct3()
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let xtruct = Thrift_Xtruct3()
         originalUnion.setXtructThing(xtruct)
 
         // Write to protocol
@@ -697,7 +712,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(4, readUnion.getCurrentField().id)
@@ -713,10 +728,10 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadEmptyInsanity(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let map = TMap<Numberz, Int64>()
-        let xtructs = TList<Xtruct>()
-        let insanity = Insanity(map, xtructs)
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        let xtructs = TList<Thrift_Xtruct>()
+        let insanity = Thrift_Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
         // Write to protocol
@@ -724,7 +739,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(5, readUnion.getCurrentField().id)
@@ -738,7 +753,7 @@ class TUnionTest {
 
     @TestCase
     public func testWriteAndReadRoundTripEquality(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
+        let originalUnion = Thrift_SomeUnion("TestUnion")
         originalUnion.setStringThing("round trip test")
 
         // Write to protocol
@@ -746,7 +761,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         // Test equality
         @Assert(originalUnion == readUnion)
@@ -756,7 +771,7 @@ class TUnionTest {
 
     @TestCase
     public func testUnionOnlyKeepsLastSetField(): Unit {
-        let union = SomeUnion("TestUnion")
+        let union = Thrift_SomeUnion("TestUnion")
 
         // Set string field first
         union.setStringThing("first value")
@@ -774,8 +789,8 @@ class TUnionTest {
         @ExpectThrows[TException]({ union.getStringThing() })
 
         // Set map field - should replace int field
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 100i64)
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 100i64)
         union.setMapThing(map)
         @Assert(1, union.getCurrentField().id)
         @Assert("map_thing", union.getCurrentField().name)
@@ -787,12 +802,12 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadMultipleFieldsSequentially(): Unit {
         // Test string field
-        let stringUnion = SomeUnion("TestUnion")
+        let stringUnion = Thrift_SomeUnion("TestUnion")
         stringUnion.setStringThing("test string")
         let protocol = TBinaryProtocol(TByteArrayTransport())
         stringUnion.write(protocol)
 
-        let readStringUnion = SomeUnion.read(protocol)
+        let readStringUnion = Thrift_SomeUnion.read(protocol)
         @Assert("test string", readStringUnion.getStringThing())
 
         // Reset transport for next test
@@ -800,31 +815,31 @@ class TUnionTest {
         let protocol2 = TBinaryProtocol(transport2)
 
         // Test int field
-        let intUnion = SomeUnion("TestUnion")
+        let intUnion = Thrift_SomeUnion("TestUnion")
         intUnion.setI32Thing(123i32)
         intUnion.write(protocol2)
 
-        let readIntUnion = SomeUnion.read(protocol2)
+        let readIntUnion = Thrift_SomeUnion.read(protocol2)
         @Assert(123i32, readIntUnion.getI32Thing())
     }
 
     @TestCase
     public func testWriteAndReadComplexNestedStructures(): Unit {
-        let originalUnion = SomeUnion("TestUnion")
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 1i64)
-        map.add(Numberz.TWO, 2i64)
-        map.add(Numberz.THREE, 3i64)
-        map.add(Numberz.FIVE, 5i64)
-        map.add(Numberz.SIX, 6i64)
-        map.add(Numberz.EIGHT, 8i64)
+        let originalUnion = Thrift_SomeUnion("TestUnion")
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 1i64)
+        map.add(Thrift_Numberz.TWO, 2i64)
+        map.add(Thrift_Numberz.THREE, 3i64)
+        map.add(Thrift_Numberz.FIVE, 5i64)
+        map.add(Thrift_Numberz.SIX, 6i64)
+        map.add(Thrift_Numberz.EIGHT, 8i64)
 
-        let xtructs = TList<Xtruct>()
-        xtructs.add(Xtruct("first", 1i8, 10i32, 100i64))
-        xtructs.add(Xtruct("second", 2i8, 20i32, 200i64))
-        xtructs.add(Xtruct("third", 3i8, 30i32, 300i64))
+        let xtructs = TList<Thrift_Xtruct>()
+        xtructs.add(Thrift_Xtruct("first", 1i8, 10i32, 100i64))
+        xtructs.add(Thrift_Xtruct("second", 2i8, 20i32, 200i64))
+        xtructs.add(Thrift_Xtruct("third", 3i8, 30i32, 300i64))
 
-        let insanity = Insanity(map, xtructs)
+        let insanity = Thrift_Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
         // Write to protocol
@@ -832,7 +847,7 @@ class TUnionTest {
         originalUnion.write(protocol)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = Thrift_SomeUnion.read(protocol)
 
         @Assert(String.empty, readUnion.getStructName())
         @Assert(5, readUnion.getCurrentField().id)
@@ -844,12 +859,12 @@ class TUnionTest {
         @Assert(3, readInsanity.getXtructs().size)
 
         // Verify map contents
-        @Assert(1i64, readInsanity.getUserMap().get(Numberz.ONE).getOrThrow())
-        @Assert(2i64, readInsanity.getUserMap().get(Numberz.TWO).getOrThrow())
-        @Assert(3i64, readInsanity.getUserMap().get(Numberz.THREE).getOrThrow())
-        @Assert(5i64, readInsanity.getUserMap().get(Numberz.FIVE).getOrThrow())
-        @Assert(6i64, readInsanity.getUserMap().get(Numberz.SIX).getOrThrow())
-        @Assert(8i64, readInsanity.getUserMap().get(Numberz.EIGHT).getOrThrow())
+        @Assert(1i64, readInsanity.getUserMap().get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(2i64, readInsanity.getUserMap().get(Thrift_Numberz.TWO).getOrThrow())
+        @Assert(3i64, readInsanity.getUserMap().get(Thrift_Numberz.THREE).getOrThrow())
+        @Assert(5i64, readInsanity.getUserMap().get(Thrift_Numberz.FIVE).getOrThrow())
+        @Assert(6i64, readInsanity.getUserMap().get(Thrift_Numberz.SIX).getOrThrow())
+        @Assert(8i64, readInsanity.getUserMap().get(Thrift_Numberz.EIGHT).getOrThrow())
 
         // Verify xtructs contents
         let readXtructs = readInsanity.getXtructs()
@@ -858,13 +873,13 @@ class TUnionTest {
 
     @TestCase
     public func testUnionFieldReplacementWithProtocol(): Unit {
-        let union = SomeUnion("TestUnion")
+        let union = Thrift_SomeUnion("TestUnion")
 
         // Set string field and write/read
         union.setStringThing("initial string")
         let protocol = TBinaryProtocol(TByteArrayTransport())
         union.write(protocol)
-        let readUnion1 = SomeUnion.read(protocol)
+        let readUnion1 = Thrift_SomeUnion.read(protocol)
         @Assert("initial string", readUnion1.getStringThing())
         @Assert(2, readUnion1.getCurrentField().id)
 
@@ -875,7 +890,7 @@ class TUnionTest {
         // Set int field and write/read
         union.setI32Thing(42i32)
         union.write(protocol2)
-        let readUnion2 = SomeUnion.read(protocol2)
+        let readUnion2 = Thrift_SomeUnion.read(protocol2)
         @Assert(42i32, readUnion2.getI32Thing())
         @Assert(3, readUnion2.getCurrentField().id)
 
@@ -885,7 +900,7 @@ class TUnionTest {
 
     @TestCase
     public func testUnionFieldReplacementSequence(): Unit {
-        let union = SomeUnion("TestUnion")
+        let union = Thrift_SomeUnion("TestUnion")
 
         // Test sequence: string -> int -> map -> struct -> complex struct
         union.setStringThing("step 1")
@@ -897,20 +912,20 @@ class TUnionTest {
         @Assert(3, union.getCurrentField().id)
         @ExpectThrows[TException]({ union.getStringThing() })
 
-        let map = TMap<Numberz, Int64>()
-        map.add(Numberz.ONE, 1i64)
+        let map = TMap<Thrift_Numberz, Int64>()
+        map.add(Thrift_Numberz.ONE, 1i64)
         union.setMapThing(map)
         @Assert(1, union.getCurrentField().id)
         @Assert("map_thing", union.getCurrentField().name)
         @ExpectThrows[TException]({ union.getI32Thing() })
 
-        let xtruct = Xtruct3("test", 42i32, 123i32, 456i64)
+        let xtruct = Thrift_Xtruct3("test", 42i32, 123i32, 456i64)
         union.setXtructThing(xtruct)
         @Assert(4, union.getCurrentField().id)
         @Assert("xtruct_thing", union.getCurrentField().name)
         @ExpectThrows[TException]({ union.getMapThing() })
 
-        let insanity = Insanity(TMap<Numberz, Int64>(), TList<Xtruct>())
+        let insanity = Thrift_Insanity(TMap<Thrift_Numberz, Int64>(), TList<Thrift_Xtruct>())
         union.setInsanityThing(insanity)
         @Assert(5, union.getCurrentField().id)
         @Assert("insanity_thing", union.getCurrentField().name)
@@ -919,8 +934,8 @@ class TUnionTest {
 
     @TestCase
     public func testUnionEqualityAfterFieldReplacement(): Unit {
-        let union1 = SomeUnion("TestUnion")
-        let union2 = SomeUnion("TestUnion")
+        let union1 = Thrift_SomeUnion("TestUnion")
+        let union2 = Thrift_SomeUnion("TestUnion")
 
         // Set same field in both unions
         union1.setStringThing("test")
@@ -946,8 +961,8 @@ class TUnionTest {
 
     @TestCase
     public func testUnionHashCodeAfterFieldReplacement(): Unit {
-        let union1 = SomeUnion("TestUnion")
-        let union2 = SomeUnion("TestUnion")
+        let union1 = Thrift_SomeUnion("TestUnion")
+        let union2 = Thrift_SomeUnion("TestUnion")
 
         // Set same field in both unions
         union1.setStringThing("test")

@@ -34,9 +34,9 @@ class ExampleStructsTest {
     @TestCase
     func testGeoLocationRoundtrip(): Unit {
         // Given
-        let locationBJ = GeoLocation(39.9042, 116.4074, Some("Beijing"), Some(CountryCode.CN))
-        let locationNY = GeoLocation(40.7128, 74.0060, Some("NY"), Some(CountryCode.US))
-        let locationVN = GeoLocation(49.2827, 123.1207, Some("Vancouver"), Some(CountryCode.CA))
+        let locationBJ = Thrift_GeoLocation(39.9042, 116.4074, Some("Beijing"), Some(Thrift_CountryCode.CN))
+        let locationNY = Thrift_GeoLocation(40.7128, 74.0060, Some("NY"), Some(Thrift_CountryCode.US))
+        let locationVN = Thrift_GeoLocation(49.2827, 123.1207, Some("Vancouver"), Some(Thrift_CountryCode.CA))
 
         // When: write three records
         locationBJ.write(jsonProtocol)
@@ -44,9 +44,9 @@ class ExampleStructsTest {
         locationVN.write(jsonProtocol)
 
         // Then: renewLocationNYad back and assert equality
-        let newLocationBJ = GeoLocation.read(jsonProtocol)
-        let newLocationNY = GeoLocation.read(jsonProtocol)
-        let newLocationVN = GeoLocation.read(jsonProtocol)
+        let newLocationBJ = Thrift_GeoLocation.read(jsonProtocol)
+        let newLocationNY = Thrift_GeoLocation.read(jsonProtocol)
+        let newLocationVN = Thrift_GeoLocation.read(jsonProtocol)
 
         @Assert(locationBJ, newLocationBJ)
         @Assert(locationNY, newLocationNY)
@@ -59,9 +59,9 @@ class ExampleStructsTest {
         byteArrayTransport.clear()
 
         // Given: build nested values
-        let home = GeoLocation(37.7749, -122.4194, Some("San Francisco"), Some(CountryCode.US))
-        let la = GeoLocation(34.0522, -118.2437, Some("Los Angeles"), Some(CountryCode.US))
-        let ny = GeoLocation(40.7128, -74.0060, Some("New York"), Some(CountryCode.US))
+        let home = Thrift_GeoLocation(37.7749, -122.4194, Some("San Francisco"), Some(Thrift_CountryCode.US))
+        let la = Thrift_GeoLocation(34.0522, -118.2437, Some("Los Angeles"), Some(Thrift_CountryCode.US))
+        let ny = Thrift_GeoLocation(40.7128, -74.0060, Some("New York"), Some(Thrift_CountryCode.US))
 
         let scores = TList<Int32>([1, 5, 9])
         let bonusScores = TList<Int32>([3, 3])
@@ -69,19 +69,19 @@ class ExampleStructsTest {
         let labels = TSet<String>(["urgent", "personal"])
         let nameToScore = TMap<String, Int32>([("Alice", 100), ("Bob", 90)])
         let altNameToScore = TMap<String, Int32>([("Charlie", 80)])
-        let journeys = TList<GeoLocation>([la, ny])
-        let plannedJourneys = TList<GeoLocation>([home])
-        let visitedCountries = TSet<CountryCode>([CountryCode.US, CountryCode.CA])
-        let wishlistCountries = TSet<CountryCode>([CountryCode.CN, CountryCode.FR])
-        let cityToLocation = TMap<String, GeoLocation>([("SF", home), ("LA", la)])
-        let altCityToLocation = TMap<String, GeoLocation>([("NY", ny)])
-        let countryToRank = TMap<CountryCode, Int32>([(CountryCode.US, 1), (CountryCode.CA, 2)])
-        let historicalCountryRank = TMap<CountryCode, Int32>([(CountryCode.US, 3)])
+        let journeys = TList<Thrift_GeoLocation>([la, ny])
+        let plannedJourneys = TList<Thrift_GeoLocation>([home])
+        let visitedCountries = TSet<Thrift_CountryCode>([Thrift_CountryCode.US, Thrift_CountryCode.CA])
+        let wishlistCountries = TSet<Thrift_CountryCode>([Thrift_CountryCode.CN, Thrift_CountryCode.FR])
+        let cityToLocation = TMap<String, Thrift_GeoLocation>([("SF", home), ("LA", la)])
+        let altCityToLocation = TMap<String, Thrift_GeoLocation>([("NY", ny)])
+        let countryToRank = TMap<Thrift_CountryCode, Int32>([(Thrift_CountryCode.US, 1), (Thrift_CountryCode.CA, 2)])
+        let historicalCountryRank = TMap<Thrift_CountryCode, Int32>([(Thrift_CountryCode.US, 3)])
 
         let corrId = UUID("123e4567-e89b-12d3-a456-426614174000")
         let reqId = UUID("123e4567-e89b-12d3-a456-426614174111")
 
-        let meta = GeoLocationMetadata(
+        let meta = Thrift_GeoLocationMetadata(
             true,
             Some(true),
             Int8(5),
@@ -100,8 +100,8 @@ class ExampleStructsTest {
             Some(Data("meta-bytes")),
             corrId,
             Some(reqId),
-            CountryCode.US,
-            Some(CountryCode.CA),
+            Thrift_CountryCode.US,
+            Some(Thrift_CountryCode.CA),
             home,
             Some(ny),
             scores,
@@ -122,7 +122,7 @@ class ExampleStructsTest {
 
         // When
         meta.write(jsonProtocol)
-        let roundtripped = GeoLocationMetadata.read(jsonProtocol)
+        let roundtripped = Thrift_GeoLocationMetadata.read(jsonProtocol)
 
         // Then
         @Assert(meta, roundtripped)
@@ -134,17 +134,17 @@ class ExampleStructsTest {
         byteArrayTransport.clear()
 
         // Given: all optional fields are None, required are set
-        let home = GeoLocation(52.5200, 13.4050, None, Some(CountryCode.DE))
-        let journeys = TList<GeoLocation>([home])
+        let home = Thrift_GeoLocation(52.5200, 13.4050, None, Some(Thrift_CountryCode.DE))
+        let journeys = TList<Thrift_GeoLocation>([home])
         let scores = TList<Int32>([1])
         let tags = TSet<String>(["tag"])
         let nameToScore = TMap<String, Int32>([("a", 1)])
-        let visited = TSet<CountryCode>([CountryCode.DE])
-        let city2loc = TMap<String, GeoLocation>([("Berlin", home)])
-        let country2rank = TMap<CountryCode, Int32>([(CountryCode.DE, 1)])
+        let visited = TSet<Thrift_CountryCode>([Thrift_CountryCode.DE])
+        let city2loc = TMap<String, Thrift_GeoLocation>([("Berlin", home)])
+        let country2rank = TMap<Thrift_CountryCode, Int32>([(Thrift_CountryCode.DE, 1)])
         let corrId = UUID("00000000-0000-0000-0000-000000000001")
 
-        let meta = GeoLocationMetadata(
+        let meta = Thrift_GeoLocationMetadata(
             true,
             None,
             Int8(1),
@@ -163,7 +163,7 @@ class ExampleStructsTest {
             None,
             corrId,
             None,
-            CountryCode.DE,
+            Thrift_CountryCode.DE,
             None,
             home,
             None,
@@ -185,7 +185,7 @@ class ExampleStructsTest {
 
         // When
         meta.write(jsonProtocol)
-        let roundtripped = GeoLocationMetadata.read(jsonProtocol)
+        let roundtripped = Thrift_GeoLocationMetadata.read(jsonProtocol)
 
         // Then
         @Assert(meta, roundtripped)
@@ -197,8 +197,8 @@ class ExampleStructsTest {
         byteArrayTransport.clear()
 
         // Given
-        let home = GeoLocation(0.0, 0.0, None, None)
-        let metaA = GeoLocationMetadata(
+        let home = Thrift_GeoLocation(0.0, 0.0, None, None)
+        let metaA = Thrift_GeoLocationMetadata(
             false,
             None,
             Int8(0),
@@ -217,7 +217,7 @@ class ExampleStructsTest {
             None,
             UUID("00000000-0000-0000-0000-000000000000"),
             None,
-            CountryCode.CA,
+            Thrift_CountryCode.CA,
             None,
             home,
             None,
@@ -227,18 +227,18 @@ class ExampleStructsTest {
             None,
             TMap<String, Int32>(),
             None,
-            TList<GeoLocation>(),
+            TList<Thrift_GeoLocation>(),
             None,
-            TSet<CountryCode>(),
+            TSet<Thrift_CountryCode>(),
             None,
-            TMap<String, GeoLocation>(),
+            TMap<String, Thrift_GeoLocation>(),
             None,
-            TMap<CountryCode, Int32>(),
+            TMap<Thrift_CountryCode, Int32>(),
             None
         )
 
         // Make a copy and tweak one required field
-        var metaB = GeoLocationMetadata(metaA)
+        var metaB = Thrift_GeoLocationMetadata(metaA)
         metaB.setPriority(Int8(1))
 
         // When/Then: metaA != metaB

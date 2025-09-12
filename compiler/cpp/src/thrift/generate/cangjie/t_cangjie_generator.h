@@ -59,6 +59,7 @@ public:
     // Initialize default values
     generateCjpmTomlFile_ = false;
     depPath_ = "";
+    reuseAnyNamespace_ = false;
 
     // Process parsed options
     for (iter = parsed_options.begin(); iter != parsed_options.end(); ++iter) {
@@ -66,6 +67,8 @@ public:
         generateCjpmTomlFile_ = true;
       } else if (iter->first.compare("depPath") == 0) {
         depPath_ = iter->second;
+      } else if (iter->first.compare("reuseAnyNamespace") == 0) {
+        reuseAnyNamespace_ = true;
       } else {
         throw "unknown option cangjie:" + iter->first;
       }
@@ -249,6 +252,8 @@ public:
   string argument_list(t_struct* tstruct, string protocol_name, bool is_internal);
   string get_type_enum_value(t_type* ttype);
   string maybe_escape_identifier(const string& identifier);
+  string get_safe_type_identifier(const string& identifier);
+  string get_safe_member_name(const string& name);
 
 private:
   std::string get_module_name(const t_program* program);
@@ -313,6 +318,7 @@ private:
   // Configuration options
   bool generateCjpmTomlFile_;
   std::string depPath_;
+  bool reuseAnyNamespace_;
 
 protected:
   std::set<std::string> lang_keywords_for_validation() const override { return {}; }

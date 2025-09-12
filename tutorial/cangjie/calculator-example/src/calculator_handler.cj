@@ -3,13 +3,13 @@ package tutorial
 /**
  * CalculatorHandler implements the Calculator interface
  */
-public class CalculatorHandler <: Calculator {
+public class CalculatorHandler <: Thrift_Calculator {
     public init() {}
 
     // SharedService implementation
-    public func getStruct(key: Int32): SharedStruct {
+    public func getStruct(key: Int32): Thrift_SharedStruct {
         println("getStruct(${key}) called")
-        SharedStruct(key, "Value for key ${key}")
+        Thrift_SharedStruct(key, "Value for key ${key}")
     }
 
     // Calculator methods
@@ -24,7 +24,7 @@ public class CalculatorHandler <: Calculator {
         result
     }
 
-    public func calculate(logid: Int32, w: Work): Int32 {
+    public func calculate(logid: Int32, w: Thrift_Work): Int32 {
         println("calculate(${logid}, ${w.toString()})")
 
         // Get the operation from the Work object
@@ -47,14 +47,14 @@ public class CalculatorHandler <: Calculator {
                 result
             case 4 => // DIVIDE
                 if (w.getNum2() == 0) {
-                    let io = InvalidOperation(op.rawValue, "Cannot divide by 0")
+                    let io = Thrift_InvalidOperation(op.rawValue, "Cannot divide by 0")
                     throw io
                 }
                 let result = w.getNum1() / w.getNum2()
                 println("${num1} / ${num2} = ${result}")
                 result
             case _ =>
-                let io = InvalidOperation(op.rawValue, "Unknown operation")
+                let io = Thrift_InvalidOperation(op.rawValue, "Unknown operation")
                 throw io
         }
     }

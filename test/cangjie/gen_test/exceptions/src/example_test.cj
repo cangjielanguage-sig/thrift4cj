@@ -40,9 +40,9 @@ class ExampleExceptionsTest {
     @TestCase
     func testExceptionsRoundtrip(): Unit {
         // Given
-        let maintenance = MaintenanceModeError()
-        let ctx = RequestContext("ping-service", "GET /health", None, None)
-        let minimal = ServiceError(
+        let maintenance = Thrift_MaintenanceModeError()
+        let ctx = Thrift_RequestContext("ping-service", "GET /health", None, None)
+        let minimal = Thrift_ServiceError(
             true,
             None,
             Int8(1),
@@ -61,7 +61,7 @@ class ExampleExceptionsTest {
             None,
             UUID("00000000-0000-0000-0000-000000000000"),
             None,
-            ErrorCategory.INTERNAL,
+            Thrift_ErrorCategory.INTERNAL,
             None,
             ctx,
             None,
@@ -71,13 +71,13 @@ class ExampleExceptionsTest {
             None,
             TMap<String, Int32>([("attempt", 1)]),
             None,
-            TList<RequestContext>([ctx]),
+            TList<Thrift_RequestContext>([ctx]),
             None,
-            TSet<ErrorCategory>([ErrorCategory.INTERNAL]),
+            TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.INTERNAL]),
             None,
-            TMap<String, RequestContext>([("/health", ctx)]),
+            TMap<String, Thrift_RequestContext>([("/health", ctx)]),
             None,
-            TMap<ErrorCategory, Int32>([(ErrorCategory.INTERNAL, 1)]),
+            TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.INTERNAL, 1)]),
             None
         )
 
@@ -86,8 +86,8 @@ class ExampleExceptionsTest {
         minimal.write(binaryProtocol)
 
         // Then
-        let emptyReadBack = MaintenanceModeError.read(binaryProtocol)
-        let minimalReadBack = ServiceError.read(binaryProtocol)
+        let emptyReadBack = Thrift_MaintenanceModeError.read(binaryProtocol)
+        let minimalReadBack = Thrift_ServiceError.read(binaryProtocol)
 
         @Expect(true, emptyReadBack == maintenance)
         @Expect(true, minimalReadBack == minimal)
@@ -99,38 +99,39 @@ class ExampleExceptionsTest {
         byteArrayTransport.clear()
 
         // Given
-        let ctx = RequestContext(
+        let ctx = Thrift_RequestContext(
             "user-service",
             "GET /v1/users/42",
             Some("/v1/users/42"),
             Some(TMap<String, String>([("X-Trace", "abc"), ("User-Agent", "test")]))
         )
-        let lastCtx = RequestContext(
+        let lastCtx = Thrift_RequestContext(
             "user-service",
             "POST /v1/users",
             Some("/v1/users"),
             Some(TMap<String, String>([("Content-Type", "application/json")]))
         )
 
-        let callChain = TList<RequestContext>([ctx, lastCtx])
-        let plannedChain = TList<RequestContext>([ctx])
+        let callChain = TList<Thrift_RequestContext>([ctx, lastCtx])
+        let plannedChain = TList<Thrift_RequestContext>([ctx])
         let relatedIds = TList<Int32>([101, 202, 303])
         let hintedIds = TList<Int32>([404])
         let tags = TSet<String>(["hot-path", "beta-user"])
         let labels = TSet<String>(["notify-oncall"])
         let metrics = TMap<String, Int32>([("retries", 2), ("attempt", 1)])
         let extraMetrics = TMap<String, Int32>([("cache_hits", 5)])
-        let observed = TSet<ErrorCategory>([ErrorCategory.INTERNAL, ErrorCategory.DEPENDENCY])
-        let expected = TSet<ErrorCategory>([ErrorCategory.RATE_LIMIT])
-        let endpointContext = TMap<String, RequestContext>([("/v1/users/42", ctx)])
-        let altEndpointContext = TMap<String, RequestContext>([("/v1/users", lastCtx)])
-        let categoryToCount = TMap<ErrorCategory, Int32>([(ErrorCategory.INTERNAL, 10), (ErrorCategory.DEPENDENCY, 3)])
-        let historicalCategoryCount = TMap<ErrorCategory, Int32>([(ErrorCategory.RATE_LIMIT, 7)])
+        let observed = TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.INTERNAL, Thrift_ErrorCategory.DEPENDENCY])
+        let expected = TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.RATE_LIMIT])
+        let endpointContext = TMap<String, Thrift_RequestContext>([("/v1/users/42", ctx)])
+        let altEndpointContext = TMap<String, Thrift_RequestContext>([("/v1/users", lastCtx)])
+        let categoryToCount = TMap<Thrift_ErrorCategory, Int32>(
+            [(Thrift_ErrorCategory.INTERNAL, 10), (Thrift_ErrorCategory.DEPENDENCY, 3)])
+        let historicalCategoryCount = TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.RATE_LIMIT, 7)])
 
         let corr = UUID("aaaaaaaa-bbbb-cccc-dddd-000000000001")
         let req = UUID("aaaaaaaa-bbbb-cccc-dddd-000000000002")
 
-        let err = ServiceError(
+        let err = Thrift_ServiceError(
             true,
             Some(true),
             Int8(5),
@@ -149,8 +150,8 @@ class ExampleExceptionsTest {
             Some(Data("debug")),
             corr,
             Some(req),
-            ErrorCategory.DEPENDENCY,
-            Some(ErrorCategory.RATE_LIMIT),
+            Thrift_ErrorCategory.DEPENDENCY,
+            Some(Thrift_ErrorCategory.RATE_LIMIT),
             ctx,
             Some(lastCtx),
             relatedIds,
@@ -171,7 +172,7 @@ class ExampleExceptionsTest {
 
         // When
         err.write(binaryProtocol)
-        let back = ServiceError.read(binaryProtocol)
+        let back = Thrift_ServiceError.read(binaryProtocol)
 
         // Then
         @Expect(true, err == back)
@@ -183,8 +184,8 @@ class ExampleExceptionsTest {
         byteArrayTransport.clear()
 
         // Given required-only fields
-        let ctx = RequestContext("auth-service", "POST /v1/login", None, None)
-        let err = ServiceError(
+        let ctx = Thrift_RequestContext("auth-service", "POST /v1/login", None, None)
+        let err = Thrift_ServiceError(
             false,
             None,
             Int8(1),
@@ -203,7 +204,7 @@ class ExampleExceptionsTest {
             None,
             UUID("00000000-0000-0000-0000-000000000101"),
             None,
-            ErrorCategory.AUTHENTICATION,
+            Thrift_ErrorCategory.AUTHENTICATION,
             None,
             ctx,
             None,
@@ -213,19 +214,19 @@ class ExampleExceptionsTest {
             None,
             TMap<String, Int32>([("attempt", 1)]),
             None,
-            TList<RequestContext>([ctx]),
+            TList<Thrift_RequestContext>([ctx]),
             None,
-            TSet<ErrorCategory>([ErrorCategory.AUTHENTICATION]),
+            TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.AUTHENTICATION]),
             None,
-            TMap<String, RequestContext>([("/v1/login", ctx)]),
+            TMap<String, Thrift_RequestContext>([("/v1/login", ctx)]),
             None,
-            TMap<ErrorCategory, Int32>([(ErrorCategory.AUTHENTICATION, 1)]),
+            TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.AUTHENTICATION, 1)]),
             None
         )
 
         // When
         err.write(binaryProtocol)
-        let back = ServiceError.read(binaryProtocol)
+        let back = Thrift_ServiceError.read(binaryProtocol)
 
         // Then
         @Expect(true, err == back)
@@ -236,8 +237,8 @@ class ExampleExceptionsTest {
         // reset buffer
         byteArrayTransport.clear()
 
-        let ctx = RequestContext("search-service", "GET /v1/search", None, None)
-        let base = ServiceError(
+        let ctx = Thrift_RequestContext("search-service", "GET /v1/search", None, None)
+        let base = Thrift_ServiceError(
             true,
             None,
             Int8(2),
@@ -256,7 +257,7 @@ class ExampleExceptionsTest {
             None,
             UUID("00000000-0000-0000-0000-000000000201"),
             None,
-            ErrorCategory.NOT_FOUND,
+            Thrift_ErrorCategory.NOT_FOUND,
             None,
             ctx,
             None,
@@ -266,18 +267,18 @@ class ExampleExceptionsTest {
             None,
             TMap<String, Int32>([("attempt", 1)]),
             None,
-            TList<RequestContext>([ctx]),
+            TList<Thrift_RequestContext>([ctx]),
             None,
-            TSet<ErrorCategory>([ErrorCategory.NOT_FOUND]),
+            TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.NOT_FOUND]),
             None,
-            TMap<String, RequestContext>([("/v1/search", ctx)]),
+            TMap<String, Thrift_RequestContext>([("/v1/search", ctx)]),
             None,
-            TMap<ErrorCategory, Int32>([(ErrorCategory.NOT_FOUND, 1)]),
+            TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.NOT_FOUND, 1)]),
             None
         )
 
-        var changed = ServiceError(base)
-        changed.severity = Int8(3)
+        var changed = Thrift_ServiceError(base)
+        changed.setSeverity(Int8(3))
         @Expect(false, base == changed)
     }
 
@@ -292,8 +293,8 @@ class ExampleExceptionsTest {
         binaryProtocol.writeStructEnd()
 
         // Reading must throw due to missing 'retryable'
-        let e = @ExpectThrows[TProtocolException]({ ServiceError.read(binaryProtocol) })
-        @Assert("Required field 'retryable' is missing", e.getOrThrow().message)
+        let e = @ExpectThrows[TProtocolException]({ Thrift_ServiceError.read(binaryProtocol) })
+        @Assert("Required field 'f_retryable' is missing", e.getOrThrow().message)
     }
 
     @TestCase
@@ -301,8 +302,8 @@ class ExampleExceptionsTest {
         // reset buffer
         byteArrayTransport.clear()
 
-        let ctx = RequestContext("blob-service", "GET /v1/blob/42", None, None)
-        let err = ServiceError(
+        let ctx = Thrift_RequestContext("blob-service", "GET /v1/blob/42", None, None)
+        let err = Thrift_ServiceError(
             true,
             None,
             Int8(1),
@@ -321,7 +322,7 @@ class ExampleExceptionsTest {
             Some(Data("Отладка-🔧-line1\nline2")),
             UUID("aaaaaaaa-bbbb-cccc-dddd-00000000babe"),
             None,
-            ErrorCategory.INTERNAL,
+            Thrift_ErrorCategory.INTERNAL,
             None,
             ctx,
             None,
@@ -331,18 +332,18 @@ class ExampleExceptionsTest {
             None,
             TMap<String, Int32>([("k", 1)]),
             None,
-            TList<RequestContext>([ctx]),
+            TList<Thrift_RequestContext>([ctx]),
             None,
-            TSet<ErrorCategory>([ErrorCategory.INTERNAL]),
+            TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.INTERNAL]),
             None,
-            TMap<String, RequestContext>([("/v1/blob/42", ctx)]),
+            TMap<String, Thrift_RequestContext>([("/v1/blob/42", ctx)]),
             None,
-            TMap<ErrorCategory, Int32>([(ErrorCategory.INTERNAL, 1)]),
+            TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.INTERNAL, 1)]),
             None
         )
 
         err.write(binaryProtocol)
-        let back = ServiceError.read(binaryProtocol)
+        let back = Thrift_ServiceError.read(binaryProtocol)
         @Expect(true, err == back)
     }
 
@@ -351,8 +352,8 @@ class ExampleExceptionsTest {
         // reset buffer
         byteArrayTransport.clear()
 
-        let ctx = RequestContext("auth-service", "POST /v1/login", None, None)
-        var err = ServiceError(
+        let ctx = Thrift_RequestContext("auth-service", "POST /v1/login", None, None)
+        var err = Thrift_ServiceError(
             false,
             None,
             Int8(2),
@@ -371,7 +372,7 @@ class ExampleExceptionsTest {
             None,
             UUID("00000000-0000-0000-0000-000000000101"),
             None,
-            ErrorCategory.AUTHENTICATION,
+            Thrift_ErrorCategory.AUTHENTICATION,
             None,
             ctx,
             None,
@@ -381,13 +382,13 @@ class ExampleExceptionsTest {
             None,
             TMap<String, Int32>([("attempt", 1)]),
             None,
-            TList<RequestContext>([ctx]),
+            TList<Thrift_RequestContext>([ctx]),
             None,
-            TSet<ErrorCategory>([ErrorCategory.AUTHENTICATION]),
+            TSet<Thrift_ErrorCategory>([Thrift_ErrorCategory.AUTHENTICATION]),
             None,
-            TMap<String, RequestContext>([("/v1/login", ctx)]),
+            TMap<String, Thrift_RequestContext>([("/v1/login", ctx)]),
             None,
-            TMap<ErrorCategory, Int32>([(ErrorCategory.AUTHENTICATION, 1)]),
+            TMap<Thrift_ErrorCategory, Int32>([(Thrift_ErrorCategory.AUTHENTICATION, 1)]),
             None
         )
 
@@ -398,7 +399,7 @@ class ExampleExceptionsTest {
         @Assert(hCopy, hOrig)
 
         // Mutate original and check inequality and hash change
-        err.severity = Int8(42)
+        err.setSeverity(Int8(42))
         @Expect(false, copy == err)
         @Expect(false, hCopy == err.hashCode())
     }

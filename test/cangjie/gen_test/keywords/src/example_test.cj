@@ -32,17 +32,17 @@ class ExampleKeywordsTest {
 
     @TestCase
     func testCJKeywordsEnum(): Unit {
-        @Assert(CJKeywords.findByValue(1), Some(CJKeywords.`package`))
-        @Assert(CJKeywords.findByValue(5), Some(CJKeywords.`func`))
-        @Assert(CJKeywords.findByValue(52), Some(CJKeywords.`main`))
-        @Assert(CJKeywords.findByValue(999), None)
+        @Assert(Thrift_CJKeywords.findByValue(1), Some(Thrift_CJKeywords.`package`))
+        @Assert(Thrift_CJKeywords.findByValue(5), Some(Thrift_CJKeywords.`func`))
+        @Assert(Thrift_CJKeywords.findByValue(52), Some(Thrift_CJKeywords.`main`))
+        @Assert(Thrift_CJKeywords.findByValue(999), None)
     }
 
     @TestCase
     func testBuiltinsEnum(): Unit {
-        @Assert(Builtins.findByValue(1), Some(Builtins.`Int8`))
-        @Assert(Builtins.`UInt64`.rawValue, 9)
-        @Assert(Builtins.`This`.rawValue, 19)
+        @Assert(Thrift_Builtins.findByValue(1), Some(Thrift_Builtins.`Int8`))
+        @Assert(Thrift_Builtins.`UInt64`.rawValue, 9)
+        @Assert(Thrift_Builtins.`This`.rawValue, 19)
     }
 
     @TestCase
@@ -50,33 +50,33 @@ class ExampleKeywordsTest {
         // Fresh buffer
         transport.clear()
         // Given: populate a subset of fields with reserved-word names and built-ins
-        let w = Words()
-        w.`package` = 10
-        w.`import` = 20
-        w.`class` = 30
-        w.`type` = 40
-        w.`this` = 50
-        w.`super` = 60
-        w.`if` = 70
-        w.`for` = 80
-        w.`match` = 90
-        w.`main` = 100
-        w.`Int8` = 1
-        w.`UInt64` = 9
-        w.`This` = 19
+        let w = Thrift_Words()
+        w.setPackage(10)
+        w.setImport(20)
+        w.setClass(30)
+        w.setType(40)
+        w.setThis(50)
+        w.setSuper(60)
+        w.setIf(70)
+        w.setFor(80)
+        w.setMatch(90)
+        w.setMain(100)
+        w.setInt8(1)
+        w.setUInt64(9)
+        w.setThis_78(19)
 
         // When
         w.write(protocol)
-        let back = Words.read(protocol)
+        let back = Thrift_Words.read(protocol)
 
         // Then (spot checks)
-        @Assert(back.`package`, 10)
-        @Assert(back.`class`, 30)
-        @Assert(back.`type`, 40)
-        @Assert(back.`this`, 50)
-        @Assert(back.`Int8`, 1)
-        @Assert(back.`UInt64`, 9)
-        @Assert(back.`This`, 19)
+        @Assert(back.getPackage(), 10)
+        @Assert(back.getClass(), 30)
+        @Assert(back.getType(), 40)
+        @Assert(back.getThis(), 50)
+        @Assert(back.getInt8(), 1)
+        @Assert(back.getUInt64(), 9)
+        @Assert(back.getThis_78(), 19)
     }
 
     @TestCase
@@ -91,15 +91,15 @@ class ExampleKeywordsTest {
         let setI = TSet<Int32>([7, 8])
         let mpSI = TMap<String, Int32>([("k1", 11), ("k2", 22)])
         let mpIS = TMap<Int32, String>([(1, "one"), (2, "two")])
-        let enumList = TList<CJKeywords>([CJKeywords.`package`, CJKeywords.`func`])
-        let enumSet = TSet<CJKeywords>([CJKeywords.`main`, CJKeywords.`class`])
-        let enumMap = TMap<CJKeywords, String>([(CJKeywords.`return`, "ok")])
+        let enumList = TList<Thrift_CJKeywords>([Thrift_CJKeywords.`package`, Thrift_CJKeywords.`func`])
+        let enumSet = TSet<Thrift_CJKeywords>([Thrift_CJKeywords.`main`, Thrift_CJKeywords.`class`])
+        let enumMap = TMap<Thrift_CJKeywords, String>([(Thrift_CJKeywords.`return`, "ok")])
 
-        let c = KWCollections(lstI, lstS, setS, setI, mpSI, mpIS, Some(enumList), Some(enumSet), Some(enumMap))
+        let c = Thrift_KWCollections(lstI, lstS, setS, setI, mpSI, mpIS, Some(enumList), Some(enumSet), Some(enumMap))
 
         // When
         c.write(protocol)
-        let back = KWCollections.read(protocol)
+        let back = Thrift_KWCollections.read(protocol)
 
         // Then
         @Assert(back.getFor().size, 3)
@@ -119,23 +119,23 @@ class ExampleKeywordsTest {
         transport.clear()
 
         // Given: Args for several Api methods, write/read and verify fields
-        let mainArgs = MainArgs(1, 2, 3)
+        let mainArgs = Thrift_ApiMainArgs(1, 2, 3)
         mainArgs.write(protocol)
-        let mainBack = MainArgs.read(protocol)
+        let mainBack = Thrift_ApiMainArgs.read(protocol)
         @Assert(mainBack.getPublic(), 1)
         @Assert(mainBack.getPrivate(), 2)
         @Assert(mainBack.getProtected(), 3)
 
-        let classArgs = ClassArgs(7, 8, 9)
+        let classArgs = Thrift_ApiClassArgs(7, 8, 9)
         classArgs.write(protocol)
-        let classBack = ClassArgs.read(protocol)
+        let classBack = Thrift_ApiClassArgs.read(protocol)
         @Assert(classBack.getInterface(), 7)
         @Assert(classBack.getFunc(), 8)
         @Assert(classBack.getMacro(), 9)
 
-        let flowArgs = FlowArgs(4, 5, 6, 7)
+        let flowArgs = Thrift_ApiFlowArgs(4, 5, 6, 7)
         flowArgs.write(protocol)
-        let flowBack = FlowArgs.read(protocol)
+        let flowBack = Thrift_ApiFlowArgs.read(protocol)
         @Assert(flowBack.getReturn(), 4)
         @Assert(flowBack.getBreak(), 5)
         @Assert(flowBack.getContinue(), 6)
@@ -148,9 +148,9 @@ class ExampleKeywordsTest {
         transport.clear()
 
         // control(if, else, while, for, do)
-        let controlArgs = ControlArgs(10, 11, 12, 13, 14)
+        let controlArgs = Thrift_ApiControlArgs(10, 11, 12, 13, 14)
         controlArgs.write(protocol)
-        let controlBack = ControlArgs.read(protocol)
+        let controlBack = Thrift_ApiControlArgs.read(protocol)
         @Assert(controlBack.getIf(), 10)
         @Assert(controlBack.getElse(), 11)
         @Assert(controlBack.getWhile(), 12)
@@ -158,17 +158,17 @@ class ExampleKeywordsTest {
         @Assert(controlBack.getDo(), 14)
 
         // matchAll(match, case, where)
-        let matchArgs = MatchAllArgs(21, 22, 23)
+        let matchArgs = Thrift_ApiMatchAllArgs(21, 22, 23)
         matchArgs.write(protocol)
-        let matchBack = MatchAllArgs.read(protocol)
+        let matchBack = Thrift_ApiMatchAllArgs.read(protocol)
         @Assert(matchBack.getMatch(), 21)
         @Assert(matchBack.getCase(), 22)
         @Assert(matchBack.getWhere(), 23)
 
         // modifiers(abstract, sealed, open, override, static)
-        let modifiersArgs = ModifiersArgs(31, 32, 33, 34, 35)
+        let modifiersArgs = Thrift_ApiModifiersArgs(31, 32, 33, 34, 35)
         modifiersArgs.write(protocol)
-        let modifiersBack = ModifiersArgs.read(protocol)
+        let modifiersBack = Thrift_ApiModifiersArgs.read(protocol)
         @Assert(modifiersBack.getAbstract(), 31)
         @Assert(modifiersBack.getSealed(), 32)
         @Assert(modifiersBack.getOpen(), 33)
@@ -176,24 +176,24 @@ class ExampleKeywordsTest {
         @Assert(modifiersBack.getStatic(), 35)
 
         // interop(foreign, unsafe, operator)
-        let interopArgs = InteropArgs(41, 42, 43)
+        let interopArgs = Thrift_ApiInteropArgs(41, 42, 43)
         interopArgs.write(protocol)
-        let interopBack = InteropArgs.read(protocol)
+        let interopBack = Thrift_ApiInteropArgs.read(protocol)
         @Assert(interopBack.getForeign(), 41)
         @Assert(interopBack.getUnsafe(), 42)
         @Assert(interopBack.getOperator(), 43)
 
         // concur(spawn, synchronized)
-        let concurArgs = ConcurArgs(51, 52)
+        let concurArgs = Thrift_ApiConcurArgs(51, 52)
         concurArgs.write(protocol)
-        let concurBack = ConcurArgs.read(protocol)
+        let concurBack = Thrift_ApiConcurArgs.read(protocol)
         @Assert(concurBack.getSpawn(), 51)
         @Assert(concurBack.getSynchronized(), 52)
 
         // typing(is, as, in, with, extend, prop)
-        let typingArgs = TypingArgs(61, 62, 63, 64, 65, 66)
+        let typingArgs = Thrift_ApiTypingArgs(61, 62, 63, 64, 65, 66)
         typingArgs.write(protocol)
-        let typingBack = TypingArgs.read(protocol)
+        let typingBack = Thrift_ApiTypingArgs.read(protocol)
         @Assert(typingBack.getIs(), 61)
         @Assert(typingBack.getAs(), 62)
         @Assert(typingBack.getIn(), 63)
@@ -202,9 +202,9 @@ class ExampleKeywordsTest {
         @Assert(typingBack.getProp(), 66)
 
         // vars(let, var, mut, inout)
-        let varsArgs = VarsArgs(71, 72, 73, 74)
+        let varsArgs = Thrift_ApiVarsArgs(71, 72, 73, 74)
         varsArgs.write(protocol)
-        let varsBack = VarsArgs.read(protocol)
+        let varsBack = Thrift_ApiVarsArgs.read(protocol)
         @Assert(varsBack.getLet(), 71)
         @Assert(varsBack.getVar(), 72)
         @Assert(varsBack.getMut(), 73)
@@ -216,11 +216,11 @@ class ExampleKeywordsTest {
         // Fresh buffer
         transport.clear()
         // Given two fields differing only by case: this / This
-        let w = Words()
-        w.`this` = 123
-        w.`This` = 456
+        let w = Thrift_Words()
+        w.setThis(123)
+        w.setThis_78(456)
         w.write(protocol)
-        let back = Words.read(protocol)
+        let back = Thrift_Words.read(protocol)
         // Accessor names should be unique and map to correct fields
         @Assert(back.getThis(), 123)
         // Second accessor uses field id suffix per generator logic
@@ -232,9 +232,9 @@ class ExampleKeywordsTest {
         // Fresh buffer
         transport.clear()
 
-        let ex = TryCatch("t", Some("c"), Some("f"))
+        let ex = Thrift_TryCatch("t", Some("c"), Some("f"))
         ex.write(protocol)
-        let back = TryCatch.read(protocol)
+        let back = Thrift_TryCatch.read(protocol)
         @Assert(back.getTry(), "t")
         @Expect(back.getCatch().isSome(), true)
         @Expect(back.getFinally().isSome(), true)

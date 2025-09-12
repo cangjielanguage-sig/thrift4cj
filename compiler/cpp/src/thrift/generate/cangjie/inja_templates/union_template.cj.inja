@@ -3,6 +3,11 @@ package {{ package_name }}
 import std.collection.HashMap
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.NAM.04 // Function name recommend to use lower camel case
+// cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
+
 {% if documentation %}
 /**
 {%- for doc_line in documentation %}
@@ -10,9 +15,14 @@ import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in
 {%- endfor %}
  */
 {% endif %}
-public class {{ union_name }} <: TUnion {
+public class {{ union_name }} <: TUnion<{{ union_name }}> {
     private let fieldMap: HashMap<Int16, TField>
-    
+
+    public init() {
+        super("{{ union_name }}")
+        this.fieldMap = createFieldMap()
+    }
+
     public init(structName: String) {
         super(structName)
         this.fieldMap = createFieldMap()
@@ -23,7 +33,7 @@ public class {{ union_name }} <: TUnion {
     }
 
 {%- for field in fields %}
-    
+
     public func get{{ field.accessor_name }}(): {{ field.type_name }} {
         if (currentField.id == {{ field.id }}) {
 {%- if field.is_primitive %}
@@ -32,7 +42,7 @@ public class {{ union_name }} <: TUnion {
             return (value as {{ field.type_name }}).getOrThrow()
 {%- endif %}
         }
-        throw TException("can not get {{ field.name }} field currently holding ${currentField.name}")
+        throw TException("can not get {{ field.name_raw }} field currently holding ${currentField.name}")
     }
 
     public func set{{ field.accessor_name }}({{ field.name }}: {{ field.type_name }}): Unit {
@@ -44,7 +54,7 @@ public class {{ union_name }} <: TUnion {
     private static func createFieldMap(): HashMap<Int16, TField> {
         let fieldMap = HashMap<Int16, TField>()
 {%- for field in fields %}
-        fieldMap.add({{ field.id }}, TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+        fieldMap.add({{ field.id }}, TField("{{ field.name_raw }}", {{ field.ttype }}, {{ field.id }}))
 {%- endfor %}
         fieldMap
     }
@@ -56,7 +66,7 @@ public class {{ union_name }} <: TUnion {
             case value is {{ field.type_name }} => protocol.{{ field.write_method }}((value as {{ field.type_name }}).getOrThrow())
 {% else -%}
 {% if field.is_enum -%}
-            case value is {{ field.type_name }} => protocol.writeEnum((value as {{ field.type_name }}).getOrThrow())
+            case value is {{ field.type_name }} => protocol.writeInt32((value as {{ field.type_name }}).getOrThrow().rawValue)
 {% else -%}
 {% if field.is_container -%}
             case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol)
@@ -135,6 +145,10 @@ public class {{ union_name }} <: TUnion {
         if (refEq(this, other)) {
             return true
         }
+        // Different active fields => not equal; avoid accessing wrong accessors
+        if (this.currentField.id != other.currentField.id) {
+            return false
+        }
         return match {
 {%- for field in fields %}
             case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}() == other.get{{ field.accessor_name }}()
@@ -152,23 +166,46 @@ public class {{ union_name }} <: TUnion {
         }
     }
 
-    public func compare(other: TUnion): Ordering {
+    public func compare(other: {{ union_name }}): Ordering {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        if (!(other is {{ union_name }})) {
-            return Ordering.LT
-        }
-        let otherUnion = (other as {{ union_name }}).getOrThrow()
-        var compareResult: Ordering = this.currentField.id.compare(otherUnion.currentField.id)
+        var compareResult: Ordering = this.currentField.id.compare(other.currentField.id)
         if (compareResult != Ordering.EQ) {
             return compareResult
         }
         return match {
 {%- for field in fields %}
-            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}().compare(otherUnion.get{{ field.accessor_name }}())
+            case this.currentField.id == {{ field.id }} => compare(this.get{{ field.accessor_name }}(), other.get{{ field.accessor_name }}())
 {%- endfor %}
             case _ => Ordering.EQ
         }
     }
+
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("{{ union_name }}(")
+        return match {
+{%- for field in fields %}
+            case this.currentField.id == {{ field.id }} =>
+                sb.append("{{ field.name_raw }}:")
+                {% if field.is_data_base %}
+                sb.append("<binary>")
+                {% else %}
+                sb.append(this.get{{ field.accessor_name }}().toString())
+                {% endif %}
+                sb.append(")")
+                sb.toString()
+{%- endfor %}
+            case _ =>
+                sb.append("unset")
+                sb.append(")")
+                sb.toString()
+        }
+    }
+
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.NAM.03
+// cjlint-ignore -end !G.NAM.04
+// cjlint-ignore -end !G.FUN.01

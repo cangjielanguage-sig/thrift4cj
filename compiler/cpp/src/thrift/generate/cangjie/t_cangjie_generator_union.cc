@@ -4,12 +4,12 @@
 
 void t_cangjie_generator::generate_union(t_struct* tunion) {
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, tunion->get_name(), "union");
+  create_new_source_file(out, get_safe_type_identifier(tunion->get_name()), "union");
 
   // Prepare data for template
   inja::json template_data;
   template_data["package_name"] = get_package_name();
-  template_data["union_name"] = get_type_name(tunion, false);
+  template_data["union_name"] = get_safe_type_identifier(tunion->get_name());
 
   // Prepare documentation
   if (tunion->has_doc()) {
@@ -28,7 +28,8 @@ void t_cangjie_generator::generate_union(t_struct* tunion) {
     inja::json field_data;
 
     field_data["id"] = member->get_key();
-    field_data["name"] = normalize_name(member->get_name());
+    field_data["name"] = get_safe_member_name(member->get_name());
+    field_data["name_raw"] = member->get_name();
     field_data["accessor_name"] = get_field_accessor_suffix(member->get_name());
     field_data["type_name"] = get_type_name(member->get_type(), false);
     field_data["ttype"] = get_type_enum_value(member->get_type());
@@ -40,10 +41,14 @@ void t_cangjie_generator::generate_union(t_struct* tunion) {
     field_data["is_enum"] = field_type->is_enum();
     field_data["is_container"] = field_type->is_container();
     field_data["is_struct"] = field_type->is_struct() || field_type->is_xception();
+    field_data["is_data_base"] = false;
 
     if (field_type->is_base_type()) {
       auto tbase = ((t_base_type*)field_type)->get_base();
       field_data["is_i8_base"] = (tbase == t_base_type::TYPE_I8);
+      bool is_data_base
+          = (tbase == t_base_type::TYPE_STRING) && ((t_base_type*)field_type)->is_binary();
+      field_data["is_data_base"] = is_data_base;
 
       // Set read and write methods for primitive types
       switch (tbase) {
@@ -77,8 +82,8 @@ void t_cangjie_generator::generate_union(t_struct* tunion) {
         field_data["write_method"] = "writeInt64";
         break;
       case t_base_type::TYPE_DOUBLE:
-        field_data["read_method"] = "readDouble";
-        field_data["write_method"] = "writeDouble";
+        field_data["read_method"] = "readFloat64";
+        field_data["write_method"] = "writeFloat64";
         break;
       case t_base_type::TYPE_UUID:
         field_data["read_method"] = "readUuid";

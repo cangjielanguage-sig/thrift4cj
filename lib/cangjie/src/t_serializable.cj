@@ -81,6 +81,20 @@ extend Byte <: TSerializable<Byte> {
     }
 }
 
+extend Int8 <: TSerializable<Int8> {
+    public static func thriftType(): TType {
+        TType.BYTE
+    }
+
+    public static func read(proto: TProtocol): Int8 {
+        proto.readInt8()
+    }
+
+    public func write(proto: TProtocol): Unit {
+        proto.writeInt8(this)
+    }
+}
+
 extend Int16 <: TSerializable<Int16> {
     public static func thriftType(): TType {
         TType.I16

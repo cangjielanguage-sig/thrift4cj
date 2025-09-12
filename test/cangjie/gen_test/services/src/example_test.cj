@@ -45,26 +45,26 @@ class ExampleServicesTest {
     @TestCase
     func testGetProfileStructResult(): Unit {
         // Given: Profile in success
-        let prof = Profile(7, "Bob", Some(Role.USER), Some(TList<Int32>([5, 7])),
+        let prof = Thrift_Profile(7, "Bob", Some(Thrift_Role.USER), Some(TList<Int32>([5, 7])),
             Some(TMap<String, String>([("k", "v")])))
-        let res = GetProfileResult(Some(prof))
+        let res = Thrift_UserServiceGetProfileResult(Some(prof))
         // When
         res.write(protocol)
-        let back = GetProfileResult.read(protocol)
+        let back = Thrift_UserServiceGetProfileResult.read(protocol)
         // Then
         @Expect(back.getSuccess().isSome(), true)
         if (let Some(p2) <- back.getSuccess()) {
-            @Assert(p2.id, prof.id)
-            @Assert(p2.name, prof.name)
+            @Assert(p2.getId(), prof.getId())
+            @Assert(p2.getName(), prof.getName())
         }
     }
 
     @TestCase
     func testLinkUserArgsRoundtrip(): Unit {
         let u = UUID("aaaaaaaa-bbbb-cccc-dddd-00000000aaa1")
-        let args = LinkUserArgs(123, u)
+        let args = Thrift_UserServiceLinkUserArgs(123, u)
         args.write(protocol)
-        let back = LinkUserArgs.read(protocol)
+        let back = Thrift_UserServiceLinkUserArgs.read(protocol)
         @Assert(back.getId(), 123)
         @Assert(u, back.getCorrelationId())
         // Equality and hash
@@ -76,9 +76,9 @@ class ExampleServicesTest {
     func testLogActivityArgsRoundtrip(): Unit {
         let pts = TList<Int32>([1, 2, 3])
         let meta = TMap<String, String>([("a", "b")])
-        let args = LogActivityArgs(9, pts, meta)
+        let args = Thrift_UserServiceLogActivityArgs(9, pts, meta)
         args.write(protocol)
-        let back = LogActivityArgs.read(protocol)
+        let back = Thrift_UserServiceLogActivityArgs.read(protocol)
         @Assert(back.getId(), 9)
         @Assert(back.getPoints().size, 3)
         @Assert(back.getMeta().size, 1)
@@ -87,9 +87,9 @@ class ExampleServicesTest {
 
     @TestCase
     func testUploadAvatarArgsRoundtrip(): Unit {
-        let args = UploadAvatarArgs(5, Data("RAW_IMAGE_BYTES"))
+        let args = Thrift_UserServiceUploadAvatarArgs(5, Data("RAW_IMAGE_BYTES"))
         args.write(protocol)
-        let back = UploadAvatarArgs.read(protocol)
+        let back = Thrift_UserServiceUploadAvatarArgs.read(protocol)
         @Assert(back.getId(), 5)
         @Assert(back.getImage(), Data("RAW_IMAGE_BYTES"))
         @Expect(args == back, true)
@@ -98,9 +98,9 @@ class ExampleServicesTest {
     @TestCase
     func testInvalidateSessionsArgsRoundtrip(): Unit {
         let s = TSet<UUID>([UUID("aaaaaaaa-bbbb-cccc-dddd-0000000000c1")])
-        let args = InvalidateSessionsArgs(s)
+        let args = Thrift_UserServiceInvalidateSessionsArgs(s)
         args.write(protocol)
-        let back = InvalidateSessionsArgs.read(protocol)
+        let back = Thrift_UserServiceInvalidateSessionsArgs.read(protocol)
         @Assert(back.getSessionIds().size, 1)
         @Expect(args == back, true)
     }
@@ -108,9 +108,9 @@ class ExampleServicesTest {
     @TestCase
     func testComputeScoreArgsRoundtrip(): Unit {
         let marks = TList<Float64>([0.1, 0.2, 0.3])
-        let args = ComputeScoreArgs(marks)
+        let args = Thrift_UserServiceComputeScoreArgs(marks)
         args.write(protocol)
-        let back = ComputeScoreArgs.read(protocol)
+        let back = Thrift_UserServiceComputeScoreArgs.read(protocol)
         @Assert(back.getMarks().size, 3)
         @Expect(args == back, true)
     }
@@ -118,20 +118,20 @@ class ExampleServicesTest {
     @TestCase
     func testCreateProfileArgsRoundtrip(): Unit {
         // Given
-        let prof = Profile(1, "Alice", Some(Role.ADMIN), Some(TList<Int32>([10, 20])), None)
-        let args = CreateProfileArgs(prof)
+        let prof = Thrift_Profile(1, "Alice", Some(Thrift_Role.ADMIN), Some(TList<Int32>([10, 20])), None)
+        let args = Thrift_UserServiceCreateProfileArgs(prof)
 
         // When
         args.write(protocol)
-        let back = CreateProfileArgs.read(protocol)
+        let back = Thrift_UserServiceCreateProfileArgs.read(protocol)
 
         // Then (basic checks)
         @Expect(args.getP().isSome(), true)
         @Expect(back.getP().isSome(), true)
         if (let Some(p1) <- args.getP()) {
             if (let Some(p2) <- back.getP()) {
-                @Assert(p1.id, p2.id)
-                @Assert(p1.name, p2.name)
+                @Assert(p1.getId(), p2.getId())
+                @Assert(p1.getName(), p2.getName())
             }
         }
     }
@@ -139,11 +139,11 @@ class ExampleServicesTest {
     @TestCase
     func testUpdateProfileResultSuccess(): Unit {
         // Given
-        let res = UpdateProfileResult(Some(true), None)
+        let res = Thrift_UserServiceUpdateProfileResult(Some(true), None)
 
         // When
         res.write(protocol)
-        let back = UpdateProfileResult.read(protocol)
+        let back = Thrift_UserServiceUpdateProfileResult.read(protocol)
 
         // Then
         @Expect(back.getSuccess().isSome(), true)
@@ -152,12 +152,12 @@ class ExampleServicesTest {
     @TestCase
     func testUpdateProfileResultException(): Unit {
         // Given
-        let err = ServiceError(400, "bad request")
-        let res = UpdateProfileResult(None, Some(err))
+        let err = Thrift_ServiceError(400, "bad request")
+        let res = Thrift_UserServiceUpdateProfileResult(None, Some(err))
 
         // When
         res.write(protocol)
-        let back = UpdateProfileResult.read(protocol)
+        let back = Thrift_UserServiceUpdateProfileResult.read(protocol)
 
         // Then
         @Expect(back.getErr().isSome(), true)
@@ -166,7 +166,7 @@ class ExampleServicesTest {
     @TestCase
     func testOnewayNotifyClient(): Unit {
         // Given in-memory client
-        let client = UserServiceClient(protocol)
+        let client = Thrift_UserServiceClient(protocol)
 
         // When: oneway, should not wait for response
         client.notify(123)
@@ -179,17 +179,17 @@ class ExampleServicesTest {
     func testLinkUserResultUUID(): Unit {
         // Given
         let u = UUID("aaaaaaaa-bbbb-cccc-dddd-000000000123")
-        let res = LinkUserResult(Some(u))
+        let res = Thrift_UserServiceLinkUserResult(Some(u))
         res.write(protocol)
-        let back = LinkUserResult.read(protocol)
+        let back = Thrift_UserServiceLinkUserResult.read(protocol)
         @Expect(back.getSuccess().isSome(), true)
     }
 
     @TestCase
     func testUploadAvatarVoidResult(): Unit {
-        let res = UploadAvatarResult()
+        let res = Thrift_UserServiceUploadAvatarResult()
         res.write(protocol)
-        let back = UploadAvatarResult.read(protocol)
+        let back = Thrift_UserServiceUploadAvatarResult.read(protocol)
         @Expect(true, true)
     }
 
@@ -197,35 +197,35 @@ class ExampleServicesTest {
     func testListSessionIdsContainerResult(): Unit {
         let ids = TList<UUID>(
             [UUID("aaaaaaaa-bbbb-cccc-dddd-000000000001"), UUID("aaaaaaaa-bbbb-cccc-dddd-000000000002")])
-        let res = ListSessionIdsResult(Some(ids))
+        let res = Thrift_UserServiceListSessionIdsResult(Some(ids))
         res.write(protocol)
-        let back = ListSessionIdsResult.read(protocol)
+        let back = Thrift_UserServiceListSessionIdsResult.read(protocol)
         @Expect(back.getSuccess().isSome(), true)
     }
 
     @TestCase
     func testGetUserKeysMapResult(): Unit {
         let keys = TMap<String, UUID>([("k1", UUID("aaaaaaaa-bbbb-cccc-dddd-0000000000aa"))])
-        let res = GetUserKeysResult(Some(keys))
+        let res = Thrift_UserServiceGetUserKeysResult(Some(keys))
         res.write(protocol)
-        let back = GetUserKeysResult.read(protocol)
+        let back = Thrift_UserServiceGetUserKeysResult.read(protocol)
         @Expect(back.getSuccess().isSome(), true)
     }
 
     @TestCase
     func testInvalidateSessionsSetResult(): Unit {
         let s = TSet<UUID>([UUID("aaaaaaaa-bbbb-cccc-dddd-0000000000bb")])
-        let res = InvalidateSessionsResult(Some(s))
+        let res = Thrift_UserServiceInvalidateSessionsResult(Some(s))
         res.write(protocol)
-        let back = InvalidateSessionsResult.read(protocol)
+        let back = Thrift_UserServiceInvalidateSessionsResult.read(protocol)
         @Expect(back.getSuccess().isSome(), true)
     }
 
     @TestCase
     func testComputeScoreDoubleResult(): Unit {
-        let res = ComputeScoreResult(Some(0.75))
+        let res = Thrift_UserServiceComputeScoreResult(Some(0.75))
         res.write(protocol)
-        let back = ComputeScoreResult.read(protocol)
+        let back = Thrift_UserServiceComputeScoreResult.read(protocol)
         @Expect(back.getSuccess().isSome(), true)
     }
 }

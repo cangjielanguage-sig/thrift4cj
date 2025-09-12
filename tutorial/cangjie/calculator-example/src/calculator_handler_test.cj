@@ -39,8 +39,8 @@ class CalculatorHandlerTest {
     @TestCase
     func calculateAdd(): Unit {
         let handler = CalculatorHandler()
-        let w = Work()
-        w.setOp(Operation.ADD)
+        let w = Thrift_Work()
+        w.setOp(Thrift_Operation.ADD)
         w.setNum1(2)
         w.setNum2(3)
         @Assert(5, handler.calculate(1, w))
@@ -49,8 +49,8 @@ class CalculatorHandlerTest {
     @TestCase
     func calculateSubtract(): Unit {
         let handler = CalculatorHandler()
-        let w = Work()
-        w.setOp(Operation.SUBTRACT)
+        let w = Thrift_Work()
+        w.setOp(Thrift_Operation.SUBTRACT)
         w.setNum1(7)
         w.setNum2(5)
         @Assert(2, handler.calculate(2, w))
@@ -59,8 +59,8 @@ class CalculatorHandlerTest {
     @TestCase
     func calculateMultiply(): Unit {
         let handler = CalculatorHandler()
-        let w = Work()
-        w.setOp(Operation.MULTIPLY)
+        let w = Thrift_Work()
+        w.setOp(Thrift_Operation.MULTIPLY)
         w.setNum1(6)
         w.setNum2(7)
         @Assert(42, handler.calculate(3, w))
@@ -69,8 +69,8 @@ class CalculatorHandlerTest {
     @TestCase
     func calculateDivide(): Unit {
         let handler = CalculatorHandler()
-        let w = Work()
-        w.setOp(Operation.DIVIDE)
+        let w = Thrift_Work()
+        w.setOp(Thrift_Operation.DIVIDE)
         w.setNum1(42)
         w.setNum2(2)
         @Assert(21, handler.calculate(4, w))
@@ -79,12 +79,12 @@ class CalculatorHandlerTest {
     @TestCase
     func calculateDivideByZeroThrowsInvalidOperation(): Unit {
         let handler = CalculatorHandler()
-        let w = Work()
-        w.setOp(Operation.DIVIDE)
+        let w = Thrift_Work()
+        w.setOp(Thrift_Operation.DIVIDE)
         w.setNum1(1)
         w.setNum2(0)
 
-        let exception = @ExpectThrows[InvalidOperation]({ handler.calculate(5, w) })
+        let exception = @ExpectThrows[Thrift_InvalidOperation]({ handler.calculate(5, w) })
         @Assert("Cannot divide by 0", exception.getOrThrow().getWhy())
     }
 

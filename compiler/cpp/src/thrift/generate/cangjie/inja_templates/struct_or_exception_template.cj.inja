@@ -3,14 +3,17 @@ package {{ package_name }}
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.NAM.04 // Function name recommend to use lower camel case
+// cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
-public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStruct<{{ struct_name }}>{% endif %} {
+public class {{ struct_name }} <: {% if is_exception %}TException & TStruct<{{ struct_name }}>{% else %}TStruct<{{ struct_name }}>{% endif %} {
     {% for field in fields -%}
     {% if not field.is_exception_message_field %}
-    public var {{ field.name }}: {{ field.type }}
+    public var {{ field.name }}: {% if field.is_optional %}?{{ field.base_type }}{% else %}{{ field.base_type }}{% endif %}
     {% endif %}
     {% endfor %}
 
+    {% if emit_default_ctor %}
     public init() {
         {% if is_exception %}
         super()
@@ -21,9 +24,10 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endif -%}
         {% endfor %}
     }
+    {% endif %}
 
     {% if fields -%}
-    public init({% for field in fields %}{{ field.name }}: {{ field.type }}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
+    public init({% for field in fields %}{{ field.name }}: {% if field.is_optional %}?{{ field.base_type }}{% else %}{{ field.base_type }}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}) {
         {% if is_exception %}
         {% if exception_has_message_field %}
         super(message)
@@ -73,7 +77,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @brief Gets the value of {{ field.name }}
      * @return the current value of {{ field.name }}
      */
-    public func get{{ field.name_title }}(): {{ field.type }} {
+    public func get{{ field.name_title }}(): {% if field.is_optional %}?{{ field.base_type }}{% else %}{{ field.base_type }}{% endif %} {
         return this.{{ field.name }}
     }
 
@@ -82,7 +86,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
      * @param {{ field.name }} the new value to set
      * @return this instance
      */
-    public func set{{ field.name_title }}({{ field.name }}: {{ field.type }}): {{ struct_name }} {
+    public func set{{ field.name_title }}({{ field.name }}: {% if field.is_optional %}?{{ field.base_type }}{% else %}{{ field.base_type }}{% endif %}): {{ struct_name }} {
         this.{{ field.name }} = {{ field.name }}
         return this
     }
@@ -119,7 +123,6 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         hasher.finish()
     }
 
-    {% if not is_exception -%}
     /**
      * @brief Compares this {{ struct_name }} instance with another for ordering
      * @param other The {{ struct_name }} instance to compare with
@@ -141,7 +144,6 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         {% endfor -%}
         Ordering.EQ
     }
-    {% endif -%}
 
     /**
      * @brief Returns a string representation of this {{ struct_name }} instance
@@ -266,17 +268,17 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
         protocol.writeStructBegin("{{ struct_name }}")
 {%- for field in fields -%}
 {%- if field.is_enum -%}
-        protocol.writeFieldEnum({{ field.id }}, "{{ field.name }}", this.{{ field.name }})
+        protocol.writeFieldEnum({{ field.id }}, "{{ field.name_raw }}", this.{{ field.name }})
 {%- else -%}
 {%- if field.is_container or field.is_struct -%}
 {%- if field.is_optional -%}
         if (let Some({{ field.name_raw }}Value) <- this.{{ field.name }}) {
-            protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+            protocol.writeFieldBegin(TField("{{ field.name_raw }}", {{ field.ttype }}, {{ field.id }}))
             {{ field.name_raw }}Value.write(protocol)
             protocol.writeFieldEnd()
         }
 {%- else -%}
-        protocol.writeFieldBegin(TField("{{ field.name }}", {{ field.ttype }}, {{ field.id }}))
+        protocol.writeFieldBegin(TField("{{ field.name_raw }}", {{ field.ttype }}, {{ field.id }}))
         this.{{ field.name }}.write(protocol)
         protocol.writeFieldEnd()
 {%- endif -%}
@@ -300,4 +302,6 @@ public class {{ struct_name }} <: {% if is_exception %}TException{% else %}TStru
     }
 }
 // cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.NAM.03
+// cjlint-ignore -end !G.NAM.04
 // cjlint-ignore -end !G.FUN.01

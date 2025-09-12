@@ -28,7 +28,7 @@ string t_cangjie_generator::get_type_name(t_type* ttype, bool is_optional, bool 
       return get_type_name(truetype, false, false);
     }
   } else {
-    result += normalize_name(ttype->get_name());
+    result += get_safe_type_identifier(ttype->get_name());
   }
 
   return result;
@@ -40,23 +40,23 @@ string t_cangjie_generator::get_const_type_name(t_type* ttype) {
   if (ttype->is_base_type()) {
     auto b = (t_base_type*)ttype;
     if (b->get_base() == t_base_type::TYPE_STRING && b->is_binary()) {
-      return "String";
+      return "Data";
     }
     return get_base_type_name(b);
   } else if (ttype->is_enum()) {
-    return normalize_name(ttype->get_name());
+    return get_safe_type_identifier(ttype->get_name());
   } else if (ttype->is_map()) {
     t_map* map = (t_map*)ttype;
-    return "HashMap<" + get_const_type_name(map->get_key_type()) + ", "
+    return "TMap<" + get_const_type_name(map->get_key_type()) + ", "
            + get_const_type_name(map->get_val_type()) + ">";
   } else if (ttype->is_set()) {
     t_set* set = (t_set*)ttype;
-    return "HashSet<" + get_const_type_name(set->get_elem_type()) + ">";
+    return "TSet<" + get_const_type_name(set->get_elem_type()) + ">";
   } else if (ttype->is_list()) {
     t_list* list = (t_list*)ttype;
-    return "ArrayList<" + get_const_type_name(list->get_elem_type()) + ">";
+    return "TList<" + get_const_type_name(list->get_elem_type()) + ">";
   } else {
-    return normalize_name(ttype->get_name());
+    return get_safe_type_identifier(ttype->get_name());
   }
 }
 

@@ -17,12 +17,12 @@ void t_cangjie_generator::generate_xception(t_struct* txception) {
 void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool is_exception) {
   ofstream_with_content_based_conditional_update out;
   string entity_type = is_exception ? "exception" : "struct";
-  create_new_source_file(out, tstruct->get_name(), entity_type);
+  create_new_source_file(out, get_safe_type_identifier(tstruct->get_name()), entity_type);
 
   // Prepare data for template
   inja::json template_data;
   template_data["package_name"] = get_package_name();
-  template_data["struct_name"] = get_type_name(tstruct, false);
+  template_data["struct_name"] = get_safe_type_identifier(tstruct->get_name());
   template_data["is_exception"] = is_exception;
 
   // Prepare documentation
@@ -34,7 +34,27 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   auto members = tstruct->get_members();
   auto fields_array = inja::json::array();
   bool has_default_constructor = false;
+  bool has_self_recursive_field = false;
   bool has_exception_message_field = false;
+
+  // Detect a mutual recursion that would make default
+  // constructors recursively call each other: A has required field B and B has
+  // required field A. Optional links are safe (initialized to None).
+  auto has_required_direct_ref = [&](t_struct* from, t_struct* to) -> bool {
+    const auto& fs = from->get_members();
+    for (auto it = fs.begin(); it != fs.end(); ++it) {
+      t_field* f = *it;
+      if (f->get_req() == t_field::T_OPTIONAL)
+        continue; // optional edges are safe for default ctor
+      t_type* ft = get_true_type(f->get_type());
+      if (ft->is_struct() || ft->is_xception()) {
+        if ((t_struct*)ft == to) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
 
   std::unordered_set<std::string> accessor_suffix_seen;
   for (auto member_iter = members.begin(); member_iter != members.end(); ++member_iter) {
@@ -42,7 +62,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     inja::json field_data;
 
     // Basic field info
-    auto field_name = normalize_name(field->get_name());
+    auto field_name = get_safe_member_name(field->get_name());
     field_data["name"] = field_name;
     field_data["name_raw"] = field->get_name();
     // Build accessor suffix for get/set from the field name.
@@ -111,7 +131,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     field_data["is_data_base"] = is_data_base;
     if (field_type->is_enum()) {
       field_data["is_enum"] = true;
-      field_data["enum_type"] = normalize_name(field_type->get_name());
+      field_data["enum_type"] = get_safe_type_identifier(field_type->get_name());
     } else {
       field_data["is_enum"] = false;
     }
@@ -126,6 +146,14 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
       if (field_type->is_struct() || field_type->is_xception()) {
         field_data["is_struct"] = true;
         field_data["struct_type"] = get_type_name(field->get_type(), false);
+        // Detect recursion patterns unsafe for default constructors:
+        // - direct self recursion (field type == this struct)
+        // - simple mutual recursion: this -> other (required) and other -> this (required)
+        if (is_required) {
+          if (field_type == tstruct || has_required_direct_ref((t_struct*)field_type, tstruct)) {
+            has_self_recursive_field = true;
+          }
+        }
       } else {
         field_data["is_struct"] = false;
         field_data["read_method"] = get_struct_read_method_name(field->get_type());
@@ -166,6 +194,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
 
   template_data["fields"] = fields_array;
   template_data["has_default_constructor"] = has_default_constructor;
+  template_data["emit_default_ctor"] = !has_self_recursive_field;
   template_data["has_fields"] = !members.empty();
   template_data["exception_has_message_field"] = has_exception_message_field;
 
@@ -307,7 +336,8 @@ string t_cangjie_generator::get_default_value_for_type(t_type* type) {
     auto tenum = (t_enum*)type;
     const vector<t_enum_value*>& constants = tenum->get_constants();
     if (!constants.empty()) {
-      return normalize_name(tenum->get_name()) + "." + normalize_name(constants[0]->get_name());
+      return get_safe_type_identifier(tenum->get_name()) + "."
+             + normalize_name(constants[0]->get_name());
     }
     return "/* TODO: default enum value */";
   } else if (type->is_container()) {

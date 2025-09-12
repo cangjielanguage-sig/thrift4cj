@@ -80,7 +80,7 @@ main(args: Array<String>): Int64 {
 func runServerOrClient(runType: RunType, host: String, port: UInt16) {
     match (runType) {
         case RunType.Server(protocolType: ProtocolType) =>
-            let processor = CalculatorProcessor(CalculatorHandler())
+            let processor = Thrift_CalculatorProcessor(CalculatorHandler())
 
             match (protocolType) {
                 case ProtocolType.Http => runHttpServer(processor, host, port)
@@ -91,7 +91,7 @@ func runServerOrClient(runType: RunType, host: String, port: UInt16) {
     }
 }
 
-func runClient(client: CalculatorClient) {
+func runClient(client: Thrift_CalculatorClient) {
     // Test the Calculator service
     println("Testing ping()...")
     client.ping()
@@ -101,26 +101,26 @@ func runClient(client: CalculatorClient) {
     println("1+1=${sum}")
 
     println("Testing divide()...")
-    let work = Work()
-    work.setOp(Operation.DIVIDE)
+    let work = Thrift_Work()
+    work.setOp(Thrift_Operation.DIVIDE)
     work.setNum1(1)
     work.setNum2(0)
 
     try {
         let quotient = client.calculate(1, work)
         println("Whoa we can divide by 0")
-    } catch (io: InvalidOperation) {
+    } catch (io: Thrift_InvalidOperation) {
         println("Invalid operation: ${io.getWhy()}")
     }
 
-    work.setOp(Operation.SUBTRACT)
+    work.setOp(Thrift_Operation.SUBTRACT)
     work.setNum1(15)
     work.setNum2(10)
 
     try {
         let diff = client.calculate(1, work)
         println("15-10=${diff}")
-    } catch (io: InvalidOperation) {
+    } catch (io: Thrift_InvalidOperation) {
         println("Invalid operation: ${io.getWhy()}")
     }
 
@@ -166,7 +166,7 @@ func runSocketClient(host: String, port: UInt16) {
         transport.open()
         let protocol = TBinaryProtocol(transport)
 
-        runClient(CalculatorClient(protocol))
+        runClient(Thrift_CalculatorClient(protocol))
 
         transport.close()
     } catch (ex: TException) {
@@ -200,7 +200,7 @@ func runHttpClient(host: String, port: UInt16) {
         let transport = THttpClientTransport(factory)
         let protocol = TCompactProtocol(transport)
 
-        runClient(CalculatorClient(protocol))
+        runClient(Thrift_CalculatorClient(protocol))
 
         transport.close()
     } catch (ex: TException) {

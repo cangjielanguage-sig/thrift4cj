@@ -10,11 +10,10 @@ pushd "$WORK_DIR" >/dev/null
 
 project_name="[test/cangjie/gen_test]"
 
-# Clean each suite directory, preserving only example.thrift and src/example_test.cj
 for suite_dir in "$WORK_DIR"/*; do
   [ -d "$suite_dir" ] || continue
   suite_name="$(basename -- "$suite_dir")"
-  # Heuristic: consider only suite dirs that contain example.thrift
+
   if [ ! -f "$suite_dir/example.thrift" ]; then
     continue
   fi
@@ -36,10 +35,6 @@ for suite_dir in "$WORK_DIR"/*; do
 
   print_status "$project_name suite <$suite_name> cleaned"
 done
-
-# Optionally clean top-level build artifacts in gen_test root
-remove_directory "$project_name" "$WORK_DIR/target"
-remove_directory "$project_name" "$WORK_DIR/.cache"
 
 popd >/dev/null
 

@@ -17,6 +17,9 @@ run_command "$project_name" "./lib/cangjie/scripts/build-test.sh"
 # Tests
 run_command "$project_name" "./test/cangjie/gen_test/scripts/generate-build-test.sh"
 
+# Tests Generated Projects
+run_command "$project_name" "./test/cangjie/gen_test/scripts/generate-projects.sh"
+
 # Tutorial
 run_command "$project_name" "./tutorial/cangjie/calculator-example/scripts/generate-build-test.sh"
 

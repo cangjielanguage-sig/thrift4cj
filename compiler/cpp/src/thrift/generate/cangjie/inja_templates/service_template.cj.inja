@@ -2,6 +2,10 @@ package {{ package_name }}
 
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.NAM.04 // Function name recommend to use lower camel case
+// cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 /**
  * {{ service_name }} service interface
  */
@@ -34,16 +38,16 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
     }
 
     private func send_{{ method.name_raw }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): Unit {
-        let args = {{ method.class_prefix }}Args({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
+        let args = {{ service_name }}{{ method.class_prefix }}Args({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
         sendBase("{{ method.thrift_name }}", args)
     }
 {%- if not method.is_oneway %}
 
     private func recv_{{ method.name_raw }}(): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
 {%- if method.is_void %}
-        receiveBase({{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
+        receiveBase({{ service_name }}{{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
 {%- else %}
-        let result = receiveBase({{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
+        let result = receiveBase({{ service_name }}{{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
         if (let Some(successValue) <- result.getSuccess()) {
             return successValue
         }
@@ -63,11 +67,19 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
  * {{ service_name }} processor implementation
  */
 {% if has_parent %}
-public open class {{ service_name }}Processor <: {{ parent_service_name }}Processor<{{ service_name }}> {
+public open class {{ service_name }}Processor <:{% if parent_processor_is_generic %} {{ parent_service_name }}Processor<{{ service_name }}>{% else %} {{ parent_service_name }}Processor{% endif %} {
     public init(service: {{ service_name }}) {
         super(service)
 {%- for method in methods -%}
-        processMap.add("{{ method.thrift_name }}", {{ method.class_prefix }}ProcessFunction().process)
+{%- if parent_processor_is_generic %}
+        this.processMap.add("{{ method.thrift_name }}", {{ service_name }}{{ method.class_prefix }}ProcessFunction().process)
+{%- else %}
+        this.processMap.add("{{ method.thrift_name }}",
+            {seqid: Int32, iprot: TProtocol, oprot: TProtocol, ifaceBase: {{ parent_service_name }} =>
+                {{ service_name }}{{ method.class_prefix }}ProcessFunction().process(
+                    seqid, iprot, oprot, (ifaceBase as {{ service_name }}).getOrThrow())
+            })
+{%- endif %}
 {%- endfor %}
     }
 }
@@ -76,7 +88,7 @@ public open class {{ service_name }}Processor<SERVICE_INTERFACE> <: TBaseProcess
     public init(service: SERVICE_INTERFACE) {
         super(service)
 {%- for method in methods -%}
-        processMap.add("{{ method.thrift_name }}", {{ method.class_prefix }}ProcessFunction().process)
+        this.processMap.add("{{ method.thrift_name }}", {{ service_name }}{{ method.class_prefix }}ProcessFunction().process)
 {%- endfor %}
     }
 }
@@ -86,20 +98,27 @@ public open class {{ service_name }}Processor<SERVICE_INTERFACE> <: TBaseProcess
 /**
  * Process function for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ service_name }}, {{ method.class_prefix }}Args, {{ method.class_prefix }}Result> {
+public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ service_name }}, {{ service_name }}{{ method.class_prefix }}Args, {{ service_name }}{{ method.class_prefix }}Result> {
     public init() {
         super("{{ method.thrift_name }}")
     }
 
-    protected override func processEndpoint(iface: {{ service_name }}, args: {{ method.class_prefix }}Args): {{ method.class_prefix }}Result {
+    protected override func processEndpoint(iface: {{ service_name }}, args: {{ service_name }}{{ method.class_prefix }}Args): {{ service_name }}{{ method.class_prefix }}Result {
 {%- if method.is_void %}
-{%- if method.is_oneway %}
-        iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
-        {{ method.class_prefix }}Result()
-{%- else %}
-        iface.{{ method.name }}({% for arg in method.args %}args.get{{ arg.name_title }}(){% if not loop.is_last %}, {% endif %}{% endfor %})
-        {{ method.class_prefix }}Result()
+{%- for arg in method.args %}
+{%- if arg.is_required_struct %}
+        if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
 {%- endif %}
+{%- endfor %}
+        iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
+        {{ service_name }}{{ method.class_prefix }}Result()
+{%- for arg in method.args %}
+{%- if arg.is_required_struct %}
+        } else {
+            throw TException("{{ arg.struct_type }} parameter is required")
+        }
+{%- endif %}
+{%- endfor %}
 {%- else %}
 {%- if method.has_throws %}
         try {
@@ -110,20 +129,20 @@ public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ serv
 {%- endif %}
 {%- endfor %}
             let result = iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
-            {{ method.class_prefix }}Result(Some(result){% if method.has_throws %}{% for x in method.throws %}, None{% endfor %}{% endif %})
+            {{ service_name }}{{ method.class_prefix }}Result(Some(result){% if method.has_throws %}{% for x in method.throws %}, None{% endfor %}{% endif %})
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
             } else {
-                throw Exception("{{ arg.struct_type }} parameter is required")
+                throw TException("{{ arg.struct_type }} parameter is required")
             }
 {%- endif %}
 {%- endfor %}
 {%- if method.has_throws %}
-        } catch (ex: Exception) {
+        } catch (ex: TException) {
 {%- for x in method.throws %}
             if (ex is {{ x.type }}) {
                 let e = (ex as {{ x.type }}).getOrThrow()
-                {{ method.class_prefix }}Result({% if not method.is_void %}None{% endif %}{% for y in method.throws %}{% if y.name == x.name %}, e{% else %}, None{% endif %}{% endfor %})
+                {{ service_name }}{{ method.class_prefix }}Result({% if not method.is_void %}None{% endif %}{% for y in method.throws %}{% if y.name == x.name %}, e{% else %}, None{% endif %}{% endfor %})
             } else
 {%- endfor %}
             {
@@ -134,8 +153,8 @@ public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ serv
 {%- endif %}
     }
 
-    protected override func readArgsInstance(iprot: TProtocol): {{ method.class_prefix }}Args {
-        {{ method.class_prefix }}Args.read(iprot)
+    protected override func readArgsInstance(iprot: TProtocol): {{ service_name }}{{ method.class_prefix }}Args {
+        {{ service_name }}{{ method.class_prefix }}Args.read(iprot)
     }
 
     protected override func isOneway(): Bool {
@@ -143,3 +162,7 @@ public class {{ method.class_prefix }}ProcessFunction <: ProcessFunction<{{ serv
     }
 }
 {%- endfor %}
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.NAM.03
+// cjlint-ignore -end !G.NAM.04
+// cjlint-ignore -end !G.FUN.01

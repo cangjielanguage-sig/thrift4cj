@@ -6,7 +6,7 @@ import thrift4cj.TByteArrayTransport
 public class JsonProtocolBenchmarkJob <: BenchmarkJob {
     let transport = TByteArrayTransport(1024 * 1024)
     let protocol = TJSONProtocol(transport)
-    let locationBJ = GeoLocation(39.9042, 116.4074, "Beijing", CountryCode.CN)
+    let locationBJ = Thrift_GeoLocation(39.9042, 116.4074, "Beijing", Thrift_CountryCode.CN)
     // let locationNY = GeoLocation(40.7128, 74.0060, "NY", CountryCode.US)
     // let locationVn = GeoLocation(49.2827, 123.1207, "Vancouver", CountryCode.CA)
 

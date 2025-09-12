@@ -3,12 +3,12 @@
 
 void t_cangjie_generator::generate_enum(t_enum* tenum) {
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, tenum->get_name(), "enum");
+  create_new_source_file(out, get_safe_type_identifier(tenum->get_name()), "enum");
 
   // Prepare data for template
   inja::json template_data;
   template_data["package_name"] = get_package_name();
-  template_data["enum_name"] = get_type_name(tenum, false);
+  template_data["enum_name"] = get_safe_type_identifier(tenum->get_name());
 
   // Prepare enum values
   auto constants = tenum->get_constants();

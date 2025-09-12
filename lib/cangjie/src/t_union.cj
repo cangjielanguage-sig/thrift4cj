@@ -2,7 +2,7 @@ package thrift4cj
 
 import std.collection.HashMap
 
-public abstract class TUnion <: TSerializable<TUnion> & Hashable & Equatable<TUnion> & Comparable<TUnion> {
+public abstract class TUnion<T> <: TSerializable<T> & Hashable & Equatable<T> & Comparable<T> where T <: TUnion<T> {
     protected var value: Any
     protected var currentField: TField
     protected var structName: String
@@ -15,23 +15,23 @@ public abstract class TUnion <: TSerializable<TUnion> & Hashable & Equatable<TUn
 
     protected func getFieldMap(): HashMap<Int16, TField>
 
-    public static func read(protocol: TProtocol): TUnion {
+    public static func read(protocol: TProtocol): T {
         throw TException("Not implemented. Use read from subclass instead.")
     }
 
     public func getStructName(): String {
-        return structName
+        structName
     }
 
     public func getCurrentField(): TField {
-        return currentField
+        currentField
     }
 
     public static func thriftType(): TType {
-        return TType.STRUCT
+        TType.STRUCT
     }
 
-    public operator func !=(other: TUnion): Bool {
+    public operator func !=(other: T): Bool {
         !(this == other)
     }
 
@@ -45,4 +45,6 @@ public abstract class TUnion <: TSerializable<TUnion> & Hashable & Equatable<TUn
     }
 
     protected func writeAny(protocol: TProtocol, value: Any): Unit
+
+    public func validate(): Unit {}
 }

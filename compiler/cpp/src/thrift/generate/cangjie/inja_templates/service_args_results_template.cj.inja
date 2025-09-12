@@ -3,12 +3,14 @@ package {{ package_name }}
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 // cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.NAM.04 // Function name recommend to use lower camel case
+// cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
 // cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 {%- for method in methods %}
 /**
  * Arguments class for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_prefix }}Args> & Comparable<{{ method.class_prefix }}Args> & Hashable {
+public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{ service_name }}{{ method.class_prefix }}Args> & Equatable<{{ service_name }}{{ method.class_prefix }}Args> & Comparable<{{ service_name }}{{ method.class_prefix }}Args> & Hashable {
 {%- for arg in method.args %}
     public var {{ arg.name }}: {{ arg.field_decl_type }} = {{ arg.default_init }}
 {%- endfor %}
@@ -23,7 +25,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
     }
 {%- endif %}
 
-    public init(other: {{ method.class_prefix }}Args) {
+    public init(other: {{ service_name }}{{ method.class_prefix }}Args) {
 {%- for arg in method.args -%}
         {{ arg.name }} = other.{{ arg.name }}
 {%- endfor %}
@@ -34,7 +36,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
         {{ arg.name }}
     }
 
-    public func set{{ arg.name_title }}({{ arg.name }}: {{ arg.type }}): {{ method.class_prefix }}Args {
+    public func set{{ arg.name_title }}({{ arg.name }}: {{ arg.type }}): {{ service_name }}{{ method.class_prefix }}Args {
         this.{{ arg.name }} = {{ arg.name }}
         this
     }
@@ -45,8 +47,8 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
         TType.STRUCT
     }
 
-    public static func read(iprot: TProtocol): {{ method.class_prefix }}Args {
-        let result = {{ method.class_prefix }}Args()
+    public static func read(iprot: TProtocol): {{ service_name }}{{ method.class_prefix }}Args {
+        let result = {{ service_name }}{{ method.class_prefix }}Args()
         iprot.readStructBegin()
 
         while (true) {
@@ -131,7 +133,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
 {%- for arg in method.args %}
 {%- if arg.is_optional %}
         if (let Some(v) <- {{ arg.name }}) {
-            oprot.writeFieldBegin(TField("{{ arg.name }}", {{ arg.ttype }}, {{ arg.id }}i16))
+            oprot.writeFieldBegin(TField("{{ arg.name_raw }}", {{ arg.ttype }}, {{ arg.id }}i16))
 {%- if arg.is_struct or arg.is_container %}
             v.write(oprot)
 {%- else %}
@@ -148,7 +150,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
             oprot.writeFieldEnd()
         }
 {%- else %}
-        oprot.writeFieldBegin(TField("{{ arg.name }}", {{ arg.ttype }}, {{ arg.id }}i16))
+        oprot.writeFieldBegin(TField("{{ arg.name_raw }}", {{ arg.ttype }}, {{ arg.id }}i16))
 {%- if arg.is_struct or arg.is_container %}
         {{ arg.name }}.write(oprot)
 {%- else %}
@@ -227,15 +229,15 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
 {%- endif %}
     }
 
-    public func compare(other: {{ method.class_prefix }}Args): Ordering {
+    public func compare(other: {{ service_name }}{{ method.class_prefix }}Args): Ordering {
         Ordering.EQ
     }
 
-    public operator func !=(other: {{ method.class_prefix }}Args): Bool {
+    public operator func !=(other: {{ service_name }}{{ method.class_prefix }}Args): Bool {
         !refEq(this, other)
     }
 
-    public operator func ==(other: {{ method.class_prefix }}Args): Bool {
+    public operator func ==(other: {{ service_name }}{{ method.class_prefix }}Args): Bool {
 {%- if not method.has_args %}
         true
 {%- else %}
@@ -277,7 +279,7 @@ public class {{ method.class_prefix }}Args <: TSerializable<{{ method.class_pref
 /**
  * Result class for {{ method.thrift_name }} method
  */
-public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_prefix }}Result> & Comparable<{{ method.class_prefix }}Result> & Hashable{
+public class {{ service_name }}{{ method.class_prefix }}Result <: TSerializable<{{ service_name }}{{ method.class_prefix }}Result> & Equatable<{{ service_name }}{{ method.class_prefix }}Result> & Comparable<{{ service_name }}{{ method.class_prefix }}Result> & Hashable {
 {%- if not method.is_void %}
     public var success: ?{{ method.return_type }} = None
 {%- endif %}
@@ -298,7 +300,7 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
     }
 {%- endif %}
 
-    public init(other: {{ method.class_prefix }}Result) {
+    public init(other: {{ service_name }}{{ method.class_prefix }}Result) {
 {%- if not method.is_void %}
         this.success = other.success
 {%- endif -%}
@@ -312,7 +314,7 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         success
     }
 
-    public func setSuccess(success: ?{{ method.return_type }}): {{ method.class_prefix }}Result {
+    public func setSuccess(success: ?{{ method.return_type }}): {{ service_name }}{{ method.class_prefix }}Result {
         this.success = success
         this
     }
@@ -323,7 +325,7 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         {{ x.name }}
     }
 
-    public func set{{ x.name_title }}({{ x.name }}: ?{{ x.type }}): {{ method.class_prefix }}Result {
+    public func set{{ x.name_title }}({{ x.name }}: ?{{ x.type }}): {{ service_name }}{{ method.class_prefix }}Result {
         this.{{ x.name }} = {{ x.name }}
         this
     }
@@ -333,8 +335,8 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         TType.STRUCT
     }
 
-    public static func read(iprot: TProtocol): {{ method.class_prefix }}Result {
-        let result = {{ method.class_prefix }}Result()
+    public static func read(iprot: TProtocol): {{ service_name }}{{ method.class_prefix }}Result {
+        let result = {{ service_name }}{{ method.class_prefix }}Result()
         iprot.readStructBegin()
 
         while (true) {
@@ -486,11 +488,11 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         sb.toString()
     }
 
-    public operator func !=(other: {{ method.class_prefix }}Result): Bool {
+    public operator func !=(other: {{ service_name }}{{ method.class_prefix }}Result): Bool {
         !refEq(this, other)
     }
 
-    public operator func ==(other: {{ method.class_prefix }}Result): Bool {
+    public operator func ==(other: {{ service_name }}{{ method.class_prefix }}Result): Bool {
 {%- if not method.is_void -%}
         match ((success, other.success)) {
             case (None, None) => ()
@@ -508,7 +510,7 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
         true
     }
 
-    public func compare(other: {{ method.class_prefix }}Result): Ordering {
+    public func compare(other: {{ service_name }}{{ method.class_prefix }}Result): Ordering {
         if (refEq(this, other)) { return Ordering.EQ }
         Ordering.LT
     }
@@ -532,4 +534,6 @@ public class {{ method.class_prefix }}Result <: TSerializable<{{ method.class_pr
 }
 {%- endfor %}
 // cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.NAM.03
+// cjlint-ignore -end !G.NAM.04
 // cjlint-ignore -end !G.FUN.01
