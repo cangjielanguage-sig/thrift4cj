@@ -41,6 +41,61 @@ string t_cangjie_generator::get_const_value(t_type* type, t_const_value* value) 
     return get_const_value_for_list_collection((t_list*)type, value);
   } else if (type->is_set()) {
     return get_const_value_for_set_collection((t_set*)type, value);
+  } else if (type->is_struct() || type->is_xception()) {
+    // Support struct/exception constants by using default constructor + chained setters
+    // For example: Thrift_FooBar().setFoo("foo").setBar("bar")
+    t_struct* tstruct = (t_struct*)type;
+    const auto& val_map = value->get_map();
+
+    // Start with default constructor
+    std::string result = get_type_name(type, false) + "()";
+
+    // For quick field lookup by name
+    const std::vector<t_field*>& fields = tstruct->get_members();
+
+    for (auto v_iter = val_map.begin(); v_iter != val_map.end(); ++v_iter) {
+      // Key should be the field name
+      std::string key_name;
+      auto key = v_iter->first;
+      try {
+        key_name = key->get_string();
+      } catch (...) {
+        // Fallback: try identifier-based keys if present
+        try {
+          key_name = key->get_identifier_name();
+        } catch (...) {
+          continue;
+        }
+      }
+
+      // Find matching field
+      t_field* matched_field = nullptr;
+      for (auto f_iter = fields.begin(); f_iter != fields.end(); ++f_iter) {
+        if ((*f_iter)->get_name() == key_name) {
+          matched_field = *f_iter;
+          break;
+        }
+      }
+      if (matched_field == nullptr) {
+        throw std::string("type error: ") + type->get_name() + " has no field " + key_name;
+      }
+
+      // Build setter name using accessor suffix rules
+      std::string setter_suffix = get_field_accessor_suffix(matched_field->get_name());
+
+      // Compute field const value (handles base, enum, collections, nested structs)
+      std::string field_value = get_const_value(matched_field->get_type(), v_iter->second);
+
+      // If field is optional, wrap value with Some(...)
+      bool is_optional = (matched_field->get_req() == t_field::T_OPTIONAL);
+      if (is_optional) {
+        field_value = std::string("Some(") + field_value + ")";
+      }
+
+      result += ".set" + setter_suffix + "(" + field_value + ")";
+    }
+
+    return result;
   } else {
     throw "compiler error: no const of type " + type->get_name();
   }
@@ -53,8 +108,7 @@ string t_cangjie_generator::get_const_value_for_base_type(t_base_type* type, t_c
   switch (tbase) {
   case t_base_type::TYPE_STRING:
     if (type->is_binary()) {
-      // For binary, just use string for now
-      result = "\"" + get_escaped_string(value) + "\"";
+      result = std::string("Data(\"") + get_escaped_string(value) + "\")";
     } else {
       result = "\"" + get_escaped_string(value) + "\"";
     }
@@ -92,10 +146,10 @@ string t_cangjie_generator::get_const_value_for_enum(t_enum* type, t_const_value
   t_enum_value* enum_val = type->get_constant_by_value(int_val);
 
   if (enum_val != nullptr) {
-    return normalize_name(type->get_name()) + "." + enum_val->get_name();
+    return get_safe_type_identifier(type->get_name()) + "." + enum_val->get_name();
   } else {
     // Fallback to integer value if enum value not found
-    return normalize_name(type->get_name()) + ".findByValue(" + std::to_string(int_val)
+    return get_safe_type_identifier(type->get_name()) + ".findByValue(" + std::to_string(int_val)
            + ").getOrThrow()";
   }
 }
@@ -104,8 +158,7 @@ string t_cangjie_generator::get_const_value_for_map_collection(t_map* type, t_co
   t_type* ktype = type->get_key_type();
   t_type* vtype = type->get_val_type();
 
-  string result
-      = "HashMap<" + get_const_type_name(ktype) + ", " + get_const_type_name(vtype) + ">([";
+  string result = "TMap<" + get_const_type_name(ktype) + ", " + get_const_type_name(vtype) + ">([";
 
   const map<t_const_value*, t_const_value*, t_const_value::value_compare>& val = value->get_map();
   bool first = true;
@@ -130,7 +183,7 @@ string t_cangjie_generator::get_const_value_for_list_collection(t_list* type,
                                                                 t_const_value* value) {
   t_type* etype = type->get_elem_type();
 
-  string result = "ArrayList<" + get_const_type_name(etype) + ">([";
+  string result = "TList<" + get_const_type_name(etype) + ">([";
 
   const vector<t_const_value*>& val = value->get_list();
   bool first = true;
@@ -150,7 +203,7 @@ string t_cangjie_generator::get_const_value_for_list_collection(t_list* type,
 string t_cangjie_generator::get_const_value_for_set_collection(t_set* type, t_const_value* value) {
   t_type* etype = type->get_elem_type();
 
-  string result = "HashSet<" + get_const_type_name(etype) + ">([";
+  string result = "TSet<" + get_const_type_name(etype) + ">([";
 
   const vector<t_const_value*>& val = value->get_list();
   bool first = true;

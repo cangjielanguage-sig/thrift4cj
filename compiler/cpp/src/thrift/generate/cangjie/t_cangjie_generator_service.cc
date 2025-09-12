@@ -4,15 +4,19 @@
 void t_cangjie_generator::generate_service(t_service* tservice) {
   // Generate main service file (interface, client, processor)
   ofstream_with_content_based_conditional_update out_service;
-  create_new_source_file(out_service, tservice->get_name(), "service");
+  create_new_source_file(out_service, get_safe_type_identifier(tservice->get_name()), "service");
 
   inja::json service_data;
   service_data["package_name"] = get_package_name();
-  service_data["service_name"] = normalize_name(tservice->get_name());
+  service_data["service_name"] = get_safe_type_identifier(tservice->get_name());
   bool has_parent = tservice->get_extends() != nullptr;
   service_data["has_parent"] = has_parent;
   if (has_parent) {
-    service_data["parent_service_name"] = normalize_name(tservice->get_extends()->get_name());
+    service_data["parent_service_name"]
+        = get_safe_type_identifier(tservice->get_extends()->get_name());
+    // Parent processor is generic only if the parent service has no further parent
+    bool parent_has_parent = (tservice->get_extends()->get_extends() != nullptr);
+    service_data["parent_processor_is_generic"] = !parent_has_parent;
   }
 
   // Methods
@@ -45,7 +49,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       m["return_is_struct"] = is_struct_ret;
       m["return_is_enum"] = is_enum_ret;
       m["return_is_container"] = is_container_ret;
-      m["return_enum_type"] = is_enum_ret ? normalize_name(true_ret->get_name()) : "";
+      m["return_enum_type"] = is_enum_ret ? get_safe_type_identifier(true_ret->get_name()) : "";
       bool return_is_i8 = true_ret->is_base_type()
                           && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_I8;
       m["return_is_i8"] = return_is_i8;
@@ -142,8 +146,9 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
     for (auto a_iter = arg_fields.begin(); a_iter != arg_fields.end(); ++a_iter) {
       t_field* fld = *a_iter;
       inja::json a;
-      std::string aname = normalize_name(fld->get_name());
+      std::string aname = get_safe_member_name(fld->get_name());
       a["name"] = aname;
+      a["name_raw"] = fld->get_name();
       a["name_title"] = get_field_accessor_suffix(fld->get_name());
       a["id"] = fld->get_key();
       bool thrift_optional = fld->get_req() == t_field::T_OPTIONAL;
@@ -181,7 +186,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       a["is_required_struct"] = is_required_struct;
       if (ft->is_enum()) {
         a["is_enum"] = true;
-        a["enum_type"] = normalize_name(ft->get_name());
+        a["enum_type"] = get_safe_type_identifier(ft->get_name());
       } else {
         a["is_enum"] = false;
       }
@@ -217,7 +222,7 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       t_field* xf = *x_iter;
       inja::json xj;
       xj["id"] = xf->get_key();
-      xj["name"] = normalize_name(xf->get_name());
+      xj["name"] = get_safe_member_name(xf->get_name());
       xj["name_raw"] = xf->get_name();
       xj["name_title"] = get_field_accessor_suffix(xf->get_name());
       xj["type"] = get_type_name(xf->get_type(), false);
@@ -244,7 +249,9 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
 
   // Generate args/results helper file
   ofstream_with_content_based_conditional_update out_args;
-  create_new_source_file(out_args, tservice->get_name() + std::string("ArgsResults"),
+  create_new_source_file(out_args,
+                         get_safe_type_identifier(tservice->get_name())
+                             + std::string("ArgsResults"),
                          "service_args");
 
   inja::json args_results_data = service_data;

@@ -95,3 +95,15 @@ print_status() {
     echo -e "${G}[STATUS] $1${N}"
     echo ""
 }
+
+print_error() {
+    echo ""
+    echo -e "${R}[ERROR] $1${N}"
+    echo ""
+}
+
+print_failure() {
+    echo ""
+    echo -e "${R}[FAILURE] $1${N}"
+    echo ""
+}

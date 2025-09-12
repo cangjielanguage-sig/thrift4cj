@@ -2,10 +2,18 @@ package {{ package_name }}
 
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
+// cjlint-ignore -start !G.FUN.01 // The function is recommended to have no more than 50 lines of code.
+// cjlint-ignore -start !G.NAM.04 // Function name recommend to use lower camel case
+// cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
+// cjlint-ignore -start !G.OPR.01 // Avoid overloading the operator that violates usage habits.
 public enum {{ enum_name }} <: TEnum<{{ enum_name }}> {
+    {% if enum_values and length(enum_values) > 0 -%}
     {% for value in enum_values -%}
     | {{ value.name }}
     {% endfor %}
+    {% else -%}
+    | __EMPTY__
+    {% endif -%}
 
     /**
      * Find the enum type by its integer value, as defined in the Thrift IDL.
@@ -23,20 +31,32 @@ public enum {{ enum_name }} <: TEnum<{{ enum_name }}> {
     // TEnum implementation
     public override prop rawValue: Int32 {
         get() {
+            {% if enum_values and length(enum_values) > 0 %}
             match (this) {
                 {% for value in enum_values -%}
                 case {{ value.name }} => {{ value.value }}
                 {% endfor -%}
             }
+            {% else %}
+            0
+            {% endif %}
         }
     }
 
     // toString method for debugging
     public func toString(): String {
+        {% if enum_values and length(enum_values) > 0 %}
         match (this) {
             {% for value in enum_values -%}
             case {{ value.name }} => "{{ value.name }}"
             {% endfor -%}
         }
+        {% else %}
+        "{{ enum_name }}"
+        {% endif %}
     }
 }
+// cjlint-ignore -end !G.OPR.01
+// cjlint-ignore -end !G.NAM.03
+// cjlint-ignore -end !G.NAM.04
+// cjlint-ignore -end !G.FUN.01

@@ -27,4 +27,4 @@
       path-option = ["${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx"]
   [target.x86_64-w64-mingw32]
     [target.x86_64-w64-mingw32.bin-dependencies]
-      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]  
+      path-option = ["${CANGJIE_STDX_PATH}\\windows_x86_64_llvm\\dynamic\\stdx"]

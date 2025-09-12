@@ -17,15 +17,15 @@ import gen_test.enums.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '
 class ExampleEnumsTest {
     @TestCase
     func testEnumRawValues(): Unit {
-        @Assert(fb_status.DEAD.rawValue, 0)
-        @Assert(fb_status.ALIVE.rawValue, 2)
-        @Assert(fb_status.WARNING.rawValue, 5)
+        @Assert(Thrift_fb_status.DEAD.rawValue, 0)
+        @Assert(Thrift_fb_status.ALIVE.rawValue, 2)
+        @Assert(Thrift_fb_status.WARNING.rawValue, 5)
     }
 
     @TestCase
     func testFindByValue(): Unit {
-        let alive = fb_status.findByValue(2)
-        @Assert(alive, Some(fb_status.ALIVE))
-        @Assert(fb_status.findByValue(99), None)
+        let alive = Thrift_fb_status.findByValue(2)
+        @Assert(alive, Some(Thrift_fb_status.ALIVE))
+        @Assert(Thrift_fb_status.findByValue(99), None)
     }
 }

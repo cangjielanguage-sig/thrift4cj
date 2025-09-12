@@ -2,11 +2,7 @@
 #include <algorithm>
 
 std::string t_cangjie_generator::get_package_name() {
-  std::string cangjie_namespace = program_->get_namespace("cangjie");
-  if (!cangjie_namespace.empty()) {
-    return cangjie_namespace;
-  }
-  return program_->get_name();
+  return get_package_name(program_);
 }
 
 std::string t_cangjie_generator::indent_str() const {
@@ -62,10 +58,24 @@ string t_cangjie_generator::maybe_escape_identifier(const string& identifier) {
   return identifier;
 }
 
+string t_cangjie_generator::get_safe_type_identifier(const string& identifier) {
+  // Always prefix user-defined types with 'Thrift_' to avoid collisions with
+  // built-ins and std/core. Collections (TMap/TList/TSet) are handled elsewhere
+  // and are not passed here.
+  std::string prefixed = std::string("Thrift_") + identifier;
+  return maybe_escape_identifier(prefixed);
+}
+
 // Normalizes identifiers for use as variable/field/method names:
 // preserve original casing, only wrap Cangjie keywords in backticks.
 string t_cangjie_generator::normalize_name(string name) {
   return maybe_escape_identifier(name);
+}
+
+string t_cangjie_generator::get_safe_member_name(const string& name) {
+  // Use f_ prefix for all backing fields to avoid collisions with methods
+  // (e.g., write, compare, toString, etc.).
+  return std::string("f_") + name;
 }
 
 string t_cangjie_generator::snake_case_to_camel_case(const string& snake_case) {
@@ -281,6 +291,8 @@ THRIFT_REGISTER_GENERATOR(
     "    generateCjpmTomlFile: Generate cjpm.toml and 'src' directory (default: false).\n"
     "      Output layout: <out>/gen-cangjie/cjpm.toml and <out>/gen-cangjie/src/*.cj\n"
     // Note: 'depPath' is a temporary workaround and will be removed once the issue is fixed.
-    // Currently, cjpm's [dependencies] cannot reference Git repositories - only filesystem paths work.
-    // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/50
-    "    depPath=<path>: REQUIRED. Path to thrift4cj for cjpm.toml [dependencies].\n")
+    // Currently, cjpm's [dependencies] cannot reference Git repositories - only filesystem paths
+    // work. See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/50
+    "    depPath=<path>: REQUIRED. Path to thrift4cj for cjpm.toml [dependencies].\n"
+    "    reuseAnyNamespace: If no 'namespace cangjie' or 'namespace *' is set, reuse another "
+    "declared namespace (java/kotlin/cpp/swift/...).\n")

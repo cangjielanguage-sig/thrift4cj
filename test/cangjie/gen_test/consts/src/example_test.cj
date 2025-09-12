@@ -15,6 +15,7 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import gen_test.consts.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration 'gen_test.consts'.
+import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
 @Test
 class ExampleConstantsTest {
@@ -27,20 +28,20 @@ class ExampleConstantsTest {
         @Assert(BIG_NUMBER, Int64(9223372036854775807))
         @Assert(PI, Float64(3.141593))
         @Assert(APP_NAME, "CalculatorService")
-        @Assert(SECRET_KEY, "secretkey123")
+        @Assert(SECRET_KEY, Data("secretkey123"))
     }
 
     @TestCase
     func testEnumConstant(): Unit {
-        @Assert(DEFAULT_STATUS, Status.ACTIVE)
+        @Assert(DEFAULT_STATUS, Thrift_Status.ACTIVE)
     }
 
     @TestCase
     func testCollectionConstants(): Unit {
-        @Assert(LUCKY_NUMBERS, ArrayList<Int32>([Int32(7), Int32(13), Int32(21), Int32(42)]))
-        @Assert(SUPPORTED_LANGUAGES, ArrayList<String>(["English", "Chinese", "Japanese"]))
-        @Assert(VALID_EXTENSIONS, HashSet<String>(["jpg", "png", "gif", "webp"]))
-        @Assert(PRIME_NUMBERS, HashSet<Int32>([Int32(2), Int32(3), Int32(5), Int32(7), Int32(11), Int32(13)]))
+        @Assert(LUCKY_NUMBERS, TList<Int32>([Int32(7), Int32(13), Int32(21), Int32(42)]))
+        @Assert(SUPPORTED_LANGUAGES, TList<String>(["English", "Chinese", "Japanese"]))
+        @Assert(VALID_EXTENSIONS, TSet<String>(["jpg", "png", "gif", "webp"]))
+        @Assert(PRIME_NUMBERS, TSet<Int32>([Int32(2), Int32(3), Int32(5), Int32(7), Int32(11), Int32(13)]))
     }
 
     @TestCase
@@ -52,7 +53,15 @@ class ExampleConstantsTest {
         @Assert(STATUS_MESSAGES.get(2), Some("Completed"))
 
         // nested
-        @Assert(MATRIX_2D.get(0).getOrThrow(), ArrayList<Int32>([Int32(1), Int32(2), Int32(3)]))
-        @Assert(GROUPS.get("admins").getOrThrow(), ArrayList<String>(["alice", "bob"]))
+        // Validate the entire nested matrix to avoid list indexing API differences
+        @Assert(
+            MATRIX_2D,
+            TList<TList<Int32>>([
+                TList<Int32>([Int32(1), Int32(2), Int32(3)]),
+                TList<Int32>([Int32(4), Int32(5), Int32(6)]),
+                TList<Int32>([Int32(7), Int32(8), Int32(9)])
+            ])
+        )
+        @Assert(GROUPS.get("admins").getOrThrow(), TList<String>(["alice", "bob"]))
     }
 }

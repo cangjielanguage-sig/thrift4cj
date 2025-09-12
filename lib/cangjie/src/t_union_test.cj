@@ -1,5 +1,16 @@
 package thrift4cj
 
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.expectEqual
+import std.unittest.failExpect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -573,7 +584,7 @@ public class Insanity <: TStruct<Insanity> {
 }
 
 // Test implementation of TUnion for testing purposes
-public class SomeUnion <: TUnion {
+public class SomeUnion <: TUnion<SomeUnion> {
     private let fieldMap: HashMap<Int16, TField>
     public init(structName: String) {
         super(structName)
@@ -747,6 +758,10 @@ public class SomeUnion <: TUnion {
         if (refEq(this, other)) {
             return true
         }
+        // Different active fields -> not equal; avoid accessing wrong accessors
+        if (this.currentField.id != other.currentField.id) {
+            return false
+        }
         return match {
             case this.currentField.id == 1 => this.getMapThing() == other.getMapThing()
             case this.currentField.id == 2 => this.getStringThing() == other.getStringThing()
@@ -768,7 +783,7 @@ public class SomeUnion <: TUnion {
         }
     }
 
-    public func compare(other: TUnion): Ordering {
+    public func compare(other: SomeUnion): Ordering {
         if (refEq(this, other)) {
             return Ordering.EQ
         }

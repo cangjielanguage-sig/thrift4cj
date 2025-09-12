@@ -50,6 +50,25 @@ std::string t_cangjie_generator::get_package_name(const t_program* program) {
   if (!cangjie_namespace.empty()) {
     return lowercase(cangjie_namespace);
   }
+
+  // If enabled, reuse any other declared namespace
+  if (reuseAnyNamespace_) {
+    const auto& all_ns = program->get_namespaces();
+    if (!all_ns.empty()) {
+      static const char* preferred[]
+          = {"java", "kotlin", "swift", "cpp", "go", "py", "cl", "c_glib"};
+      for (const char* lang : preferred) {
+        auto it = all_ns.find(lang);
+        if (it != all_ns.end() && !it->second.empty()) {
+          return lowercase(it->second);
+        }
+      }
+      // Fallback to the first available namespace value
+      return lowercase(all_ns.begin()->second);
+    }
+  }
+
+  // Final fallback: program name
   return lowercase(program->get_name());
 }
 
