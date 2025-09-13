@@ -1,6 +1,3 @@
-// test_client.cj - Migrated from Java to Cangjie
-// This is a Thrift test client migrated to Cangjie programming language
-
 package thrift.test
 
 import std.collection.HashMap
@@ -15,6 +12,7 @@ import std.fs.Path
 import std.fs.File
 import std.fs.exists
 import thrift4cj.TTransport
+import thrift4cj.TByteArrayTransport
 import thrift4cj.Data
 import thrift4cj.TMap
 import thrift4cj.TSet
@@ -472,8 +470,8 @@ public class TestClient {
 
     func getBytesData(): Data {
         let data: Data = Data(256, repeat: 0)
-        for (i in 0..256) {
-            data.toArray()[i] = UInt8(i)
+        for (i in -128..128) {
+            data.toArray()[i + 128] = IntUtils.int8ToUInt8(Int8(i))
         }
         return data
     }

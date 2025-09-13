@@ -1,6 +1,3 @@
-// test_server.cj - Migrated from Java to Cangjie
-// This is a Thrift test server migrated to Cangjie programming language
-
 package thrift.test
 
 import std.collection.HashMap
@@ -111,10 +108,15 @@ public class TestServer {
 
             // Start TLS server using factory
             let serverConfig = TlsServerConfig(certs, key)
-            let args = TSSLServerSocketTransportArgs().socketReadTimeout(Duration.millisecond * 1000).bindAddr(IPSocketAddress(host, port))
+            let args = TSSLServerSocketTransportArgs()
+                .socketReadTimeout(Duration.millisecond * 1000)
+                .bindAddr(IPSocketAddress(host, port))
             TSSLTransportFactory.getServerSocket(port, serverConfig, None, args)
         } else {
-            let args = ServerSocketTransportArgs().socketReadTimeout(Duration.millisecond * 1000).bindAddr(IPSocketAddress(host, port))
+            let args = ServerSocketTransportArgs()
+                .socketReadTimeout(Duration.millisecond * 5000)
+                .clientTimeout(5000)
+                .bindAddr(IPSocketAddress(host, port))
             TServerSocket(args)
         }
 

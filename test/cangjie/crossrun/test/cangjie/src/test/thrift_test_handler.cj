@@ -29,9 +29,6 @@ import thrift4cj.Data
 public class ThriftTestHandler <: ThriftTest {
     public init() {}
 
-    // Sleep delay constant (in milliseconds)
-    static const SLEEP_DELAY: Int32 = 1000
-
     public func testVoid(): Unit {
         print("testVoid()\n")
     }
@@ -244,8 +241,7 @@ public class ThriftTestHandler <: ThriftTest {
             // Sleep for the specified number of seconds
             // Note: In a real implementation, this would use a proper sleep function
             // For now, we'll just simulate the delay
-            let sleepTime = secondsToSleep * SLEEP_DELAY
-            // System.sleep(sleepTime) // This would be the actual sleep call
+            sleep(Duration.second * Int64(secondsToSleep)) // This would be the actual sleep call
             println("Done sleeping!")
         } catch (ex: Exception) {
             throw TException("Sleep interrupted: " + ex.toString())
