@@ -30,18 +30,6 @@ public class THttpClientTransport <: TEndpointTransport & TAsyncTransport {
     }
 
     /**
-     * Reads exactly size bytes or throws EndOfFile if not enough data available.
-     * @throws TTransportError when not enough bytes are available
-     */
-    public func readAll(size: Int32): Data {
-        let d = read(size)
-        if (Int32(d.size) != size) {
-            throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
-        }
-        d
-    }
-
-    /**
      * Reads up to size bytes from the last HTTP response body.
      */
     public func read(size: Int32): Data {

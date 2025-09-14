@@ -101,7 +101,9 @@ class TBaseProcessorTest {
 
         // Write a test message
         this.protocol.writeMessageBegin("testMethod", TMessageType.CALL, 1)
+        this.protocol.writeFieldBegin(TField(String.empty, TType.I32, 1))
         this.protocol.writeInt32(42)
+        this.protocol.writeFieldEnd()
         this.protocol.writeMessageEnd()
 
         // Reset read position for processing

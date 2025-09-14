@@ -2,12 +2,15 @@ package thrift4cj
 
 import std.net.TcpSocket
 import std.net.IPSocketAddress
+import std.net.SocketTimeoutException
+import std.io.BufferedInputStream
+import std.io.BufferedOutputStream
 
 /**
  * TSocket implements TTransport using a network socket.
  * This is a simple socket transport for network communication.
  */
-public class TSocket <: TEndpointTransport {
+public class TSocket <: TStreamTransport {
     private let socket: TcpSocket
     private let timeout: Int32
 
@@ -15,34 +18,34 @@ public class TSocket <: TEndpointTransport {
      * Constructor with an existing socket
      */
     public init(socket: TcpSocket) {
-        this.socket = socket
-        this.timeout = 0
+        this(socket, 0)
     }
 
     /**
      * Constructor with socket and timeout
      */
     public init(socket: TcpSocket, timeout: Int32) {
+        super(inputStream: BufferedInputStream(socket), outputStream: BufferedOutputStream(socket))
         this.socket = socket
         this.timeout = timeout
+        this.socket.readTimeout = Duration.millisecond * Int64(timeout)
     }
 
     /**
      * Constructor with socket and configuration
      */
     public init(config: TConfiguration, socket: TcpSocket) {
-        super(config: config)
-        this.socket = socket
-        this.timeout = 0
+        this(config, socket, 0)
     }
 
     /**
      * Constructor with socket, timeout, and configuration
      */
     public init(config: TConfiguration, socket: TcpSocket, timeout: Int32) {
-        super(config: config)
+        super(config, inputStream: BufferedInputStream(socket), outputStream: BufferedOutputStream(socket))
         this.socket = socket
         this.timeout = timeout
+        this.socket.readTimeout = Duration.millisecond * Int64(timeout)
     }
 
     /**
@@ -78,39 +81,5 @@ public class TSocket <: TEndpointTransport {
      */
     public func close(): Unit {
         socket.close()
-    }
-
-    /**
-     * Read data from the socket
-     */
-    public func read(size: Int32): Data {
-        let data = Array<Byte>(Int64(size)) {_ => 0}
-        var remaining = size
-        var offset = 0
-        while (remaining > 0) {
-            let bytesRead = socket.read(data[offset..])
-            if (bytesRead == 0) {
-                throw TTransportException(TTransportException.END_OF_FILE, "End of file")
-            }
-            remaining -= Int32(bytesRead)
-            offset += bytesRead
-        }
-        countConsumedMessageBytes(data.size)
-        Data(data)
-    }
-
-    /**
-     * Write data to the socket
-     */
-    public func write(data: Data): Unit {
-        socket.write(data.toArray())
-    }
-
-    /**
-     * Flush the transport
-     */
-    public override func flush(): Unit {
-        socket.flush()
-        super.flush()
     }
 }

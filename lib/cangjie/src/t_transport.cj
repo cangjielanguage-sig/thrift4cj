@@ -26,11 +26,11 @@ public interface TTransport <: Resource {
         var have: Int32 = 0
         while (have < size) {
             let chunk = this.read(size - have)
-            have += Int32(chunk.size)
-            buff = buff.concat(chunk)
-            if (Int32(chunk.size) == 0) {
+            if (Int32(chunk.size) <= 0) {
                 throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
             }
+            have += Int32(chunk.size)
+            buff = buff.concat(chunk)
         }
         buff
     }

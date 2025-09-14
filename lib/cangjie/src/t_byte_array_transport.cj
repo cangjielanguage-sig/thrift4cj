@@ -49,6 +49,16 @@ public class TByteArrayTransport <: TEndpointTransport {
     /**
      * Constructor with initial data and configuration
      */
+    public init(config: TConfiguration, capacity: Int64) {
+        super(config: config)
+        buffer = Data(capacity, repeat: 0_u8)
+        writePosition = 0
+        readPosition = 0
+    }
+
+    /**
+     * Constructor with capacity and configuration
+     */
     public init(config: TConfiguration, data: Data) {
         super(config: config)
         buffer = data
@@ -64,16 +74,13 @@ public class TByteArrayTransport <: TEndpointTransport {
         ensureReadBytesAvailable(Int64(size))
 
         if (readPosition >= writePosition) {
-            throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
+            return Data(0, repeat: 0_u8)
         }
 
         let endPos = min(readPosition + size, writePosition)
         let data = buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
         countConsumedMessageBytes(data.size)
         readPosition = endPos
-        if (Int32(data.size) != size) {
-            throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
-        }
         data
     }
 
@@ -129,21 +136,6 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public func close(): Unit {
         // No-op for in-memory transport
-    }
-
-    /**
-     * Read all requested data
-     * @throws TTransportException if there is not enough data available
-     */
-    public func readAll(size: Int32): Data {
-        if (readPosition + size > writePosition) {
-            throw TTransportException(TTransportException.END_OF_FILE, "Not enough data available")
-        }
-
-        // slice expects (start, length)
-        let data = buffer.slice(Int64(readPosition), Int64(size))
-        readPosition += Int32(size)
-        data
     }
 
     /**

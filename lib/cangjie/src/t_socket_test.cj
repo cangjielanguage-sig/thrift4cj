@@ -154,10 +154,13 @@ public class TSocketTest {
         let clientSocket = getServerSocket().accept()
         let clientTSocket = TSocket(clientSocket)
 
-        // Read all data on server
-        @ExpectThrows[TTransportException]({
-            clientTSocket.read(10)
-        })
+        let result = clientTSocket.read(10)
+        @Assert(result.size, 5)
+        @Assert(result[0], 1)
+        @Assert(result[1], 2)
+        @Assert(result[2], 3)
+        @Assert(result[3], 4)
+        @Assert(result[4], 5)
 
         // Cleanup
         clientSocket.close()

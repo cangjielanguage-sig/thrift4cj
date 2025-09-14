@@ -68,19 +68,9 @@ class TByteArrayTransportTest {
         let transport = TByteArrayTransport()
         let testData: Data = Data(1u8, 2u8)
         transport.write(testData)
-
-        let exception = @ExpectThrows[TTransportException]({ transport.readAll(5) })
-        @Assert(exception.getOrThrow().message.contains("Not enough data available"))
-    }
-
-    @TestCase
-    func testReadBeyondEnd(): Unit {
-        let transport = TByteArrayTransport()
-        let testData: Data = Data(1u8, 2u8)
-        transport.write(testData)
-
-        let exception = @ExpectThrows[TTransportException]({ transport.read(5) })
-        @Assert(exception.getOrThrow().message.contains("Not enough data available"))
+        @ExpectThrows[TTransportException]({
+            transport.readAll(5)
+        })
     }
 
     @TestCase
@@ -187,8 +177,8 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 0)
         @Assert(transport.hasMoreData(), false)
 
-        let exception = @ExpectThrows[TTransportException]({ transport.read(1) })
-        @Assert(exception.getOrThrow().message.contains("Not enough data available"))
+        let result = transport.read(1)
+        @Assert(result.size, 0)
     }
 
     @TestCase
@@ -244,8 +234,8 @@ class TByteArrayTransportTest {
         @Assert(transport.getRemainingSize(), 0)
 
         // Try to read more
-        let exception = @ExpectThrows[TTransportException]({ transport.read(1) })
-        @Assert(exception.getOrThrow().message.contains("Not enough data available"))
+        let result = transport.read(1)
+        @Assert(result.size, 0)
     }
 
     @TestCase

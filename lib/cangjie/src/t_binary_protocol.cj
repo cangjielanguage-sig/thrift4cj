@@ -260,7 +260,7 @@ public class TBinaryProtocol <: TProtocol {
             return String.empty
         }
 
-        let bytes = transport.read(size)
+        let bytes = transport.readAll(size)
 
         // Convert bytes to string (assuming UTF-8 encoding)
         String.fromUtf8(bytes)

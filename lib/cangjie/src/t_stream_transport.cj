@@ -7,7 +7,7 @@ import std.io.OutputStream
  * Stream-backed transport that adapts std.io streams to Thrift's TTransport.
  * Uses an InputStream for reads and an OutputStream for writes.
  */
-public class TStreamTransport <: TEndpointTransport {
+public open class TStreamTransport <: TEndpointTransport {
     /**
      * Optional input stream used by read operations.
      */
@@ -50,7 +50,7 @@ public class TStreamTransport <: TEndpointTransport {
      * @return data read (may be smaller than size); empty on EOF
      * @throws TTransportError when input stream is not available
      */
-    public override func read(size: Int32): Data {
+    public open override func read(size: Int32): Data {
         if (size <= 0) {
             return Data()
         }
@@ -87,7 +87,7 @@ public class TStreamTransport <: TEndpointTransport {
     /**
      * Flushes the output stream if present.
      */
-    public override func flush(): Unit {
+    public open override func flush(): Unit {
         if (let Some(output) <- outputStream) {
             output.flush()
         }
@@ -97,7 +97,7 @@ public class TStreamTransport <: TEndpointTransport {
     /**
      * Indicates whether this transport is considered open/usable.
      */
-    public override func isOpen(): Bool {
+    public open override func isOpen(): Bool {
         inputStream.isSome() || outputStream.isSome()
     }
 
@@ -105,7 +105,7 @@ public class TStreamTransport <: TEndpointTransport {
      * Closes this transport by releasing references to the underlying streams.
      * Subsequent read/write operations will throw NotOpen.
      */
-    public override func close(): Unit {
+    public open override func close(): Unit {
         inputStream = None
         outputStream = None
     }

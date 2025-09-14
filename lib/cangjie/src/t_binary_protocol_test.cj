@@ -475,7 +475,7 @@ class TBinaryProtocolTest {
         this.protocol.writeInt32(100i32) // Write size but no data
 
         let exception = @ExpectThrows[TTransportException]({ this.protocol.readString() })
-        @Assert(exception.getOrThrow().message.contains("Not enough data available"))
+        @Assert(exception.getOrThrow().message.contains("Not enough bytes available"))
     }
 
     @TestCase

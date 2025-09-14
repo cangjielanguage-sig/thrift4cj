@@ -53,6 +53,10 @@ public class TFramedTransport <: TTransport {
      */
     private func readHeader(): Unit {
         let header = transport.readAll(HEADER_SIZE)
+        if (header.size < Int64(HEADER_SIZE)) {
+            close()
+            throw TTransportException(TTransportException.CORRUPTED_DATA, "Read a frame header with less than 4 bytes!")
+        }
         remainingBytesInFrame = decodeFrameSize(header)
         if (remainingBytesInFrame > maxFrameSize) {
             close()
@@ -79,6 +83,11 @@ public class TFramedTransport <: TTransport {
 
         let toRead = min(remainingBytesInFrame, size)
         let data = transport.readAll(toRead)
+        if (data.size != Int64(toRead)) {
+            close()
+            throw TTransportException(TTransportException.CORRUPTED_DATA,
+                "Read a frame payload with non equal than the expected size (${size})!")
+        }
         remainingBytesInFrame -= Int32(data.size)
         data
     }
@@ -140,7 +149,7 @@ public class TFramedTransport <: TTransport {
      * @param size payload size in bytes; only the low 32 bits are encoded
      * @return a 4-byte buffer containing the big-endian representation
      */
-    private static func encodeFrameSize(size: Int32): Data {
+    public static func encodeFrameSize(size: Int32): Data {
         var d: Data = Data(4, repeat: 0)
         d[0] = UInt8(0xff & (size >> 24))
         d[1] = UInt8(0xff & (size >> 16))
@@ -154,7 +163,7 @@ public class TFramedTransport <: TTransport {
      * @param data a buffer of exactly 4 bytes representing the frame header
      * @return decoded payload size in bytes (non-negative)
      */
-    private static func decodeFrameSize(data: Data): Int32 {
+    public static func decodeFrameSize(data: Data): Int32 {
         var s: Int32 = 0
         s = (Int32(data[0] & 0xff) << 24)
         s |= (Int32(data[1] & 0xff) << 16)
