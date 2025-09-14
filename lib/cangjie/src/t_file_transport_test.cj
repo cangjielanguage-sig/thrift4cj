@@ -46,8 +46,8 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             tr.write("abc".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            @AssertThrows[TTransportException]({
-                _ = tr.readAll(5)
+            @ExpectThrows[TTransportException]({
+                tr.readAll(4)
             })
         }
     }
