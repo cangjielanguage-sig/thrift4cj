@@ -27,7 +27,6 @@ import thrift4cj.TSSLServerSocketTransportArgs
 import thrift4cj.TServerSocket
 import thrift4cj.TSimpleServer
 import thrift4cj.TFastFramedTransport
-import thrift4cj.TZlibTransport
 import thrift4cj.MultiplexedProcessor
 import thrift4cj.ServerArgs
 import stdx.crypto.x509.X509Certificate
@@ -45,6 +44,7 @@ public class TestServer {
         let port = cmdArgs.port
         let ssl = cmdArgs.ssl
         let transportType = cmdArgs.transport
+        let useZlib = cmdArgs.zlib
         let protocolType = cmdArgs.protocol
         let serverType = cmdArgs.serverType
         let host = cmdArgs.host
@@ -86,14 +86,25 @@ public class TestServer {
 
         // Transport factory
 
-        let tTransportFactory: ((TTransport) -> TTransport) = if (transportType == "framed") {
+        let baseTransportFactory: ((TTransport) -> TTransport) = if (transportType == "framed") {
             {transport => TFramedTransport(transport: transport)}
         } else if (transportType == "fastframed") {
             {transport => TFastFramedTransport(transport)}
         } else if (transportType == "zlib") {
-            {transport => TZlibTransport(transport)}
+            throw IllegalStateException("ZLIB is not supported!")
         } else {
             {transport => transport}
+        }
+
+        let tTransportFactory: ((TTransport) -> TTransport) = {
+            transport =>
+            var wrapped = baseTransportFactory(transport)
+            if (useZlib && transportType != "zlib") {
+                // ZLIB wrapper support is not implemented yet.
+                // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/64
+                throw IllegalStateException("ZLIB is not supported!")
+            }
+            wrapped
         }
 
         // If we are multiplexing services in one server...

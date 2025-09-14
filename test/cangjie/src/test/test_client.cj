@@ -33,7 +33,6 @@ import thrift4cj.THttpClientTransportFactory
 import thrift4cj.THttpClientTransport
 import thrift4cj.TServerTransport
 import thrift4cj.TFastFramedTransport
-import thrift4cj.TZlibTransport
 import thrift4cj.IntUtils
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
@@ -99,7 +98,7 @@ public class TestClient {
             let httpClientTransportFactory = THttpClientTransportFactory(url: url)
             THttpClientTransport(httpClientTransportFactory)
         } else {
-            let notFramedTransport: TTransport = if (ssl) {
+            let baseTransport: TTransport = if (ssl) {
                 let (certs, _) = loadServerCredentials()
                 var clientConfig = TlsClientConfig()
                 clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
@@ -111,17 +110,23 @@ public class TestClient {
                 let tcpSocket = TcpSocket(host, port)
                 TSocket(tcpSocket, socketTimeout)
             }
-            if (zlib) {
-                TZlibTransport(notFramedTransport)
-            } else if (transportType == "framed") {
-                TFramedTransport(transport: notFramedTransport)
+
+            var wrapped: TTransport = if (transportType == "framed") {
+                TFramedTransport(transport: baseTransport)
             } else if (transportType == "fastframed") {
-                TFastFramedTransport(notFramedTransport)
+                TFastFramedTransport(baseTransport)
             } else if (transportType == "zlib") {
-                TZlibTransport(notFramedTransport)
+                throw IllegalStateException("ZLIB is not supported!")
             } else {
-                notFramedTransport
+                baseTransport
             }
+
+            if (zlib && transportType != "zlib") {
+                // ZLIB wrapper support is not implemented yet.
+                // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/64
+                throw IllegalStateException("ZLIB is not supported!")
+            }
+            wrapped
         }
 
         // Setup protocol

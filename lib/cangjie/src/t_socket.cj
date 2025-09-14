@@ -28,7 +28,11 @@ public class TSocket <: TStreamTransport {
         super(inputStream: BufferedInputStream(socket), outputStream: BufferedOutputStream(socket))
         this.socket = socket
         this.timeout = timeout
-        this.socket.readTimeout = Duration.millisecond * Int64(timeout)
+        this.socket.readTimeout = if (timeout > 0) {
+            Duration.millisecond * Int64(timeout)
+        } else {
+            None
+        }
     }
 
     /**
@@ -45,7 +49,11 @@ public class TSocket <: TStreamTransport {
         super(config, inputStream: BufferedInputStream(socket), outputStream: BufferedOutputStream(socket))
         this.socket = socket
         this.timeout = timeout
-        this.socket.readTimeout = Duration.millisecond * Int64(timeout)
+        this.socket.readTimeout = if (timeout > 0) {
+            Duration.millisecond * Int64(timeout)
+        } else {
+            None
+        }
     }
 
     /**
