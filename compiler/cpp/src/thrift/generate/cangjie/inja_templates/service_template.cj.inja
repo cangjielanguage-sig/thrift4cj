@@ -44,18 +44,16 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
 {%- if not method.is_oneway %}
 
     private func recv_{{ method.name_raw }}(): {% if method.is_void %}Unit{% else %}{{ method.return_type }}{% endif %} {
-{%- if method.is_void %}
-        receiveBase({{ service_name }}{{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
-{%- else %}
         let result = receiveBase({{ service_name }}{{ method.class_prefix }}Result.read, "{{ method.thrift_name }}")
-        if (let Some(successValue) <- result.getSuccess()) {
-            return successValue
-        }
 {%- for x in method.throws %}
         if (let Some({{ x.name_raw }}Value) <- result.get{{ x.name_title }}()) {
             throw {{ x.name_raw }}Value
         }
 {%- endfor %}
+{%- if not method.is_void %}
+        if (let Some(successValue) <- result.getSuccess()) {
+            return successValue
+        }
         throw TApplicationException(TApplicationException.MISSING_RESULT, "{{ method.thrift_name }} failed: unknown result")
 {%- endif %}
     }
