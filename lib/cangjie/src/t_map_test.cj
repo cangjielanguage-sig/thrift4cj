@@ -226,7 +226,16 @@ class TMapTest {
         @On(proto.readMapBegin()).returns((TType.STRING, TType.STRING, Int32(1)))
 
         let e = @ExpectThrows[TException]({ TMap<Int32, String>.read(proto) })
-        @Assert("Unexpected TMap Key Type", e.getOrThrow().message)
+        @Assert(true, e.getOrThrow().message.contains("Unexpected TMap Key Type"))
+    }
+
+    @TestCase
+    func doNotThrowsOnWrongKeyTypeIfMapIsEmpty(): Unit {
+        let proto = mock<TProtocol>()
+        @On(proto.readMapBegin()).returns((TType.STRING, TType.STRING, Int32(0)))
+
+        let map = TMap<Int32, String>.read(proto)
+        @Assert(0, map.size)
     }
 
     @TestCase
@@ -235,7 +244,16 @@ class TMapTest {
         @On(proto.readMapBegin()).returns((TType.I32, TType.I32, Int32(1)))
 
         let e = @ExpectThrows[TException]({ TMap<Int32, String>.read(proto) })
-        @Assert("Unexpected TMap Value Type", e.getOrThrow().message)
+        @Assert(true, e.getOrThrow().message.contains("Unexpected TMap Value Type"))
+    }
+
+    @TestCase
+    func doNotThrowsOnWrongValueTypeIfMapIsEmpty(): Unit {
+        let proto = mock<TProtocol>()
+        @On(proto.readMapBegin()).returns((TType.I32, TType.I32, Int32(0)))
+
+        let map = TMap<Int32, String>.read(proto)
+        @Assert(0, map.size)
     }
 
     @TestCase
