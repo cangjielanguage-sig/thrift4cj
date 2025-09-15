@@ -112,10 +112,10 @@ class TJSONProtocolTest {
 
     @TestCase
     func testInvalidBase64(): Unit {
-        // Not a valid base64 string (length multiple of 4 but with invalid chars)
+        // Method should not throw an error. THere is no checks when read base64
         resetWithString(##""$#$#""##)
-        let ex = @ExpectThrows[TProtocolException]({ protocol.readBinary() })
-        @Assert(ex.getOrThrow().message.contains("Invalid base64"))
+        let data = protocol.readBinary()
+        @Assert(data.size, 3)
     }
 
     @TestCase
@@ -693,7 +693,7 @@ class TJSONProtocolTest {
 
         // 8: BINARY (encoded as base64 string value)
         protocol.writeFieldBegin(TField("bin", TType.STRING, 8i16))
-        protocol.writeBinary([0u8, 255u8].toData())
+        protocol.writeBinary([0u8, 255u8, 254u8, 127u8].toData())
         protocol.writeFieldEnd()
 
         // 9: STRUCT (nested)
@@ -739,11 +739,7 @@ class TJSONProtocolTest {
 
         // Verify raw JSON
         let raw = String.fromUtf8(transport.getBuffer())
-        // cjlint-ignore -start !G.OTH.02
-        let expectedPretty =
-            // cjlint-ignore -end !G.OTH.02
-
-            @Assert(raw, ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP8="},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"##)
+        @Assert(raw, ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP/+fw"},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"##)
 
         // Now read back and verify values
         let (mname, mtype, mseq) = protocol.readMessageBegin()
@@ -797,7 +793,7 @@ class TJSONProtocolTest {
         f = protocol.readFieldBegin()
         @Assert(f.fieldType, TType.STRING)
         @Assert(f.id, 8i16)
-        @Assert(protocol.readBinary(), [0u8, 255u8].toData())
+        @Assert(protocol.readBinary(), [0u8, 255u8, 254u8, 127u8].toData())
         protocol.readFieldEnd()
 
         f = protocol.readFieldBegin()
@@ -859,5 +855,153 @@ class TJSONProtocolTest {
         protocol.readStructEnd()
         protocol.readMessageEnd()
     }
+
+    @TestCase
+    func testStructRestore(): Unit {
+        let json = "[1,\"testBinary\",2,8,{\"0\":{\"str\":\"gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+fw\"}}]"
+        let data = json.toData()
+        let transport = TByteArrayTransport(data)
+        let protocol = TJSONProtocol(transport)
+        protocol.readMessageBegin()
+        let result = TestBinaryResult.read(protocol)
+
+        @Assert(result.success.isSome(), true)
+        for (i in 0..256) {
+            if (i < 128) {
+                @Assert(result.success.getOrThrow().toArray()[i], UInt8(i + 128))
+            } else {
+                @Assert(result.success.getOrThrow().toArray()[i], UInt8(i - 128))
+            }
+        }
+    }
     // cjlint-ignore -end !G.FUN.01
+}
+
+class TestBinaryResult <: TSerializable<TestBinaryResult> & Comparable<TestBinaryResult> & Hashable {
+    public var success: ?Data = None
+
+    public init() {}
+
+    public init(success: ?Data) {
+        this.success = success
+    }
+
+    public init(other: TestBinaryResult) {
+        this.success = other.success
+    }
+
+    public func getSuccess(): ?Data {
+        success
+    }
+
+    public func setSuccess(success: ?Data): TestBinaryResult {
+        this.success = success
+        this
+    }
+
+    public static func thriftType(): TType {
+        TType.STRUCT
+    }
+
+    public static func read(iprot: TProtocol): TestBinaryResult {
+        let result = TestBinaryResult()
+        iprot.readStructBegin()
+
+        while (true) {
+            let field = iprot.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+
+            match (field.id) {
+                case 0i16 =>
+                    if (field.fieldType == TType.STRING) {
+                        result.success = iprot.readBinary()
+                    } else {
+                        TProtocolUtil.skip(iprot, field.fieldType)
+                    }
+
+                case _ =>
+                    TProtocolUtil.skip(iprot, field.fieldType)
+            }
+
+            iprot.readFieldEnd()
+        }
+
+        iprot.readStructEnd()
+        result.validate()
+        result
+    }
+
+    public func write(oprot: TProtocol): Unit {
+        validate()
+
+        oprot.writeStructBegin("testBinary_result")
+
+        if (success.isSome()) {
+            if (let Some(value) <- success) {
+                oprot.writeFieldBegin(TField("success", TType.STRING, 0i16))
+                oprot.writeBinary(value)
+
+                oprot.writeFieldEnd()
+            }
+        }
+
+        oprot.writeFieldStop()
+        oprot.writeStructEnd()
+    }
+
+    public func validate(): Unit {
+    }
+
+    public func toString(): String {
+        let sb = StringBuilder()
+        sb.append("testBinary_result(")
+
+        sb.append("success:")
+        if (success.isSome()) {
+            if (let Some(value) <- success) {
+                sb.append("<binary>")
+            }
+        } else {
+            sb.append("null")
+        }
+
+        sb.append(")")
+        sb.toString()
+    }
+
+    public operator func !=(other: TestBinaryResult): Bool {
+        !refEq(this, other)
+    }
+
+    public operator func ==(other: TestBinaryResult): Bool {
+        match ((success, other.success)) {
+            case (None, None) => ()
+            case (Some(lv), Some(rv)) =>
+                if (!(lv == rv)) {
+                    return false
+                }
+            case _ => return false
+        }
+
+        true
+    }
+
+    public func compare(other: TestBinaryResult): Ordering {
+        if (refEq(this, other)) {
+            return Ordering.EQ
+        }
+        Ordering.LT
+    }
+
+    public func hashCode(): Int64 {
+        var hasher = DefaultHasher()
+
+        if (let Some(v) <- success) {
+            hasher.write(v.hashCode())
+        }
+
+        hasher.finish()
+    }
 }

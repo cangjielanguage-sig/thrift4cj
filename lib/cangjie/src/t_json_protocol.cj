@@ -3,8 +3,6 @@ package thrift4cj
 import std.core.Collection
 import std.core.Iterator
 import std.convert.Parsable
-import stdx.encoding.base64.fromBase64String
-import stdx.encoding.base64.toBase64String
 
 // cjlint-ignore -start !G.ITF.04
 /**
@@ -474,7 +472,8 @@ public class TJSONProtocol <: TProtocol {
     func readJsonSyntaxChar(expected: Byte): Unit {
         let ch = reader.read()
         if (ch != expected) {
-            throw TProtocolException(TProtocolException.INVALID_DATA, "Unexpected character")
+            throw TProtocolException(TProtocolException.INVALID_DATA,
+                "Unexpected character expected ${Rune(expected)} actual ${Rune(ch)}")
         }
     }
 
@@ -531,6 +530,16 @@ public class TJSONProtocol <: TProtocol {
      */
     // cjlint-ignore -start !G.FUN.01
     private func readJsonString(skipContext: Bool): String {
+        return String.fromUtf8(readJsonStringAsData(skipContext))
+    }
+    // cjlint-ignore -end !G.FUN.01
+
+    /**
+     * Read a JSON string and unescape sequences (including \uXXXX and surrogate pairs).
+     * @throws TProtocolException on invalid escapes or unmatched surrogates
+     */
+    // cjlint-ignore -start !G.FUN.01
+    private func readJsonStringAsData(skipContext: Bool): Data {
         if (!skipContext) {
             currentContext.readConditionalDelimiter()
         }
@@ -589,7 +598,7 @@ public class TJSONProtocol <: TProtocol {
         if (pendingHigh != -1) {
             throw TProtocolException(TProtocolException.INVALID_DATA, "Expected low surrogate")
         }
-        String.fromUtf8(out)
+        return out
     }
     // cjlint-ignore -end !G.FUN.01
 
@@ -650,8 +659,30 @@ public class TJSONProtocol <: TProtocol {
     private func writeJsonBase64(data: Data): Unit {
         currentContext.writeConditionalDelimiter()
         writeJSONQuote()
-        let s = toBase64String(data.toArray())
-        transport.write(s.toData())
+
+        let input = data.toArray()
+        let inputLen = Int32(input.size)
+        let outputLen = ((inputLen + 2) / 3) * 4 // Calculate output length
+        let output: Array<UInt8> = Array(Int64(outputLen), repeat: 0u8)
+
+        var inputOff = Int32(0)
+        var outputOff = Int32(0)
+
+        // Encode 3-byte chunks
+        while (inputOff + 3 <= inputLen) {
+            TBase64Utils.encode(input, inputOff, 3, output, outputOff)
+            inputOff = inputOff + 3
+            outputOff = outputOff + 4
+        }
+
+        // Handle remaining bytes
+        let remaining = inputLen - inputOff
+        if (remaining > 0) {
+            TBase64Utils.encode(input, inputOff, remaining, output, outputOff)
+            transport.write(Data(output.slice(0, Int64(outputOff + remaining + 1))))
+        } else {
+            transport.write(Data(output.slice(0, Int64(outputOff))))
+        }
         writeJSONQuote()
     }
 
@@ -660,12 +691,47 @@ public class TJSONProtocol <: TProtocol {
      * @throws TProtocolException if base64 content is invalid
      */
     private func readJsonBase64(): Data {
-        let s = readJsonString(false)
-        match (fromBase64String(s)) {
-            case Option.Some(bytes) => Data(bytes)
+        let data = readJsonStringAsData(false)
+        let b = data.toArray()
+        var len = Int32(data.size)
+        var off = Int32(0)
+        var size = Int32(0)
 
-            case Option.None => throw TProtocolException(TProtocolException.INVALID_DATA, "Invalid base64")
+        // Ignore padding
+        let bound = if (len >= 2) {
+            len - 2
+        } else {
+            0i32
         }
+        var i = len - 1
+        while (i >= bound && b[Int64(i)] == 0x3Du8) { // '=' character
+            len = len - 1
+            i = i - 1
+        }
+
+        while (len >= 4) {
+            // Decode 4 bytes at a time
+            TBase64Utils.decode(b, off, 4, b, size) // NB: decoded in place
+            off = off + 4
+            len = len - 4
+            size = size + 3
+        }
+
+        // Don't decode if we hit the end or got a single leftover byte (invalid
+        // base64 but legal for skip of regular string type)
+        if (len > 1) {
+            // Decode remainder
+            TBase64Utils.decode(b, off, len, b, size) // NB: decoded in place
+            size = size + len - 1
+        }
+
+        // Copy the result to a new array
+        let result: Array<UInt8> = Array(Int64(size), repeat: 0u8)
+        for (i in 0..size) {
+            result[Int64(i)] = b[Int64(i)]
+        }
+
+        Data(result)
     }
 
     private func writeJsonObjectStart(): Unit {
