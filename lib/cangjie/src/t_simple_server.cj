@@ -28,14 +28,16 @@ public class TSimpleServer <: TServer {
         while (!this.stopped) {
             try {
                 let client = this.serverTransport.accept()
-                let processor = args.processor(client)
-                let inputTransport = args.inputTransport(client)
-                let outputTransport = args.outputTransport(client)
-                let inputProtocol = args.inputProtocol(inputTransport)
-                let outputProtocol = args.outputProtocol(outputTransport)
-                // Process requests until client disconnects
-                while (true) {
-                    processor.process(inputProtocol, outputProtocol)
+                spawn {
+                    let processor = args.processor(client)
+                    let inputTransport = args.inputTransport(client)
+                    let outputTransport = args.outputTransport(client)
+                    let inputProtocol = args.inputProtocol(inputTransport)
+                    let outputProtocol = args.outputProtocol(outputTransport)
+                    // Process requests until client disconnects
+                    while (true) {
+                        processor.process(inputProtocol, outputProtocol)
+                    }
                 }
             } catch (e: TTransportException) {
                 // Client died, just move on
