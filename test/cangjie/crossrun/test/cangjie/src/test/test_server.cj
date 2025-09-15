@@ -70,10 +70,10 @@ public class TestServer {
 
         // Processors
         let testHandler = ThriftTestHandler()
-        let testProcessor = ThriftTestProcessor(testHandler)
+        let testProcessor = Thrift_ThriftTestProcessor(testHandler)
 
         let secondHandler = SecondServiceHandler()
-        let secondProcessor = SecondServiceProcessor(secondHandler)
+        let secondProcessor = Thrift_SecondServiceProcessor(secondHandler)
 
         // Protocol factory
         let tProtocolFactory: ((TTransport) -> TProtocol) = if (protocolType == "json" || protocolType == "multij") {

@@ -26,7 +26,7 @@ import thrift4cj.Data
 /**
  * ThriftTestHandler implements the ThriftTest interface
  */
-public class ThriftTestHandler <: ThriftTest {
+public class ThriftTestHandler <: Thrift_ThriftTest {
     public init() {}
 
     public func testVoid(): Unit {
@@ -85,19 +85,20 @@ public class ThriftTestHandler <: ThriftTest {
         return thing
     }
 
-    public func testStruct(thing: Xtruct): Xtruct {
+    public func testStruct(thing: Thrift_Xtruct): Thrift_Xtruct {
         print(
-            "testStruct({\"" + thing.string_thing + "\", " + thing.byte_thing.toString() + ", " +
-                thing.i32_thing.toString() + ", " + thing.i64_thing.toString() + "})\n")
+            "testStruct({\"" + thing.f_string_thing + "\", " + thing.f_byte_thing.toString() + ", " +
+                thing.f_i32_thing.toString() + ", " + thing.f_i64_thing.toString() + "})\n")
         return thing
     }
 
-    public func testNest(nest: Xtruct2): Xtruct2 {
-        let thing = nest.struct_thing
+    public func testNest(nest: Thrift_Xtruct2): Thrift_Xtruct2 {
+        let thing = nest.f_struct_thing
         print(
-            "testNest({" + nest.byte_thing.toString() + ", {\"" + thing.string_thing + "\", " +
-                thing.byte_thing.toString() + ", " + thing.i32_thing.toString() + ", " + thing.i64_thing.toString() +
-                "}, " + nest.i32_thing.toString() + "})\n")
+            "testNest({" + nest.f_byte_thing.toString() + ", {\"" + thing.f_string_thing + "\", " +
+                thing.f_byte_thing.toString() + ", " + thing.f_i32_thing.toString() + ", " + thing
+                .f_i64_thing
+                .toString() + "}, " + nest.f_i32_thing.toString() + "})\n")
         return nest
     }
 
@@ -145,12 +146,12 @@ public class ThriftTestHandler <: ThriftTest {
         return thing
     }
 
-    public func testEnum(thing: Numberz): Numberz {
+    public func testEnum(thing: Thrift_Numberz): Thrift_Numberz {
         print("testEnum(" + thing.toString() + ")\n")
         return thing
     }
 
-    public func testTypedef(thing: UserId): UserId {
+    public func testTypedef(thing: Thrift_UserId): Thrift_UserId {
         print("testTypedef(" + thing.toString() + ")\n")
         return thing
     }
@@ -173,65 +174,67 @@ public class ThriftTestHandler <: ThriftTest {
         return mapmap
     }
 
-    public func testInsanity(argument: Insanity): TMap<UserId, TMap<Numberz, Insanity>> {
+    public func testInsanity(argument: Thrift_Insanity): TMap<Thrift_UserId, TMap<Thrift_Numberz, Thrift_Insanity>> {
         print("testInsanity()\n")
 
-        let first_map: TMap<Numberz, Insanity> = TMap<Numberz, Insanity>()
-        let second_map: TMap<Numberz, Insanity> = TMap<Numberz, Insanity>()
+        let first_map: TMap<Thrift_Numberz, Thrift_Insanity> = TMap<Thrift_Numberz, Thrift_Insanity>()
+        let second_map: TMap<Thrift_Numberz, Thrift_Insanity> = TMap<Thrift_Numberz, Thrift_Insanity>()
 
-        first_map.add(Numberz.TWO, argument)
-        first_map.add(Numberz.THREE, argument)
+        first_map.add(Thrift_Numberz.TWO, argument)
+        first_map.add(Thrift_Numberz.THREE, argument)
 
-        let looney = Insanity(TMap<Numberz, Int64>(), TList<Xtruct>())
-        second_map.add(Numberz.SIX, looney)
+        let looney = Thrift_Insanity(TMap<Thrift_Numberz, Int64>(), TList<Thrift_Xtruct>())
+        second_map.add(Thrift_Numberz.SIX, looney)
 
-        let insane: TMap<UserId, TMap<Numberz, Insanity>> = TMap<UserId, TMap<Numberz, Insanity>>()
+        let insane: TMap<Thrift_UserId, TMap<Thrift_Numberz, Thrift_Insanity>> = TMap<Thrift_UserId, TMap<Thrift_Numberz,
+                Thrift_Insanity>>()
         insane.add(1, first_map)
         insane.add(2, second_map)
 
         return insane
     }
 
-    public func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Numberz, arg5: UserId): Xtruct {
+    public func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Thrift_Numberz,
+        arg5: Thrift_UserId): Thrift_Xtruct {
         print("testMulti()\n")
 
-        let hello = Xtruct()
-        hello.string_thing = "Hello2"
-        hello.byte_thing = arg0
-        hello.i32_thing = arg1
-        hello.i64_thing = arg2
+        let hello = Thrift_Xtruct()
+        hello.f_string_thing = "Hello2"
+        hello.f_byte_thing = arg0
+        hello.f_i32_thing = arg1
+        hello.f_i64_thing = arg2
         return hello
     }
 
     public func testException(arg: String): Unit {
         print("testException(" + arg + ")\n")
         if (arg == "Xception") {
-            let x = Xception(1001, arg)
+            let x = Thrift_Xception(1001, arg)
             throw x
         } else if (arg == "TException") {
             // Unspecified exception should yield a TApplicationException on client side
             throw TException(arg)
         } else {
-            let result = Xtruct()
-            result.string_thing = arg
+            let result = Thrift_Xtruct()
+            result.f_string_thing = arg
         }
     }
 
-    public func testMultiException(arg0: String, arg1: String): Xtruct {
+    public func testMultiException(arg0: String, arg1: String): Thrift_Xtruct {
         print("testMultiException(" + arg0 + ", " + arg1 + ")\n")
         if (arg0 == "Xception") {
-            let x = Xception(1001, arg0)
+            let x = Thrift_Xception(1001, arg0)
             throw x
         } else if (arg0 == "Xception2") {
-            let x = Xception2()
-            x.errorCode = 2002
-            x.struct_thing = Xtruct()
-            x.struct_thing.string_thing = "This is an Xception2"
+            let x = Thrift_Xception2()
+            x.f_errorCode = 2002
+            x.f_struct_thing = Thrift_Xtruct()
+            x.f_struct_thing.f_string_thing = "This is an Xception2"
             throw x
         }
 
-        let result = Xtruct()
-        result.string_thing = arg1
+        let result = Thrift_Xtruct()
+        result.f_string_thing = arg1
         return result
     }
 

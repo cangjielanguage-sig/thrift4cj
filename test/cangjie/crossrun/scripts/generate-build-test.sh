@@ -22,7 +22,7 @@ for thrift_file in "$WORK_DIR"/test/*.thrift; do
 
     run_command "$project_name" \
         "$REPO_ROOT/compiler/cpp/cmake-build/bin/thrift" \
-        "--gen cangjie --out "$dir"/cangjie/src/test $thrift_file"
+        "--gen cangjie --out "$dir"/cangjie/src $thrift_file"
 done
 
 WORK_DIR=$(cd "./test/cangjie" && pwd)

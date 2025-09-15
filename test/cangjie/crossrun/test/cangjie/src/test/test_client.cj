@@ -34,6 +34,7 @@ import thrift4cj.THttpClientTransport
 import thrift4cj.TServerTransport
 import thrift4cj.TFastFramedTransport
 import thrift4cj.TZlibTransport
+import thrift4cj.IntUtils
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
@@ -137,8 +138,8 @@ public class TestClient {
         }
 
         // Run tests
-        let testClient = ThriftTestClient(tProtocol)
-        let insane = Insanity()
+        let testClient = Thrift_ThriftTestClient(tProtocol)
+        let insane = Thrift_Insanity()
 
         var timeMin: Int64 = 0
         var timeMax: Int64 = 0
@@ -191,7 +192,7 @@ public class TestClient {
             // Multiplexed test
             if (protocolType.startsWith("multi")) {
                 if (let Some(prot2) <- tProtocol2) {
-                    let secondClient = SecondServiceClient(tProtocol2.getOrThrow())
+                    let secondClient = Thrift_SecondServiceClient(tProtocol2.getOrThrow())
                     print("secondtestString(\"Test2\")")
                     let s2: String = secondClient.secondtestString("Test2")
                     print(" = \"" + s2 + "\"\n")
@@ -265,15 +266,15 @@ public class TestClient {
 
             // STRUCT TEST
             print("testStruct({\"Zero\", 1, -3, -5})")
-            let out: Xtruct = Xtruct()
-            out.string_thing = "Zero"
-            out.byte_thing = 1
-            out.i32_thing = -3
-            out.i64_thing = -5
-            let result: Xtruct = testClient.testStruct(out)
+            let out: Thrift_Xtruct = Thrift_Xtruct()
+            out.f_string_thing = "Zero"
+            out.f_byte_thing = 1
+            out.f_i32_thing = -3
+            out.f_i64_thing = -5
+            let result: Thrift_Xtruct = testClient.testStruct(out)
             print(
-                " = {\"" + result.string_thing + "\"," + result.byte_thing.toString() + ", " +
-                    result.i32_thing.toString() + ", " + result.i64_thing.toString() + "}\n")
+                " = {\"" + result.f_string_thing + "\"," + result.f_byte_thing.toString() + ", " +
+                    result.f_i32_thing.toString() + ", " + result.f_i64_thing.toString() + "}\n")
             if (result != out) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
@@ -380,41 +381,41 @@ public class TestClient {
 
             // ENUM TEST
             print("testEnum(ONE)")
-            var ret: Numberz = testClient.testEnum(Numberz.ONE)
+            var ret: Thrift_Numberz = testClient.testEnum(Thrift_Numberz.ONE)
             print(" = " + ret.toString() + "\n")
-            if (ret != Numberz.ONE) {
+            if (ret != Thrift_Numberz.ONE) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
             }
 
             print("testEnum(TWO)")
-            ret = testClient.testEnum(Numberz.TWO)
+            ret = testClient.testEnum(Thrift_Numberz.TWO)
             print(" = " + ret.toString() + "\n")
-            if (ret != Numberz.TWO) {
+            if (ret != Thrift_Numberz.TWO) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
             }
 
             print("testEnum(THREE)")
-            ret = testClient.testEnum(Numberz.THREE)
+            ret = testClient.testEnum(Thrift_Numberz.THREE)
             print(" = " + ret.toString() + "\n")
-            if (ret != Numberz.THREE) {
+            if (ret != Thrift_Numberz.THREE) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
             }
 
             print("testEnum(FIVE)")
-            ret = testClient.testEnum(Numberz.FIVE)
+            ret = testClient.testEnum(Thrift_Numberz.FIVE)
             print(" = " + ret.toString() + "\n")
-            if (ret != Numberz.FIVE) {
+            if (ret != Thrift_Numberz.FIVE) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
             }
 
             print("testEnum(EIGHT)")
-            ret = testClient.testEnum(Numberz.EIGHT)
+            ret = testClient.testEnum(Thrift_Numberz.EIGHT)
             print(" = " + ret.toString() + "\n")
-            if (ret != Numberz.EIGHT) {
+            if (ret != Thrift_Numberz.EIGHT) {
                 returnCode |= ERR_STRUCTS
                 println("*** FAILURE ***\n")
             }
