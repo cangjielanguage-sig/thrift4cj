@@ -132,23 +132,22 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Equatable<TMap
     public static func read(proto: TProtocol): TMap<K, V> {
         let (keyType, valueType, size) = proto.readMapBegin()
         let map = TMap<K, V>()
-        if (size == 0) {
-            return map
-        }
-        if (keyType.toByte() != K.thriftType().toByte()) {
-            throw TException(
-                "Unexpected TMap Key Type expected ${K.thriftType().toByte()} actual ${keyType.toByte()} size ${size}")
-        }
-        if (valueType.toByte() != V.thriftType().toByte()) {
-            throw TException(
-                "Unexpected TMap Value Type expected ${V.thriftType().toByte()} actual ${valueType.toByte()} size ${size}")
+        if (size > 0) {
+            if (keyType.toByte() != K.thriftType().toByte()) {
+                throw TException(
+                    "Unexpected TMap Key Type expected ${K.thriftType().toByte()} actual ${keyType.toByte()} size ${size}")
+            }
+            if (valueType.toByte() != V.thriftType().toByte()) {
+                throw TException(
+                    "Unexpected TMap Value Type expected ${V.thriftType().toByte()} actual ${valueType.toByte()} size ${size}")
+            }
+            for (_ in 0..size) {
+                let key = K.read(proto)
+                let value = V.read(proto)
+                map.storage.add(key, value)
+            }
         }
 
-        for (_ in 0..size) {
-            let key = K.read(proto)
-            let value = V.read(proto)
-            map.storage.add(key, value)
-        }
         proto.readMapEnd()
         map
     }
