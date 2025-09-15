@@ -86,11 +86,14 @@ public class TList<E> <: TSerializable<TList<E>> & Equatable<TList<E>> & Hashabl
      */
     public static func read(proto: TProtocol): TList<E> {
         let (elementType, size) = proto.readListBegin()
+        var list = TList<E>()
+        if (size == 0) {
+            return list
+        }
         if (elementType.toByte() != E.thriftType().toByte()) {
             throw TException("Unexpected TList Element Type")
         }
 
-        var list = TList<E>()
         for (_ in 0..size) {
             let element = E.read(proto)
             list.storage.add(element)

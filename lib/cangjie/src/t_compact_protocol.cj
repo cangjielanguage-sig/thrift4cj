@@ -123,7 +123,7 @@ public class TCompactProtocol <: TProtocol {
     }
 
     private func readByteDirect(): Byte {
-        transport.read(1)[0]
+        transport.readAll(1)[0]
     }
 
     private func writeVarint32(value: UInt32): Unit {
@@ -454,9 +454,9 @@ public class TCompactProtocol <: TProtocol {
             writeByteDirect(0_u8)
         } else {
             writeVarint32(UInt32(size))
+            let compactedTypes: UInt8 = compactType(keyType) << 4 | compactType(valueType)
+            writeByteDirect(compactedTypes)
         }
-        let compactedTypes: UInt8 = compactType(keyType) << 4 | compactType(valueType)
-        writeByteDirect(compactedTypes)
     }
 
     public func writeMapEnd(): Unit {}
