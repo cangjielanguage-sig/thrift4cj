@@ -161,8 +161,7 @@ private func clientDemoCase2(host: String, port: UInt16, serverCerts: Array<X509
         clientConfig.verifyMode = CertificateVerifyMode.CustomCA(serverCerts)
         clientConfig.domain = "localhost"
         // Note: Client certificates would be configured here if supported
-        // clientConfig.certificates = clientCerts
-        // clientConfig.privateKey = clientKey
+        clientConfig.clientCertificate = (clientCerts, clientKey)
         println("Client: Loaded client certificates (client.crt, client.key) - mutual TLS ready")
         
         // Create TLS client socket
