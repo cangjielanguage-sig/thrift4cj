@@ -60,13 +60,8 @@ public class TSSLTransportFactory {
         params: TlsClientConfig
     ): TSSLSocketTransport {
         var cfg = params
-        if (cfg.domain.isNone()) {
-            cfg.domain = host
-        }
         try {
             TSSLSocketTransport(host: host, port: port, timeoutMillis: timeoutMillis, config: cfg)
-        } catch (e: TTransportException) {
-            throw e
         } catch (e: SocketException) {
             throw TTransportException(TTransportException.NOT_OPEN, "Connect error")
         }
