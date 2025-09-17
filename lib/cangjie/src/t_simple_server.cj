@@ -29,14 +29,19 @@ public class TSimpleServer <: TServer {
             try {
                 let client = this.serverTransport.accept()
                 spawn {
-                    let processor = args.processor(client)
-                    let inputTransport = args.inputTransport(client)
-                    let outputTransport = args.outputTransport(client)
-                    let inputProtocol = args.inputProtocol(inputTransport)
-                    let outputProtocol = args.outputProtocol(outputTransport)
-                    // Process requests until client disconnects
-                    while (true) {
-                        processor.process(inputProtocol, outputProtocol)
+                    try {
+                        let processor = args.processor(client)
+                        let inputTransport = args.inputTransport(client)
+                        let outputTransport = args.outputTransport(client)
+                        let inputProtocol = args.inputProtocol(inputTransport)
+                        let outputProtocol = args.outputProtocol(outputTransport)
+                        // Process requests until client disconnects
+                        while (true) {
+                            processor.process(inputProtocol, outputProtocol)
+                        }
+                    } catch (e: TException) {
+                        // Client died, just move on
+                        LOGGER.debug("Client transportation exception: ${e.message}")
                     }
                 }
             } catch (e: TTransportException) {
