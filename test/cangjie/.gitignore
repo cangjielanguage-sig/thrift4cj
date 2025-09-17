@@ -1,0 +1,9 @@
+# Ignore generated *.cj files
+src/test/*.cj
+
+# But don't ignore *.cj handlers
+!src/test/second_service_handler.cj
+!src/test/test_server.cj
+!src/test/test_client.cj
+!src/test/thrift_test_handler.cj
+!src/test/command_line_args.cj
