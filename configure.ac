@@ -110,6 +110,7 @@ AC_ARG_ENABLE([libs],
 have_libs=yes
 if test "$enable_libs" = "no"; then
   have_libs="no"
+  with_cangjie="no"
   with_cpp="no"
   with_c_glib="no"
   with_cl="no"
@@ -133,6 +134,20 @@ if test "$enable_libs" = "no"; then
   with_rs="no"
   with_swift="no"
 fi
+
+AX_THRIFT_LIB(cangjie, [Cangjie], yes)
+if test "$with_cangjie" = "yes"; then
+  AC_PATH_PROG([CJPM], [cjpm])
+  AC_ARG_VAR([CANGJIE_PREFIX], [Prefix for installing Cangjie modules.
+                                 Default = "/usr/local/lib/cangjie"])
+  AS_IF([test "x$CANGJIE_PREFIX" = x], [CANGJIE_PREFIX="/usr/local/lib/cangjie"])
+  AC_SUBST(CJPM)
+  AC_SUBST(CANGJIE_PREFIX)  
+  if test "x$CJPM" != "x"; then
+    have_cangjie="yes"
+  fi
+fi
+AM_CONDITIONAL([WITH_CANGJIE], [test "$have_cangjie" = "yes"])
 
 AX_THRIFT_LIB(cpp, [C++], yes)
 have_cpp=no
@@ -191,7 +206,6 @@ if test "$have_cpp" = "yes" -o "$have_c_glib" = "yes";  then
   # echo "Have cpp or c so we check for OpenSSL"
   AX_CHECK_OPENSSL()
 fi
-
 
 AX_THRIFT_LIB(java, [Java], yes)
 if test "$with_java" = "yes";  then
@@ -768,6 +782,7 @@ AC_CONFIG_FILES([
   lib/c_glib/Makefile
   lib/c_glib/thrift_c_glib.pc
   lib/c_glib/test/Makefile
+  lib/cangjie/Makefile
   lib/d/Makefile
   lib/d/test/Makefile
   lib/erl/Makefile
@@ -835,6 +850,7 @@ AC_CONFIG_FILES([
   tutorial/js/Makefile
   tutorial/netstd/Makefile
   tutorial/nodejs/Makefile
+  tutorial/cangjie/Makefile
   tutorial/dart/Makefile
   tutorial/perl/Makefile
   tutorial/php/Makefile
@@ -850,6 +866,8 @@ if test "$have_cpp" = "yes" ; then MAYBE_CPP="cpp" ; else MAYBE_CPP="" ; fi
 AC_SUBST([MAYBE_CPP])
 if test "$have_c_glib" = "yes" ; then MAYBE_C_GLIB="c_glib" ; else MAYBE_C_GLIB="" ; fi
 AC_SUBST([MAYBE_C_GLIB])
+if test "$have_cangjie" = "yes" ; then MAYBE_CANGJIE="cangjie" ; else MAYBE_CANGJIE="" ; fi
+AC_SUBST([MAYBE_CANGJIE])
 if test "$have_d" = "yes" -a "$have_deimos_event2" = "yes" -a "$have_deimos_openssl" = "yes"; then MAYBE_D="d" ; else MAYBE_D="" ; fi
 AC_SUBST([MAYBE_D])
 if test "$have_java" = "yes" ; then MAYBE_JAVA="java" ; else MAYBE_JAVA="" ; fi
@@ -894,6 +912,7 @@ echo
 echo "$PACKAGE $VERSION"
 echo
 echo "Building C (GLib) Library .... : $have_c_glib"
+echo "Building Cangjie Library ..... : $have_cangjie" 
 echo "Building C++ Library ......... : $have_cpp"
 echo "Building Common Lisp Library.. : $have_cl"
 echo "Building D Library ........... : $have_d"
@@ -918,6 +937,16 @@ if test "$have_c_glib" = "yes" ; then
   echo
   echo "C (glib):"
   echo "   Using glib version ........ : $($GSETTINGS --version)"
+fi
+if test "$have_cangjie" = "yes" ; then
+  echo
+  echo "Cangjie Library:"
+  echo "   Using cjpm ................ : $CJPM"
+  echo "   Target architecture ....... : $CANGJIE_TARGET"
+  echo "   Install prefix ............ : $CANGJIE_PREFIX"
+  if test "x$CJPM" != "x"; then
+    echo "   Using cjpm version ........ : $($CJPM --version 2>/dev/null || echo 'unknown')"
+  fi
 fi
 if test "$have_cpp" = "yes" ; then
   echo
