@@ -21,7 +21,7 @@ run_command "$project_name" "./test/cangjie/gen_test/scripts/generate-build-test
 run_command "$project_name" "./test/cangjie/gen_test/scripts/generate-projects.sh"
 
 # Tutorial
-run_command "$project_name" "./tutorial/cangjie/calculator-example/scripts/generate-build-test.sh"
+run_command "$project_name" "./tutorial/cangjie/scripts/generate-build-test.sh"
 
 # Benchmark
 run_command "$project_name" "benchmark/cangjie/scripts/generate-build-run.sh"

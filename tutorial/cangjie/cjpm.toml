@@ -12,7 +12,7 @@
   [package.package-configuration]
 
 [dependencies]
-  thrift4cj = { path = "./../../../lib/cangjie" }
+  thrift4cj = { path = "./../../lib/cangjie" }
 
 [target]
   [target.aarch64-unknown-linux]

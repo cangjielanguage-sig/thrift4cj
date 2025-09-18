@@ -1,6 +1,7 @@
 #include "thrift/generate/cangjie/t_cangjie_generator.h"
 
 string t_cangjie_generator::get_type_name(t_type* ttype, bool is_optional, bool is_forced) {
+  (void)is_forced; // Suppress unused parameter warning
   string result = "";
 
   if (is_optional) {

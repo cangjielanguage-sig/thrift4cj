@@ -78,6 +78,7 @@ thrift_SOURCES += src/thrift/generate/t_c_glib_generator.cc \
                   src/thrift/generate/cangjie/t_cangjie_generator_struct.cc \
                   src/thrift/generate/cangjie/t_cangjie_generator_typedef.cc \
                   src/thrift/generate/cangjie/t_cangjie_generator_types.cc \
+                  src/thrift/generate/cangjie/t_cangjie_generator_union.cc \
                   src/thrift/generate/t_cl_generator.cc \
                   src/thrift/generate/t_cpp_generator.cc \
                   src/thrift/generate/t_d_generator.cc \
@@ -114,7 +115,7 @@ thrift_SOURCES += src/thrift/generate/t_c_glib_generator.cc \
                   src/thrift/generate/go_validator_generator.h
 
 thrift_CPPFLAGS = -I$(srcdir)/src
-thrift_CXXFLAGS = -Wall -Wextra -pedantic -Werror
+thrift_CXXFLAGS = -Wall -Wextra -pedantic -Werror -std=c++17
 thrift_LDADD = @LEXLIB@ src/thrift/libparse.a
 
 WINDOWS_DIST = \

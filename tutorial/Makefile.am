@@ -27,6 +27,10 @@ if WITH_C_GLIB
 SUBDIRS += c_glib
 endif
 
+if WITH_CANGJIE
+SUBDIRS += cangjie
+endif
+
 if WITH_CPP
 SUBDIRS += cpp
 endif
@@ -107,6 +111,7 @@ distdir:
 # Any folders or files not listed above being added to SUBDIR need to be placed here in
 # EXTRA_DIST to be included in the release
 EXTRA_DIST = \
+	cangjie \
 	d \
 	delphi \
 	erl \

@@ -20,6 +20,10 @@
 SUBDIRS = json xml
 PRECROSS_TARGET =
 
+if WITH_CANGJIE
+SUBDIRS += cangjie
+endif
+
 if WITH_CPP
 SUBDIRS += cpp
 endif
