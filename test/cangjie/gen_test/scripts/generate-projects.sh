@@ -19,7 +19,7 @@ setup_openssl_library_path
 # Build compiler
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
-THRIFT_BIN="$REPO_ROOT/compiler/cpp/cmake-build/bin/thrift"
+THRIFT_BIN="$REPO_ROOT/compiler/cpp/thrift"
 
 # All generated outputs go into this directory
 OUT_BASE="$WORK_DIR/generated"
@@ -117,7 +117,7 @@ for thrift_file in "${thrift_targets[@]}"; do
           if [ "$BUILD" = true ]; then
             pushd "$project_dir" >/dev/null
             run_command "$project_name<$file_name>" "cjfmt" "-d $project_dir/src"
-            run_command "$project_name<$file_name>" "cjpm" "build --jobs 8"
+            run_command "$project_name<$file_name>" "cjpm" "build"
             popd >/dev/null
           fi
       else

@@ -14,7 +14,7 @@ project_name="[benchmark/cangjie]"
 "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
 # Generate Cangjie code from Thrift schema
-export PATH="$REPO_ROOT/compiler/cpp/cmake-build/bin:$PATH"
+export PATH="$REPO_ROOT/compiler/cpp:$PATH"
 run_command "$project_name" "thrift" "--gen cangjie --out ./src/ benchmark.thrift"
 
 # Clean, format, build

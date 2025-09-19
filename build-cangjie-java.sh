@@ -5,7 +5,11 @@ cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # change directory to the directory
 
 export CMAKE_CXX_COMPILER_LAUNCHER=ccache
 
+./bootstrap.sh
+
 autoreconf
+
+# Use Cangjie & Java only
 ./configure               \
   --with-cangjie          \
   --with-java             \
@@ -30,9 +34,12 @@ autoreconf
   --without-lua           \
   --without-rs            \
   --without-swift         \
-  CXX=clang++
+  CXX="ccache clang++"
 
-# Build Cangjie & Java
+# Clean
+make clean GRADLE="./gradlew"
+
+# Build
 make GRADLE="./gradlew"
 
 # Run tests

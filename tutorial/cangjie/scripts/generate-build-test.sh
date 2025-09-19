@@ -6,7 +6,7 @@ REPO_ROOT=$(cd "$SCRIPT_DIR/../../../" && pwd)
 source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
 pushd "$WORK_DIR" >/dev/null
 
-project_name="[tutorial/cangjie/calculator-example]"
+project_name="[tutorial/cangjie]"
 
 # Validate pre-requisites
 setup_openssl_library_path
@@ -15,7 +15,7 @@ setup_openssl_library_path
 "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
 # Generate Cangjie code from Thrift schema
-export PATH="$REPO_ROOT/compiler/cpp/cmake-build/bin:$PATH"
+export PATH="$REPO_ROOT/compiler/cpp:$PATH"
 run_command "$project_name" "thrift" "--gen cangjie -r --out ./src $REPO_ROOT/tutorial/tutorial.thrift"
 
 # Clean, lint, format, build, test
