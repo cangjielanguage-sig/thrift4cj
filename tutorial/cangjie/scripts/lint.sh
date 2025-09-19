@@ -6,7 +6,7 @@ REPO_ROOT=$(cd "$SCRIPT_DIR/../../../" && pwd)
 source "$REPO_ROOT/scripts/cangjie/cangjie-bash-functions.sh" # Load common functions
 pushd "$WORK_DIR" >/dev/null
 
-project_name="[tutorial/cangjie/calculator-example]"
+project_name="[tutorial/cangjie]"
 
 run_cjlint "$project_name" "."
 

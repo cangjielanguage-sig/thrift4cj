@@ -149,7 +149,7 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/thrift${CMAKE_EXECUTABLE_
     DEPENDS thrift-compiler
     COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:thrift-compiler>" "${CMAKE_CURRENT_SOURCE_DIR}/"
     COMMENT "Copying the thrift compiler to the source tree for use by downstream targets")
-add_custom_target(copy-thrift-compiler
+add_custom_target(copy-thrift-compiler ALL
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/thrift${CMAKE_EXECUTABLE_SUFFIX}")
 
 install(TARGETS thrift-compiler DESTINATION bin)

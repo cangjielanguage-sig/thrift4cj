@@ -30,7 +30,7 @@ for thrift_file in $PRIMARY_GLOB; do
 
     # Generate project into the suite directory (under gen-cangjie)
     run_command "$project_name<$suite_name>" \
-        "$REPO_ROOT/compiler/cpp/cmake-build/bin/thrift" \
+        "$REPO_ROOT/compiler/cpp/thrift" \
         "--gen cangjie:generateCjpmTomlFile,depPath=$REPO_ROOT/lib/cangjie/ -out . $thrift_file"
 
     # Build and test generated project at suite root

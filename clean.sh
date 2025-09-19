@@ -16,7 +16,7 @@ run_command "$project_name" "./lib/cangjie/scripts/clean.sh"
 run_command "$project_name" "./test/cangjie/gen_test/scripts/clean.sh"
 
 # Tutorial
-run_command "$project_name" "./tutorial/cangjie/calculator-example/scripts/clean.sh"
+run_command "$project_name" "./tutorial/cangjie/scripts/clean.sh"
 
 # Benchmark
 run_command "$project_name" "benchmark/cangjie/scripts/clean.sh"

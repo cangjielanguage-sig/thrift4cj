@@ -921,8 +921,7 @@ class TestBinaryResult <: TSerializable<TestBinaryResult> & Comparable<TestBinar
                         TProtocolUtil.skip(iprot, field.fieldType)
                     }
 
-                case _ =>
-                    TProtocolUtil.skip(iprot, field.fieldType)
+                case _ => TProtocolUtil.skip(iprot, field.fieldType)
             }
 
             iprot.readFieldEnd()
