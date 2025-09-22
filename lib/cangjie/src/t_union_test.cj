@@ -11,8 +11,10 @@ import std.unittest.assertEqual
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
 import std.unittest.failExpect
-import std.unittest.testmacro.Test
+import std.unittest.mock.StubMode
+import std.unittest.mock.mock
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
@@ -583,6 +585,30 @@ public class Insanity <: TStruct<Insanity> {
     }
 }
 
+public class TestUnionWithDefaultMethods <: TUnion<TestUnionWithDefaultMethods> {
+
+    public init(structName: String) {
+        super(structName)
+    }
+    
+    protected func getFieldMap(): HashMap<Int16, TField> {
+        return HashMap<Int16, TField>()
+    }
+
+    // cjlint-ignore -start !G.ITF.04
+    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+    }
+    // cjlint-ignore -end !G.ITF.04
+
+    public func hashCode(): Int64 {
+        return 0
+    }
+
+    public func compare(other: TestUnionWithDefaultMethods): Ordering {
+        return Ordering.EQ
+    }
+}
+
 // Test implementation of TUnion for testing purposes
 public class SomeUnion <: TUnion<SomeUnion> {
     private let fieldMap: HashMap<Int16, TField>
@@ -813,6 +839,34 @@ class TUnionTest {
     public init() {
         let transport = TMemoryBufferTransport()
         this.protocol = TBinaryProtocol(transport)
+    }
+
+    @TestCase
+    public func testDefaultRead(): Unit {
+        let testProto = mock<TProtocol>(StubMode.ReturnsDefaults)
+        
+        let e = @ExpectThrows[TException]({ TestUnionWithDefaultMethods.read(testProto) })
+        @Assert(e.getOrThrow().message.contains("Not implemented. Use read from subclass instead."))
+    }
+
+    @TestCase
+    public func testGetStructName(): Unit {
+        let testUnionWithDefaultMethods = TestUnionWithDefaultMethods("TestUnionName")
+        @Assert("TestUnionName", testUnionWithDefaultMethods.getStructName())
+    }
+
+    @TestCase
+    public func testCurrentField(): Unit {
+        let testUnionWithDefaultMethods = TestUnionWithDefaultMethods("TestUnionName")
+        let currentField = testUnionWithDefaultMethods.getCurrentField()
+        @Assert(String.empty, currentField.name)
+        @Assert(TType.STRING, currentField.fieldType)
+        @Assert(0, currentField.id)
+    }
+
+    @TestCase
+    public func testThriftType(): Unit {
+        @Assert(TType.STRUCT, TestUnionWithDefaultMethods.thriftType())
     }
 
     @TestCase

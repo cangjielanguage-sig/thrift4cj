@@ -9,8 +9,7 @@ import std.collection.HashMap
  */
 public open class TBaseProcessor<INTERFACE> <: TProcessor {
     protected let iface: INTERFACE
-    protected let processMap: HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit> = HashMap<String, (Int32,
-            TProtocol, TProtocol, INTERFACE) -> Unit>()
+    protected let processMap = HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit>()
 
     /**
      * Constructs a new TBaseProcessor with the given interface and process function map.
