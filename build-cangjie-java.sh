@@ -44,3 +44,7 @@ make GRADLE="./gradlew"
 
 # Run tests
 make check GRADLE="./gradlew"
+
+# Run cross tests
+make precross GRADLE="./gradlew"
+make cross GRADLE="./gradlew"
