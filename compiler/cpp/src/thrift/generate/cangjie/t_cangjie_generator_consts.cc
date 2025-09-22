@@ -7,7 +7,7 @@ void t_cangjie_generator::generate_consts(vector<t_const*> consts) {
   }
 
   ofstream_with_content_based_conditional_update out;
-  create_new_source_file(out, "constants", "");
+  create_new_source_file(out, get_safe_type_identifier("constants"), "");
 
   // Prepare data for template
   inja::json template_data;

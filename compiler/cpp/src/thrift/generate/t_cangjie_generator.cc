@@ -134,10 +134,10 @@ string t_cangjie_generator::camel_case_to_snake_case(const string& camel_case) {
     // If current character is uppercase and not the first character,
     // add underscore before it
     if (i > 0 && isupper(c)) {
-        // Avoid doubling separators when we already appended an underscore (e.g. prefix_)
-        if (!result.empty() && result.back() != '_') {
-          result += '_';
-        }
+      // Avoid doubling separators when we already appended an underscore (e.g. prefix_)
+      if (!result.empty() && result.back() != '_') {
+        result += '_';
+      }
     }
 
     // Convert to lowercase and add to result
