@@ -61,15 +61,35 @@ set(thrift-compiler_SOURCES
 set(thrift_compiler_LANGS
 )
 
+# Define additional source files for languages that need them
+set(CANGJIE_ADDITIONAL_SOURCES
+    "src/thrift/generate/cangjie/t_cangjie_generator_init_close.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_consts.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_enum.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_service.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_struct.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_typedef.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_types.cc"
+    "src/thrift/generate/cangjie/t_cangjie_generator_union.cc"
+)
+
 # This macro adds an option THRIFT_COMPILER_${NAME}
 # that allows enabling or disabling certain languages
+# Additional source files are automatically included if ${UPPERCASE_NAME}_ADDITIONAL_SOURCES variable exists
 macro(THRIFT_ADD_COMPILER name description initial)
     string(TOUPPER "THRIFT_COMPILER_${name}" enabler)
+    string(TOUPPER "${name}" uppercase_name)
     set(src "src/thrift/generate/t_${name}_generator.cc")
+    set(additional_sources_var "${uppercase_name}_ADDITIONAL_SOURCES")
+    
     option(${enabler} ${description} ${initial})
     if(${enabler})
         list(APPEND thrift-compiler_SOURCES ${src})
         list(APPEND thrift_compiler_LANGS ${name})
+        # Add any additional source files if they are defined
+        if(DEFINED ${additional_sources_var})
+            list(APPEND thrift-compiler_SOURCES ${${additional_sources_var}})
+        endif()
     endif()
 endmacro()
 
@@ -86,48 +106,36 @@ macro(THRIFT_ADD_VALIDATOR_COMPILER name description initial)
 endmacro()
 
 # The following compiler can be enabled or disabled
-THRIFT_ADD_COMPILER(c_glib        "Enable compiler for C with Glib" OFF)
+THRIFT_ADD_COMPILER(c_glib        "Enable compiler for C with Glib" ON)
 THRIFT_ADD_COMPILER(cangjie       "Enable compiler for Cangjie" ON)
-
-# Add additional source file for cangjie generator
-if(THRIFT_COMPILER_CANGJIE)
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_init_close.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_consts.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_enum.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_service.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_struct.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_typedef.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_types.cc")
-    list(APPEND thrift-compiler_SOURCES "src/thrift/generate/cangjie/t_cangjie_generator_union.cc")
-endif()
-THRIFT_ADD_COMPILER(cl            "Enable compiler for Common LISP" OFF)
+THRIFT_ADD_COMPILER(cl            "Enable compiler for Common LISP" ON)
 THRIFT_ADD_COMPILER(cpp           "Enable compiler for C++" ON)
-THRIFT_ADD_COMPILER(d             "Enable compiler for D" OFF)
-THRIFT_ADD_COMPILER(dart          "Enable compiler for Dart" OFF)
-THRIFT_ADD_COMPILER(delphi        "Enable compiler for Delphi" OFF)
-THRIFT_ADD_COMPILER(erl           "Enable compiler for Erlang" OFF)
+THRIFT_ADD_COMPILER(d             "Enable compiler for D" ON)
+THRIFT_ADD_COMPILER(dart          "Enable compiler for Dart" ON)
+THRIFT_ADD_COMPILER(delphi        "Enable compiler for Delphi" ON)
+THRIFT_ADD_COMPILER(erl           "Enable compiler for Erlang" ON)
 THRIFT_ADD_COMPILER(go            "Enable compiler for Go" ON)
-THRIFT_ADD_COMPILER(gv            "Enable compiler for GraphViz" OFF)
-THRIFT_ADD_COMPILER(haxe          "Enable compiler for Haxe" OFF)
-THRIFT_ADD_COMPILER(html          "Enable compiler for HTML Documentation" OFF)
-THRIFT_ADD_COMPILER(markdown      "Enable compiler for Markdown Documentation" OFF)
+THRIFT_ADD_COMPILER(gv            "Enable compiler for GraphViz" ON)
+THRIFT_ADD_COMPILER(haxe          "Enable compiler for Haxe" ON)
+THRIFT_ADD_COMPILER(html          "Enable compiler for HTML Documentation" ON)
+THRIFT_ADD_COMPILER(markdown      "Enable compiler for Markdown Documentation" ON)
 THRIFT_ADD_COMPILER(java          "Enable compiler for Java"   ON)
 THRIFT_ADD_COMPILER(javame        "Enable compiler for Java ME" ON)
 THRIFT_ADD_COMPILER(js            "Enable compiler for JavaScript" ON)
-THRIFT_ADD_COMPILER(json          "Enable compiler for JSON" OFF)
-THRIFT_ADD_COMPILER(kotlin        "Enable compiler for Kotlin" OFF)
-THRIFT_ADD_COMPILER(lua           "Enable compiler for Lua" OFF)
+THRIFT_ADD_COMPILER(json          "Enable compiler for JSON" ON)
+THRIFT_ADD_COMPILER(kotlin        "Enable compiler for Kotlin" ON)
+THRIFT_ADD_COMPILER(lua           "Enable compiler for Lua" ON)
 THRIFT_ADD_COMPILER(netstd        "Enable compiler for .NET Standard" ON)
-THRIFT_ADD_COMPILER(ocaml         "Enable compiler for OCaml" OFF)
-THRIFT_ADD_COMPILER(perl          "Enable compiler for Perl" OFF)
-THRIFT_ADD_COMPILER(php           "Enable compiler for PHP" OFF)
-THRIFT_ADD_COMPILER(py            "Enable compiler for Python 2.0" OFF)
-THRIFT_ADD_COMPILER(rb            "Enable compiler for Ruby" OFF)
-THRIFT_ADD_COMPILER(rs            "Enable compiler for Rust" OFF)
-THRIFT_ADD_COMPILER(st            "Enable compiler for Smalltalk" OFF)
+THRIFT_ADD_COMPILER(ocaml         "Enable compiler for OCaml" ON)
+THRIFT_ADD_COMPILER(perl          "Enable compiler for Perl" ON)
+THRIFT_ADD_COMPILER(php           "Enable compiler for PHP" ON)
+THRIFT_ADD_COMPILER(py            "Enable compiler for Python 2.0" ON)
+THRIFT_ADD_COMPILER(rb            "Enable compiler for Ruby" ON)
+THRIFT_ADD_COMPILER(rs            "Enable compiler for Rust" ON)
+THRIFT_ADD_COMPILER(st            "Enable compiler for Smalltalk" ON)
 THRIFT_ADD_COMPILER(swift         "Enable compiler for Cocoa Swift" ON)
-THRIFT_ADD_COMPILER(xml           "Enable compiler for XML" OFF)
-THRIFT_ADD_COMPILER(xsd           "Enable compiler for XSD" OFF)
+THRIFT_ADD_COMPILER(xml           "Enable compiler for XML" ON)
+THRIFT_ADD_COMPILER(xsd           "Enable compiler for XSD" ON)
 
 # The following compiler can be enabled or disabled by enabling or disabling certain languages
 THRIFT_ADD_VALIDATOR_COMPILER(go           "Enable validator compiler for Go" ON)
