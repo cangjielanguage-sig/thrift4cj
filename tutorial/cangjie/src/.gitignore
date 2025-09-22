@@ -1,9 +1,0 @@
-calculator.cj
-calculator_args_results.cj
-constants.cj
-invalid_operation.cj
-operation.cj
-shared_service.cj
-shared_service_args_results.cj
-shared_struct.cj
-work.cj

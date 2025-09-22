@@ -1,5 +1,7 @@
 # Ignore generated *.cj files
 **/*.cj
 
-# But don't ignore *.cj tests
+# But don't ignore *.cj tests and needed files
 !**/*_test.cj
+!**/calculator_handler.cj
+!**/main.cj
