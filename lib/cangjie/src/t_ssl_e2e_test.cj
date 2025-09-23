@@ -156,23 +156,23 @@ public class TLSE2ETest {
 
         serverJob.get()
     }
+}
 
-    /**
-     * Load credentials from files.
-     *
-     * @return Tuple containing an array of X509 certificates and a PrivateKey.
-     * @throws IllegalArgumentException if the cert/key files are not found.
-     */
-    private func loadCreds(): (Array<X509Certificate>, PrivateKey) {
-        let certPath = Path("../../test/cangjie/tls/server.crt")
-        let keyPath = Path("../../test/cangjie/tls/server.key")
-        if (!exists(certPath) || !exists(keyPath)) {
-            throw IllegalArgumentException("Test cert/key files not found")
-        }
-        let certPem = String.fromUtf8(File.readFrom(certPath))
-        let keyPem = String.fromUtf8(File.readFrom(keyPath))
-        let certs = X509Certificate.decodeFromPem(certPem)
-        let key = PrivateKey.decodeFromPem(keyPem)
-        (certs, key)
+/**
+    * Load credentials from files.
+    *
+    * @return Tuple containing an array of X509 certificates and a PrivateKey.
+    * @throws IllegalArgumentException if the cert/key files are not found.
+    */
+func loadCreds(): (Array<X509Certificate>, PrivateKey) {
+    let certPath = Path("../../test/cangjie/tls/server.crt")
+    let keyPath = Path("../../test/cangjie/tls/server.key")
+    if (!exists(certPath) || !exists(keyPath)) {
+        throw IllegalArgumentException("Test cert/key files not found")
     }
+    let certPem = String.fromUtf8(File.readFrom(certPath))
+    let keyPem = String.fromUtf8(File.readFrom(keyPath))
+    let certs = X509Certificate.decodeFromPem(certPem)
+    let key = PrivateKey.decodeFromPem(keyPem)
+    (certs, key)
 }

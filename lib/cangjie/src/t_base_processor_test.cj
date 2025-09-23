@@ -1,6 +1,15 @@
 package thrift4cj
 
 import std.unittest.testmacro.*
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.StubMode
+import std.unittest.mock.mock
+import std.unittest.mock.ValueListener
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
+import std.unittest.mock.Matchers
+import std.unittest.mock.mockmacro.On
+import std.unittest.mock.mockmacro.Called
 import std.collection.HashMap
 
 /**
@@ -22,7 +31,7 @@ class TBaseProcessorTest {
 
     @TestCase
     func testConstructor(): Unit {
-        @Assert(this.processor.getProcessor().getProcessMapView().size, 1)
+        @Assert(this.processor.getProcessor().getProcessMapView().size, 2)
         @Assert(this.processor.getProcessor().getProcessMapView().contains("testMethod"), true)
     }
 
@@ -152,6 +161,28 @@ class TBaseProcessorTest {
 
         this.protocol.readMessageEnd()
     }
+
+    @TestCase
+    func testProcessThrowingException(): Unit {
+        let input = mock<TProtocol>(StubMode.ReturnsDefaults)
+        @On(input.readMessageBegin()).returns(("testMethodWithException", TMessageType.CALL, -123_i32))
+
+        let output = mock<TProtocol>(StubMode.ReturnsDefaults)    
+        @On(output.writeString(_)).returns()
+        
+        let mockedTransport = mock<TTransport>(StubMode.ReturnsDefaults)
+        @On(output.getTransport()).returns(mockedTransport)
+
+        processor.getProcessor().process(input, output)
+
+        Verify.that(@Called(output.writeMessageBegin(eq("testMethodWithException"), eq<TMessageType>(TMessageType.EXCEPTION), eq(-123_i32))).once())
+        Verify.that(@Called(output.writeStructBegin(eq("TApplicationException"))).once())
+        Verify.that(@Called(output.writeFieldBegin(ofType<TField>())).atLeastOnce())
+        Verify.that(@Called(output.writeString(eq("Error executing method 'testMethodWithException': Test Exception"))).once())
+        Verify.that(@Called(output.writeFieldEnd()).atLeastOnce())
+        Verify.that(@Called(output.writeMessageEnd()).once())
+        Verify.that(@Called(mockedTransport.flush()).once())
+    }
 }
 
 /**
@@ -164,6 +195,7 @@ class TestProcessor {
         let testProcessFunction = TestProcessFunction("testMethod")
         this.processor = TBaseProcessor<TestService>(service)
         this.processor.getProcessMapView().add("testMethod", testProcessFunction.process)
+        this.processor.getProcessMapView().add("testMethodWithException", processWithThrow)
     }
 
     func getProcessor(): TBaseProcessor<TestService> {
@@ -209,3 +241,13 @@ class TestProcessFunction <: ProcessFunction<TestService, Int32, Int32> {
         false
     }
 }
+
+// cjlint-ignore -start !G.ERR.01
+// cjlint-ignore -start !G.FUN.02
+// cjlint-ignore -start !G.ITF.04
+func processWithThrow(seqid: Int32, iprot: TProtocol, oprot: TProtocol, iface: TestService): Unit {
+    throw Exception("Test Exception")
+}
+// cjlint-ignore -end !G.ITF.04
+// cjlint-ignore -end !G.FUN.02
+// cjlint-ignore -end !G.ERR.01
