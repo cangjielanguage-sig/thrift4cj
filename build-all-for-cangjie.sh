@@ -9,30 +9,29 @@ export CMAKE_CXX_COMPILER_LAUNCHER=ccache
 
 autoreconf
 
-# Use Cangjie & Java only
 ./configure               \
   --with-cangjie          \
   --with-java             \
+  --with-go               \
+  --with-rs               \
   --without-cpp           \
   --without-c_glib        \
   --without-cl            \
-  --without-kotlin        \
-  --without-python        \
-  --without-py3           \
-  --without-ruby          \
+  --without-d             \
+  --without-dart          \
+  --without-erlang        \
   --without-haxe          \
+  --without-kotlin        \
+  --without-lua           \
   --without-netstd        \
+  --without-nodejs        \
+  --without-nodets        \
   --without-perl          \
   --without-php           \
   --without-php_extension \
-  --without-dart          \
-  --without-erlang        \
-  --without-go            \
-  --without-d             \
-  --without-nodejs        \
-  --without-nodets        \
-  --without-lua           \
-  --without-rs            \
+  --without-py3           \
+  --without-python        \
+  --without-ruby          \
   --without-swift         \
   CXX="ccache clang++"
 

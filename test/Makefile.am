@@ -97,6 +97,11 @@ SUBDIRS += swift
 PRECROSS_TARGET += precross-swift
 endif
 
+if WITH_CANGJIE
+SUBDIRS += cangjie
+PRECROSS_TARGET += precross-cangjie
+endif
+
 #
 # generate html for ThriftTest.thrift AND validate it!
 #
@@ -114,6 +119,9 @@ clean-local:
 	$(RM) -r $(top_srcdir)/test/gen-html/
 	find . -type d -name "__pycache__" | xargs rm -rf
 	find . -type f -name "*.pyc" | xargs rm -f
+
+precross-cangjie:
+	$(MAKE) -C cangjie precross
 
 dist-hook:
 	$(RM) -r $(distdir)/gen-html/
