@@ -173,7 +173,7 @@
     "name": "java",
     "join_args": false,
     "server": {
-      "delay": 15,
+      "delay": 25,
       "command": [
         "build/runserver"
       ],

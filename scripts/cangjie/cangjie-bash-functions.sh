@@ -92,7 +92,7 @@ run_cjlint() {
 
     echo "$project_name: running cjlint..."
     echo ""
-    
+
     # echo "Following cjlint rules are removed from cjlint config file: scripts/cangjie/cjlint/config/cjlint_rule_list.json"
     # echo -e "${Y}[G.OTH.02]${N} error: G.OTH.02: 127:0:0:1, is sensitive information is hard-coded in the program"
     # echo -e "${Y}[G.OTH.03]${N} error: G.OTH.03: https://qwerty.tld is public url, hard-coded in the program"
@@ -131,7 +131,7 @@ run_cjlint() {
     fi
 
     if [[ "$enable_warnings" == true ]]; then
-        echo "$project_name: checking cjlint output for warnings..."   
+        echo "$project_name: checking cjlint output for warnings..."
         if cat $cjlint_nocolor_output_file | grep -q "warning:"; then
             echo -e "${R}cjlint warnings:${N}"
             echo "===================="

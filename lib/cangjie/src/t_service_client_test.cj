@@ -22,7 +22,6 @@ import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 
-
 /**
  * Concrete implementation of TServiceClient for testing purposes
  */
@@ -73,7 +72,6 @@ class TestServiceClient <: TServiceClient {
  */
 @Test
 class TServiceClientTest {
-
     private var transport: TByteArrayTransport
     private var protocol: TBinaryProtocol
     private var client: TestServiceClient
@@ -874,15 +872,17 @@ class TServiceClientTest {
 
         let singleProtocolTransport = mock<TTransport>(StubMode.ReturnsDefaults)
         @On(singleProtocol.getTransport()).returns(singleProtocolTransport)
-        
+
         let serviceClient = TestServiceClient(singleProtocol)
 
         let seqId = serviceClient.getSeqId()
         serviceClient.testSendBase<Int64>("testName", -123_i64)
-        
+
         @Assert(seqId+1, serviceClient.getSeqId())
 
-        Verify.that(@Called(singleProtocol.writeMessageBegin(eq("testName"), eq<TMessageType>(TMessageType.CALL), eq(serviceClient.getSeqId()))).once())
+        Verify.that(
+            @Called(singleProtocol.writeMessageBegin(eq("testName"), eq<TMessageType>(TMessageType.CALL), eq(serviceClient.getSeqId())))
+                .once())
         Verify.that(@Called(singleProtocol.writeInt64(eq(-123_i64))).once())
         Verify.that(@Called(singleProtocol.writeMessageEnd()).once())
         Verify.that(@Called(singleProtocolTransport.flush()).once())
@@ -896,15 +896,17 @@ class TServiceClientTest {
 
         let singleProtocolTransport = mock<TTransport>(StubMode.ReturnsDefaults)
         @On(singleProtocol.getTransport()).returns(singleProtocolTransport)
-        
+
         let serviceClient = TestServiceClient(singleProtocol)
 
         let seqId = serviceClient.getSeqId()
         serviceClient.testSendBaseOneway<Int64>("testName", -123_i64)
-        
+
         @Assert(seqId+1, serviceClient.getSeqId())
 
-        Verify.that(@Called(singleProtocol.writeMessageBegin(eq("testName"), eq<TMessageType>(TMessageType.ONEWAY), eq(serviceClient.getSeqId()))).once())
+        Verify.that(
+            @Called(singleProtocol.writeMessageBegin(eq("testName"), eq<TMessageType>(TMessageType.ONEWAY), eq(serviceClient.getSeqId())))
+                .once())
         Verify.that(@Called(singleProtocol.writeInt64(eq(-123_i64))).once())
         Verify.that(@Called(singleProtocol.writeMessageEnd()).once())
         Verify.that(@Called(singleProtocolTransport.flush()).once())
@@ -915,13 +917,13 @@ class TServiceClientTest {
         let singleProtocol = mock<TProtocol>(StubMode.ReturnsDefaults)
         @On(singleProtocol.readMessageBegin()).returns(("TestName", TMessageType.REPLY, 0))
         @On(singleProtocol.readMessageEnd()).returns()
-        
+
         let serviceClient = TestServiceClient(singleProtocol)
-        
+
         // check default value
         @Assert(0, serviceClient.getSeqId())
 
-        let creator = { proto: TProtocol => -123_i64 }    
+        let creator = {proto: TProtocol => -123_i64}
         let retValue = serviceClient.testReceiveBase<Int64>(creator, "testName")
 
         @Assert(-123_i64, retValue)
@@ -939,10 +941,10 @@ class TServiceClientTest {
         let stopField = TField()
         @On(singleProtocol.readFieldBegin()).returns(stopField)
         @On(singleProtocol.readStructEnd()).returns()
-        
+
         let serviceClient = TestServiceClient(singleProtocol)
-        
-        let creator = { proto: TProtocol => -123_i64 }    
+
+        let creator = {proto: TProtocol => -123_i64}
 
         let e = @ExpectThrows[TApplicationException]({ serviceClient.testReceiveBase<Int64>(creator, "getTestName") })
         @Assert(TApplicationException.UNKNOWN, e.getOrThrow().exceptionType)
@@ -952,13 +954,13 @@ class TServiceClientTest {
     func testReceiveBaseWithInvalidSeqId(): Unit {
         let singleProtocol = mock<TProtocol>(StubMode.ReturnsDefaults)
         @On(singleProtocol.readMessageBegin()).returns(("TestName", TMessageType.REPLY, 5))
-        
+
         let serviceClient = TestServiceClient(singleProtocol)
-        
+
         // check default value
         @Assert(true, serviceClient.getSeqId() != 5)
 
-        let creator = { proto: TProtocol => -123_i64 }
+        let creator = {proto: TProtocol => -123_i64}
 
         let e = @ExpectThrows[TApplicationException]({ serviceClient.testReceiveBase<Int64>(creator, "getTestName") })
         @Assert(TApplicationException.BAD_SEQUENCE_ID, e.getOrThrow().exceptionType)

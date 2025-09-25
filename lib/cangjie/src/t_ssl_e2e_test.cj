@@ -53,17 +53,17 @@ public class TLSE2ETest {
         // Start TLS server accept in background
         let serverJob = spawn {
             =>
-            let tcp = server.accept(timeout: Duration.second * 5)
-            let cfg = TlsServerConfig(certs, key)
-            let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
-            tls.handshake(timeout: Duration.second * 5)
-            // Echo one message
-            var buf = Array<Byte>(1024, repeat: 0)
-            let n = tls.read(buf)
-            if (n > 0) {
-                tls.write(buf.slice(0, n))
-            }
-            tls.close()
+                let tcp = server.accept(timeout: Duration.second * 5)
+                let cfg = TlsServerConfig(certs, key)
+                let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
+                tls.handshake(timeout: Duration.second * 5)
+                // Echo one message
+                var buf = Array<Byte>(1024, repeat: 0)
+                let n = tls.read(buf)
+                if (n > 0) {
+                    tls.write(buf.slice(0, n))
+                }
+                tls.close()
         }
 
         // TLS client configured to trust the server self-signed cert
@@ -93,16 +93,16 @@ public class TLSE2ETest {
 
         let serverJob = spawn {
             =>
-            let tcp = server.accept(timeout: Duration.second * 5)
-            let cfg = TlsServerConfig(certs, key)
-            let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
-            tls.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(1024, repeat: 0)
-            let n = tls.read(buf)
-            if (n > 0) {
-                tls.write(buf.slice(0, n))
-            }
-            tls.close()
+                let tcp = server.accept(timeout: Duration.second * 5)
+                let cfg = TlsServerConfig(certs, key)
+                let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
+                tls.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(1024, repeat: 0)
+                let n = tls.read(buf)
+                if (n > 0) {
+                    tls.write(buf.slice(0, n))
+                }
+                tls.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -130,20 +130,20 @@ public class TLSE2ETest {
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            try {
-                tlsSocket.handshake(timeout: Duration.second * 5)
-            } catch (_: Exception) {
-            } finally {
+                let tcpSocket = server.accept(timeout: Duration.second * 5)
+                let tlsSocket = TlsSocket.server(
+                    tcpSocket,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
                 try {
-                    tlsSocket.close()
-                } catch (_: Exception) {}
-            }
+                    tlsSocket.handshake(timeout: Duration.second * 5)
+                } catch (_: Exception) {
+                } finally {
+                    try {
+                        tlsSocket.close()
+                    } catch (_: Exception) {}
+                }
         }
 
         var clientCfg = TlsClientConfig()
@@ -159,14 +159,14 @@ public class TLSE2ETest {
 }
 
 /**
-    * Load credentials from files.
-    *
-    * @return Tuple containing an array of X509 certificates and a PrivateKey.
-    * @throws IllegalArgumentException if the cert/key files are not found.
-    */
+ * Load credentials from files.
+ *
+ * @return Tuple containing an array of X509 certificates and a PrivateKey.
+ * @throws IllegalArgumentException if the cert/key files are not found.
+ */
 func loadCreds(): (Array<X509Certificate>, PrivateKey) {
-    let certPath = Path("../../test/cangjie/tls/server.crt")
-    let keyPath = Path("../../test/cangjie/tls/server.key")
+    let certPath = Path("../../test/keys/server.crt")
+    let keyPath = Path("../../test/keys/server.key")
     if (!exists(certPath) || !exists(keyPath)) {
         throw IllegalArgumentException("Test cert/key files not found")
     }

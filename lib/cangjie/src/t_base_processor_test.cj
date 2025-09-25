@@ -167,18 +167,21 @@ class TBaseProcessorTest {
         let input = mock<TProtocol>(StubMode.ReturnsDefaults)
         @On(input.readMessageBegin()).returns(("testMethodWithException", TMessageType.CALL, -123_i32))
 
-        let output = mock<TProtocol>(StubMode.ReturnsDefaults)    
+        let output = mock<TProtocol>(StubMode.ReturnsDefaults)
         @On(output.writeString(_)).returns()
-        
+
         let mockedTransport = mock<TTransport>(StubMode.ReturnsDefaults)
         @On(output.getTransport()).returns(mockedTransport)
 
         processor.getProcessor().process(input, output)
 
-        Verify.that(@Called(output.writeMessageBegin(eq("testMethodWithException"), eq<TMessageType>(TMessageType.EXCEPTION), eq(-123_i32))).once())
+        Verify.that(
+            @Called(output.writeMessageBegin(eq("testMethodWithException"), eq<TMessageType>(TMessageType.EXCEPTION), eq(-123_i32)))
+                .once())
         Verify.that(@Called(output.writeStructBegin(eq("TApplicationException"))).once())
         Verify.that(@Called(output.writeFieldBegin(ofType<TField>())).atLeastOnce())
-        Verify.that(@Called(output.writeString(eq("Error executing method 'testMethodWithException': Test Exception"))).once())
+        Verify.that(
+            @Called(output.writeString(eq("Error executing method 'testMethodWithException': Test Exception"))).once())
         Verify.that(@Called(output.writeFieldEnd()).atLeastOnce())
         Verify.that(@Called(output.writeMessageEnd()).once())
         Verify.that(@Called(mockedTransport.flush()).once())

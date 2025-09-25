@@ -16,10 +16,8 @@ import std.net.IPSocketAddress
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.TlsServerConfig
 
-
 @Test
 class TSSLServerSocketTest {
-
     @TestCase
     func testClose(): Unit {
         let serverSocket = TcpServerSocket(bindAt: 0)

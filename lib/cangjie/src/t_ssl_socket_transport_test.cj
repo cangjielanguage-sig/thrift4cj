@@ -335,7 +335,7 @@ public class TSSLSocketTransportTest {
             "127.0.0.1",
             port,
             2000,
-            "../../test/cangjie/tls/server.crt"
+            "../../test/keys/server.crt"
         )
         @Assert(true, client.isOpen())
         client.close()
@@ -395,8 +395,8 @@ public class TSSLSocketTransportTest {
      * @throws IllegalArgumentException if the cert/key files are not found.
      */
     private func loadTestCredentials(): (Array<X509Certificate>, PrivateKey) {
-        let certPath = Path("../../test/cangjie/tls/server.crt")
-        let keyPath = Path("../../test/cangjie/tls/server.key")
+        let certPath = Path("../../test/keys/server.crt")
+        let keyPath = Path("../../test/keys/server.key")
         if (!exists(certPath) || !exists(keyPath)) {
             throw IllegalArgumentException("Test cert/key files not found")
         }
