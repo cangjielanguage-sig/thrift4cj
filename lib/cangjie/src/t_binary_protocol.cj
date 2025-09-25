@@ -8,8 +8,8 @@ import std.convert.Parsable
  */
 public class TBinaryProtocol <: TProtocol {
     // Version constants
-    private static let VERSION_MASK: Int64 = 0xffff0000
-    private static let VERSION_1: Int64 = 0x80010000
+    private static let VERSION_MASK: UInt32 = 0xffff0000
+    private static let VERSION_1: UInt32 = 0x80010000
 
     private let transport: TTransport
     private let strictRead: Bool
@@ -18,7 +18,7 @@ public class TBinaryProtocol <: TProtocol {
     public init(transport: TTransport) {
         this.transport = transport
         this.strictRead = false
-        this.strictWrite = false
+        this.strictWrite = true
     }
 
     public init(transport: TTransport, strictRead: Bool, strictWrite: Bool) {
@@ -28,10 +28,10 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     public func readMessageBegin(): (String, TMessageType, Int32) {
-        let size = this.readInt32()
-        if (size < 0) {
+        let size = this.readUInt32()
+        if (size > UInt32(Int32.Max)) {
             // Versioned message (new format)
-            let version = Int64(size) & VERSION_MASK
+            let version = size & VERSION_MASK
             if (version != VERSION_1) {
                 throw TProtocolException(TProtocolException.BAD_VERSION, "Bad version in readMessageBegin")
             }
@@ -111,8 +111,8 @@ public class TBinaryProtocol <: TProtocol {
 
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         if (this.strictWrite) {
-            let version = Int32(VERSION_1 | Int64(messageType.toByte()))
-            this.writeInt32(version)
+            let version = VERSION_1 | UInt32(messageType.toByte())
+            this.writeUInt32(version)
             this.writeString(name)
             this.writeInt32(sequenceID)
         } else {
@@ -227,6 +227,15 @@ public class TBinaryProtocol <: TProtocol {
         (Int32(bytes[0]) << 24) | (Int32(bytes[1]) << 16) | (Int32(bytes[2]) << 8) | Int32(bytes[3])
     }
 
+    private func readUInt32(): UInt32 {
+        let bytes = this.transport.read(4)
+        if (bytes.size < 4) {
+            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
+        }
+        // Convert big-endian bytes to UInt32
+        (UInt32(bytes[0]) << 24) | (UInt32(bytes[1]) << 16) | (UInt32(bytes[2]) << 8) | UInt32(bytes[3])
+    }
+
     public func readInt64(): Int64 {
         let bytes = this.transport.read(8)
         if (bytes.size < 8) {
@@ -316,6 +325,13 @@ public class TBinaryProtocol <: TProtocol {
 
     public func writeInt32(value: Int32): Unit {
         // Convert Int32 to big-endian bytes
+        let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
+            UInt8(value & 0xFF))
+        this.transport.write(bytes)
+    }
+
+    private func writeUInt32(value: UInt32): Unit {
+        // Convert UInt32 to big-endian bytes
         let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
             UInt8(value & 0xFF))
         this.transport.write(bytes)

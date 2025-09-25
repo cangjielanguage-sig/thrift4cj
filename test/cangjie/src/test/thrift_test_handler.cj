@@ -223,13 +223,13 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
     public func testMultiException(arg0: String, arg1: String): Thrift_Xtruct {
         print("testMultiException(" + arg0 + ", " + arg1 + ")\n")
         if (arg0 == "Xception") {
-            let x = Thrift_Xception(1001, arg0)
+            let x = Thrift_Xception(1001, "This is an ${arg0}")
             throw x
         } else if (arg0 == "Xception2") {
             let x = Thrift_Xception2()
             x.f_errorCode = 2002
             x.f_struct_thing = Thrift_Xtruct()
-            x.f_struct_thing.f_string_thing = "This is an Xception2"
+            x.f_struct_thing.f_string_thing = "This is an ${arg0}"
             throw x
         }
 
