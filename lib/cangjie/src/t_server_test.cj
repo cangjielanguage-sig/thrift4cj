@@ -19,10 +19,8 @@ import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
 
-
 @Test
 class TServerTest {
-
     @TestCase
     public func testInit1(): Unit {
         let serverArgs = getServerArgs()

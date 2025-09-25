@@ -586,11 +586,10 @@ public class Insanity <: TStruct<Insanity> {
 }
 
 public class TestUnionWithDefaultMethods <: TUnion<TestUnionWithDefaultMethods> {
-
     public init(structName: String) {
         super(structName)
     }
-    
+
     protected func getFieldMap(): HashMap<Int16, TField> {
         return HashMap<Int16, TField>()
     }
@@ -844,7 +843,7 @@ class TUnionTest {
     @TestCase
     public func testDefaultRead(): Unit {
         let testProto = mock<TProtocol>(StubMode.ReturnsDefaults)
-        
+
         let e = @ExpectThrows[TException]({ TestUnionWithDefaultMethods.read(testProto) })
         @Assert(e.getOrThrow().message.contains("Not implemented. Use read from subclass instead."))
     }
