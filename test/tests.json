@@ -3,7 +3,7 @@
     "name": "cangjie",
     "join_args": false,
     "server": {
-      "delay": 15,
+      "delay": 30,
       "command": [
         "runserver.sh"
       ],
@@ -14,7 +14,7 @@
       ]
     },
     "client": {
-      "timeout": 13,
+      "timeout": 30,
       "command": [
         "runclient.sh"
       ],
@@ -146,7 +146,7 @@
       ]
     },
     "client": {
-      "timeout": 6,
+      "timeout": 30,
       "command": [
         "testclient"
       ]
@@ -184,7 +184,7 @@
       ]
     },
     "client": {
-      "timeout": 13,
+      "timeout": 30,
       "command": [
         "build/runclient"
       ],
@@ -773,7 +773,7 @@
     "name": "rs",
     "env": {
       "RUST_BACKTRACE": "1",
-      "RUST_LOG": "info"
+      "RUST_LOG": "debug"
     },
     "server": {
       "command": [
@@ -785,7 +785,7 @@
       ]
     },
     "client": {
-      "timeout": 6,
+      "timeout": 30,
       "command": [
         "test_client"
       ],

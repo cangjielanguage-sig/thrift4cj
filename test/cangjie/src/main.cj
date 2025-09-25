@@ -11,7 +11,12 @@ import std.net.TcpSocket
 import thrift.test.TestServer
 import thrift.test.TestClient
 import thrift.test.CommandLineArgs
+import std.env.getStdOut
 import stdx.log.LogLevel
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
+import stdx.log.setGlobalLogger
+import stdx.logger.SimpleLogger
 import stdx.net.http.Server
 import stdx.net.http.ServerBuilder
 import stdx.net.http.HttpContext
@@ -42,6 +47,10 @@ import thrift4cj.TSocket
  * cjpm build && ./target/release/bin/main --type client --host localhost --port 9090
  */
 main(args: Array<String>): Int64 {
+    let logger = SimpleLogger(getStdOut())
+    logger.level = LogLevel.DEBUG
+    setGlobalLogger(logger)
+
     try {
         let cmdArgs = CommandLineArgs(args)
         // Check for help

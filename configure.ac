@@ -822,6 +822,7 @@ AC_CONFIG_FILES([
   test/Makefile
   test/features/Makefile
   test/c_glib/Makefile
+  test/cangjie/Makefile
   test/cl/Makefile
   test/cpp/Makefile
   test/erl/Makefile
