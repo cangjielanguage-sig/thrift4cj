@@ -1,9 +1,6 @@
 package thrift_benchmark_cangjie
 
-import thrift_benchmark_cangjie.jobs.BinaryProtocolBenchmarkJob
-import thrift_benchmark_cangjie.jobs.JsonProtocolBenchmarkJob
-import thrift_benchmark_cangjie.jobs.CompactProtocolBenchmarkJob
-import thrift_benchmark_cangjie.jobs.BinaryProtocolByteWriteBenchmarkJob
+import thrift_benchmark_cangjie.jobs.*
 
 // Benchmarks can be executed in two different ways:
 //
@@ -20,13 +17,47 @@ import thrift_benchmark_cangjie.jobs.BinaryProtocolByteWriteBenchmarkJob
 main(): Unit {
     println("====================")
     BenchmarkRunner.printResult("Write to JSON Protocol", BenchmarkRunner.run(JsonProtocolBenchmarkJob(), 1000, 2000))
+
     println("====================")
     BenchmarkRunner.printResult("Write to binary Protocol", BenchmarkRunner.run(BinaryProtocolBenchmarkJob(), 1000, 2000))
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol",
-        BenchmarkRunner.run(CompactProtocolBenchmarkJob(), 1000, 2000))
+
     println("====================")
     BenchmarkRunner.printResult("Byte Write to Binary Protocol",
         BenchmarkRunner.run(BinaryProtocolByteWriteBenchmarkJob(), 1000, 2000))
+
     println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (full)",
+        BenchmarkRunner.run(CompactProtocolBenchmarkJob(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol: writeStruct",
+        BenchmarkRunner.run(CompactProtocolBenchmark1Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol: writeInt64",
+        BenchmarkRunner.run(CompactProtocolBenchmark2Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol: writeString",
+        BenchmarkRunner.run(CompactProtocolBenchmark3Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (4): Int64 conversion (light)",
+        BenchmarkRunner.run(CompactProtocolBenchmark4Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (5): Int64 conversion (full)",
+        BenchmarkRunner.run(CompactProtocolBenchmark5Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (6): fill Array",
+        BenchmarkRunner.run(CompactProtocolBenchmark6Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (7): fill ArrayList",
+        BenchmarkRunner.run(CompactProtocolBenchmark7Job(), 1000, 5000))
+
+    println("====================")
+    BenchmarkRunner.printResult("Write to Compact Protocol (8): i64ToZigZag",
+        BenchmarkRunner.run(CompactProtocolBenchmark8Job(), 1000, 5000))
 }
