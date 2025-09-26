@@ -61,37 +61,37 @@ class THttpClientTransportTest {
             responseBody: "ERR".toData(),
             clientAction: {
                 =>
-                    let factory = newFactory()
-                    let called: Box<Bool> = Box<Bool>(false)
-                    factory.validateResponse = {_, _ => called.value = true}
-                    let transport = THttpClientTransport(factory)
+                let factory = newFactory()
+                let called: Box<Bool> = Box<Bool>(false)
+                factory.validateResponse = {_, _ => called.value = true}
+                let transport = THttpClientTransport(factory)
 
-                    transport.write("PING".toData())
-                    let lock1 = Mutex()
-                    let cond1 = synchronized(lock1) {
-                        lock1.condition()
+                transport.write("PING".toData())
+                let lock1 = Mutex()
+                let cond1 = synchronized(lock1) {
+                    lock1.condition()
+                }
+                let done = Box<Bool>(false)
+                let errOpt: Box<?TTransportException> = Box(None)
+                transport.flush({
+                    _, e => synchronized(lock1) {
+                        errOpt.value = e
+                        done.value = true
+                        cond1.notify()
                     }
-                    let done = Box<Bool>(false)
-                    let errOpt: Box<?TTransportException> = Box(None)
-                    transport.flush({
-                        _, e => synchronized(lock1) {
-                            errOpt.value = e
-                            done.value = true
-                            cond1.notify()
-                        }
-                    })
-                    synchronized(lock1) {
-                        while (!done.value) {
-                            cond1.wait()
-                        }
+                })
+                synchronized(lock1) {
+                    while (!done.value) {
+                        cond1.wait()
                     }
+                }
 
-                    @Assert(called.value, true)
-                    @Assert(
+                @Assert(called.value, true)
+                @Assert(
                     errOpt.value.getOrThrow().getType(),
                     0
                 )
-                    @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
+                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
             }
         )
     }
@@ -103,26 +103,26 @@ class THttpClientTransportTest {
             responseBody: Data(),
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    let lock2 = Mutex()
-                    let cond2 = synchronized(lock2) {
-                        lock2.condition()
+                let transport = THttpClientTransport(newFactory())
+                let lock2 = Mutex()
+                let cond2 = synchronized(lock2) {
+                    lock2.condition()
+                }
+                let done = Box<Bool>(false)
+                let errOpt: Box<?TTransportException> = Box(None)
+                transport.flush({
+                    _, e => synchronized(lock2) {
+                        errOpt.value = e
+                        done.value = true
+                        cond2.notify()
                     }
-                    let done = Box<Bool>(false)
-                    let errOpt: Box<?TTransportException> = Box(None)
-                    transport.flush({
-                        _, e => synchronized(lock2) {
-                            errOpt.value = e
-                            done.value = true
-                            cond2.notify()
-                        }
-                    })
-                    synchronized(lock2) {
-                        while (!done.value) {
-                            cond2.wait()
-                        }
+                })
+                synchronized(lock2) {
+                    while (!done.value) {
+                        cond2.wait()
                     }
-                    @Assert(
+                }
+                @Assert(
                     errOpt.value.getOrThrow().getType(),
                     0
                 )
@@ -137,9 +137,9 @@ class THttpClientTransportTest {
             responseBody: Data(),
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.write("PING".toData())
-                    @ExpectThrows[THTTPTransportException]({ transport.flush() })
+                let transport = THttpClientTransport(newFactory())
+                transport.write("PING".toData())
+                @ExpectThrows[THTTPTransportException]({ transport.flush() })
             }
         )
     }
@@ -151,13 +151,13 @@ class THttpClientTransportTest {
             responseBody: "ABC".toData(),
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.flush()
-                    let d1 = transport.read(2_i32)
-                    @Assert(String.fromUtf8(d1), "AB")
-                    let d2 = transport.read(5_i32)
-                    @Assert(String.fromUtf8(d2), "C")
-                    @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
+                let transport = THttpClientTransport(newFactory())
+                transport.flush()
+                let d1 = transport.read(2_i32)
+                @Assert(String.fromUtf8(d1), "AB")
+                let d2 = transport.read(5_i32)
+                @Assert(String.fromUtf8(d2), "C")
+                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
             }
         )
     }
@@ -171,13 +171,13 @@ class THttpClientTransportTest {
             requestHeadersCapture: captured,
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.write("A".toData())
-                    transport.write("B".toData())
-                    transport.flush()
-                    @Assert(captured.value.get("content-type").getOrThrow(), "application/x-thrift")
-                    @Assert(captured.value.get("accept").getOrThrow(), "application/x-thrift")
-                    @Assert(captured.value.get("user-agent").getOrThrow(), "Thrift/Cangjie (Session)")
+                let transport = THttpClientTransport(newFactory())
+                transport.write("A".toData())
+                transport.write("B".toData())
+                transport.flush()
+                @Assert(captured.value.get("content-type").getOrThrow(), "application/x-thrift")
+                @Assert(captured.value.get("accept").getOrThrow(), "application/x-thrift")
+                @Assert(captured.value.get("user-agent").getOrThrow(), "Thrift/Cangjie (Session)")
             }
         )
     }
@@ -207,10 +207,10 @@ class THttpClientTransportTest {
             responseBody: "XYZ".toData(),
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.flush()
-                    let r = transport.readAll(3_i32)
-                    @Assert(String.fromUtf8(r), "XYZ")
+                let transport = THttpClientTransport(newFactory())
+                transport.flush()
+                let r = transport.readAll(3_i32)
+                @Assert(String.fromUtf8(r), "XYZ")
             }
         )
     }
@@ -224,10 +224,10 @@ class THttpClientTransportTest {
             requestBodyCapture: capturedBody,
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.write(Data())
-                    transport.flush()
-                    @Assert(0, capturedBody.value.size)
+                let transport = THttpClientTransport(newFactory())
+                transport.write(Data())
+                transport.flush()
+                @Assert(0, capturedBody.value.size)
             }
         )
     }
@@ -239,10 +239,10 @@ class THttpClientTransportTest {
             responseBody: "AB".toData(),
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
-                    transport.flush()
-                    let r = transport.read(0_i32)
-                    @Assert(0, r.size)
+                let transport = THttpClientTransport(newFactory())
+                transport.flush()
+                let r = transport.read(0_i32)
+                @Assert(0, r.size)
             }
         )
     }
@@ -260,39 +260,39 @@ class THttpClientTransportTest {
             requestBodyCapture: capturedBody,
             clientAction: {
                 =>
-                    let transport = THttpClientTransport(newFactory())
+                let transport = THttpClientTransport(newFactory())
 
-                    // many small writes
-                    transport.write("The ".toData())
-                    transport.write("quick ".toData())
-                    transport.write("brown ".toData())
-                    transport.write("fox ".toData())
-                    transport.write("jumps ".toData())
-                    transport.write("over ".toData())
-                    transport.write("the ".toData())
-                    transport.write("lazy ".toData())
-                    transport.write("dog".toData())
-                    transport.write(".".toData())
+                // many small writes
+                transport.write("The ".toData())
+                transport.write("quick ".toData())
+                transport.write("brown ".toData())
+                transport.write("fox ".toData())
+                transport.write("jumps ".toData())
+                transport.write("over ".toData())
+                transport.write("the ".toData())
+                transport.write("lazy ".toData())
+                transport.write("dog".toData())
+                transport.write(".".toData())
 
-                    // flush and assert request body roundtrip (server saw concatenation)
-                    transport.flush()
-                    @Assert(String.fromUtf8(capturedBody.value), expectedRequest)
+                // flush and assert request body roundtrip (server saw concatenation)
+                transport.flush()
+                @Assert(String.fromUtf8(capturedBody.value), expectedRequest)
 
-                    // read response in multiple chunks
-                    var acc: Data = Data()
-                    while (true) {
-                        let chunk = transport.read(7_i32)
-                        if (chunk.size == 0) {
-                            break
-                        }
-                        acc = acc.concat(chunk)
+                // read response in multiple chunks
+                var acc: Data = Data()
+                while (true) {
+                    let chunk = transport.read(7_i32)
+                    if (chunk.size == 0) {
+                        break
                     }
-                    @Assert(String.fromUtf8(acc), expectedResponse)
+                    acc = acc.concat(chunk)
+                }
+                @Assert(String.fromUtf8(acc), expectedResponse)
 
-                    // stage another response and read all at once
-                    transport.flush()
-                    let all = transport.readAll(Int32(expectedResponseData.size))
-                    @Assert(String.fromUtf8(all), expectedResponse)
+                // stage another response and read all at once
+                transport.flush()
+                let all = transport.readAll(Int32(expectedResponseData.size))
+                @Assert(String.fromUtf8(all), expectedResponse)
             }
         )
     }
@@ -354,11 +354,16 @@ class THttpClientTransportTest {
         let cond0 = synchronized(lock0) {
             lock0.condition()
         }
-        let server = ServerBuilder().addr("127.0.0.1").port(PORT).distributor(distributor).afterBind({
-            => synchronized(lock0) {
-                cond0.notify()
-            }
-        }).build()
+        let server = ServerBuilder()
+            .addr("127.0.0.1")
+            .port(PORT)
+            .distributor(distributor)
+            .afterBind({
+                => synchronized(lock0) {
+                    cond0.notify()
+                }
+            })
+            .build()
         server.logger.level = LogLevel.ERROR
         spawn {server.serve()}
         synchronized(lock0) {

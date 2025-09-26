@@ -103,7 +103,7 @@ public class TCompactProtocol <: TProtocol {
         UInt32((n << 1) ^ (n >> 31))
     }
 
-    private func i64ToZigZag(n: Int64): UInt64 {
+    public static func i64ToZigZag(n: Int64): UInt64 {
         UInt64((n << 1) ^ (n >> 63))
     }
 
@@ -115,45 +115,51 @@ public class TCompactProtocol <: TProtocol {
         Int64(u >> 1) ^ -Int64(u & 1)
     }
 
+    private let writeByteReusableData = ReusableData(1)
+
     private func writeByteDirect(b: Byte): Unit {
-        let one: Data = Data(1, repeat: 0_u8)
-        let tmp = one
-        tmp[0] = b
-        transport.write(tmp)
+        writeByteReusableData[0] = b
+        transport.write(writeByteReusableData)
     }
 
     private func readByteDirect(): Byte {
         transport.readAll(1)[0]
     }
 
+    private let writeVarint32ReusableData = ReusableData(4)
+
     private func writeVarint32(value: UInt32): Unit {
+        writeVarint32ReusableData.buffer.clear()
+
         var v = value // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
-        var buf = ArrayList<Byte>()
         while (true) {
             if ((v & INVERTED_7F_32) == 0) {
-                buf.add(UInt8(v))
+                writeVarint32ReusableData.buffer.add(UInt8(v))
                 break
             } else {
-                buf.add(UInt8((v & 0x7F_u32) | 0x80_u32))
+                writeVarint32ReusableData.buffer.add(UInt8((v & 0x7F_u32) | 0x80_u32))
                 v >>= 7
             }
         }
-        transport.write(Data(buf))
+        transport.write(writeVarint32ReusableData)
     }
+
+    private let writeVarint64ReusableData = ReusableData(8)
 
     private func writeVarint64(value: UInt64): Unit {
         var v = value // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
-        var buf = ArrayList<Byte>()
+        writeVarint64ReusableData.buffer.clear()
+
         while (true) {
             if ((v & INVERTED_7F) == 0) {
-                buf.add(UInt8(v))
+                writeVarint64ReusableData.buffer.add(UInt8(v))
                 break
             } else {
-                buf.add(UInt8((v & 0x7F_u64) | 0x80_u64))
+                writeVarint64ReusableData.buffer.add(UInt8((v & 0x7F_u64) | 0x80_u64))
                 v >>= 7
             }
         }
-        transport.write(Data(buf))
+        transport.write(writeVarint64ReusableData)
     }
 
     private func readVarint32(): UInt32 {
@@ -490,10 +496,11 @@ public class TCompactProtocol <: TProtocol {
     public func writeListEnd(): Unit {}
 
     public func writeString(value: String): Unit {
-        let bytes = value.toArray()
-        writeVarint32(UInt32(bytes.size))
-        if (bytes.size > 0) {
-            transport.write(bytes.toData())
+        let writeStringData = Data(value)
+        writeVarint32(UInt32(writeStringData.size))
+
+        if (writeStringData.size > 0) {
+            transport.write(writeStringData)
         }
     }
 
@@ -588,13 +595,14 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    private let writeFloat64Data = Data(8, repeat: 0)
+
     private func float64ToLittleEndianBytes(littleOrBigEndianValue: Float64): Data {
-        let buffer = Array<Byte>(8, repeat: 0)
         match (Endian.Platform) {
-            case Big => littleOrBigEndianValue.writeBigEndian(buffer)
-            case Little => littleOrBigEndianValue.writeLittleEndian(buffer)
+            case Big => littleOrBigEndianValue.writeBigEndian(writeFloat64Data.getStorage())
+            case Little => littleOrBigEndianValue.writeLittleEndian(writeFloat64Data.getStorage())
         }
 
-        Data(buffer)
+        return writeFloat64Data
     }
 }

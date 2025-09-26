@@ -53,17 +53,17 @@ public class TLSE2ETest {
         // Start TLS server accept in background
         let serverJob = spawn {
             =>
-                let tcp = server.accept(timeout: Duration.second * 5)
-                let cfg = TlsServerConfig(certs, key)
-                let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
-                tls.handshake(timeout: Duration.second * 5)
-                // Echo one message
-                var buf = Array<Byte>(1024, repeat: 0)
-                let n = tls.read(buf)
-                if (n > 0) {
-                    tls.write(buf.slice(0, n))
-                }
-                tls.close()
+            let tcp = server.accept(timeout: Duration.second * 5)
+            let cfg = TlsServerConfig(certs, key)
+            let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
+            tls.handshake(timeout: Duration.second * 5)
+            // Echo one message
+            var buf = Array<Byte>(1024, repeat: 0)
+            let n = tls.read(buf)
+            if (n > 0) {
+                tls.write(buf.slice(0, n))
+            }
+            tls.close()
         }
 
         // TLS client configured to trust the server self-signed cert
@@ -93,16 +93,16 @@ public class TLSE2ETest {
 
         let serverJob = spawn {
             =>
-                let tcp = server.accept(timeout: Duration.second * 5)
-                let cfg = TlsServerConfig(certs, key)
-                let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
-                tls.handshake(timeout: Duration.second * 5)
-                var buf = Array<Byte>(1024, repeat: 0)
-                let n = tls.read(buf)
-                if (n > 0) {
-                    tls.write(buf.slice(0, n))
-                }
-                tls.close()
+            let tcp = server.accept(timeout: Duration.second * 5)
+            let cfg = TlsServerConfig(certs, key)
+            let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: cfg)
+            tls.handshake(timeout: Duration.second * 5)
+            var buf = Array<Byte>(1024, repeat: 0)
+            let n = tls.read(buf)
+            if (n > 0) {
+                tls.write(buf.slice(0, n))
+            }
+            tls.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -130,20 +130,20 @@ public class TLSE2ETest {
 
         let serverJob = spawn {
             =>
-                let tcpSocket = server.accept(timeout: Duration.second * 5)
-                let tlsSocket = TlsSocket.server(
-                    tcpSocket,
-                    sessionContext: None,
-                    serverConfig: TlsServerConfig(certs, key)
-                )
+            let tcpSocket = server.accept(timeout: Duration.second * 5)
+            let tlsSocket = TlsSocket.server(
+                tcpSocket,
+                sessionContext: None,
+                serverConfig: TlsServerConfig(certs, key)
+            )
+            try {
+                tlsSocket.handshake(timeout: Duration.second * 5)
+            } catch (_: Exception) {
+            } finally {
                 try {
-                    tlsSocket.handshake(timeout: Duration.second * 5)
-                } catch (_: Exception) {
-                } finally {
-                    try {
-                        tlsSocket.close()
-                    } catch (_: Exception) {}
-                }
+                    tlsSocket.close()
+                } catch (_: Exception) {}
+            }
         }
 
         var clientCfg = TlsClientConfig()

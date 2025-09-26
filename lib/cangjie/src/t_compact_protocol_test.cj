@@ -7,6 +7,13 @@ import std.unittest.TestClass
 import std.unittest.TestPackage
 import std.unittest.TestSuite
 import std.unittest.UnitTestCase
+import std.unittest.mock.mock
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Matchers
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
+import std.unittest.mock.mockmacro.On
+import std.unittest.mock.mockmacro.Called
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
@@ -174,6 +181,24 @@ class TCompactProtocolTest {
         this.transport.clear()
         this.protocol.writeByte(TMessageType.EXCEPTION.toByte())
         @Assert(this.protocol.readMessageType(), TMessageType.EXCEPTION)
+    }
+
+    @TestCase
+    func testGetMinSerializedSize(): Unit {
+        @Assert(protocol.getMinSerializedSize(TType.STOP), 0)
+        @Assert(protocol.getMinSerializedSize(TType.VOID), 0)
+        @Assert(protocol.getMinSerializedSize(TType.BOOL), 1)
+        @Assert(protocol.getMinSerializedSize(TType.BYTE), 1)
+        @Assert(protocol.getMinSerializedSize(TType.DOUBLE), 8)
+        @Assert(protocol.getMinSerializedSize(TType.I16), 2)
+        @Assert(protocol.getMinSerializedSize(TType.I32), 4)
+        @Assert(protocol.getMinSerializedSize(TType.I64), 8)
+        @Assert(protocol.getMinSerializedSize(TType.STRING), 4)
+        @Assert(protocol.getMinSerializedSize(TType.STRUCT), 1)
+        @Assert(protocol.getMinSerializedSize(TType.MAP), 6)
+        @Assert(protocol.getMinSerializedSize(TType.SET), 5)
+        @Assert(protocol.getMinSerializedSize(TType.LIST), 5)
+        @Assert(protocol.getMinSerializedSize(TType.UUID), 16)
     }
 }
 
