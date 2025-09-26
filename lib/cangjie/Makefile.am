@@ -24,7 +24,7 @@ CJPM_WRAPPER = $(top_srcdir)/scripts/cangjie/cjpm-wrapper.sh $(CJPM)
 THRIFT = $(top_builddir)/compiler/cpp/thrift
 
 all-local:
-	$(CJPM_WRAPPER) build
+	$(CJPM_WRAPPER) build -i
 
 install-exec-hook:
 	mkdir -p $(DESTDIR)$(CANGJIE_PREFIX)
@@ -34,7 +34,7 @@ clean-local:
 	$(CJPM_WRAPPER) clean
 
 check-local:
-	$(CJPM_WRAPPER) test --no-color --show-all-output --no-capture-output --no-progress
+	$(CJPM_WRAPPER) test -i --no-color --show-all-output --no-capture-output --no-progress
 
 EXTRA_DIST = \
 	scripts

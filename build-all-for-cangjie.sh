@@ -3,8 +3,6 @@
 set -eu
 cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" # change directory to the directory of this script
 
-export CMAKE_CXX_COMPILER_LAUNCHER=ccache
-
 ./bootstrap.sh
 
 autoreconf
@@ -13,6 +11,7 @@ autoreconf
   --with-cangjie          \
   --with-java             \
   --with-go               \
+  --with-kotlin           \
   --with-rs               \
   --without-cpp           \
   --without-c_glib        \
@@ -21,7 +20,6 @@ autoreconf
   --without-dart          \
   --without-erlang        \
   --without-haxe          \
-  --without-kotlin        \
   --without-lua           \
   --without-netstd        \
   --without-nodejs        \
@@ -32,18 +30,16 @@ autoreconf
   --without-py3           \
   --without-python        \
   --without-ruby          \
-  --without-swift         \
-  CXX="ccache clang++"
+  --without-swift
 
 # Clean
-make clean GRADLE="./gradlew"
+make clean
 
 # Build
-make GRADLE="./gradlew"
+make
 
 # Run tests
-make check GRADLE="./gradlew"
+make check
 
 # Run cross tests
-make precross GRADLE="./gradlew"
-make cross GRADLE="./gradlew"
+make cross

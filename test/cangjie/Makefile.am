@@ -66,10 +66,10 @@ clean-local:
 	$(RM) $(AUTO_GENERATED_FILES)
 
 all-local: $(AUTO_GENERATED_FILES)
-	$(CJPM) build
+	$(CJPM) build -i
 
 check-local:
-	$(CJPM) test --no-color --show-all-output --no-capture-output --no-progress
+	$(CJPM) test -i --no-color --show-all-output --no-capture-output --no-progress
 
 precross: $(AUTO_GENERATED_FILES)
 	$(CJPM) build

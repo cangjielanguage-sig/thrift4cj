@@ -42,10 +42,10 @@ clean-local:
 	$(RM) $(AUTO_GENERATED_FILES)
 
 all-local: $(AUTO_GENERATED_FILES)
-	$(CJPM_WRAPPER) build
+	$(CJPM_WRAPPER) build -i
 
 check-local:
-	$(CJPM_WRAPPER) test --no-color --show-all-output --no-capture-output --no-progress
+	$(CJPM_WRAPPER) test -i --no-color --show-all-output --no-capture-output --no-progress
 
 tutorial: all-local
 	@echo "Cangjie tutorial executable is at: target/release/bin/main"
