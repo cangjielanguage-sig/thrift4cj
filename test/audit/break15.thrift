@@ -19,6 +19,7 @@
 
 // break15 - derived2_function1 return type changed from list<i32> to list<i16>
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

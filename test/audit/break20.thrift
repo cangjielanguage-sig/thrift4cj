@@ -20,6 +20,7 @@
 // break 20 - first enum value removed from enum1
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

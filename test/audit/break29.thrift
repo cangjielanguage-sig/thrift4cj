@@ -20,6 +20,7 @@
 //break29 - base_function2 arguemnt type changed list<string> to string
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

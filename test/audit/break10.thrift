@@ -20,6 +20,7 @@
 //break10 - Struct field removed from struct2 id =1
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

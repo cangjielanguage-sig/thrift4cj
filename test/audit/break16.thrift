@@ -20,6 +20,7 @@
 // break 16 - derived2_function5 return type changed from map<test_enum1, test_enum2> to map<test_enum3, test_enum2>
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

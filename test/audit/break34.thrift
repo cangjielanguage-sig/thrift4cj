@@ -20,6 +20,7 @@
 //break34 - Field added to struct with Field ID being in between two existing field IDs
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

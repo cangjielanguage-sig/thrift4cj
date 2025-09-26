@@ -21,8 +21,9 @@
 
 
 namespace cpp test
-//Constants
+namespace cangjie test
 
+//Constants
 const i32 const1 = 123;
 const double const2 = 23.3;
 const map<string,string> const3 = {"hello":"world", "thrift":"audit"};

@@ -20,6 +20,7 @@
 //break19 - oneway added to base_function1
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

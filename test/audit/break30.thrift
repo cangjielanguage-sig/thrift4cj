@@ -19,6 +19,7 @@
 
 // break30- derived1_function6 argument changed struct1 to map<struct1,struct1>
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

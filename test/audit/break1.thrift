@@ -20,6 +20,7 @@
 //Thrift Method removed from service base.
 
 namespace cpp test
+namespace cangjie test
 
 //constants
 const i32 const1 = 123;

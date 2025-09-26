@@ -20,6 +20,7 @@
 //break23 - required struct field added to struct4
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

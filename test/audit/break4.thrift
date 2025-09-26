@@ -19,6 +19,7 @@
 
 //Field type changed in test_struct1(bool to string)
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

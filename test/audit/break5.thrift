@@ -20,6 +20,7 @@
 // member field type changed in test_struct1(bool to list<bool>)
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;
