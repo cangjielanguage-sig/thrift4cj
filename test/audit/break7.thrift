@@ -20,6 +20,8 @@
 //break7 - requiredness removed in struct6
 
 namespace cpp test
+namespace cangjie test
+
 //Constants
 const i32 const1 = 123;
 const double const2 = 23.3;

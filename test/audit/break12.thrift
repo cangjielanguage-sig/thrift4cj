@@ -20,6 +20,7 @@
 // derived1_function1 return type changed from enum1 to enum2
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

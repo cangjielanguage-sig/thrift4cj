@@ -20,6 +20,7 @@
 //break17 - derived2_function6 return type changed from map<struct1,struct2> to map<struct1, struct3>
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

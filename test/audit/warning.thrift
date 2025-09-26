@@ -19,6 +19,7 @@
 
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 

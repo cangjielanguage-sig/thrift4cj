@@ -20,6 +20,7 @@
 //Changed inheritance of derived2
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

@@ -19,6 +19,7 @@
 
 //break26 - Field type changed in base_function1 argument id=3
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

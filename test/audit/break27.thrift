@@ -19,6 +19,7 @@
 
 // break27 - argument changed base_function2 list<enum1> to list<enum3> id =8
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

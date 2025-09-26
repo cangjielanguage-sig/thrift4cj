@@ -20,6 +20,7 @@
 //break24 - removed inheritance from derived1.
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

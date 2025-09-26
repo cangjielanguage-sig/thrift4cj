@@ -20,6 +20,8 @@
 // derived1_function6 return type changed from string to double 
 
 namespace cpp test
+namespace cangjie test
+
 //Constants
 const i32 const1 = 123;
 const double const2 = 23.3;

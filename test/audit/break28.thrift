@@ -19,6 +19,7 @@
 
 //break28- derived1_function5 arguement type changed map<i64, double> to list<i64>
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

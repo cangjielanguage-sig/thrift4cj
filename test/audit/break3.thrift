@@ -20,6 +20,7 @@
 //break3 - Struct field changed in test_struct1(enum1 to enum2)
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;

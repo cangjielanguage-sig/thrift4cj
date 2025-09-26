@@ -20,6 +20,7 @@
 //break18- oneway removed from base_oneway
 
 namespace cpp test
+namespace cangjie test
 
 //Constants
 const i32 const1 = 123;
