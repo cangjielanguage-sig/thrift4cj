@@ -128,6 +128,13 @@ if(BUILD_PYTHON)
     endif()
 endif()
 
+if(BUILD_CANGJIE)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/lib/cangjie)
+    if(NOT WITH_OPENSSL)
+            message(WARNING "OpenSSL not found or disabled: SSL/TLS-related Cangjie tests would fail !")
+    endif()
+endif()
+
 # Create the uninstall target
 add_custom_target(uninstall "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/build/cmake/uninstall.cmake")
 
