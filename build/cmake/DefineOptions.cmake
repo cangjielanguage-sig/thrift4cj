@@ -86,7 +86,7 @@ CMAKE_DEPENDENT_OPTION(BUILD_C_GLIB "Build C (GLib) library" ON
                        "BUILD_LIBRARIES;WITH_C_GLIB;GLIB_FOUND" OFF)
 
 # OpenSSL
-if(WITH_CPP OR WITH_C_GLIB)
+if(WITH_CPP OR WITH_C_GLIB OR WITH_CANGJIE)
     find_package(OpenSSL)
     CMAKE_DEPENDENT_OPTION(WITH_OPENSSL "Build with OpenSSL support" ON
                         "OPENSSL_FOUND" OFF)
@@ -121,6 +121,12 @@ find_package(PythonInterp QUIET) # for Python executable
 find_package(PythonLibs QUIET) # for Python.h
 CMAKE_DEPENDENT_OPTION(BUILD_PYTHON "Build Python library" ON
                        "BUILD_LIBRARIES;WITH_PYTHON;PYTHONINTERP_FOUND;PYTHONLIBS_FOUND" OFF)
+
+# Cangjie
+option(WITH_CANGJIE "Build Cangjie Thrift library" ON)
+CMAKE_DEPENDENT_OPTION(BUILD_CANGJIE "Build Cangjie library" ON
+                    "BUILD_LIBRARIES;WITH_CANGJIE" OFF)
+
 
 # Common library options
 # https://cmake.org/cmake/help/latest/variable/BUILD_SHARED_LIBS.html
@@ -207,6 +213,13 @@ message(STATUS)
 message(STATUS "  Build Python library:                       ${BUILD_PYTHON}")
 MESSAGE_DEP(WITH_PYTHON "Disabled by WITH_PYTHON=OFF")
 MESSAGE_DEP(PYTHONLIBS_FOUND "Python libraries missing")
+
+message(STATUS)
+message(STATUS "  Build Cangjie library:                      ${BUILD_CANGJIE}")
+MESSAGE_DEP(WITH_CANGJIE "Disabled by WITH_CANGJIE=OFF")
+MESSAGE_DEP(OPENSSL_FOUND "OpenSSL missing")
+
+
 if(MSVC)
     message(STATUS "  Using static runtime library:               ${WITH_MT}")
 endif(MSVC)

@@ -7045,6 +7045,22 @@ NLOHMANN_JSON_NAMESPACE_END
 // #include <nlohmann/detail/meta/type_traits.hpp>
 
 
+#include <cstdint>
+#include <string>
+#if defined(_MSC_VER)
+  #include <cstdlib>
+#endif
+
+inline int64_t parse_i64(const std::string& s, char** _EndPtr, int _Radix) {
+#if defined(_MSC_VER)
+  return static_cast<int64_t>(::_strtoi64(s.c_str(), _EndPtr, _Radix));
+#else
+  return static_cast<int64_t>(std::strtoll(s.c_str(), _EndPtr, _Radix));
+#endif
+}
+
+
+
 NLOHMANN_JSON_NAMESPACE_BEGIN
 namespace detail
 {
@@ -8291,7 +8307,7 @@ scan_number_done:
         }
         else if (number_type == token_type::value_integer)
         {
-            const auto x = std::strtoll(token_buffer.data(), &endptr, 10);
+            const auto x = parse_i64(token_buffer.data(), &endptr, 10);
 
             // we checked the number format before
             JSON_ASSERT(endptr == token_buffer.data() + token_buffer.size());
