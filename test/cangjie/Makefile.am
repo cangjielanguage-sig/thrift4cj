@@ -72,7 +72,7 @@ check-local:
 	$(CJPM) test -i --no-color --show-all-output --no-capture-output --no-progress
 
 precross: $(AUTO_GENERATED_FILES)
-	$(CJPM) build
+	$(CJPM) build -i
 
 EXTRA_DIST = \
 	src \
