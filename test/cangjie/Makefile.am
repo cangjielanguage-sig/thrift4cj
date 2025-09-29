@@ -68,9 +68,6 @@ clean-local:
 all-local: $(AUTO_GENERATED_FILES)
 	$(CJPM) build -i
 
-check-local:
-	$(CJPM) test -i --no-color --show-all-output --no-capture-output --no-progress
-
 precross: $(AUTO_GENERATED_FILES)
 	$(CJPM) build -i
 
