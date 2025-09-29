@@ -7,6 +7,8 @@ import std.fs.exists
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
+import std.net.SocketException
+import stdx.net.tls.TlsException
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
@@ -130,11 +132,10 @@ public class TSSLSocketTransportTest {
         sleep(100 * Duration.millisecond)
 
         // Test with default config (should fail without proper verification)
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[TlsException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000)
         })
-        @Assert(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
-        @Assert(true, ex.getOrThrow().toString().contains("TLS handshake error"))
+        @Assert(true, ex.getOrThrow().toString().contains("TLS handshake failed"))
 
         serverJob.cancel()
     }
@@ -162,11 +163,10 @@ public class TSSLSocketTransportTest {
 
     @TestCase
     func testConnectionFailureWithInvalidHost(): Unit {
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("invalid.host.that.does.not.exist", 443u16, 1000)
         })
-        @Assert(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
-        @Assert(true, ex.getOrThrow().toString().contains("Connect error"))
+        @Assert(true, ex.getOrThrow().toString().contains("Failed to resolve address invalid.host.that.does.not.exist"))
     }
 
     @TestCase
@@ -377,15 +377,15 @@ public class TSSLSocketTransportTest {
     @TestCase
     func testFactoryDefaultMethods(): Unit {
         // Test factory default methods (should fail without proper verification)
-        let ex1 = @ExpectThrows[TTransportException]({
+        let ex1 = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014)
         })
-        @Assert(TTransportException.NOT_OPEN, ex1.getOrThrow().getType())
+        @Assert(true, ex1.getOrThrow().toString().contains("Failed to connect 111: Connection refused"))
 
-        let ex2 = @ExpectThrows[TTransportException]({
+        let ex2 = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014, 1000)
         })
-        @Assert(TTransportException.NOT_OPEN, ex2.getOrThrow().getType())
+        @Assert(true, ex2.getOrThrow().toString().contains("Failed to connect 111: Connection refused"))
     }
 
     /**

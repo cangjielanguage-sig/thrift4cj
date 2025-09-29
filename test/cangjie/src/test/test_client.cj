@@ -101,7 +101,6 @@ public class TestClient {
             let baseTransport: TTransport = if (ssl) {
                 let (certs, _) = loadServerCredentials()
                 var clientConfig = TlsClientConfig()
-                clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
                 let (clientCerts, clientKey) = loadClientCredentials()
                 clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
                 clientConfig.clientCertificate = (clientCerts, clientKey)

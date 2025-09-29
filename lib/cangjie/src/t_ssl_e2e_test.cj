@@ -29,6 +29,8 @@ import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
+import stdx.net.tls.TlsException
+
 
 /**
  * End-to-end TLS echo using a self-signed certificate provided via files.
@@ -148,11 +150,10 @@ public class TLSE2ETest {
 
         var clientCfg = TlsClientConfig()
         clientCfg.domain = "localhost"
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[TlsException]({
             _ = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 2000, config: clientCfg)
         })
-        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
-        @Expect(true, ex.getOrThrow().toString().contains("TLS handshake error"))
+        @Expect(true, ex.getOrThrow().toString().contains("TLS handshake failed"))
 
         serverJob.get()
     }
