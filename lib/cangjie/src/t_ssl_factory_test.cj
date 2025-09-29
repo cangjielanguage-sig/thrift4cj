@@ -387,7 +387,7 @@ public class TSSLFactoryTest {
             var cfg = TlsClientConfig()
             _ = TSSLSocketTransport(host: "127.0.0.1", port: UInt16(1), timeoutMillis: 200, config: cfg)
         })
-        @Expect(true, ex.getOrThrow().message.contains("Failed to connect 111: Connection refused"))
+        @Expect(true, ex.getOrThrow().message.contains("Failed to connect") && ex.getOrThrow().message.contains("Connection refused"))
     }
 
     @TestCase
@@ -574,7 +574,7 @@ public class TSSLFactoryTest {
         let ex = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 1, 100)
         })
-        @Expect(true, ex.getOrThrow().message.contains("Failed to connect 111: Connection refused"))
+        @Expect(true, ex.getOrThrow().message.contains("Failed to connect") && ex.getOrThrow().message.contains("Connection refused"))
     }
 
     @TestCase

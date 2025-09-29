@@ -14,11 +14,8 @@ pushd "$WORK_DIR" >/dev/null
 
 project_name="[lib/cangjie]"
 
-# Validate pre-requisites
-setup_openssl_library_path
-
 # Clean, lint, format, build, test
-run_cjclean "$project_name" "." 
+run_cjclean "$project_name" "."
 run_cjlint  "$project_name" "." --ignore-warnings
 run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm"  "build"

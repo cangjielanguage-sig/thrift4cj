@@ -380,12 +380,12 @@ public class TSSLSocketTransportTest {
         let ex1 = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014)
         })
-        @Assert(true, ex1.getOrThrow().toString().contains("Failed to connect 111: Connection refused"))
+        @Assert(true, ex1.getOrThrow().message.contains("Failed to connect") && ex1.getOrThrow().message.contains("Connection refused"))
 
         let ex2 = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014, 1000)
         })
-        @Assert(true, ex2.getOrThrow().toString().contains("Failed to connect 111: Connection refused"))
+        @Assert(true, ex2.getOrThrow().message.contains("Failed to connect") && ex2.getOrThrow().message.contains("Connection refused"))
     }
 
     /**

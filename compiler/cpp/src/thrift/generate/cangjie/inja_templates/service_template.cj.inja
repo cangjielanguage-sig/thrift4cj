@@ -39,7 +39,11 @@ public open class {{ service_name }}Client <:{% if has_parent %} {{ parent_servi
 
     private func send_{{ method.name_raw }}({% for arg in method.args %}{{ arg.name }}: {{ arg.ctor_param_type }}{% if not loop.is_last %}, {% endif %}{% endfor %}): Unit {
         let args = {{ service_name }}{{ method.class_prefix }}Args({% for arg in method.args %}{{ arg.name }}{% if not loop.is_last %}, {% endif %}{% endfor %})
+{%- if method.is_oneway %}
+        sendBaseOneway("{{ method.thrift_name }}", args)
+{%- else %}
         sendBase("{{ method.thrift_name }}", args)
+{%- endif %}
     }
 {%- if not method.is_oneway %}
 
