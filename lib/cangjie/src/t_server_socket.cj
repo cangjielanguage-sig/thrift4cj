@@ -88,14 +88,10 @@ public class TServerSocket <: TServerTransport {
     }
 
     public func accept(): TTransport {
-        try {
-            let result = serverSocket.accept()
-            let socket = TSocket(result)
-            configureSocket(result)
-            return socket
-        } catch (e: Exception) {
-            throw TTransportException(TTransportException.NOT_OPEN, "Blocking server's accept() may not return NULL")
-        }
+        let result = serverSocket.accept()
+        let socket = TSocket(result)
+        configureSocket(result)
+        return socket
     }
 
     public func close(): Unit {

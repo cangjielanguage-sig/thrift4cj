@@ -60,11 +60,7 @@ public class TSSLTransportFactory {
         params: TlsClientConfig
     ): TSSLSocketTransport {
         var cfg = params
-        try {
-            TSSLSocketTransport(host: host, port: port, timeoutMillis: timeoutMillis, config: cfg)
-        } catch (e: SocketException) {
-            throw TTransportException(TTransportException.NOT_OPEN, "Connect error")
-        }
+        TSSLSocketTransport(host: host, port: port, timeoutMillis: timeoutMillis, config: cfg)
     }
 
     private static func defaultClientConfig(): TlsClientConfig {
@@ -187,18 +183,13 @@ public class TSSLTransportFactory {
         ifAddress: ?IPSocketAddress,
         params: TSSLServerSocketTransportArgs
     ): TSSLServerSocket {
-        try {
-            let bindAddr = ifAddress ?? IPSocketAddress("127.0.0.1", port)
-            let serverSocket = TcpServerSocket(bindAt: bindAddr)
+        let bindAddr = ifAddress ?? IPSocketAddress("127.0.0.1", port)
+        let serverSocket = TcpServerSocket(bindAt: bindAddr)
 
-            TSSLServerSocket(
-                serverSocket,
-                serverConfig,
-                params
-            )
-        } catch (e: Exception) {
-            throw TTransportException(TTransportException.NOT_OPEN,
-                "Couldn't bind, open or create a socket on port ${port}")
-        }
+        TSSLServerSocket(
+            serverSocket,
+            serverConfig,
+            params
+        )
     }
 }

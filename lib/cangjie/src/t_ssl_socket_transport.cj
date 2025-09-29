@@ -55,7 +55,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
             tcpSock.connect(timeout: connectTimeout)
         } catch (e: Exception) {
             tcpSock.close()
-            throw TTransportException(TTransportException.NOT_OPEN, "Connect error")
+            throw e
         }
 
         // Derive SNI by default from host if not provided
@@ -74,7 +74,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
             } finally {
                 tcpSock.close()
             }
-            throw TTransportException(TTransportException.NOT_OPEN, "TLS handshake error")
+            throw e
         }
 
         _tcp = tcpSock

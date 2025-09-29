@@ -63,7 +63,7 @@ public class TSSLServerSocket <: TServerTransport {
             } finally {
                 tcpSocketOption?.close()
             }
-            throw TTransportException(TTransportException.NOT_OPEN, "Failed to accept TLS connection: ${e.message}")
+            throw e
         }
         throw TTransportException(TTransportException.NOT_OPEN, "Failed to accept TLS connection")
     }

@@ -6,6 +6,7 @@ import std.fs.exists
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
+import std.net.SocketException
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
@@ -382,12 +383,11 @@ public class TSSLFactoryTest {
     @TestCase
     func connectFailureClosesTcp(): Unit {
         // Attempt to connect to a closed port to exercise TCP connect catch-path
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[SocketException]({
             var cfg = TlsClientConfig()
             _ = TSSLSocketTransport(host: "127.0.0.1", port: UInt16(1), timeoutMillis: 200, config: cfg)
         })
-        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
-        @Expect(true, ex.getOrThrow().toString().contains("Connect error"))
+        @Expect(true, ex.getOrThrow().message.contains("Failed to connect 111: Connection refused"))
     }
 
     @TestCase
@@ -571,10 +571,10 @@ public class TSSLFactoryTest {
     @TestCase
     func factorySocketCreateMapsToCustomError(): Unit {
         // Use valid hostname, but provoke connect failure and ensure factory doesn't wrap transport errors
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 1, 100)
         })
-        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
+        @Expect(true, ex.getOrThrow().message.contains("Failed to connect 111: Connection refused"))
     }
 
     @TestCase
@@ -606,11 +606,10 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryHostnameResolutionMapsToNotOpen(): Unit {
-        let ex = @ExpectThrows[TTransportException]({
+        let ex = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("no.such.host.invalid", 443, 100)
         })
-        @Expect(TTransportException.NOT_OPEN, ex.getOrThrow().getType())
-        @Expect(true, ex.getOrThrow().message.contains("Connect error"))
+        @Expect(true, ex.getOrThrow().message.contains("Failed to resolve address no.such.host.invalid"))
     }
 
     /**
