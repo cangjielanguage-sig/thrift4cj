@@ -21,13 +21,13 @@ run_command "$project_name" "keytool" "-importkeystore -storepass thrift -srcsto
 # keysDirCangjie="$REPO_ROOT/test/cangjie/keys"
 # truststoreFile="$REPO_ROOT/lib/java/src/crossTest/resources/.truststore"
 # keystoreFile="$REPO_ROOT/lib/java/src/crossTest/resources/.keystore"
-# tutorialResDir="$REPO_ROOT/lib/java/test/resources"
-# tutorialTruststore="$tutorialResDir/.truststore"
-# tutorialKeystore="$tutorialResDir/.keystore"
+tutorialResDir="$REPO_ROOT/lib/java/test/resources"
+tutorialTruststore="$tutorialResDir/.truststore"
+tutorialKeystore="$tutorialResDir/.keystore"
 
 # create_directory "$project_name" "$keysDir"
 # create_directory "$project_name" "$keysDirCangjie"
-# create_directory "$project_name" "$tutorialResDir"
+create_directory "$project_name" "$tutorialResDir"
 
 # pushd "$keysDirCangjie" >/dev/null
 #     rm -f server.{crt,key} client.{crt,key} client_v3.{crt,key} CA.pem
@@ -35,8 +35,8 @@ run_command "$project_name" "keytool" "-importkeystore -storepass thrift -srcsto
 
 # remove_file "$project_name" "$truststoreFile"
 # remove_file "$project_name" "$keystoreFile"
-# remove_file "$project_name" "$tutorialTruststore"
-# remove_file "$project_name" "$tutorialKeystore"
+remove_file "$project_name" "$tutorialTruststore"
+remove_file "$project_name" "$tutorialKeystore"
 
 # # Reuse the checked-in keys and certificates for Cangjie tests
 # pushd "$keysDir" >/dev/null
@@ -45,5 +45,5 @@ run_command "$project_name" "keytool" "-importkeystore -storepass thrift -srcsto
 
 # keytool -importcert -storepass thrift -storetype JKS -noprompt -keystore "$truststoreFile" -alias localhost --file "$keysDir/CA.pem"
 # keytool -importkeystore -deststoretype JKS -storepass thrift -srcstorepass thrift -keystore "$keystoreFile" -srcstoretype PKCS12 -srckeystore "$keysDir/server.p12"
-# cp "$truststoreFile" "$tutorialTruststore"
-# cp "$keystoreFile" "$tutorialKeystore"
+cp "$TRUSTSTORE_FILE" "$tutorialTruststore"
+cp "$KEYSTORE_FILE" "$tutorialKeystore"

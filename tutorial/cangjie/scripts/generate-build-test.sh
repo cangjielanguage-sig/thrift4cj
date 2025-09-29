@@ -8,9 +8,6 @@ pushd "$WORK_DIR" >/dev/null
 
 project_name="[tutorial/cangjie]"
 
-# Validate pre-requisites
-setup_openssl_library_path
-
 # Build Thrift compiler
 "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 
@@ -19,7 +16,7 @@ export PATH="$REPO_ROOT/compiler/cpp:$PATH"
 run_command "$project_name" "thrift" "--gen cangjie -r --out ./src $REPO_ROOT/tutorial/tutorial.thrift"
 
 # Clean, lint, format, build, test
-run_cjclean "$project_name" "." 
+run_cjclean "$project_name" "."
 # run_cjlint "$project_name" "." --ignore-warnings
 run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm"  "build"

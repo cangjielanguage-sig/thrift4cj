@@ -5,7 +5,9 @@
     "server": {
       "delay": 30,
       "command": [
-        "runserver.sh"
+        "target/release/bin/main",
+        "--type",
+        "server"
       ],
       "protocols": [
         "binary:multi",
@@ -16,7 +18,9 @@
     "client": {
       "timeout": 30,
       "command": [
-        "runclient.sh"
+        "target/release/bin/main",
+        "--type",
+        "client"
       ],
       "transports": [
         "http"

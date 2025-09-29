@@ -13,9 +13,6 @@ remove_directory "$project_name" "generated"
 
 print_status "$project_name: clean succeeded"
 
-# Validate pre-requisites
-setup_openssl_library_path
-
 # Build compiler
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 

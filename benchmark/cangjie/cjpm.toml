@@ -19,12 +19,14 @@
 
 [target]
   [target.aarch64-unknown-linux-gnu]
+    link-option = "-rpath ${CANGJIE_STDX_PATH}/linux_aarch64_llvm/dynamic/stdx -rpath ${CANGJIE_HOME}/runtime/lib/linux_aarch64_llvm"
     [target.aarch64-unknown-linux-gnu.bin-dependencies]
       path-option = ["${CANGJIE_STDX_PATH}/linux_aarch64_llvm/dynamic/stdx"]
   [target.x86_64-unknown-linux-gnu]
     [target.x86_64-unknown-linux-gnu.bin-dependencies]
       path-option = [ "${CANGJIE_STDX_PATH}/linux_x86_64_llvm/dynamic/stdx" ]
   [target.aarch64-apple-darwin]
+    link-option = "-rpath ${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx -rpath ${CANGJIE_HOME}/runtime/lib/darwin_aarch64_llvm -rpath /opt/homebrew/opt/openssl@3/lib"
     [target.aarch64-apple-darwin.bin-dependencies]
       path-option = [ "${CANGJIE_STDX_PATH}/darwin_aarch64_llvm/dynamic/stdx" ]
   [target.x86_64-w64-mingw32]

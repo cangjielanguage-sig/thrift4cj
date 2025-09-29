@@ -10,9 +10,6 @@ pushd "$WORK_DIR" >/dev/null
 
 project_name="[test/cangjie/gen_test]"
 
-# Validate pre-requisites
-setup_openssl_library_path
-
 # Build compiler
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 

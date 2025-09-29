@@ -40,6 +40,7 @@ import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
+import stdx.net.http.ClientBuilder
 
 // Error constants
 const ERR_BASETYPES: Int32 = 1
@@ -87,23 +88,23 @@ public class TestClient {
                 exit(Int64(ERR_UNKNOWN))
         }
 
-        if (transportType == "http" && ssl == true) {
-            println("Error: SSL is not supported over http.")
-            exit(Int64(ERR_UNKNOWN))
-        }
-
         // Setup transport
         let transport: TTransport = if (transportType == "http") {
-            let url: String = "http://" + host + ":" + port.toString() + "/test/service"
+            let schema = if (ssl) {
+                "https"
+            } else {
+                "http"
+            }
+            let url: String = "${schema}://${host}:${port.toString()}/test/service"
             let httpClientTransportFactory = THttpClientTransportFactory(url: url)
+            if (ssl) {
+                let clientConfig = buildTlsClientConfig(host)
+                httpClientTransportFactory.client = ClientBuilder().tlsConfig(clientConfig).build()
+            }
             THttpClientTransport(httpClientTransportFactory)
         } else {
             let baseTransport: TTransport = if (ssl) {
-                let (certs, _) = loadServerCredentials()
-                var clientConfig = TlsClientConfig()
-                let (clientCerts, clientKey) = loadClientCredentials()
-                clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
-                clientConfig.clientCertificate = (clientCerts, clientKey)
+                let clientConfig = buildTlsClientConfig(host)
                 TSSLTransportFactory.getClientSocket(host, port, socketTimeout, clientConfig)
             } else {
                 let tcpSocket = TcpSocket(host, port)
@@ -556,16 +557,7 @@ public class TestClient {
                         if (hasXtructsContent) {
                             for (x in xtructs.getStorage()) {
                                 print(
-                                    "{"
-                                        + "\""
-                                        + x.f_string_thing
-                                        + "\", "
-                                        + x.f_byte_thing.toString()
-                                        + ", "
-                                        + x.f_i32_thing.toString()
-                                        + ", "
-                                        + x.f_i64_thing.toString()
-                                        + "}, ")
+                                    "{\"${x.f_string_thing}\", ${x.f_byte_thing.toString()}, ${x.f_i32_thing.toString()}, ${x.f_i64_thing.toString()}},")
                             }
                         }
                         print("}")
@@ -725,5 +717,15 @@ public class TestClient {
         let certs = X509Certificate.decodeFromPem(certPem)
         let key = PrivateKey.decodeFromPem(keyPem)
         (certs, key)
+    }
+
+    private func buildTlsClientConfig(host: String): TlsClientConfig {
+        let (certs, _) = loadServerCredentials()
+        var clientConfig = TlsClientConfig()
+        clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
+        let (clientCerts, clientKey) = loadClientCredentials()
+        clientConfig.clientCertificate = (clientCerts, clientKey)
+        clientConfig.domain = Some(host)
+        clientConfig
     }
 }

@@ -12,9 +12,6 @@ project_name="[test/cangjie]"
 
 pushd "$WORK_DIR" >/dev/null
 
-# Validate pre-requisites
-setup_openssl_library_path
-
 # Build compiler
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/scripts/rebuild-test.sh"
 run_command "$project_name" "$REPO_ROOT/compiler/cpp/thrift" "--gen cangjie --out $WORK_DIR/src $REPO_ROOT/test/ThriftTest.thrift"
