@@ -36,6 +36,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   bool has_default_constructor = false;
   bool has_self_recursive_field = false;
   bool has_exception_message_field = false;
+  bool has_non_message_fields = false;
 
   // Detect a mutual recursion that would make default
   // constructors recursively call each other: A has required field B and B has
@@ -112,11 +113,13 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     bool is_numeric_base = false;
     bool is_uuid_base = false;
     bool is_data_base = false;
+    bool is_double_base = false;
     if (field_type->is_base_type()) {
       auto base = ((t_base_type*)field_type)->get_base();
       is_bool_base = (base == t_base_type::TYPE_BOOL);
       is_i8_base = (base == t_base_type::TYPE_I8);
       is_uuid_base = (base == t_base_type::TYPE_UUID);
+      is_double_base = (base == t_base_type::TYPE_DOUBLE);
       is_data_base = (base == t_base_type::TYPE_STRING) && ((t_base_type*)field_type)->is_binary();
       if (base == t_base_type::TYPE_I8 || base == t_base_type::TYPE_I16
           || base == t_base_type::TYPE_I32 || base == t_base_type::TYPE_I64
@@ -129,6 +132,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     field_data["is_numeric_base"] = is_numeric_base;
     field_data["is_uuid_base"] = is_uuid_base;
     field_data["is_data_base"] = is_data_base;
+    field_data["is_double_base"] = is_double_base;
     if (field_type->is_enum()) {
       field_data["is_enum"] = true;
       field_data["enum_type"] = get_safe_type_identifier(field_type->get_name());
@@ -178,6 +182,8 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     field_data["is_exception_message_field"] = is_exception_message_field;
     if (is_exception_message_field) {
       has_exception_message_field = true;
+    } else {
+      has_non_message_fields = true;
     }
 
     // Default initialization value
@@ -197,6 +203,7 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
   template_data["emit_default_ctor"] = !has_self_recursive_field;
   template_data["has_fields"] = !members.empty();
   template_data["exception_has_message_field"] = has_exception_message_field;
+  template_data["has_non_message_fields"] = has_non_message_fields;
 
   out << render_inja_template("struct_or_exception_template.cj.inja", template_data);
   out.close();

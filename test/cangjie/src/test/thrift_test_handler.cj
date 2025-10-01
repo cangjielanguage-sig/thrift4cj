@@ -5,7 +5,6 @@ import std.collection.HashSet
 import std.collection.ArrayList
 import std.time.MonoTime
 import std.convert.Formattable
-import thrift4cj.TException
 import thrift4cj.UUID
 import thrift4cj.TMap
 import thrift4cj.TSet
@@ -193,8 +192,14 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
         return insane
     }
 
-    public func testMulti(arg0: Int8, arg1: Int32, arg2: Int64, arg3: TMap<Int16, String>, arg4: Thrift_Numberz,
-        arg5: Thrift_UserId): Thrift_Xtruct {
+    public func testMulti( //cjlint-ignore !G.FUN.01 // The function 'testMulti' is recommended to have no more than 5 parameters.
+        arg0: Int8,
+        arg1: Int32,
+        arg2: Int64,
+        _ /* arg3 */ : TMap<Int16, String>,
+        _ /* arg4 */ : Thrift_Numberz,
+        _ /* arg5 */ : Thrift_UserId
+    ): Thrift_Xtruct {
         print("testMulti()\n")
 
         let hello = Thrift_Xtruct()
@@ -205,6 +210,9 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
         return hello
     }
 
+    /**
+     * @throws TException if got an exception on client side
+     */
     public func testException(arg: String): Unit {
         print("testException(" + arg + ")\n")
         if (arg == "Xception") {
@@ -237,6 +245,9 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
         return result
     }
 
+    /**
+     * @throws TException if sleep was interrupted
+     */
     public func testOneway(secondsToSleep: Int32): Unit {
         println("testOneway(" + secondsToSleep.toString() + ") => sleeping...")
         try {

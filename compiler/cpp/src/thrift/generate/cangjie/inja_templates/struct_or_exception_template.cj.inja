@@ -47,7 +47,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException & TStruct<{{ s
      * @brief Copy constructor - creates a new instance by copying all fields from another instance
      * @param other The {{ struct_name }} instance to copy from
      */
-    public init(other: {{ struct_name }}) {
+    public init({% if is_exception and exception_has_message_field %}other{% else if has_non_message_fields %}other{% else %}_ /* other */{% endif %}: {{ struct_name }}) {
         {% if is_exception %}
         {% if exception_has_message_field %}
         super(other.message)
@@ -104,7 +104,7 @@ public class {{ struct_name }} <: {% if is_exception %}TException & TStruct<{{ s
         }
 
         {% for field in fields -%}
-        if (this.{{ field.name }} != other.{{ field.name }}) {
+        if (this.{{ field.name }} != other.{{ field.name }}) { {% if field.is_double_base %}//cjlint-ignore !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}
             return false
         }
         {% endfor %}
@@ -255,7 +255,11 @@ public class {{ struct_name }} <: {% if is_exception %}TException & TStruct<{{ s
 
         {{ struct_name }}(
 {%- for field in fields %}
-            {% if field.is_required -%}{{ field.name }}.getOrThrow(){% else -%}{{ field.name }}{% endif -%}{% if not loop.is_last %},{% endif %}
+{%- if field.is_required -%}
+            {{ field.name }}.getOrThrow() //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
+{%- else -%}
+            {{ field.name }}
+{%- endif -%}{% if not loop.is_last %},{% endif %}
 {%- endfor %}
         )
     }

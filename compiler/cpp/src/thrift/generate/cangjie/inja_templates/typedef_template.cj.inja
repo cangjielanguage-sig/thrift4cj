@@ -2,4 +2,6 @@ package {{ package_name }}
 
 import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in the import declaration
 
+//cjlint-ignore -start !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias
 public type {{ symbolic_type_name }} = {{ type_name }}
+//cjlint-ignore -end !G.NAM.03 // Identifier recommend to use upper camel case for interface, class, struct, enumeration type, enumeration member construction, type alias

@@ -34,10 +34,13 @@ public class {{ union_name }} <: TUnion<{{ union_name }}> {
 
 {%- for field in fields %}
 
+    /**
+     * @throws TException if the requested field is not active in the union
+     */
     public func get{{ field.accessor_name }}(): {{ field.type_name }} {
         if (currentField.id == {{ field.id }}) {
 {%- if field.is_primitive %}
-            return (value as {{ field.type_name }}).getOrThrow()
+            return (value as {{ field.type_name }}).getOrThrow() //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {%- else %}
             return (value as {{ field.type_name }}).getOrThrow()
 {%- endif %}
@@ -59,19 +62,22 @@ public class {{ union_name }} <: TUnion<{{ union_name }}> {
         fieldMap
     }
 
-    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+    /**
+     * @throws TException if the value type is unsupported for the active field or the protocol write fails
+     */
+    protected func writeAny(protocol: TProtocol, value: Any): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter 'value' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         match {
 {%- for field in fields %}
 {% if field.is_primitive -%}
-            case value is {{ field.type_name }} => protocol.{{ field.write_method }}((value as {{ field.type_name }}).getOrThrow())
+            case value is {{ field.type_name }} => protocol.{{ field.write_method }}((value as {{ field.type_name }}).getOrThrow()) //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {% else -%}
 {% if field.is_enum -%}
-            case value is {{ field.type_name }} => protocol.writeInt32((value as {{ field.type_name }}).getOrThrow().rawValue)
+            case value is {{ field.type_name }} => protocol.writeInt32((value as {{ field.type_name }}).getOrThrow().rawValue) //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {% else -%}
 {% if field.is_container -%}
-            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol)
+            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol) //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {% else -%}
-            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol)
+            case value is {{ field.type_name }} => (value as {{ field.type_name }}).getOrThrow().write(protocol) //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {% endif -%}
 {% endif -%}
 {% endif -%}
@@ -80,6 +86,10 @@ public class {{ union_name }} <: TUnion<{{ union_name }}> {
         }
     }
 
+    /**
+     * @throws TProtocolException if an invalid enum value is encountered during deserialization,
+     * or if the union does not have exactly one active field (zero or more than one set)
+     */
     public static func read(protocol: TProtocol): {{ union_name }} {
 {%- for field in fields %}
         var {{ field.name }}: ?{{ field.type_name }} = None
