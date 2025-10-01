@@ -10,7 +10,7 @@ import thrift4cj.* // cjlint-ignore !G.PKG.01 // Avoid using the wildcard '*' in
 /**
  * Arguments class for {{ method.thrift_name }} method
  */
-public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{ service_name }}{{ method.class_prefix }}Args> & Equatable<{{ service_name }}{{ method.class_prefix }}Args> & Comparable<{{ service_name }}{{ method.class_prefix }}Args> & Hashable {
+public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{ service_name }}{{ method.class_prefix }}Args> & Comparable<{{ service_name }}{{ method.class_prefix }}Args> & Hashable {
 {%- for arg in method.args %}
     public var {{ arg.name }}: {{ arg.field_decl_type }} = {{ arg.default_init }}
 {%- endfor %}
@@ -25,7 +25,7 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
     }
 {%- endif %}
 
-    public init(other: {{ service_name }}{{ method.class_prefix }}Args) {
+    public init({% if method.has_args %}other{% else %}_ /* other */{% endif %}: {{ service_name }}{{ method.class_prefix }}Args) {
 {%- for arg in method.args -%}
         {{ arg.name }} = other.{{ arg.name }}
 {%- endfor %}
@@ -47,6 +47,9 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
         TType.STRUCT
     }
 
+    /**
+     * @throws TProtocolException if value is not valid
+     */
     public static func read(iprot: TProtocol): {{ service_name }}{{ method.class_prefix }}Args {
         let result = {{ service_name }}{{ method.class_prefix }}Args()
         iprot.readStructBegin()
@@ -96,7 +99,7 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
                         let ev = {{ arg.enum_type }}.findByValue(iprot.readInt32())
                         result.{{ arg.name }} = ev
 {%- else %}
-                        result.{{ arg.name }} = {{ arg.enum_type }}.findByValue(iprot.readInt32()).getOrThrow()
+                        result.{{ arg.name }} = {{ arg.enum_type }}.findByValue(iprot.readInt32()).getOrThrow() //cjlint-ignore !G.ERR.03 // Avoid using the getOrThrow() function of the Option type.
 {%- endif %}
 {%- else %}
 {%- if arg.is_optional %}
@@ -229,7 +232,7 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
 {%- endif %}
     }
 
-    public func compare(other: {{ service_name }}{{ method.class_prefix }}Args): Ordering {
+    public func compare(_ /* other */: {{ service_name }}{{ method.class_prefix }}Args): Ordering {
         Ordering.EQ
     }
 
@@ -237,12 +240,12 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
         !refEq(this, other)
     }
 
-    public operator func ==(other: {{ service_name }}{{ method.class_prefix }}Args): Bool {
+    public operator func ==({% if not method.has_args %}_ /* other */{% else %}other{% endif %}: {{ service_name }}{{ method.class_prefix }}Args): Bool {
 {%- if not method.has_args %}
         true
 {%- else %}
 {%- for arg in method.args %}
-        {{ arg.name }} == other.{{ arg.name }}{% if not loop.is_last %} &&{% endif %}
+        {{ arg.name }} == other.{{ arg.name }}{% if arg.is_double_base %} //cjlint-ignore !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}{% if not loop.is_last %} &&{% endif %}
 {%- endfor %}
 {%- endif %}
     }
@@ -279,7 +282,7 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
 /**
  * Result class for {{ method.thrift_name }} method
  */
-public class {{ service_name }}{{ method.class_prefix }}Result <: TSerializable<{{ service_name }}{{ method.class_prefix }}Result> & Equatable<{{ service_name }}{{ method.class_prefix }}Result> & Comparable<{{ service_name }}{{ method.class_prefix }}Result> & Hashable {
+public class {{ service_name }}{{ method.class_prefix }}Result <: TSerializable<{{ service_name }}{{ method.class_prefix }}Result> & Comparable<{{ service_name }}{{ method.class_prefix }}Result> & Hashable {
 {%- if not method.is_void %}
     public var success: ?{{ method.return_type }} = None
 {%- endif %}
@@ -300,7 +303,7 @@ public class {{ service_name }}{{ method.class_prefix }}Result <: TSerializable<
     }
 {%- endif %}
 
-    public init(other: {{ service_name }}{{ method.class_prefix }}Result) {
+    public init({% if (not method.is_void) or method.has_throws %}other{% else %}_ /* other */{% endif %}: {{ service_name }}{{ method.class_prefix }}Result) {
 {%- if not method.is_void %}
         this.success = other.success
 {%- endif -%}
@@ -492,11 +495,13 @@ public class {{ service_name }}{{ method.class_prefix }}Result <: TSerializable<
         !refEq(this, other)
     }
 
-    public operator func ==(other: {{ service_name }}{{ method.class_prefix }}Result): Bool {
+    public operator func ==({% if (not method.is_void) or method.has_throws %}other{% else %}_ /* other */{% endif %}: {{ service_name }}{{ method.class_prefix }}Result): Bool {
 {%- if not method.is_void -%}
         match ((success, other.success)) {
             case (None, None) => ()
-            case (Some(lv), Some(rv)) => if (!(lv == rv)) { return false }
+            case (Some(lv), Some(rv)) => if (!(lv == rv)) { {% if method.return_is_double %}//cjlint-ignore !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}
+                return false
+            }
             case _ => return false
         }
 {%- endif %}

@@ -56,6 +56,9 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
       bool return_is_uuid = true_ret->is_base_type()
                             && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_UUID;
       m["return_is_uuid"] = return_is_uuid;
+      bool return_is_double = true_ret->is_base_type()
+                              && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_DOUBLE;
+      m["return_is_double"] = return_is_double;
       bool return_is_data = true_ret->is_base_type()
                             && ((t_base_type*)true_ret)->get_base() == t_base_type::TYPE_STRING
                             && ((t_base_type*)true_ret)->is_binary();
@@ -180,6 +183,9 @@ void t_cangjie_generator::generate_service(t_service* tservice) {
 
       bool is_i8 = ft->is_base_type() && ((t_base_type*)ft)->get_base() == t_base_type::TYPE_I8;
       a["is_i8_base"] = is_i8;
+      bool is_double
+          = ft->is_base_type() && ((t_base_type*)ft)->get_base() == t_base_type::TYPE_DOUBLE;
+      a["is_double_base"] = is_double;
       bool is_uuid = ft->is_base_type() && ((t_base_type*)ft)->get_base() == t_base_type::TYPE_UUID;
       a["is_uuid_base"] = is_uuid;
       bool is_required_struct = (ft->is_struct() || ft->is_xception()) && !thrift_optional;
