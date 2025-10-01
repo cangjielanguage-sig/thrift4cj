@@ -281,7 +281,7 @@ public class TestClient {
             out.f_i64_thing = -5
             let result: Thrift_Xtruct = testClient.testStruct(out)
             print(
-                " = {\"" + result.f_string_thing + "\"," + result.f_byte_thing.toString() + ", " +
+                " = {\"" + (result.f_string_thing ?? "") + "\"," + result.f_byte_thing.toString() + ", " +
                     result.f_i32_thing.toString() + ", " + result.f_i64_thing.toString() + "}\n")
             if (result != out) {
                 returnCode |= ERR_STRUCTS
@@ -515,13 +515,14 @@ public class TestClient {
                 goodbye.f_byte_thing = 4
                 goodbye.f_i32_thing = 4
                 goodbye.f_i64_thing = 4
-
-                insane.f_userMap = TMap<Thrift_Numberz, Int64>()
-                insane.f_userMap.getStorage().add(Thrift_Numberz.EIGHT, 8)
-                insane.f_userMap.getStorage().add(Thrift_Numberz.FIVE, 5)
-                insane.f_xtructs = TList<Thrift_Xtruct>()
-                insane.f_xtructs.getStorage().add(goodbye)
-                insane.f_xtructs.getStorage().add(hello)
+                let userMap = TMap<Thrift_Numberz, Int64>()
+                userMap.getStorage().add(Thrift_Numberz.EIGHT, 8)
+                userMap.getStorage().add(Thrift_Numberz.FIVE, 5)
+                insane.f_userMap = userMap
+                let xtructs = TList<Thrift_Xtruct>()
+                insane.f_xtructs = xtructs
+                xtructs.getStorage().add(goodbye)
+                xtructs.getStorage().add(hello)
 
                 print("testInsanity()")
                 let whoa: TMap<Int64, TMap<Thrift_Numberz, Thrift_Insanity>> = testClient.testInsanity(insane)
@@ -533,7 +534,7 @@ public class TestClient {
                     for (k2 in val.getStorage().keys()) {
                         let v2: Thrift_Insanity = val.getStorage().get(k2).getOrThrow()
                         print("${k2.toString()} => {")
-                        let userMap: TMap<Thrift_Numberz, Int64> = v2.f_userMap
+                        let userMap: TMap<Thrift_Numberz, Int64> = v2.f_userMap ?? TMap<Thrift_Numberz, Int64>()
                         print("{")
                         var hasUserMapContent: Bool = false
                         for (_ in userMap.getStorage().keys()) {
@@ -547,7 +548,7 @@ public class TestClient {
                         }
                         print("}, ")
 
-                        let xtructs: TList<Thrift_Xtruct> = v2.f_xtructs
+                        let xtructs: TList<Thrift_Xtruct> = v2.f_xtructs ?? TList<Thrift_Xtruct>()
                         print("{")
                         var hasXtructsContent: Bool = false
                         for (_ in xtructs.getStorage()) {
@@ -557,7 +558,16 @@ public class TestClient {
                         if (hasXtructsContent) {
                             for (x in xtructs.getStorage()) {
                                 print(
-                                    "{\"${x.f_string_thing}\", ${x.f_byte_thing.toString()}, ${x.f_i32_thing.toString()}, ${x.f_i64_thing.toString()}},")
+                                    "{"
+                                        + "\""
+                                        + (x.f_string_thing ?? "")
+                                        + "\", "
+                                        + x.f_byte_thing.toString()
+                                        + ", "
+                                        + x.f_i32_thing.toString()
+                                        + ", "
+                                        + x.f_i64_thing.toString()
+                                        + "}, ")
                             }
                         }
                         print("}")
@@ -633,7 +643,7 @@ public class TestClient {
                 print("  result\n*** FAILURE ***\n")
                 returnCode |= ERR_EXCEPTIONS
             } catch (e: Thrift_Xception2) {
-                print("  {${e.f_errorCode}, {\"${e.f_struct_thing.f_string_thing}\"}}\n")
+                print("  {${e.f_errorCode}, {\"${e.f_struct_thing?.f_string_thing ?? ""}\"}}\n")
             }
 
             try {

@@ -87,7 +87,7 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
 
     public func testStruct(thing: Thrift_Xtruct): Thrift_Xtruct {
         print(
-            "testStruct({\"" + thing.f_string_thing + "\", " + thing.f_byte_thing.toString() + ", " +
+            "testStruct({\"" + (thing.f_string_thing ?? "") + "\", " + thing.f_byte_thing.toString() + ", " +
                 thing.f_i32_thing.toString() + ", " + thing.f_i64_thing.toString() + "})\n")
         return thing
     }
@@ -95,10 +95,9 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
     public func testNest(nest: Thrift_Xtruct2): Thrift_Xtruct2 {
         let thing = nest.f_struct_thing
         print(
-            "testNest({" + nest.f_byte_thing.toString() + ", {\"" + thing.f_string_thing + "\", " +
-                thing.f_byte_thing.toString() + ", " + thing.f_i32_thing.toString() + ", " + thing
-                .f_i64_thing
-                .toString() + "}, " + nest.f_i32_thing.toString() + "})\n")
+            "testNest({" + nest.f_byte_thing.toString() + ", {\"" + (thing?.f_string_thing ?? "").toString() + "\", " +
+                (thing?.f_byte_thing ?? 0).toString() + ", " + (thing?.f_i32_thing ?? 0).toString() + ", " +
+                (thing?.f_i64_thing ?? 0).toString().toString() + "}, " + nest.f_i32_thing.toString() + "})\n")
         return nest
     }
 
@@ -229,7 +228,7 @@ public class ThriftTestHandler <: Thrift_ThriftTest {
             let x = Thrift_Xception2()
             x.f_errorCode = 2002
             x.f_struct_thing = Thrift_Xtruct()
-            x.f_struct_thing.f_string_thing = "This is an ${arg0}"
+            x.f_struct_thing?.f_string_thing = "This is an ${arg0}"
             throw x
         }
 
