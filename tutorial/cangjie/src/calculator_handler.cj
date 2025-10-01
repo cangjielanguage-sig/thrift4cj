@@ -28,11 +28,11 @@ public class CalculatorHandler <: Thrift_Calculator {
         println("calculate(${logid}, ${w.toString()})")
 
         // Get the operation from the Work object
-        let num1 = w.getNum1()
-        let num2 = w.getNum2()
+        let num1 = w.getNum1() ?? 0
+        let num2 = w.getNum2() ?? 0
         let op = w.getOp()
 
-        match (op.rawValue) {
+        match (op?.rawValue ?? 0) {
             case 1 => // ADD
                 let result = num1 + num2
                 println("${num1} + ${num2} = ${result}")
@@ -46,15 +46,15 @@ public class CalculatorHandler <: Thrift_Calculator {
                 println("${num1} * ${num2} = ${result}")
                 result
             case 4 => // DIVIDE
-                if (w.getNum2() == 0) {
-                    let io = Thrift_InvalidOperation(op.rawValue, "Cannot divide by 0")
+                if (num2 == 0) {
+                    let io = Thrift_InvalidOperation(op?.rawValue, "Cannot divide by 0")
                     throw io
                 }
-                let result = w.getNum1() / w.getNum2()
+                let result = num1 / num2
                 println("${num1} / ${num2} = ${result}")
                 result
             case _ =>
-                let io = Thrift_InvalidOperation(op.rawValue, "Unknown operation")
+                let io = Thrift_InvalidOperation(op?.rawValue, "Unknown operation")
                 throw io
         }
     }

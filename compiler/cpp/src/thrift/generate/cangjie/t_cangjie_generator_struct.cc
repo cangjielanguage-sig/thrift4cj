@@ -80,9 +80,9 @@ void t_cangjie_generator::generate_struct_or_exception(t_struct* tstruct, bool i
     field_data["id"] = field->get_key();
 
     // Type information
-    bool is_optional = field->get_req() == t_field::T_OPTIONAL;
-    bool is_required
-        = (field->get_req() == t_field::T_REQUIRED) || (field->get_req() != t_field::T_OPTIONAL);
+    bool is_optional
+        = field->get_req() == t_field::T_OPTIONAL || (field->get_req() != t_field::T_REQUIRED);
+    bool is_required = field->get_req() == t_field::T_REQUIRED;
 
     field_data["type"] = get_type_name(field->get_type(), is_optional);
     field_data["base_type"] = get_type_name(field->get_type(), false);
