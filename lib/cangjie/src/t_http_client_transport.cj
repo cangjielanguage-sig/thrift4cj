@@ -11,7 +11,7 @@ import stdx.net.http.HttpRequestBuilder
 /**
  * HTTP Client transport.
  */
-public class THttpClientTransport <: TEndpointTransport & TAsyncTransport {
+public class THttpClientTransport <: TEndpointTransport {
     private let factory: THttpClientTransportFactory
     private var requestData: Data = Data()
     private var responseData: Data = Data()
@@ -65,59 +65,30 @@ public class THttpClientTransport <: TEndpointTransport & TAsyncTransport {
      * Sends buffered request via the factory client and stages the response for reads.
      * Calls completion with optional transport error when status != 200.
      */
-    public override func flush(completion: (TAsyncTransport, ?TTransportException) -> Unit): Unit {
+    public func flush(): Unit {
         let payload = requestData
         requestData = Data()
-        let selfRef = this
-        spawn {
-            var error: ?TTransportException = None
-            let (status, body) = selfRef.factory.post(payload)
+        var error: ?TTransportException = None
+        let (status, body) = factory.post(payload)
 
-            if (status != 200_i32) {
-                error = if (status == 401_i32) {
-                    THTTPTransportException("Authentication Error")
-                } else {
-                    THTTPTransportException("Invalid HTTP Status Code ${status}")
-                }
-            }
-
-            selfRef.factory.validateResponse?(status, body)
-
-            selfRef.responseDataOffset = 0
-            if (error.isSome()) {
-                selfRef.responseData = Data()
+        if (status != 200_i32) {
+            error = if (status == 401_i32) {
+                THTTPTransportException("Authentication Error")
             } else {
-                selfRef.responseData = body
+                THTTPTransportException("Invalid HTTP Status Code ${status}")
             }
-            selfRef.resetConsumedMessageSize(-1)
-            completion(selfRef, error)
         }
-    }
 
-    /**
-     * Synchronous convenience wrapper that blocks until completion is invoked.
-     * @throws TError when the asynchronous flush completes with an error
-     */
-    public func flush(): Unit {
-        let lock = Mutex()
-        let cond = synchronized(lock) {
-            lock.condition()
+        factory.validateResponse?(status, body)
+
+        responseDataOffset = 0
+        if (error.isSome()) {
+            responseData = Data()
+        } else {
+            responseData = body
         }
-        let done = Box<Bool>(false)
-        let errOpt: Box<?TTransportException> = Box(None)
-        flush({
-            _, e => synchronized(lock) {
-                errOpt.value = e
-                done.value = true
-                cond.notify()
-            }
-        })
-        synchronized(lock) {
-            while (!done.value) {
-                cond.wait()
-            }
-        }
-        if (let Some(e) <- errOpt.value) {
+        resetConsumedMessageSize(-1)
+        if (let Some(e) <- error) {
             throw e
         }
         super.flush()
@@ -127,7 +98,7 @@ public class THttpClientTransport <: TEndpointTransport & TAsyncTransport {
 /**
  * Factory holding shared config and constructing THttpClientTransport.
  */
-public class THttpClientTransportFactory <: TAsyncTransportFactory {
+public class THttpClientTransportFactory {
     public var validateResponse: ?(Int32, Data) -> Unit = None
     public var client: Client
     public var url: String

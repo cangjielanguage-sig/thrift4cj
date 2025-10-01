@@ -38,28 +38,20 @@ public abstract class TServiceClient {
     }
 
     protected func sendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
-        sendBase(methodName, args, TMessageType.CALL, false)
+        sendBase(methodName, args, TMessageType.CALL)
     }
 
     protected func sendBaseOneway<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
-        sendBase(methodName, args, TMessageType.ONEWAY, true)
+        sendBase(methodName, args, TMessageType.ONEWAY)
     }
 
-    private func sendBase<T>(methodName: String, args: TSerializable<T>, messageType: TMessageType, allowAsyncFlush: Bool): Unit where T <: TSerializable<T> {
+    private func sendBase<T>(methodName: String, args: TSerializable<T>, messageType: TMessageType): Unit where T <: TSerializable<T> {
         this.seqid++
         this.oprot.writeMessageBegin(methodName, messageType, this.seqid)
         args.write(this.oprot)
         this.oprot.writeMessageEnd()
         let transport = this.oprot.getTransport()
-        if (allowAsyncFlush) {
-            if (let Some(asyncTransport) <- (transport as TAsyncTransport)) {
-                asyncTransport.flush({ _, _ => () })
-            } else {
-                transport.flush()
-            }
-        } else {
-            transport.flush()
-        }
+        transport.flush()
     }
 
     protected func receiveBase<T>(creator: (TProtocol) -> T, methodName: String): T where T <: TSerializable<T> {

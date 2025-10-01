@@ -65,32 +65,9 @@ class THttpClientTransportTest {
                 let called: Box<Bool> = Box<Bool>(false)
                 factory.validateResponse = {_, _ => called.value = true}
                 let transport = THttpClientTransport(factory)
-
                 transport.write("PING".toData())
-                let lock1 = Mutex()
-                let cond1 = synchronized(lock1) {
-                    lock1.condition()
-                }
-                let done = Box<Bool>(false)
-                let errOpt: Box<?TTransportException> = Box(None)
-                transport.flush({
-                    _, e => synchronized(lock1) {
-                        errOpt.value = e
-                        done.value = true
-                        cond1.notify()
-                    }
-                })
-                synchronized(lock1) {
-                    while (!done.value) {
-                        cond1.wait()
-                    }
-                }
-
+                @ExpectThrows[THTTPTransportException]({ transport.flush() })
                 @Assert(called.value, true)
-                @Assert(
-                    errOpt.value.getOrThrow().getType(),
-                    0
-                )
                 @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
             }
         )
@@ -104,28 +81,7 @@ class THttpClientTransportTest {
             clientAction: {
                 =>
                 let transport = THttpClientTransport(newFactory())
-                let lock2 = Mutex()
-                let cond2 = synchronized(lock2) {
-                    lock2.condition()
-                }
-                let done = Box<Bool>(false)
-                let errOpt: Box<?TTransportException> = Box(None)
-                transport.flush({
-                    _, e => synchronized(lock2) {
-                        errOpt.value = e
-                        done.value = true
-                        cond2.notify()
-                    }
-                })
-                synchronized(lock2) {
-                    while (!done.value) {
-                        cond2.wait()
-                    }
-                }
-                @Assert(
-                    errOpt.value.getOrThrow().getType(),
-                    0
-                )
+                @ExpectThrows[THTTPTransportException]({ transport.flush() })
             }
         )
     }
