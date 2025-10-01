@@ -37,11 +37,3 @@ public interface TTransport <: Resource {
 
     func ensureReadBytesAvailable(size: Int64): Unit {}
 }
-
-public interface TAsyncTransport <: TTransport {
-    func flush(completion: (TAsyncTransport, ?TTransportException) -> Unit): Unit
-}
-
-public interface TAsyncTransportFactory {
-    func newTransport(): TTransport
-}
