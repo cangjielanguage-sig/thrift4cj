@@ -660,7 +660,14 @@ public class TestClient {
             let startOneway: MonoTime = MonoTime.now()
             testClient.testOneway(3)
             let onewayElapsedMillis: Int64 = (MonoTime.now() - startOneway).toMilliseconds()
-            if (onewayElapsedMillis > 200) {
+            if (transportType == "http") {
+                // HTTP is a request/response protocol: the client waits until
+                // an HTTP response (status/headers) is sent. For oneway RPCs
+                // over HTTP this may include the time the server spends
+                // processing the request, so longer elapsed time is expected
+                // and not considered a failure here.
+                println("HTTP transport: oneway took " + onewayElapsedMillis.toString() + "ms (expected on HTTP)")
+            } else if (onewayElapsedMillis > 200) {
                 println("Oneway test took too long to execute failed: took " + onewayElapsedMillis.toString() + "ms")
                 println("oneway calls are 'fire and forget' and therefore should not cause blocking.")
                 println("Some transports (HTTP) have a required response, and typically this failure")
