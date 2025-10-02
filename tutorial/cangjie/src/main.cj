@@ -7,13 +7,23 @@ import std.argopt.ArgumentMode
 import std.collection.HashMap
 import std.convert.Parsable
 import std.env.exit
+import std.fs.Path
+import std.fs.File
+import std.fs.exists
 import std.net.TcpSocket
+import std.net.IPSocketAddress
 import stdx.log.LogLevel
 import stdx.net.http.Server
 import stdx.net.http.ServerBuilder
 import stdx.net.http.HttpContext
 import stdx.net.http.HttpRequestDistributor
 import stdx.net.http.HttpRequestHandler
+import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
+import stdx.net.tls.TlsServerConfig
+import stdx.net.tls.TlsClientConfig
+import stdx.net.tls.TlsSocket
+import stdx.net.tls.CertificateVerifyMode
 import thrift4cj.ServerArgs
 import thrift4cj.TBinaryProtocol
 import thrift4cj.TCompactProtocol
@@ -21,10 +31,15 @@ import thrift4cj.TException
 import thrift4cj.THttpClientTransport
 import thrift4cj.THttpClientTransportFactory
 import thrift4cj.THttpServerHandler
+import thrift4cj.TSSLTransportFactory
+import thrift4cj.TSSLServerSocketTransportArgs
+import thrift4cj.ServerSocketTransportArgs
 import thrift4cj.TProcessor
 import thrift4cj.TServerSocket
+import thrift4cj.TServerTransport
 import thrift4cj.TSimpleServer
 import thrift4cj.TSocket
+import thrift4cj.TTransport
 
 enum ProtocolType {
     | Socket
@@ -41,26 +56,33 @@ enum RunType {
  * Application can start as "client" or as "server"
  *
  * Run via "cjpm run":
- * cjpm run --run-args="--type server --host localhost --port 9090"
- * cjpm run --run-args="--type client --host localhost --port 9090"
+ * cjpm run --run-args="--type server --host 127.0.0.1 --port 9090"
+ * cjpm run --run-args="--type client --host 127.0.0.1 --port 9090"
  *
  * Run executable:
- * cjpm build && ./target/release/bin/main --type server --host localhost --port 9090
- * cjpm build && ./target/release/bin/main --type client --host localhost --port 9090
+ * cjpm build && ./target/release/bin/main --type server --host 127.0.0.1 --port 9090
+ * cjpm build && ./target/release/bin/main --type client --host 127.0.0.1 --port 9090
  */
 main(args: Array<String>): Int64 {
     const argTypeName = "type"
     const argHostName = "host"
     const argPortName = "port"
+    const argSecureName = "secure"
 
     try {
         var result = parseArguments(args,
-            [Long(argTypeName, RequiredValue), Long(argHostName, RequiredValue), Long(argPortName, RequiredValue)])
+            [Long(argTypeName, RequiredValue), Long(argHostName, RequiredValue), Long(argPortName, RequiredValue),
+                Long(argSecureName, OptionalValue)])
+        let secure = if (let Some(secureValue) <- result.options.get(argSecureName)) {
+            true
+        } else {
+            false
+        }
 
         if (let Some(argRunType) <- result.options.get(argTypeName)) {
             if (let Some(argHost) <- result.options.get(argHostName)) {
                 if (let Some(argPort) <- result.options.get(argPortName)) {
-                    runServerOrClient(getRunType(argRunType), getHostname(argHost), getPort(argPort))
+                    runServerOrClient(getRunType(argRunType), getHostname(argHost), getPort(argPort), secure)
                 } else {
                     printUsage("--${argHostName} is the required argument")
                 }
@@ -77,17 +99,17 @@ main(args: Array<String>): Int64 {
     return 0
 }
 
-func runServerOrClient(runType: RunType, host: String, port: UInt16) {
+func runServerOrClient(runType: RunType, host: String, port: UInt16, secure: Bool) {
     match (runType) {
         case RunType.Server(protocolType: ProtocolType) =>
             let processor = Thrift_CalculatorProcessor(CalculatorHandler())
 
             match (protocolType) {
                 case ProtocolType.Http => runHttpServer(processor, host, port)
-                case ProtocolType.Socket => runSocketServer(processor, host, port)
+                case ProtocolType.Socket => runSocketServer(processor, host, port, secure)
             }
         case RunType.Client(ProtocolType.Http) => runHttpClient(host, port)
-        case RunType.Client(ProtocolType.Socket) => runSocketClient(host, port)
+        case RunType.Client(ProtocolType.Socket) => runSocketClient(host, port, secure)
     }
 }
 
@@ -132,9 +154,24 @@ func runClient(client: Thrift_CalculatorClient) {
     client.zip()
 }
 
-func runSocketServer(processor: TProcessor, host: String, port: UInt16) {
+func runSocketServer(processor: TProcessor, host: String, port: UInt16, secure: Bool) {
     try {
-        let serverTransport = TServerSocket(port)
+        let serverTransport: TServerTransport = if (secure) {
+            let (certs, key) = loadServerCredentials()
+
+            // Start TLS server using factory
+            let serverConfig = TlsServerConfig(certs, key)
+            let args = TSSLServerSocketTransportArgs()
+                .socketReadTimeout(Duration.millisecond * 1000)
+                .bindAddr(IPSocketAddress(host, port))
+            TSSLTransportFactory.getServerSocket(port, serverConfig, None, args)
+        } else {
+            let args = ServerSocketTransportArgs()
+                .socketReadTimeout(Duration.millisecond * 5000)
+                .clientTimeout(5000)
+                .bindAddr(IPSocketAddress(host, port))
+            TServerSocket(args)
+        }
         let serverArgs = ServerArgs(serverTransport)
 
         // Configure the server args for the Calculator service
@@ -157,12 +194,17 @@ func runSocketServer(processor: TProcessor, host: String, port: UInt16) {
     }
 }
 
-func runSocketClient(host: String, port: UInt16) {
+func runSocketClient(host: String, port: UInt16, secure: Bool) {
     try {
         println("Connecting to ${host}:${port}...")
-        let socket = TcpSocket(host, port)
+        let transport: TTransport = if (secure) {
+            let clientConfig = buildTlsClientConfig(host)
+            TSSLTransportFactory.getClientSocket(host, port, 5000, clientConfig)
+        } else {
+            let tcpSocket = TcpSocket(host, port)
+            TSocket(tcpSocket, 5000)
+        }
         println("Connected to ${host}:${port}...")
-        let transport = TSocket(socket)
         transport.open()
         let protocol = TBinaryProtocol(transport)
 
@@ -208,6 +250,42 @@ func runHttpClient(host: String, port: UInt16) {
     }
 }
 
+private func loadClientCredentials(): (Array<X509Certificate>, PrivateKey) {
+    let certPath = Path("../../test/keys/client.crt")
+    let keyPath = Path("../../test/keys/client.key")
+    if (!exists(certPath) || !exists(keyPath)) {
+        throw IllegalArgumentException("Test cert/key files not found")
+    }
+    let certPem = String.fromUtf8(File.readFrom(certPath))
+    let keyPem = String.fromUtf8(File.readFrom(keyPath))
+    let certs = X509Certificate.decodeFromPem(certPem)
+    let key = PrivateKey.decodeFromPem(keyPem)
+    (certs, key)
+}
+
+private func buildTlsClientConfig(host: String): TlsClientConfig {
+    let (certs, _) = loadServerCredentials()
+    var clientConfig = TlsClientConfig()
+    clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
+    let (clientCerts, clientKey) = loadClientCredentials()
+    clientConfig.clientCertificate = (clientCerts, clientKey)
+    clientConfig.domain = Some(host)
+    clientConfig
+}
+
+private func loadServerCredentials(): (Array<X509Certificate>, PrivateKey) {
+    let certPath = Path("../../test/keys/server.crt")
+    let keyPath = Path("../../test/keys/server.key")
+    if (!exists(certPath) || !exists(keyPath)) {
+        throw IllegalArgumentException("Test cert/key files not found")
+    }
+    let certPem = String.fromUtf8(File.readFrom(certPath))
+    let keyPem = String.fromUtf8(File.readFrom(keyPath))
+    let certs = X509Certificate.decodeFromPem(certPem)
+    let key = PrivateKey.decodeFromPem(keyPem)
+    (certs, key)
+}
+
 func printUsage(errorMessage: String) {
     println("ERROR: ${errorMessage}")
     println("")
@@ -217,6 +295,7 @@ func printUsage(errorMessage: String) {
     println("    --type server|client or --type http-server|http-client")
     println("    --host localhost|any other hostname")
     println("    --port port number")
+    println("    --secure use TLS")
     println("")
     exit(1)
 }
