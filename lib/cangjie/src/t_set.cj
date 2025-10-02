@@ -5,7 +5,7 @@ import std.collection.HashSet
 /**
  * TSet
  */
-public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Equatable<TSet<E>> & Comparable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
+public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     private var storage: HashSet<E>
 
     /**
