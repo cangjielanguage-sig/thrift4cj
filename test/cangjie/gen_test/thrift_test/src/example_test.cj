@@ -1,6 +1,5 @@
 package gen_test
 
-// Ignore import warning - to make the code clean
 import thrift4cj.* // cjlint-ignore !G.PKG.01 Avoid using the wildcard '*' in the import declaration
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
@@ -246,8 +245,8 @@ class TUnionTest {
         union.setInsanityThing(insanity)
 
         let retrievedInsanity = union.getInsanityThing()
-        @Assert(1, retrievedInsanity.getUserMap().size)
-        @Assert(1, retrievedInsanity.getXtructs().size)
+        @Assert(1, retrievedInsanity.getUserMap().getOrThrow().size)
+        @Assert(1, retrievedInsanity.getXtructs().getOrThrow().size)
         @Assert(5, union.getCurrentField().id)
         @Assert("insanity_thing", union.getCurrentField().name)
         @Assert(TType.STRUCT, union.getCurrentField().fieldType)
@@ -562,10 +561,10 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.getCurrentField().fieldType)
 
         let readInsanity = readUnion.getInsanityThing()
-        @Assert(2, readInsanity.getUserMap().size)
-        @Assert(2, readInsanity.getXtructs().size)
-        @Assert(100i64, readInsanity.getUserMap().get(Thrift_Numberz.ONE).getOrThrow())
-        @Assert(500i64, readInsanity.getUserMap().get(Thrift_Numberz.FIVE).getOrThrow())
+        @Assert(2, readInsanity.getUserMap().getOrThrow().size)
+        @Assert(2, readInsanity.getXtructs().getOrThrow().size)
+        @Assert(100i64, readInsanity.getUserMap()?.get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(500i64, readInsanity.getUserMap()?.get(Thrift_Numberz.FIVE).getOrThrow())
     }
 
     @TestCase
@@ -720,10 +719,10 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.getCurrentField().fieldType)
 
         let readXtruct = readUnion.getXtructThing()
-        @Assert("", readXtruct.getStringThing())
-        @Assert(0i32, readXtruct.getChanged())
-        @Assert(0i32, readXtruct.getI32Thing())
-        @Assert(0i64, readXtruct.getI64Thing())
+        @Assert(true, readXtruct.getStringThing().isNone())
+        @Assert(true, readXtruct.getChanged().isNone())
+        @Assert(true, readXtruct.getI32Thing().isNone())
+        @Assert(true, readXtruct.getI64Thing().isNone())
     }
 
     @TestCase
@@ -747,8 +746,8 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.getCurrentField().fieldType)
 
         let readInsanity = readUnion.getInsanityThing()
-        @Assert(0, readInsanity.getUserMap().size)
-        @Assert(0, readInsanity.getXtructs().size)
+        @Assert(0, readInsanity.getUserMap().getOrThrow().size)
+        @Assert(0, readInsanity.getXtructs().getOrThrow().size)
     }
 
     @TestCase
@@ -855,20 +854,20 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.getCurrentField().fieldType)
 
         let readInsanity = readUnion.getInsanityThing()
-        @Assert(6, readInsanity.getUserMap().size)
-        @Assert(3, readInsanity.getXtructs().size)
+        @Assert(6, readInsanity.getUserMap().getOrThrow().size)
+        @Assert(3, readInsanity.getXtructs().getOrThrow().size)
 
         // Verify map contents
-        @Assert(1i64, readInsanity.getUserMap().get(Thrift_Numberz.ONE).getOrThrow())
-        @Assert(2i64, readInsanity.getUserMap().get(Thrift_Numberz.TWO).getOrThrow())
-        @Assert(3i64, readInsanity.getUserMap().get(Thrift_Numberz.THREE).getOrThrow())
-        @Assert(5i64, readInsanity.getUserMap().get(Thrift_Numberz.FIVE).getOrThrow())
-        @Assert(6i64, readInsanity.getUserMap().get(Thrift_Numberz.SIX).getOrThrow())
-        @Assert(8i64, readInsanity.getUserMap().get(Thrift_Numberz.EIGHT).getOrThrow())
+        @Assert(1i64, readInsanity.getUserMap()?.get(Thrift_Numberz.ONE).getOrThrow())
+        @Assert(2i64, readInsanity.getUserMap()?.get(Thrift_Numberz.TWO).getOrThrow())
+        @Assert(3i64, readInsanity.getUserMap()?.get(Thrift_Numberz.THREE).getOrThrow())
+        @Assert(5i64, readInsanity.getUserMap()?.get(Thrift_Numberz.FIVE).getOrThrow())
+        @Assert(6i64, readInsanity.getUserMap()?.get(Thrift_Numberz.SIX).getOrThrow())
+        @Assert(8i64, readInsanity.getUserMap()?.get(Thrift_Numberz.EIGHT).getOrThrow())
 
         // Verify xtructs contents
         let readXtructs = readInsanity.getXtructs()
-        @Assert(3, readXtructs.size)
+        @Assert(3, readXtructs?.size)
     }
 
     @TestCase
