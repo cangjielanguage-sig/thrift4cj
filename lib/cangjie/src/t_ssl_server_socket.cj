@@ -53,6 +53,13 @@ public class TSSLServerSocket <: TServerTransport {
                     }
                     tlsSocket.handshake(timeout: handshakeTimeout)
 
+                    if (let Some(rt) <- args.getSocketReadTimeout()) {
+                        tlsSocket.readTimeout = rt
+                    }
+                    if (let Some(wt) <- args.getSocketWriteTimeout()) {
+                        tlsSocket.writeTimeout = wt
+                    }
+
                     // Create SSL transport from TLS socket
                     return TSSLSocketTransport(tcpSocket, tlsSocket)
                 }

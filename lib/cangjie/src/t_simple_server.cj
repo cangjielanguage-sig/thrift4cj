@@ -29,12 +29,10 @@ public class TSimpleServer <: TServer {
             try {
                 let client = this.serverTransport.accept()
                 spawn {
-                    try {
+                    try (input = args.inputTransport(client), output = args.outputTransport(client)) {
                         let processor = args.processor(client)
-                        let inputTransport = args.inputTransport(client)
-                        let outputTransport = args.outputTransport(client)
-                        let inputProtocol = args.inputProtocol(inputTransport)
-                        let outputProtocol = args.outputProtocol(outputTransport)
+                        let inputProtocol = args.inputProtocol(input)
+                        let outputProtocol = args.outputProtocol(output)
                         // Process requests until client disconnects
                         while (true) {
                             processor.process(inputProtocol, outputProtocol)
