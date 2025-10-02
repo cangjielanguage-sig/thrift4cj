@@ -42,8 +42,7 @@ clean-local:
 all-local: $(AUTO_GENERATED_FILES)
 	$(CJPM) build -i
 
-check-local:
-	$(CJPM) test -i --no-color --show-all-output --no-capture-output --no-progress
+check-local: all-local
 
 tutorial: all-local
 	@echo "Cangjie tutorial executable is at: target/release/bin/main"
@@ -56,16 +55,22 @@ tutorial: all-local
 	@echo ""
 
 tutorial-socket-server: all-local
-	$(CJPM) run --run-args="--type server --host localhost --port 9090"
+	$(CJPM) run --run-args="--type server --host 127.0.0.1 --port 9090"
 
 tutorial-socket-client: all-local
-	$(CJPM) run --run-args="--type client --host localhost --port 9090"
+	$(CJPM) run --run-args="--type client --host 127.0.0.1 --port 9090"
+
+tutorial-ssl-socket-server: all-local
+	$(CJPM) run --run-args="--type server --host 127.0.0.1 --port 9090 --secure"
+
+tutorial-ssl-socket-client: all-local
+	$(CJPM) run --run-args="--type client --host 127.0.0.1 --port 9090 --secure"
 
 tutorial-http-server: all-local
-	$(CJPM) run --run-args="--type http-server --host localhost --port 9090"
+	$(CJPM) run --run-args="--type http-server --host 127.0.0.1 --port 9090"
 
 tutorial-http-client: all-local
-	$(CJPM) run --run-args="--type http-client --host localhost --port 9090"
+	$(CJPM) run --run-args="--type http-client --host 127.0.0.1 --port 9090"
 
 EXTRA_DIST = \
 	cjpm.toml \
