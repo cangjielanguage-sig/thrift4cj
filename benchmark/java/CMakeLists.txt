@@ -1,0 +1,11 @@
+
+file(GLOB_RECURSE THRIFTJAVA_BENCHMARK_SOURCES LIST_DIRECTORIES false
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
+
+add_custom_target(ThriftJavaBenchmark ALL
+    COMMENT "Build and run Java lib benchmarks"
+    DEPENDS ${THRIFTJAVA_BENCHMARK_SOURCES}
+    DEPENDS ThriftCangjie
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMAND ${THRIFT_COMPILER} --gen java --out ${CMAKE_CURRENT_SOURCE_DIR}/src/main/java ${CMAKE_CURRENT_SOURCE_DIR}/benchmark.thrift
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/gradlew run jmh)

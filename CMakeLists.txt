@@ -133,6 +133,9 @@ if(BUILD_CANGJIE)
     if(NOT WITH_OPENSSL)
             message(WARNING "OpenSSL not found or disabled: SSL/TLS-related Cangjie tests would fail !")
     endif()
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tutorial/cangjie)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/benchmark/cangjie)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/benchmark/java)
 endif()
 
 # Create the uninstall target
