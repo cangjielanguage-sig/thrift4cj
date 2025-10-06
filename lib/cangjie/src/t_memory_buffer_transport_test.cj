@@ -82,7 +82,7 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func writeAccumulatesAndFlushInvokesHandler(): Unit {
-        let handler = {_: TMemoryBufferTransport, _: Data => throw TTransportException("flushed")}
+        let handler = {_: TMemoryBufferTransport, _: Data => handlerException("flushed")}
 
         let t = TMemoryBufferTransport(Data(), flushHandler: handler)
         t.write([10_u8, 11_u8].toData())
@@ -100,7 +100,7 @@ class TMemoryBufferTransportTest {
 
     @TestCase
     func constructorWithFlushHandlerOnly(): Unit {
-        let handler: ?(TMemoryBufferTransport, Data) -> Unit = {_, _ => throw TTransportException("flush-only-ctor")}
+        let handler = {_: TMemoryBufferTransport, _: Data => handlerException("flush-only-ctor")}
         let t = TMemoryBufferTransport(flushHandler: handler)
         @Assert(0, t.readBuffer.size)
         t.write([1_u8].toData())
@@ -220,7 +220,7 @@ class TMemoryBufferTransportTest {
     func testConstructorWithConfigurationAndFlushHandler(): Unit {
         let config = TConfiguration()
         config.setMaxMessageSize(1000)
-        let handler: ?(TMemoryBufferTransport, Data) -> Unit = {_, _ => throw TTransportException("test-handler")}
+        let handler = {_: TMemoryBufferTransport, _: Data => handlerException("test-handler")}
 
         let transport = TMemoryBufferTransport(config, flushHandler: handler)
         @Assert(transport.getConfiguration().getMaxMessageSize(), 1000)
@@ -238,12 +238,18 @@ class TMemoryBufferTransportTest {
         let config = TConfiguration()
         config.setMaxMessageSize(750)
         let testData: Data = Data(10u8, 20u8, 30u8)
-        let handler: ?(TMemoryBufferTransport, Data) -> Unit = {_, _ =>}
 
-        let transport = TMemoryBufferTransport(config, testData, flushHandler: handler)
+        let transport = TMemoryBufferTransport(config, testData, flushHandler: {_: TMemoryBufferTransport, _: Data =>})
         @Assert(transport.getConfiguration().getMaxMessageSize(), 750)
         @Assert(transport.readBuffer, testData)
         @Assert(transport.writeBuffer.size, 0)
         @Assert(transport.position, 0)
+    }
+
+    /**
+     * @throws TTransportException
+     */
+    private static func handlerException(msg: String): Unit {
+        throw TTransportException(msg)
     }
 }

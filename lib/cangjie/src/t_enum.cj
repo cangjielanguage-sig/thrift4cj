@@ -11,6 +11,13 @@ public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T
         rawValue.hashCode()
     }
 
+    /**
+     * Read an enum from a protocol
+     *
+     * @param protocol the protocol to read from
+     * @return the enum
+     * @throws TProtocolException if the enum is invalid
+     */
     static func read(protocol: TProtocol): T {
         let rawValue = protocol.readInt32()
         match (findByValue(rawValue)) {

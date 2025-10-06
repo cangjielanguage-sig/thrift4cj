@@ -49,7 +49,7 @@ class TCompactProtocolTest {
     }
 
     @TestCase
-    func testWriteAndReadInt16_Int32_Int64(): Unit {
+    func testWriteAndReadInt16Int32Int64(): Unit {
         this.transport.clear()
         this.protocol.writeInt16(12345i16)
         this.protocol.writeInt32(123456789i32)

@@ -5,8 +5,6 @@ import std.net.TcpSocket
 import std.net.IPSocketAddress
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.TlsServerConfig
-import stdx.crypto.x509.X509Certificate
-import stdx.crypto.x509.PrivateKey
 
 /**
  * SSL/TLS server socket implementation that wraps a TcpServerSocket with TLS functionality.
@@ -33,6 +31,11 @@ public class TSSLServerSocket <: TServerTransport {
         serverSocket.bind()
     }
 
+    /**
+     * Accept a TLS connection from the server socket
+     * @return a TTransport object representing the TLS connection
+     * @throws TTransportException if the connection cannot be accepted
+     */
     public func accept(): TTransport {
         var tcpSocketOption: ?TcpSocket = Option<TcpSocket>.None
         var tlsSocketOption: ?TlsSocket = Option<TlsSocket>.None

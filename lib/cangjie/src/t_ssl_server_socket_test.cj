@@ -17,12 +17,10 @@ import stdx.net.tls.TlsSocket
 import stdx.net.tls.TlsServerConfig
 
 @Test
-class TSSLServerSocketTest {
+class TSSLServerSocketTest <: CertAwareAbstractTest {
     @TestCase
     func testClose(): Unit {
         let serverSocket = TcpServerSocket(bindAt: 0)
-
-        let (certs, key) = loadCreds()
         let serverConfig = TlsServerConfig(certs, key)
         let args = TSSLServerSocketTransportArgs()
 
@@ -36,8 +34,6 @@ class TSSLServerSocketTest {
     @TestCase
     func testInterrupt(): Unit {
         let serverSocket = TcpServerSocket(bindAt: 0)
-
-        let (certs, key) = loadCreds()
         let serverConfig = TlsServerConfig(certs, key)
         let args = TSSLServerSocketTransportArgs()
 
@@ -51,8 +47,6 @@ class TSSLServerSocketTest {
     @TestCase
     func testIsClosed(): Unit {
         let serverSocket = TcpServerSocket(bindAt: 0)
-
-        let (certs, key) = loadCreds()
         let serverConfig = TlsServerConfig(certs, key)
         let args = TSSLServerSocketTransportArgs()
 

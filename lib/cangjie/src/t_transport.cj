@@ -19,7 +19,7 @@ public interface TTransport <: Resource {
      *
      * @param size The number of bytes to read.
      * @return A buffer containing the read data.
-     * @throws TTransportError If there is an error reading from the transport.
+     * @throws TTransportException - END_OF_FILE If there is an error reading from the transport.
      */
     func readAll(size: Int32): Data {
         var buff: Data = Data()
@@ -35,5 +35,5 @@ public interface TTransport <: Resource {
         buff
     }
 
-    func ensureReadBytesAvailable(size: Int64): Unit {}
+    func ensureReadBytesAvailable(_ /* size */ : Int64): Unit {}
 }

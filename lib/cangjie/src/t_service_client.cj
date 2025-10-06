@@ -25,7 +25,7 @@ public abstract class TServiceClient {
      * @return the TProtocol being used as the input (read) protocol.
      */
     public func getInputProtocol(): TProtocol {
-        this.iprot
+        iprot
     }
 
     /**
@@ -34,7 +34,7 @@ public abstract class TServiceClient {
      * @return the TProtocol being used as the output (write) protocol.
      */
     public func getOutputProtocol(): TProtocol {
-        this.oprot
+        oprot
     }
 
     protected func sendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
@@ -46,26 +46,37 @@ public abstract class TServiceClient {
     }
 
     private func sendBase<T>(methodName: String, args: TSerializable<T>, messageType: TMessageType): Unit where T <: TSerializable<T> {
-        this.seqid++
-        this.oprot.writeMessageBegin(methodName, messageType, this.seqid)
-        args.write(this.oprot)
-        this.oprot.writeMessageEnd()
-        let transport = this.oprot.getTransport()
+        seqid++
+        oprot.writeMessageBegin(methodName, messageType, seqid)
+        args.write(oprot)
+        oprot.writeMessageEnd()
+        let transport = oprot.getTransport()
         transport.flush()
     }
 
+    /**
+     * Receive a base response from the server.
+     *
+     * @param creator the creator function for the response
+     * @param methodName the name of the method
+     * @return the response
+     * @throws TApplicationException if the response is an exception
+     * @throws TApplicationException if the response is out of sequence
+     */
     protected func receiveBase<T>(creator: (TProtocol) -> T, methodName: String): T where T <: TSerializable<T> {
-        let (name, messageType, sequenceID) = this.iprot.readMessageBegin()
+        let (name, messageType, sequenceID) = iprot.readMessageBegin()
         if (messageType == TMessageType.EXCEPTION) {
-            let x = TApplicationException.readFrom(this.iprot)
-            this.iprot.readMessageEnd()
-            throw x
+            let exception = TApplicationException.readFrom(iprot)
+            iprot.readMessageEnd()
+            throw exception
         }
-        if (sequenceID != this.seqid) {
-            throw TApplicationException(TApplicationException.BAD_SEQUENCE_ID,
-                "${methodName} failed: out of sequence response: expected ${this.seqid} but got ${sequenceID}")
+        if (seqid != sequenceID) {
+            throw TApplicationException(
+                TApplicationException.BAD_SEQUENCE_ID,
+                "${methodName} failed: out of sequence response: expected ${seqid} but got ${sequenceID}"
+            )
         }
-        let response = creator(this.iprot)
+        let response = creator(iprot)
         iprot.readMessageEnd()
         response
     }

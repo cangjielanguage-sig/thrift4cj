@@ -27,7 +27,7 @@ import thrift4cj.TSSLServerSocketTransportArgs
 import thrift4cj.TServerSocket
 import thrift4cj.TSimpleServer
 import thrift4cj.TFastFramedTransport
-import thrift4cj.MultiplexedProcessor
+import thrift4cj.TMultiplexedProcessor
 import thrift4cj.ServerArgs
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
@@ -108,7 +108,7 @@ public class TestServer {
         }
 
         // If we are multiplexing services in one server...
-        let multiplexedProcessor: MultiplexedProcessor = MultiplexedProcessor(defaultProcessor: testProcessor)
+        let multiplexedProcessor: TMultiplexedProcessor = TMultiplexedProcessor(defaultProcessor: testProcessor)
         multiplexedProcessor.register(testProcessor, "ThriftTest")
         multiplexedProcessor.register(secondProcessor, "SecondService")
 

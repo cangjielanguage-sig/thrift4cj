@@ -71,7 +71,7 @@ public class TSSLTransportFactory {
      * Convenience: build a client transport using a provided CA certificate chain.
      * The certificates are used as CustomCA to validate the server.
      */
-    public static func getClientSocket(
+    public static func getClientSocketWithCerts(
         host: String,
         port: UInt16,
         timeoutMillis: Int32,
@@ -94,7 +94,7 @@ public class TSSLTransportFactory {
         caPemPath: String
     ): TSSLSocketTransport {
         let certs = loadCertificatesFromPem(caPemPath)
-        getClientSocket(host, port, timeoutMillis, certs)
+        getClientSocketWithCerts(host, port, timeoutMillis, certs)
     }
 
     /**

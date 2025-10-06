@@ -1,8 +1,5 @@
 package thrift4cj
 
-import std.fs.Path
-import std.fs.File
-import std.fs.exists
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
@@ -26,19 +23,15 @@ import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.AssertThrows
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-import stdx.crypto.x509.X509Certificate
-import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
 
 @Test
-public class TSSLFactoryTest {
+public class TSSLFactoryTest <: CertAwareAbstractTest {
     @TestCase
     func factorySetsSniAndEcho(): Unit {
-        let (certs, key) = loadCreds()
-
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
@@ -80,7 +73,6 @@ public class TSSLFactoryTest {
 
     @TestCase
     func zeroLengthReadReturnsEmpty(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
@@ -110,7 +102,6 @@ public class TSSLFactoryTest {
 
     @TestCase
     func readThrowsEOFOnShortServerClose(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
@@ -142,7 +133,6 @@ public class TSSLFactoryTest {
 
     @TestCase
     func constructsFromExistingTlsSocket(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
@@ -185,27 +175,29 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryDefaultConfigFailsVerification(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
             try {
-                tlsSocket.handshake(timeout: Duration.second * 5)
-            } catch (_: Exception) {
-            // Expected: client aborts due to verification failure
+                tlsSock.handshake(timeout: Duration.second * 5)
+            } catch (e: Exception) {
+                // Expected: client aborts due to verification failure
+                e.printStackTrace()
             } finally {
                 try {
-                    tlsSocket.close()
-                } catch (_: Exception) {}
+                    tlsSock.close()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
 
@@ -218,23 +210,21 @@ public class TSSLFactoryTest {
 
     @TestCase
     func socketIsOpenThenClosed(): Unit {
-        let (certs, key) = loadCreds()
-
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             // Do not read; close cleanly after handshake
-            tlsSocket.close()
+            tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -250,21 +240,20 @@ public class TSSLFactoryTest {
 
     @TestCase
     func tcpPropertyIsExposed(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
-            tlsSocket.close()
+            tlsSock.handshake(timeout: Duration.second * 5)
+            tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -282,22 +271,21 @@ public class TSSLFactoryTest {
 
     @TestCase
     func emptyWriteDoesNotSendAndWarns(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             // No reads; just close after handshake
-            tlsSocket.close()
+            tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -316,20 +304,19 @@ public class TSSLFactoryTest {
 
     @TestCase
     func transportTimeoutPropertiesDelegateToTls(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcp = server.accept(timeout: Duration.second * 5)
-            let tls = TlsSocket.server(tcp, sessionContext: None, serverConfig: TlsServerConfig(certs, key))
-            tls.handshake(timeout: Duration.second * 5)
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(tcpSock, sessionContext: None, serverConfig: TlsServerConfig(certs, key))
+            tlsSock.handshake(timeout: Duration.second * 5)
             // keep open until client closes
             let buf = Array<Byte>(1, repeat: 0)
-            _ = tls.read(buf) // may block until client closes
-            tls.close()
+            _ = tlsSock.read(buf) // may block until client closes
+            tlsSock.close()
         }
 
         var cfg = TlsClientConfig()
@@ -353,21 +340,20 @@ public class TSSLFactoryTest {
 
     @TestCase
     func directConstructorSetsSniFromHost(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
-            tlsSocket.close()
+            tlsSock.handshake(timeout: Duration.second * 5)
+            tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -392,27 +378,29 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryTimeoutOverloadFailsVerification(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
             try {
-                tlsSocket.handshake(timeout: Duration.second * 5)
-            } catch (_: Exception) {
-            // Expected: client aborts due to verification failure
+                tlsSock.handshake(timeout: Duration.second * 5)
+            } catch (e: Exception) {
+                // Expected: client aborts due to verification failure
+                e.printStackTrace()
             } finally {
                 try {
-                    tlsSocket.close()
-                } catch (_: Exception) {}
+                    tlsSock.close()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
 
@@ -424,29 +412,28 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryWithCaArrayEstablishesTls(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             var buf = Array<Byte>(32, repeat: 0)
-            let n = tlsSocket.read(buf)
+            let n = tlsSock.read(buf)
             if (n > 0) {
-                tlsSocket.write(buf.slice(0, n))
+                tlsSock.write(buf.slice(0, n))
             }
-            tlsSocket.close()
+            tlsSock.close()
         }
 
-        let client = TSSLTransportFactory.getClientSocket("localhost", port, 5000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("localhost", port, 5000, certs)
         @Expect("localhost", client.tls.domain.getOrThrow())
         let payload = "ca array".toData()
         client.write(payload)
@@ -459,26 +446,25 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryRespectsPresetDomain(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             var buf = Array<Byte>(24, repeat: 0)
-            let n = tlsSocket.read(buf)
+            let n = tlsSock.read(buf)
             if (n > 0) {
-                tlsSocket.write(buf.slice(0, n))
+                tlsSock.write(buf.slice(0, n))
             }
-            tlsSocket.close()
+            tlsSock.close()
         }
 
         var cfg = TlsClientConfig()
@@ -497,26 +483,25 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryWithCaPemEstablishesTls(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             var buf = Array<Byte>(32, repeat: 0)
-            let n = tlsSocket.read(buf)
+            let n = tlsSock.read(buf)
             if (n > 0) {
-                tlsSocket.write(buf.slice(0, n))
+                tlsSock.write(buf.slice(0, n))
             }
-            tlsSocket.close()
+            tlsSock.close()
         }
 
         let client = TSSLTransportFactory.getClientSocketWithCaPem(
@@ -536,26 +521,25 @@ public class TSSLFactoryTest {
 
     @TestCase
     func factoryTrustAllEstablishesTls(): Unit {
-        let (certs, key) = loadCreds()
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = (server.localAddress as IPSocketAddress).getOrThrow().port
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
+            let tcpSock = server.accept(timeout: Duration.second * 5)
+            let tlsSock = TlsSocket.server(
+                tcpSock,
                 sessionContext: None,
                 serverConfig: TlsServerConfig(certs, key)
             )
-            tlsSocket.handshake(timeout: Duration.second * 5)
+            tlsSock.handshake(timeout: Duration.second * 5)
             var buf = Array<Byte>(16, repeat: 0)
-            let n = tlsSocket.read(buf)
+            let n = tlsSock.read(buf)
             if (n > 0) {
-                tlsSocket.write(buf.slice(0, n))
+                tlsSock.write(buf.slice(0, n))
             }
-            tlsSocket.close()
+            tlsSock.close()
         }
 
         let client = TSSLTransportFactory.getClientSocketTrustAll("localhost", port, 5000)
@@ -610,23 +594,5 @@ public class TSSLFactoryTest {
             _ = TSSLTransportFactory.getClientSocket("no.such.host.invalid", 443, 100)
         })
         @Expect(true, ex.getOrThrow().message.contains("Failed to resolve address no.such.host.invalid"))
-    }
-
-    /**
-     * Load test credentials from files.
-     * @return Tuple containing an array of X509 certificates and a PrivateKey.
-     * @throws IllegalArgumentException if the cert/key files are not found.
-     */
-    private func loadCreds(): (Array<X509Certificate>, PrivateKey) {
-        let certPath = Path("../../test/keys/server.crt")
-        let keyPath = Path("../../test/keys/server.key")
-        if (!exists(certPath) || !exists(keyPath)) {
-            throw IllegalArgumentException("Test cert/key files not found")
-        }
-        let certPem = String.fromUtf8(File.readFrom(certPath))
-        let keyPem = String.fromUtf8(File.readFrom(keyPath))
-        let certs = X509Certificate.decodeFromPem(certPem)
-        let key = PrivateKey.decodeFromPem(keyPem)
-        (certs, key)
     }
 }

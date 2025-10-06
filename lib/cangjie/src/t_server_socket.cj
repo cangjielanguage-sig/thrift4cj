@@ -64,12 +64,14 @@ public class TServerSocket <: TServerTransport {
 
     /**
      * Creates a server socket from transport arguments
+     *
+     * @throws TTransportException - NOT_OPEN if no bind address is provided
      */
     public init(args: ServerSocketTransportArgs) {
         this.args = args
         clientTimeout = args.getClientTimeout()
         if (let Some(socket) <- args.getServerSocket()) {
-            this.serverSocket = socket
+            serverSocket = socket
             return
         }
 
@@ -91,7 +93,7 @@ public class TServerSocket <: TServerTransport {
         let result = serverSocket.accept()
         let socket = TSocket(result)
         configureSocket(result)
-        return socket
+        socket
     }
 
     public func close(): Unit {

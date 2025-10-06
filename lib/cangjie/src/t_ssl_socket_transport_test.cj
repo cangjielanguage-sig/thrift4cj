@@ -16,6 +16,7 @@ import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
 import std.unittest.assertEqual
+import std.unittest.failExpect
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
@@ -56,7 +57,7 @@ public class TSSLSocketTransportTest {
         }
         sleep(100 * Duration.millisecond)
         // Create TLS client using factory
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 5000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 5000, certs)
 
         // Test basic communication
         @Assert(true, client.isOpen())
@@ -88,7 +89,7 @@ public class TSSLSocketTransportTest {
         sleep(100 * Duration.millisecond)
 
         // Test with timeout using factory
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 2000, certs)
         @Assert(true, client.isOpen())
         client.close()
 
@@ -110,7 +111,7 @@ public class TSSLSocketTransportTest {
         sleep(100 * Duration.millisecond)
 
         // Test without timeout (0 means no timeout) using factory
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 0, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 0, certs)
         @Assert(true, client.isOpen())
         client.close()
 
@@ -191,7 +192,7 @@ public class TSSLSocketTransportTest {
         }
         sleep(100 * Duration.millisecond)
 
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 5000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 5000, certs)
 
         // Test multiple read/write operations
         let messages = ["Message 1", "Message 2", "Message 3"]
@@ -222,7 +223,7 @@ public class TSSLSocketTransportTest {
         }
         sleep(100 * Duration.millisecond)
 
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 2000, certs)
 
         // Test read timeout configuration
         client.readTimeout = Duration.millisecond * 100
@@ -246,7 +247,7 @@ public class TSSLSocketTransportTest {
         }
         sleep(100 * Duration.millisecond)
 
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 2000, certs)
 
         // Test write timeout configuration
         client.writeTimeout = Duration.millisecond * 200
@@ -270,7 +271,7 @@ public class TSSLSocketTransportTest {
         }
         sleep(100 * Duration.millisecond)
 
-        let client = TSSLTransportFactory.getClientSocket("127.0.0.1", port, 2000, certs)
+        let client = TSSLTransportFactory.getClientSocketWithCerts("127.0.0.1", port, 2000, certs)
 
         // Test writing empty data (should not throw, just log warning)
         client.write(Data())
@@ -295,17 +296,17 @@ public class TSSLSocketTransportTest {
         sleep(100 * Duration.millisecond)
 
         // Test alternative constructor with existing sockets
-        let tcpSocket = TcpSocket("127.0.0.1", port)
-        tcpSocket.connect(timeout: Duration.second * 5)
+        let tcpSock = TcpSocket("127.0.0.1", port)
+        tcpSock.connect(timeout: Duration.second * 5)
 
         var clientConfig = TlsClientConfig()
         clientConfig.verifyMode = CertificateVerifyMode.CustomCA(certs)
         clientConfig.domain = "localhost"
 
-        let tlsSocket = TlsSocket.client(tcpSocket, session: None, clientConfig: clientConfig)
-        tlsSocket.handshake(timeout: Duration.second * 5)
+        let tlsSock = TlsSocket.client(tcpSock, session: None, clientConfig: clientConfig)
+        tlsSock.handshake(timeout: Duration.second * 5)
 
-        let client = TSSLSocketTransport(tcpSocket, tlsSocket)
+        let client = TSSLSocketTransport(tcpSock, tlsSock)
         @Assert(true, client.isOpen())
 
         // Test that we can access the underlying sockets

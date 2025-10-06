@@ -15,190 +15,190 @@ public open class TWrappedProtocol <: TProtocol {
     }
 
     public func getTransport(): TTransport {
-        this.concreteProtocol.getTransport()
+        concreteProtocol.getTransport()
     }
 
     // Read methods
     public open func readMessageBegin(): (String, TMessageType, Int32) {
-        this.concreteProtocol.readMessageBegin()
+        concreteProtocol.readMessageBegin()
     }
 
     public func readMessageEnd(): Unit {
-        this.concreteProtocol.readMessageEnd()
+        concreteProtocol.readMessageEnd()
     }
 
     public func readStructBegin(): String {
-        this.concreteProtocol.readStructBegin()
+        concreteProtocol.readStructBegin()
     }
 
     public func readStructEnd(): Unit {
-        this.concreteProtocol.readStructEnd()
+        concreteProtocol.readStructEnd()
     }
 
     public func readFieldBegin(): TField {
-        this.concreteProtocol.readFieldBegin()
+        concreteProtocol.readFieldBegin()
     }
 
     public func readFieldEnd(): Unit {
-        this.concreteProtocol.readFieldEnd()
+        concreteProtocol.readFieldEnd()
     }
 
     public func readMapBegin(): (TType, TType, Int32) {
-        this.concreteProtocol.readMapBegin()
+        concreteProtocol.readMapBegin()
     }
 
     public func readMapEnd(): Unit {
-        this.concreteProtocol.readMapEnd()
+        concreteProtocol.readMapEnd()
     }
 
     public func readSetBegin(): (TType, Int32) {
-        this.concreteProtocol.readSetBegin()
+        concreteProtocol.readSetBegin()
     }
 
     public func readSetEnd(): Unit {
-        this.concreteProtocol.readSetEnd()
+        concreteProtocol.readSetEnd()
     }
 
     public func readListBegin(): (TType, Int32) {
-        this.concreteProtocol.readListBegin()
+        concreteProtocol.readListBegin()
     }
 
     public func readListEnd(): Unit {
-        this.concreteProtocol.readListEnd()
+        concreteProtocol.readListEnd()
     }
 
     // Basic type reading methods
     public func readBool(): Bool {
-        this.concreteProtocol.readBool()
+        concreteProtocol.readBool()
     }
 
     public func readByte(): Byte {
-        this.concreteProtocol.readByte()
+        concreteProtocol.readByte()
     }
 
     public func readInt16(): Int16 {
-        this.concreteProtocol.readInt16()
+        concreteProtocol.readInt16()
     }
 
     public func readInt32(): Int32 {
-        this.concreteProtocol.readInt32()
+        concreteProtocol.readInt32()
     }
 
     public func readInt64(): Int64 {
-        this.concreteProtocol.readInt64()
+        concreteProtocol.readInt64()
     }
 
     public func readFloat64(): Float64 {
-        this.concreteProtocol.readFloat64()
+        concreteProtocol.readFloat64()
     }
 
     public func readString(): String {
-        this.concreteProtocol.readString()
+        concreteProtocol.readString()
     }
 
     public func readBinary(): Data {
-        this.concreteProtocol.readBinary()
+        concreteProtocol.readBinary()
     }
 
     public func readMessageType(): TMessageType {
-        this.concreteProtocol.readMessageType()
+        concreteProtocol.readMessageType()
     }
 
     public func readUuid(): UUID {
-        this.concreteProtocol.readUuid()
+        concreteProtocol.readUuid()
     }
 
     // Write methods
     public open func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
-        this.concreteProtocol.writeMessageBegin(name, messageType, sequenceID)
+        concreteProtocol.writeMessageBegin(name, messageType, sequenceID)
     }
 
     public func writeMessageEnd(): Unit {
-        this.concreteProtocol.writeMessageEnd()
+        concreteProtocol.writeMessageEnd()
     }
 
     public func writeStructBegin(name: String): Unit {
-        this.concreteProtocol.writeStructBegin(name)
+        concreteProtocol.writeStructBegin(name)
     }
 
     public func writeStructEnd(): Unit {
-        this.concreteProtocol.writeStructEnd()
+        concreteProtocol.writeStructEnd()
     }
 
     public func writeFieldBegin(field: TField): Unit {
-        this.concreteProtocol.writeFieldBegin(field)
+        concreteProtocol.writeFieldBegin(field)
     }
 
     public func writeFieldStop(): Unit {
-        this.concreteProtocol.writeFieldStop()
+        concreteProtocol.writeFieldStop()
     }
 
     public func writeFieldEnd(): Unit {
-        this.concreteProtocol.writeFieldEnd()
+        concreteProtocol.writeFieldEnd()
     }
 
     public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
-        this.concreteProtocol.writeMapBegin(keyType, valueType, size)
+        concreteProtocol.writeMapBegin(keyType, valueType, size)
     }
 
     public func writeMapEnd(): Unit {
-        this.concreteProtocol.writeMapEnd()
+        concreteProtocol.writeMapEnd()
     }
 
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
-        this.concreteProtocol.writeSetBegin(elementType, size)
+        concreteProtocol.writeSetBegin(elementType, size)
     }
 
     public func writeSetEnd(): Unit {
-        this.concreteProtocol.writeSetEnd()
+        concreteProtocol.writeSetEnd()
     }
 
     public func writeListBegin(elementType: TType, size: Int32): Unit {
-        this.concreteProtocol.writeListBegin(elementType, size)
+        concreteProtocol.writeListBegin(elementType, size)
     }
 
     public func writeListEnd(): Unit {
-        this.concreteProtocol.writeListEnd()
+        concreteProtocol.writeListEnd()
     }
 
     // Basic type writing methods
     public func writeBool(value: Bool): Unit {
-        this.concreteProtocol.writeBool(value)
+        concreteProtocol.writeBool(value)
     }
 
     public func writeByte(value: Byte): Unit {
-        this.concreteProtocol.writeByte(value)
+        concreteProtocol.writeByte(value)
     }
 
     public func writeInt16(value: Int16): Unit {
-        this.concreteProtocol.writeInt16(value)
+        concreteProtocol.writeInt16(value)
     }
 
     public func writeInt32(value: Int32): Unit {
-        this.concreteProtocol.writeInt32(value)
+        concreteProtocol.writeInt32(value)
     }
 
     public func writeInt64(value: Int64): Unit {
-        this.concreteProtocol.writeInt64(value)
+        concreteProtocol.writeInt64(value)
     }
 
     public func writeFloat64(value: Float64): Unit {
-        this.concreteProtocol.writeFloat64(value)
+        concreteProtocol.writeFloat64(value)
     }
 
     public func writeString(value: String): Unit {
-        this.concreteProtocol.writeString(value)
+        concreteProtocol.writeString(value)
     }
 
     public func writeBinary(data: Data): Unit {
-        this.concreteProtocol.writeBinary(data)
+        concreteProtocol.writeBinary(data)
     }
 
     public func writeUuid(uuid: UUID): Unit {
-        this.concreteProtocol.writeUuid(uuid)
+        concreteProtocol.writeUuid(uuid)
     }
 
     public func getMinSerializedSize(dataType: TType): Int32 {
-        this.concreteProtocol.getMinSerializedSize(dataType)
+        concreteProtocol.getMinSerializedSize(dataType)
     }
 }

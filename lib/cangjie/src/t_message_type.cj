@@ -31,6 +31,9 @@ public enum TMessageType <: Equatable<TMessageType> {
         }
     }
 
+    /**
+     * @throws TProtocolException if the byte is invalid
+     */
     public static func fromByte(byte: Byte): TMessageType {
         match (byte) {
             case 1 => CALL

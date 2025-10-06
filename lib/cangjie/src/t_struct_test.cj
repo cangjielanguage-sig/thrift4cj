@@ -1,13 +1,25 @@
 package thrift4cj
 
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.expectCaughtUnexpectedE
+import std.unittest.expectEqual
+import std.unittest.fail
+import std.unittest.failExpect
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 
-// Test implementation of TStruct for testing purposes
-public class TestStruct <: TStruct<TestStruct> {
+// Test implementation of TStruct
+class TestStruct <: TStruct<TestStruct> {
     public var stringField: String
     public var intField: Int32
     public var boolField: Bool
@@ -100,6 +112,9 @@ public class TestStruct <: TStruct<TestStruct> {
         protocol.writeStructEnd()
     }
 
+    /**
+     * @throws TException - String field too long, Int field out of range
+     */
     public func validate(): Unit {
         // Basic validation - can be extended as needed
         if (stringField.size > 1000) {
@@ -115,7 +130,7 @@ public class TestStruct <: TStruct<TestStruct> {
             return true
         }
         return stringField == other.stringField && intField == other.intField && boolField == other.boolField &&
-            doubleField == other.doubleField
+            doubleField.compare(other.doubleField) == Ordering.EQ
     }
 
     public func hashCode(): Int64 {
@@ -161,7 +176,7 @@ public class TestStruct <: TStruct<TestStruct> {
 }
 
 @Test
-class TStructTest {
+public class TStructTest {
     private let protocol: TBinaryProtocol
 
     public init() {
@@ -372,15 +387,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadBasic(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("hello", 42, true, 3.14)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert(originalStruct.stringField, readStruct.stringField)
         @Assert(originalStruct.intField, readStruct.intField)
@@ -392,15 +407,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadEmptyString(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("", 0, false, 0.0)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert("", readStruct.stringField)
         @Assert(0, readStruct.intField)
@@ -411,15 +426,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadNegativeValues(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("negative", -42, false, -3.14)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert("negative", readStruct.stringField)
         @Assert(-42, readStruct.intField)
@@ -430,15 +445,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadMaxValues(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("max", 2147483647, true, 1.7976931348623157e308)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert("max", readStruct.stringField)
         @Assert(2147483647, readStruct.intField)
@@ -449,15 +464,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadMinValues(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("min", -2147483648, false, -1.7976931348623157e308)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert("min", readStruct.stringField)
         @Assert(-2147483648, readStruct.intField)
@@ -468,16 +483,16 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadLargeString(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let largeString = "a" * 500
         let originalStruct = TestStruct(largeString, 100, true, 1.5)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert(largeString, readStruct.stringField)
         @Assert(100, readStruct.intField)
@@ -488,16 +503,16 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadSpecialCharacters(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let specialString = "Hello, 世界! 🌍\n\t\r\0"
         let originalStruct = TestStruct(specialString, 42, true, 3.14)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert(specialString, readStruct.stringField)
         @Assert(42, readStruct.intField)
@@ -508,15 +523,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadPrecisionDoubles(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("precision", 42, true, 3.141592653589793)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         @Assert("precision", readStruct.stringField)
         @Assert(42, readStruct.intField)
@@ -527,15 +542,15 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadRoundTripEquality(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         let originalStruct = TestStruct("round trip", 123, true, 2.718)
 
         // Write to protocol
-        originalStruct.write(protocol)
+        originalStruct.write(proto)
 
         // Read from protocol
-        let readStruct = TestStruct.read(protocol)
+        let readStruct = TestStruct.read(proto)
 
         // Test equality
         @Assert(originalStruct == readStruct)
@@ -546,21 +561,21 @@ class TStructTest {
     @TestCase
     public func testWriteAndReadMultipleInstances(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
+        let proto = TBinaryProtocol(transport)
 
         // Write multiple instances
         let testStruct1 = TestStruct("first", 1, true, 1.1)
         let testStruct2 = TestStruct("second", 2, false, 2.2)
         let testStruct3 = TestStruct("third", 3, true, 3.3)
 
-        testStruct1.write(protocol)
-        testStruct2.write(protocol)
-        testStruct3.write(protocol)
+        testStruct1.write(proto)
+        testStruct2.write(proto)
+        testStruct3.write(proto)
 
         // Read multiple instances
-        let readStruct1 = TestStruct.read(protocol)
-        let readStruct2 = TestStruct.read(protocol)
-        let readStruct3 = TestStruct.read(protocol)
+        let readStruct1 = TestStruct.read(proto)
+        let readStruct2 = TestStruct.read(proto)
+        let readStruct3 = TestStruct.read(proto)
 
         @Assert(testStruct1 == readStruct1)
         @Assert(testStruct2 == readStruct2)

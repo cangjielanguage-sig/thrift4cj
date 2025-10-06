@@ -167,6 +167,8 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
         proto.writeMapEnd()
     }
 
+    private let hashCombine: Int64 = -7046029254386353131
+
     @OverflowWrapping
     public func hashCode(): Int64 {
         if (storage.size == 0) {
@@ -175,14 +177,13 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
         var acc: Int64 = 0
 
         // Has been stolen from hashable.cj: private func hashCombine(seed: Int64, hashV: Int64): Int64
-        let a: Int64 = -7046029254386353131
         for ((k, v) in storage) {
             let kh = k.hashCode()
             let kv = v.hashCode()
             // Order-independent: XOR per-entry mixed hashes (key and value),
             // so the result does not depend on iteration order over the map.
-            acc = acc ^ (kh + a + (kh << 6) + (kh >> 2))
-            acc = acc ^ (kv + a + (kv << 6) + (kv >> 2))
+            acc = acc ^ (kh + hashCombine + (kh << 6) + (kh >> 2))
+            acc = acc ^ (kv + hashCombine + (kv << 6) + (kv >> 2))
         }
         acc
     }

@@ -48,7 +48,7 @@ public open class TStreamTransport <: TEndpointTransport {
      *
      * @param size number of bytes to try to read
      * @return data read (may be smaller than size); empty on EOF
-     * @throws TTransportError when input stream is not available
+     * @throws TTransportException when input stream is not available
      */
     public open override func read(size: Int32): Data {
         if (size <= 0) {
@@ -71,7 +71,7 @@ public open class TStreamTransport <: TEndpointTransport {
      * No-op for empty data. Throws if output stream is not set.
      *
      * @param data buffer to write
-     * @throws TTransportError when output stream is not available
+     * @throws TTransportException when output stream is not available
      */
     public override func write(data: Data): Unit {
         if (data.size == 0) {

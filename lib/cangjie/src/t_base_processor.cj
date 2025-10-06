@@ -41,22 +41,21 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
         let (name, messageType, seqid) = input.readMessageBegin()
 
         // Try to find the process function for this method
-        if (let Some(fn) <- this.processMap.get(name)) {
-            // Found the function, process the message
-            try {
-                // Call the process function directly
-                fn(seqid, input, output, this.iface)
-            } catch (e: Exception) {
-                // Function execution failed, return error
-                let x = TApplicationException(TApplicationException.INTERNAL_ERROR,
-                    "Error executing method '${name}': ${e.message}")
-                output.writeMessageBegin(name, TMessageType.EXCEPTION, seqid)
-                x.write(output)
-                output.writeMessageEnd()
-                output.getTransport().flush()
-            }
-        } else {
-            // Unknown method, skip the message and return an error
+        let fn = processMap.get(name)
+
+        try {
+            fn?(seqid, input, output, this.iface)
+        } catch (e: Exception) {
+            let message = "Error executing method '${name}': ${e.message}"
+
+            // Function execution failed, return error
+            let x = TApplicationException(TApplicationException.INTERNAL_ERROR, message)
+            output.writeMessageBegin(name, TMessageType.EXCEPTION, seqid)
+            x.write(output)
+            output.writeMessageEnd()
+            output.getTransport().flush()
+        }
+        if (fn.isNone()) { // Unknown method, skip the message and return an error
             TProtocolUtil.skip(input, TType.STRUCT)
             input.readMessageEnd()
 

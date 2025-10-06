@@ -53,14 +53,16 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     protected var _socketReceiveBufferSize: ?Int64 = None
     protected var _socketSendBufferSize: ?Int64 = None
 
+    public open func self(): T
+
     /**
      * Set the backlog for the server socket.
      * @param backlog the backlog value
      * @return this instance for method chaining
      */
     public func backlog(backlog: Int32): T {
-        this._backlog = backlog
-        return (this as T).getOrThrow()
+        _backlog = backlog
+        self()
     }
 
     /**
@@ -69,8 +71,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func clientTimeout(clientTimeout: Int32): T {
-        this._clientTimeout = clientTimeout
-        return (this as T).getOrThrow()
+        _clientTimeout = clientTimeout
+        self()
     }
 
     /**
@@ -79,8 +81,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func port(port: Int32): T {
-        this._bindAddr = IPSocketAddress("127.0.0.1", UInt16(port))
-        return (this as T).getOrThrow()
+        _bindAddr = IPSocketAddress("127.0.0.1", UInt16(port))
+        self()
     }
 
     /**
@@ -89,8 +91,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func bindAddr(bindAddr: IPSocketAddress): T {
-        this._bindAddr = bindAddr
-        return (this as T).getOrThrow()
+        _bindAddr = bindAddr
+        self()
     }
 
     /**
@@ -99,8 +101,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func maxFrameSize(maxFrameSize: Int): T {
-        this._maxFrameSize = maxFrameSize
-        return (this as T).getOrThrow()
+        _maxFrameSize = maxFrameSize
+        self()
     }
 
     /**
@@ -109,8 +111,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketKeepAliveConfig(socketKeepAliveConfig: SocketKeepAliveConfig): T {
-        this._socketKeepAliveConfig = socketKeepAliveConfig
-        return (this as T).getOrThrow()
+        _socketKeepAliveConfig = socketKeepAliveConfig
+        self()
     }
 
     /**
@@ -119,8 +121,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketLinger(socketLinger: Duration): T {
-        this._socketLinger = socketLinger
-        return (this as T).getOrThrow()
+        _socketLinger = socketLinger
+        self()
     }
 
     /**
@@ -129,8 +131,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketNoDelay(socketNoDelay: Bool): T {
-        this._socketNoDelay = socketNoDelay
-        return (this as T).getOrThrow()
+        _socketNoDelay = socketNoDelay
+        self()
     }
 
     /**
@@ -139,8 +141,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketReadTimeout(socketReadTimeout: Duration): T {
-        this._socketReadTimeout = socketReadTimeout
-        return (this as T).getOrThrow()
+        _socketReadTimeout = socketReadTimeout
+        self()
     }
 
     /**
@@ -149,8 +151,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketWriteTimeout(socketWriteTimeout: Duration): T {
-        this._socketWriteTimeout = socketWriteTimeout
-        return (this as T).getOrThrow()
+        _socketWriteTimeout = socketWriteTimeout
+        self()
     }
 
     /**
@@ -159,8 +161,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketReceiveBufferSize(socketReceiveBufferSize: Int64): T {
-        this._socketReceiveBufferSize = socketReceiveBufferSize
-        return (this as T).getOrThrow()
+        _socketReceiveBufferSize = socketReceiveBufferSize
+        self()
     }
 
     /**
@@ -169,8 +171,8 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return this instance for method chaining
      */
     public func socketSendBufferSize(socketSendBufferSize: Int64): T {
-        this._socketSendBufferSize = socketSendBufferSize
-        return (this as T).getOrThrow()
+        _socketSendBufferSize = socketSendBufferSize
+        self()
     }
 
     /**
@@ -178,7 +180,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the backlog value
      */
     public func getBacklog(): Int32 {
-        this._backlog
+        _backlog
     }
 
     /**
@@ -186,7 +188,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the client timeout value
      */
     public func getClientTimeout(): Int32 {
-        this._clientTimeout
+        _clientTimeout
     }
 
     /**
@@ -194,7 +196,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the bind address string or None if not set
      */
     public func getBindAddr(): ?IPSocketAddress {
-        this._bindAddr
+        _bindAddr
     }
 
     /**
@@ -202,7 +204,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the maximum frame size
      */
     public func getMaxFrameSize(): Int {
-        this._maxFrameSize
+        _maxFrameSize
     }
 
     /**
@@ -210,7 +212,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket keep-alive configuration or None if not set
      */
     public func getSocketKeepAliveConfig(): ?SocketKeepAliveConfig {
-        this._socketKeepAliveConfig
+        _socketKeepAliveConfig
     }
 
     /**
@@ -218,7 +220,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket linger duration or None if not set
      */
     public func getSocketLinger(): ?Duration {
-        this._socketLinger
+        _socketLinger
     }
 
     /**
@@ -226,7 +228,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return true if TCP_NODELAY is enabled, false otherwise
      */
     public func getSocketNoDelay(): Bool {
-        this._socketNoDelay
+        _socketNoDelay
     }
 
     /**
@@ -234,7 +236,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket read timeout duration or None if not set
      */
     public func getSocketReadTimeout(): ?Duration {
-        this._socketReadTimeout
+        _socketReadTimeout
     }
 
     /**
@@ -242,7 +244,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket write timeout duration or None if not set
      */
     public func getSocketWriteTimeout(): ?Duration {
-        this._socketWriteTimeout
+        _socketWriteTimeout
     }
 
     /**
@@ -250,7 +252,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket receive buffer size in bytes or None if not set
      */
     public func getSocketReceiveBufferSize(): ?Int64 {
-        this._socketReceiveBufferSize
+        _socketReceiveBufferSize
     }
 
     /**
@@ -258,6 +260,6 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
      * @return the socket send buffer size in bytes or None if not set
      */
     public func getSocketSendBufferSize(): ?Int64 {
-        this._socketSendBufferSize
+        _socketSendBufferSize
     }
 }

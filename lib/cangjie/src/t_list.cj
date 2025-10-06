@@ -82,7 +82,7 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
     }
 
     /*
-     * @throws TException
+     * @throws TException if the element type mismatches `E`
      */
     public static func read(proto: TProtocol): TList<E> {
         let (elementType, size) = proto.readListBegin()

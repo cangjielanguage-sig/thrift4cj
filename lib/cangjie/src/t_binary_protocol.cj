@@ -27,6 +27,12 @@ public class TBinaryProtocol <: TProtocol {
         this.strictWrite = strictWrite
     }
 
+    /**
+     * Read the beginning of a message
+     *
+     * @return tuple of (message name, message type, sequence id)
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readMessageBegin(): (String, TMessageType, Int32) {
         let size = this.readUInt32()
         if (size > UInt32(Int32.Max)) {
@@ -126,7 +132,7 @@ public class TBinaryProtocol <: TProtocol {
         // No-op for binary protocol
     }
 
-    public func writeStructBegin(name: String): Unit {
+    public func writeStructBegin(_ /* name */ : String): Unit {
         // Binary protocol doesn't write struct names
     }
 
@@ -184,6 +190,12 @@ public class TBinaryProtocol <: TProtocol {
         byte != 0u8
     }
 
+    /**
+     * Read a binary
+     *
+     * @return the binary
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readBinary(): Data {
         let size = readInt32()
         // Centralized checks (negative and availability)
@@ -201,6 +213,12 @@ public class TBinaryProtocol <: TProtocol {
         data
     }
 
+    /**
+     * Read a byte
+     *
+     * @return the byte
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readByte(): Byte {
         let bytes = this.transport.read(1)
         if (bytes.size < 1) {
@@ -209,6 +227,12 @@ public class TBinaryProtocol <: TProtocol {
         bytes[0]
     }
 
+    /**
+     * Read a 16-bit integer
+     *
+     * @return the 16-bit integer
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readInt16(): Int16 {
         let bytes = this.transport.read(2)
         if (bytes.size < 2) {
@@ -218,6 +242,12 @@ public class TBinaryProtocol <: TProtocol {
         (Int16(bytes[0]) << 8) | Int16(bytes[1])
     }
 
+    /**
+     * Read a 32-bit integer
+     *
+     * @return the 32-bit integer
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readInt32(): Int32 {
         let bytes = this.transport.read(4)
         if (bytes.size < 4) {
@@ -227,6 +257,12 @@ public class TBinaryProtocol <: TProtocol {
         (Int32(bytes[0]) << 24) | (Int32(bytes[1]) << 16) | (Int32(bytes[2]) << 8) | Int32(bytes[3])
     }
 
+    /**
+     * Read a 32-bit unsigned integer
+     *
+     * @return the 32-bit unsigned integer
+     * @throws TProtocolException on malformed data or bad version
+     */
     private func readUInt32(): UInt32 {
         let bytes = this.transport.read(4)
         if (bytes.size < 4) {
@@ -236,6 +272,12 @@ public class TBinaryProtocol <: TProtocol {
         (UInt32(bytes[0]) << 24) | (UInt32(bytes[1]) << 16) | (UInt32(bytes[2]) << 8) | UInt32(bytes[3])
     }
 
+    /**
+     * Read a 64-bit integer
+     *
+     * @return the 64-bit integer
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readInt64(): Int64 {
         let bytes = this.transport.read(8)
         if (bytes.size < 8) {
@@ -246,6 +288,12 @@ public class TBinaryProtocol <: TProtocol {
             24) | (Int64(bytes[5]) << 16) | (Int64(bytes[6]) << 8) | Int64(bytes[7])
     }
 
+    /**
+     * Read a 64-bit floating point number
+     *
+     * @return the 64-bit floating point number
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readFloat64(): Float64 {
         let bytes = this.transport.read(8)
         if (bytes.size < 8) {
@@ -280,6 +328,12 @@ public class TBinaryProtocol <: TProtocol {
         TMessageType.fromByte(byte)
     }
 
+    /**
+     * Read a UUID
+     *
+     * @return the UUID
+     * @throws TProtocolException on malformed data or bad version
+     */
     public func readUuid(): UUID {
         // Read 16 bytes for UUID
         let bytes = this.transport.read(16)

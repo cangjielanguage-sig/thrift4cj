@@ -14,8 +14,8 @@ public class ServerSocketTransportArgs <: AbstractServerTransportArgs<ServerSock
      * @return this instance for method chaining
      */
     public func serverSocket(serverSocket: TcpServerSocket): ServerSocketTransportArgs {
-        this._serverSocket = serverSocket
-        return this
+        _serverSocket = serverSocket
+        this
     }
 
     /**
@@ -23,6 +23,10 @@ public class ServerSocketTransportArgs <: AbstractServerTransportArgs<ServerSock
      * @return the server socket or None if not set
      */
     public func getServerSocket(): ?TcpServerSocket {
-        this._serverSocket
+        _serverSocket
+    }
+
+    public override func self(): ServerSocketTransportArgs {
+        this
     }
 }

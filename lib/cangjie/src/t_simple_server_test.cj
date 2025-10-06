@@ -1,6 +1,17 @@
 package thrift4cj
 
+import std.unittest.AssertException
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.UnitTestCase
+import std.unittest.assertEqual
+import std.unittest.expectEqual
+import std.unittest.failExpect
 import std.unittest.testmacro.Assert
+import std.unittest.testmacro.AfterAll
+import std.unittest.testmacro.BeforeAll
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Fail
@@ -22,13 +33,13 @@ public class SimpleServerTestMethodArgs <: TSerializable<SimpleServerTestMethodA
     }
 
     public init() {
-        this.value = 0
+        value = 0
     }
 
     public func write(oprot: TProtocol): Unit {
         oprot.writeStructBegin("SimpleServerTestMethodArgs")
         oprot.writeFieldBegin(TField("value", TType.I32, 1))
-        this.value.write(oprot)
+        value.write(oprot)
         oprot.writeFieldEnd()
         oprot.writeFieldStop()
         oprot.writeStructEnd()
@@ -76,7 +87,7 @@ public class SimpleServerTestMethodResult <: TSerializable<SimpleServerTestMetho
     public func write(oprot: TProtocol): Unit {
         oprot.writeStructBegin("SimpleServerTestMethodResult")
         oprot.writeFieldBegin(TField("success", TType.I32, 0))
-        this.success.write(oprot)
+        success.write(oprot)
         oprot.writeFieldEnd()
         oprot.writeFieldStop()
         oprot.writeStructEnd()
@@ -119,11 +130,14 @@ public class SimpleServerTestService {
     public init() {}
 
     public func setShouldThrowException(shouldThrow: Bool): Unit {
-        this.shouldThrowException = shouldThrow
+        shouldThrowException = shouldThrow
     }
 
+    /**
+     * @throws TApplicationException if shouldThrowException is true
+     */
     public func testMethod(args: SimpleServerTestMethodArgs): SimpleServerTestMethodResult {
-        if (this.shouldThrowException) {
+        if (shouldThrowException) {
             throw TApplicationException(TApplicationException.INTERNAL_ERROR, "Test exception")
         }
         SimpleServerTestMethodResult(args.value * 2)
@@ -159,7 +173,7 @@ public class SimpleServerTestProcessor <: TBaseProcessor<SimpleServerTestService
     public init(service: SimpleServerTestService) {
         super(service)
         let testProcessFunction = SimpleServerTestMethodProcessFunction()
-        this.processMap.add(testProcessFunction.getMethodName(), testProcessFunction.process)
+        processMap.add(testProcessFunction.getMethodName(), testProcessFunction.process)
     }
 }
 
@@ -175,26 +189,26 @@ class TSimpleServerTest {
     private var simpleServerTestService: SimpleServerTestService = SimpleServerTestService()
     private var simpleServerTestProcessor: SimpleServerTestProcessor = SimpleServerTestProcessor(
         simpleServerTestService)
-    private var serverArgs: ServerArgs = ServerArgs(this.serverTransport)
+    private var serverArgs: ServerArgs = ServerArgs(serverTransport)
 
     @BeforeAll
     func beforeAll(): Unit {
         // Create server args with test components
-        this.serverArgs = ServerArgs(this.serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        serverArgs = ServerArgs(serverTransport)
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
-        this.serverTransport.listen()
+        serverTransport.listen()
     }
 
     @AfterAll
     func afterAll(): Unit {
-        this.serverTransport.close()
+        serverTransport.close()
     }
 
     @TestCase
     func testConstructor(): Unit {
-        let server = TSimpleServer(this.serverArgs)
+        let server = TSimpleServer(serverArgs)
         @Assert(false, server.isServing())
         @Assert(false, server.getShouldStop())
     }
@@ -202,9 +216,8 @@ class TSimpleServerTest {
     @TestCase
     func testServerStartup(): Unit {
         let port = 30002_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -230,7 +243,7 @@ class TSimpleServerTest {
 
     @TestCase
     func testServerStop(): Unit {
-        let server = TSimpleServer(this.serverArgs)
+        let server = TSimpleServer(serverArgs)
 
         @Assert(false, server.getShouldStop())
 
@@ -241,7 +254,7 @@ class TSimpleServerTest {
 
     @TestCase
     func testSetShouldStop(): Unit {
-        let server = TSimpleServer(this.serverArgs)
+        let server = TSimpleServer(serverArgs)
 
         server.setShouldStop(true)
         @Assert(true, server.getShouldStop())
@@ -253,9 +266,8 @@ class TSimpleServerTest {
     @TestCase
     func testServerWithClientConnection(): Unit {
         let port = 30003_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -290,9 +302,8 @@ class TSimpleServerTest {
     @TestCase
     func testServerBasicFlow(): Unit {
         let port = 30004_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -318,9 +329,8 @@ class TSimpleServerTest {
     @TestCase
     func testServerInterrupt(): Unit {
         let port = 30005_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -345,9 +355,8 @@ class TSimpleServerTest {
     @TestCase
     func testMethodInvocationSuccess(): Unit {
         let port = 30006_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -406,15 +415,14 @@ class TSimpleServerTest {
     @TestCase
     func testMethodInvocationWithException(): Unit {
         let port = 30007_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
 
         // Set service to throw exception
-        this.simpleServerTestService.setShouldThrowException(true)
+        simpleServerTestService.setShouldThrowException(true)
 
         // Start server in background
         spawn {
@@ -462,7 +470,7 @@ class TSimpleServerTest {
         sleep(300 * Duration.millisecond)
 
         // Reset service state
-        this.simpleServerTestService.setShouldThrowException(false)
+        simpleServerTestService.setShouldThrowException(false)
 
         // Stop server
         server.stop()
@@ -474,9 +482,8 @@ class TSimpleServerTest {
     @TestCase
     func testMethodInvocationMultipleCalls(): Unit {
         let port = 30008_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
@@ -538,9 +545,8 @@ class TSimpleServerTest {
     @TestCase
     func testMethodInvocationWithInvalidMethod(): Unit {
         let port = 30009_u16
-        let serverTransport = TServerSocket(TcpServerSocket(bindAt: port))
-        let args = ServerArgs(serverTransport)
-            .setProcessor {client => this.simpleServerTestProcessor}
+        let args = ServerArgs(TServerSocket(TcpServerSocket(bindAt: port)))
+            .setProcessor {client => simpleServerTestProcessor}
             .setProtocol {transport => TBinaryProtocol(transport)}
 
         let server = TSimpleServer(args)
