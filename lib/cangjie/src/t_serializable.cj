@@ -1,26 +1,30 @@
 package thrift4cj
 
 /**
- * Thrift-serializable contract for value types used with {@link TProtocol}.
+ * @brief Thrift-serializable contract for value types used with TProtocol.
  *
  * A type implementing this interface must provide static methods to:
- * - report its Thrift wire type ({@link TType})
- * - read an instance from a {@link TProtocol}
- * - write an instance to a {@link TProtocol}
+ * - report its Thrift wire type (TType)
+ * - read an instance from a TProtocol
+ * - write an instance to a TProtocol
  */
 public interface TSerializable<T> where T <: TSerializable<T> {
     /**
-     * The Thrift {@link TType} used to encode values of {@code T}
+     * @brief The Thrift TType used to encode values of T.
+     * @return The wire type for this serializable type
      */
     static func thriftType(): TType
 
     /**
-     * Read a value of type {@code T} from {@link TProtocol}.
+     * @brief Read a value of type T from TProtocol.
+     * @param proto The protocol to read from
+     * @return The deserialized value
      */
     static func read(proto: TProtocol): T
 
     /**
-     * Write the given {@code value} to {@link TProtocol}.
+     * @brief Write this value to TProtocol.
+     * @param proto The protocol to write to
      */
     func write(proto: TProtocol): Unit
 

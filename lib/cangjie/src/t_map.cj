@@ -3,22 +3,22 @@ package thrift4cj
 import std.collection.HashMap
 
 /**
- * TMap
+ * @brief Thrift map implementation wrapping HashMap.
+ * Provides serializable key-value mapping with type safety for Thrift protocol.
  */
 public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMap<K, V>> where K <: TSerializable<K> & Hashable & Equatable<K>,
     V <: TSerializable<V> & Hashable & Equatable<V> {
     private var storage: HashMap<K, V>
 
     /**
-     * Create an empty map with default capacity.
+     * @brief Create an empty map with default capacity.
      */
     public init() {
         storage = HashMap<K, V>()
     }
 
     /**
-     * Create an empty map with a specified initial capacity.
-     *
+     * @brief Create an empty map with a specified initial capacity.
      * @param capacity initial storage capacity
      */
     public init(capacity: Int64) {
@@ -26,9 +26,8 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
     }
 
     /**
-     * Create a map from a collection of `(key, value)` pairs.
+     * @brief Create a map from a collection of (key, value) pairs.
      * If duplicate keys exist, the last value wins.
-     *
      * @param elements initial pairs to insert
      */
     public init(elements: Collection<(K, V)>) {
@@ -36,8 +35,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
     }
 
     /**
-     * Create a map from an existing HashMap.
-     *
+     * @brief Create a map from an existing HashMap.
      * @param map the HashMap to initialize with
      */
     public init(map: HashMap<K, V>) {

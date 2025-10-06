@@ -3,8 +3,9 @@ package thrift4cj
 import std.convert.Parsable
 
 /**
- * TBinaryProtocol implements the Thrift binary protocol.
+ * @brief TBinaryProtocol implements the Thrift binary protocol.
  * This protocol writes data in a binary format that is efficient for network transmission.
+ * Supports both strict and non-strict modes for reading and writing messages.
  */
 public class TBinaryProtocol <: TProtocol {
     // Version constants
@@ -15,12 +16,23 @@ public class TBinaryProtocol <: TProtocol {
     private let strictRead: Bool
     private let strictWrite: Bool
 
+    /**
+     * @brief Creates a TBinaryProtocol with default settings.
+     * Uses non-strict reading and strict writing by default.
+     * @param transport The transport layer to use for data transmission
+     */
     public init(transport: TTransport) {
         this.transport = transport
         this.strictRead = false
         this.strictWrite = true
     }
 
+    /**
+     * @brief Creates a TBinaryProtocol with custom strict mode settings.
+     * @param transport The transport layer to use for data transmission
+     * @param strictRead Whether to enforce strict reading of messages
+     * @param strictWrite Whether to enforce strict writing of messages
+     */
     public init(transport: TTransport, strictRead: Bool, strictWrite: Bool) {
         this.transport = transport
         this.strictRead = strictRead
@@ -28,9 +40,9 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read the beginning of a message
-     *
-     * @return tuple of (message name, message type, sequence id)
+     * @brief Read the beginning of a message from the transport.
+     * Handles both versioned (new) and unversioned (old) message formats.
+     * @return Tuple containing (message name, message type, sequence ID)
      * @throws TProtocolException on malformed data or bad version
      */
     public func readMessageBegin(): (String, TMessageType, Int32) {
@@ -58,19 +70,37 @@ public class TBinaryProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Read the end of a message.
+     * No-op for binary protocol.
+     */
     public func readMessageEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Read the beginning of a struct.
+     * Binary protocol doesn't read struct names.
+     * @return Empty string as struct names are not transmitted in binary protocol
+     */
     public func readStructBegin(): String {
         // Binary protocol doesn't read struct names
         return String.empty
     }
 
+    /**
+     * @brief Read the end of a struct.
+     * No-op for binary protocol.
+     */
     public func readStructEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Read the beginning of a field.
+     * @return TField containing field type and ID (name is empty)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readFieldBegin(): TField {
         let fieldType = this.readByte()
         if (fieldType == TType.STOP.toByte()) {
@@ -80,10 +110,19 @@ public class TBinaryProtocol <: TProtocol {
         return TField(String.empty, TType.fromByte(fieldType), id)
     }
 
+    /**
+     * @brief Read the end of a field.
+     * No-op for binary protocol.
+     */
     public func readFieldEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Read the beginning of a map.
+     * @return Tuple containing (key type, value type, size)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readMapBegin(): (TType, TType, Int32) {
         let keyType = TType.fromByte(this.readByte())
         let valueType = TType.fromByte(this.readByte())
@@ -91,30 +130,59 @@ public class TBinaryProtocol <: TProtocol {
         return (keyType, valueType, size)
     }
 
+    /**
+     * @brief Read the end of a map.
+     * No-op for binary protocol.
+     */
     public func readMapEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Read the beginning of a set.
+     * @return Tuple containing (element type, size)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readSetBegin(): (TType, Int32) {
         let elementType = TType.fromByte(this.readByte())
         let size = this.readInt32()
         return (elementType, size)
     }
 
+    /**
+     * @brief Read the end of a set.
+     * No-op for binary protocol.
+     */
     public func readSetEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Read the beginning of a list.
+     * @return Tuple containing (element type, size)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readListBegin(): (TType, Int32) {
         let elementType = TType.fromByte(this.readByte())
         let size = this.readInt32()
         return (elementType, size)
     }
 
+    /**
+     * @brief Read the end of a list.
+     * No-op for binary protocol.
+     */
     public func readListEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a message to the transport.
+     * Supports both strict and non-strict writing modes.
+     * @param name The name of the message/method
+     * @param messageType The type of the message (CALL, REPLY, EXCEPTION, ONEWAY)
+     * @param sequenceID The sequence ID for message correlation
+     */
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         if (this.strictWrite) {
             let version = VERSION_1 | UInt32(messageType.toByte())
@@ -128,27 +196,51 @@ public class TBinaryProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write the end of a message.
+     * No-op for binary protocol.
+     */
     public func writeMessageEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a struct.
+     * Binary protocol doesn't write struct names.
+     * @param name The struct name (ignored in binary protocol)
+     */
     public func writeStructBegin(_ /* name */ : String): Unit {
         // Binary protocol doesn't write struct names
     }
 
+    /**
+     * @brief Write the end of a struct.
+     * No-op for binary protocol.
+     */
     public func writeStructEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a field.
+     * @param field The field information containing type and ID
+     */
     public func writeFieldBegin(field: TField): Unit {
         this.writeByte(field.fieldType.toByte())
         this.writeInt16(field.id)
     }
 
+    /**
+     * @brief Write a field stop marker to indicate end of struct fields.
+     */
     public func writeFieldStop(): Unit {
         this.writeByte(TType.STOP.toByte())
     }
 
+    /**
+     * @brief Write the end of a field.
+     * No-op for binary protocol.
+     */
     public func writeFieldEnd(): Unit {
         // No-op for binary protocol
     }
@@ -181,19 +273,27 @@ public class TBinaryProtocol <: TProtocol {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Get the underlying transport.
+     * @return The transport used by this protocol
+     */
     public func getTransport(): TTransport {
         transport
     }
 
+    /**
+     * @brief Read a boolean value from the transport.
+     * @return The boolean value (true if byte is non-zero)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readBool(): Bool {
         let byte = readByte()
         byte != 0u8
     }
 
     /**
-     * Read a binary
-     *
-     * @return the binary
+     * @brief Read binary data from the transport.
+     * @return The binary data
      * @throws TProtocolException on malformed data or bad version
      */
     public func readBinary(): Data {
@@ -214,10 +314,9 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a byte
-     *
-     * @return the byte
-     * @throws TProtocolException on malformed data or bad version
+     * @brief Read a single byte from the transport.
+     * @return The byte value
+     * @throws TProtocolException if unexpected end of input occurs
      */
     public func readByte(): Byte {
         let bytes = this.transport.read(1)
@@ -305,6 +404,11 @@ public class TBinaryProtocol <: TProtocol {
         Float64.fromBits(bits)
     }
 
+    /**
+     * @brief Read a string from the transport.
+     * @return The UTF-8 decoded string
+     * @throws TProtocolException if size is negative or unexpected end of input occurs
+     */
     public func readString(): String {
         let length = this.readInt32()
         readStringBody(length)
@@ -329,10 +433,9 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a UUID
-     *
-     * @return the UUID
-     * @throws TProtocolException on malformed data or bad version
+     * @brief Read a UUID from the transport.
+     * @return The UUID object reconstructed from 16 bytes
+     * @throws TProtocolException if unexpected end of input occurs
      */
     public func readUuid(): UUID {
         // Read 16 bytes for UUID
@@ -358,6 +461,10 @@ public class TBinaryProtocol <: TProtocol {
         UUID(uuidBytes)
     }
 
+    /**
+     * @brief Write a boolean value to the transport.
+     * @param value The boolean value to write (true = 1, false = 0)
+     */
     public func writeBool(value: Bool): Unit {
         let byteValue = if (value) {
             1u8
@@ -408,18 +515,30 @@ public class TBinaryProtocol <: TProtocol {
         this.transport.write(bytes)
     }
 
+    /**
+     * @brief Write a string to the transport.
+     * @param value The string to write (UTF-8 encoded)
+     */
     public func writeString(value: String): Unit {
         let bytes: Data = Data(value.toArray())
         this.writeInt32(Int32(bytes.size))
         this.transport.write(bytes)
     }
 
+    /**
+     * @brief Write binary data to the transport.
+     * @param data The binary data to write
+     */
     public func writeBinary(data: Data): Unit {
         let length = Int32(data.size)
         this.writeInt32(length)
         this.transport.write(data)
     }
 
+    /**
+     * @brief Write a UUID to the transport.
+     * @param uuid The UUID to write (16 bytes in rearranged format)
+     */
     public func writeUuid(uuid: UUID): Unit {
         // Get UUID bytes
         let uuidBytes = uuid.getBytes()
@@ -441,6 +560,11 @@ public class TBinaryProtocol <: TProtocol {
         this.transport.write(inoutTemp)
     }
 
+    /**
+     * @brief Get the minimum serialized size for a given data type.
+     * @param dataType The Thrift data type
+     * @return The minimum number of bytes required to serialize this type
+     */
     public func getMinSerializedSize(dataType: TType): Int32 {
         match (dataType.toByte()) {
             case 0 => 0 // TType.STOP

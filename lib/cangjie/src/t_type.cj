@@ -1,5 +1,10 @@
 package thrift4cj
 
+/**
+ * @brief Enumeration of Thrift data types.
+ * Defines all supported data types in the Thrift protocol with their
+ * corresponding wire format byte values.
+ */
 public enum TType <: Equatable<TType> & Hashable & ToString {
     STOP
     | VOID
@@ -18,6 +23,10 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
     | UUID
     // cjlint-ignore -end !G.ENU.01
 
+    /**
+     * @brief Convert this TType to its wire format byte value.
+     * @return The byte value used in the Thrift wire protocol
+     */
     public func toByte(): Byte {
         match (this) {
             case STOP => 0
@@ -81,7 +90,10 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
     }
 
     /**
-     * @throws TProtocolException if the byte is invalid
+     * @brief Create a TType from a wire format byte value.
+     * @param byte The byte value from the wire protocol
+     * @return The corresponding TType
+     * @throws TProtocolException if the byte value is invalid
      */
     public static func fromByte(byte: Byte): TType {
         match (byte) {

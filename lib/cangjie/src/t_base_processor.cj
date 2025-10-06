@@ -3,7 +3,7 @@ package thrift4cj
 import std.collection.HashMap
 
 /**
- * Base processor implementation that handles message routing to appropriate process functions.
+ * @brief Base processor implementation that handles message routing to appropriate process functions.
  * This class provides the core logic for processing Thrift messages and delegating them to
  * the appropriate handler methods.
  */
@@ -12,18 +12,15 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
     protected let processMap = HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit>()
 
     /**
-     * Constructs a new TBaseProcessor with the given interface and process function map.
-     *
+     * @brief Constructs a new TBaseProcessor with the given interface.
      * @param iface The service interface implementation
-     * @param processFunctionMap Map of method names to process function closures
      */
     protected init(iface: INTERFACE) {
         this.iface = iface
     }
 
     /**
-     * Returns the process map.
-     *
+     * @brief Returns the process map.
      * @return The process function map
      */
     public func getProcessMapView(): HashMap<String, (Int32, TProtocol, TProtocol, INTERFACE) -> Unit> {
@@ -31,8 +28,7 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
     }
 
     /**
-     * Processes a Thrift message by routing it to the appropriate ProcessFunction.
-     *
+     * @brief Processes a Thrift message by routing it to the appropriate ProcessFunction.
      * @param input Input protocol for reading the message
      * @param output Output protocol for writing the response
      * @throws TException if an error occurs during processing

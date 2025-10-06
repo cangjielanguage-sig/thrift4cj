@@ -1,13 +1,40 @@
 package thrift4cj
 
+/**
+ * @brief Core Thrift protocol interface for reading and writing data.
+ * Defines the contract for serializing and deserializing Thrift types
+ * to/from the underlying transport layer.
+ */
 public interface TProtocol {
 
     // Reading Methods
+    /**
+     * @brief Read the beginning of a message.
+     * @return Tuple containing (message name, message type, sequence ID)
+     * @throws TProtocolException on protocol errors
+     */
     func readMessageBegin(): (String, TMessageType, Int32)
+    /**
+     * @brief Read the end of a message.
+     */
     func readMessageEnd(): Unit
+    /**
+     * @brief Read the beginning of a struct.
+     * @return The struct name (may be empty for some protocols)
+     */
     func readStructBegin(): String
+    /**
+     * @brief Read the end of a struct.
+     */
     func readStructEnd(): Unit
+    /**
+     * @brief Read the beginning of a field.
+     * @return TField containing field information (name, type, ID)
+     */
     func readFieldBegin(): TField
+    /**
+     * @brief Read the end of a field.
+     */
     func readFieldEnd(): Unit
     /**
      * Read the beginning of a map
@@ -17,19 +44,44 @@ public interface TProtocol {
     func readMapBegin(): (TType, TType, Int32)
     func readMapEnd(): Unit
     /**
-     * Read the beginning of a set
-     *
-     * @return (element type, size)
+     * @brief Read the beginning of a set.
+     * @return Tuple containing (element type, size)
      */
     func readSetBegin(): (TType, Int32)
+    /**
+     * @brief Read the end of a set.
+     */
     func readSetEnd(): Unit
+    /**
+     * @brief Read the beginning of a list.
+     * @return Tuple containing (element type, size)
+     */
     func readListBegin(): (TType, Int32)
+    /**
+     * @brief Read the end of a list.
+     */
     func readListEnd(): Unit
 
     // Basic type reading methods
+    /**
+     * @brief Read a boolean value.
+     * @return The boolean value
+     */
     func readBool(): Bool
+    /**
+     * @brief Read binary data.
+     * @return The binary data as a Data object
+     */
     func readBinary(): Data
+    /**
+     * @brief Read a byte value.
+     * @return The byte value
+     */
     func readByte(): Byte
+    /**
+     * @brief Read a signed 8-bit integer.
+     * @return The signed 8-bit integer value
+     */
     func readInt8(): Int8 {
         IntUtils.uint8ToInt8(readByte())
     }

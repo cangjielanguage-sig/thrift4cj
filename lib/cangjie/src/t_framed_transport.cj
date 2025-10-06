@@ -1,7 +1,7 @@
 package thrift4cj
 
 /**
- * Length-prefixed (framed) transport layered over another {@link TTransport}.
+ * @brief Length-prefixed (framed) transport layered over another TTransport.
  *
  * Frames are written as: a 4-byte big-endian header containing the payload size,
  * followed by the payload bytes. Reads never cross frame boundaries and will
@@ -28,7 +28,7 @@ public class TFramedTransport <: TTransport {
     private var remainingBytesInFrame: Int32 = 0
 
     /**
-     * Create a framed transport over an existing transport with a custom size limit.
+     * @brief Create a framed transport over an existing transport with a custom size limit.
      * @param transport underlying transport that provides raw reads/writes
      * @param maxSize maximum allowed frame size (bytes); frames larger than this are rejected
      */
@@ -38,7 +38,7 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Create a framed transport over an existing transport using the default size limit.
+     * @brief Create a framed transport over an existing transport using the default size limit.
      * @param transport underlying transport that provides raw reads/writes
      */
     public init(transport!: TTransport) {

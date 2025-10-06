@@ -1,7 +1,9 @@
 package thrift4cj
 
 /**
- * Application level exception
+ * @brief Application level exception for Thrift RPC errors.
+ * Represents various types of application-level errors that can occur
+ * during Thrift service processing, with specific error codes for different scenarios.
  */
 public class TApplicationException <: TException & TSerializable<TApplicationException> {
     private static let MESSAGE_FIELD = TField("message", TType.STRING, 1)
@@ -21,32 +23,62 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
 
     protected var exceptionType: Int32 = UNKNOWN
 
+    /**
+     * @brief Creates a default TApplicationException with UNKNOWN type.
+     */
     public init() {
         super()
     }
 
+    /**
+     * @brief Creates a TApplicationException with the specified exception type.
+     * @param exceptionType The type of exception (e.g., UNKNOWN_METHOD, INTERNAL_ERROR)
+     */
     public init(exceptionType: Int32) {
         super()
         this.exceptionType = exceptionType
     }
 
+    /**
+     * @brief Creates a TApplicationException with type and message.
+     * @param exceptionType The type of exception
+     * @param message The error message
+     */
     public init(exceptionType: Int32, message: String) {
         super(message)
         this.exceptionType = exceptionType
     }
 
+    /**
+     * @brief Creates a TApplicationException with just a message (UNKNOWN type).
+     * @param message The error message
+     */
     public init(message: String) {
         super(message)
     }
 
+    /**
+     * @brief Gets the exception type code.
+     * @return The exception type (one of the static constants)
+     */
     public func getType(): Int32 {
         this.exceptionType
     }
 
+    /**
+     * @brief Returns the Thrift type identifier for this exception.
+     * @return TType.STRUCT as exceptions are serialized as structs
+     */
     public static func thriftType(): TType {
         TType.STRUCT
     }
 
+    /**
+     * @brief Reads a TApplicationException from the protocol.
+     * @param proto The protocol to read from
+     * @return A new TApplicationException instance
+     * @throws TException if there is an error reading from the protocol
+     */
     public static func read(proto: TProtocol): TApplicationException {
         proto.readStructBegin()
 
@@ -82,6 +114,10 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
         result
     }
 
+    /**
+     * @brief Writes this exception to the protocol.
+     * @param proto The protocol to write to
+     */
     public func write(proto: TProtocol): Unit {
         proto.writeStructBegin("TApplicationException")
         let message = super.message
@@ -97,6 +133,10 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
         proto.writeStructEnd()
     }
 
+    /**
+     * @brief Computes a hash code for this exception.
+     * @return A hash code based on the exception type
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         hasher.write(this.exceptionType)

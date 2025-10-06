@@ -1,8 +1,20 @@
 package thrift4cj
 
+/**
+ * @brief Interface for Thrift enum types.
+ * Provides serialization, comparison, and hashing capabilities for enums.
+ * Enums are serialized as 32-bit integers in Thrift protocol.
+ */
 public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T <: TEnum<T> {
+    /**
+     * @brief The raw integer value of this enum constant.
+     */
     prop rawValue: Int32
 
+    /**
+     * @brief Returns the Thrift type for enums (always I32).
+     * @return TType.I32
+     */
     static func thriftType(): TType {
         TType.I32
     }
@@ -12,11 +24,10 @@ public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T
     }
 
     /**
-     * Read an enum from a protocol
-     *
-     * @param protocol the protocol to read from
-     * @return the enum
-     * @throws TProtocolException if the enum is invalid
+     * @brief Read an enum value from the protocol.
+     * @param protocol The protocol to read from
+     * @return The enum value
+     * @throws TProtocolException if the value is not valid for this enum
      */
     static func read(protocol: TProtocol): T {
         let rawValue = protocol.readInt32()
@@ -26,6 +37,10 @@ public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T
         }
     }
 
+    /**
+     * @brief Write this enum value to the protocol.
+     * @param protocol The protocol to write to
+     */
     func write(protocol: TProtocol): Unit {
         protocol.writeInt32(rawValue)
     }

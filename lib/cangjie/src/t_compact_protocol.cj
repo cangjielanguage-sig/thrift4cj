@@ -5,6 +5,10 @@ import std.collection.ArrayStack
 import std.binary.LittleEndianOrder
 import std.binary.BigEndianOrder
 
+/**
+ * @brief Compact type enumeration for the Thrift compact protocol.
+ * Maps Thrift types to their compact protocol representations.
+ */
 public enum TCType {
     STOP
     | TRUE
@@ -44,7 +48,10 @@ public enum TCType {
 }
 
 /**
- * This class defines the full API matching {@link TProtocol}.
+ * @brief TCompactProtocol implements the Thrift compact protocol.
+ * This protocol uses variable-length encoding and compact representations
+ * to minimize the size of serialized data. More efficient than binary protocol
+ * for sparse data structures and small numeric values.
  */
 public class TCompactProtocol <: TProtocol {
     public static let PROTOCOL_ID: Byte = 0x82_u8
@@ -69,10 +76,19 @@ public class TCompactProtocol <: TProtocol {
     private static let INVERTED_7F: UInt64 = !0x7F_u64
     private static let INVERTED_7F_32: UInt32 = !0x7F_u32
 
+    /**
+     * @brief Creates a TCompactProtocol instance.
+     * @param transport The transport layer to use for data transmission
+     */
     public init(transport: TTransport) {
         this.transport = transport
     }
 
+    /**
+     * @brief Get the minimum serialized size for a given data type.
+     * @param dataType The Thrift data type
+     * @return The minimum number of bytes required to serialize this type in compact format
+     */
     public func getMinSerializedSize(dataType: TType): Int32 {
         match (dataType.toByte()) {
             case 0 => 0 // TType.STOP
@@ -93,16 +109,22 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
-    /// ZigZag encoding maps signed integers to unsigned integers so that
-    /// numbers with a small absolute value (for instance, -1) have
-    /// a small varint encoded value too. It does this in a way that
-    /// "zig-zags" back and forth through the positive and negative integers,
-    /// so that -1 is encoded as 1, 1 is encoded as 2, -2 is encoded as 3, and so on
-
+    /**
+     * @brief Convert a signed 32-bit integer to zigzag encoded unsigned integer.
+     * ZigZag encoding maps signed integers to unsigned integers so that
+     * numbers with a small absolute value have a small varint encoded value.
+     * @param n The signed integer to encode
+     * @return The zigzag encoded unsigned integer
+     */
     private func i32ToZigZag(n: Int32): UInt32 {
         UInt32((n << 1) ^ (n >> 31))
     }
 
+    /**
+     * @brief Convert a signed 64-bit integer to zigzag encoded unsigned integer.
+     * @param n The signed integer to encode
+     * @return The zigzag encoded unsigned integer
+     */
     public static func i64ToZigZag(n: Int64): UInt64 {
         UInt64((n << 1) ^ (n >> 63))
     }
@@ -231,7 +253,9 @@ public class TCompactProtocol <: TProtocol {
     }
 
     /**
-     * @throws TException
+     * @brief Read the beginning of a message from the transport.
+     * @return Tuple containing (message name, message type, sequence ID)
+     * @throws TException if protocol ID or version is invalid
      */
     public func readMessageBegin(): (String, TMessageType, Int32) {
         let protoId = readByteDirect()
@@ -256,20 +280,34 @@ public class TCompactProtocol <: TProtocol {
         let name = this.readString()
         (name, messageType, seq)
     }
+    /**
+     * @brief Read the end of a message.
+     * No-op for compact protocol.
+     */
     public func readMessageEnd(): Unit {}
 
+    /**
+     * @brief Read the beginning of a struct.
+     * @return Empty string as struct names are not transmitted in compact protocol
+     */
     public func readStructBegin(): String {
         lastField.add(lastFieldId)
         lastFieldId = 0
         return ""
     }
 
+    /**
+     * @brief Read the end of a struct.
+     */
     public func readStructEnd(): Unit {
         lastFieldId = lastField.remove() ?? 0
     }
 
     /**
-     * @throws TException
+     * @brief Read the beginning of a field.
+     * Handles field delta encoding and boolean value optimization.
+     * @return TField containing field type and ID
+     * @throws TException if field reading fails
      */
     public func readFieldBegin(): TField {
         let header = readByteDirect()
@@ -293,6 +331,10 @@ public class TCompactProtocol <: TProtocol {
         lastFieldId = UInt8(fieldId)
         TField(String.empty, fieldType, Int16(fieldId))
     }
+    /**
+     * @brief Read the end of a field.
+     * No-op for compact protocol.
+     */
     public func readFieldEnd(): Unit {}
 
     /**
@@ -336,7 +378,9 @@ public class TCompactProtocol <: TProtocol {
     public func readListEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Read a string from the transport.
+     * @return The UTF-8 decoded string
+     * @throws TException if string reading fails
      */
     public func readString(): String {
         let length = readVarint32()
@@ -347,6 +391,11 @@ public class TCompactProtocol <: TProtocol {
         return String.fromUtf8(data.toArray())
     }
 
+    /**
+     * @brief Read a boolean value from the transport.
+     * Uses cached boolean value if available from field reading.
+     * @return The boolean value
+     */
     public func readBool(): Bool {
         match (booleanValue) {
             case Some(v) =>
@@ -358,6 +407,10 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Read a single byte from the transport.
+     * @return The byte value
+     */
     public func readByte(): Byte {
         readByteDirect()
     }
@@ -375,11 +428,19 @@ public class TCompactProtocol <: TProtocol {
         return littleEndianBytesToFloat64(transport.readAll(8).toArray())
     }
 
+    /**
+     * @brief Read binary data from the transport.
+     * @return The binary data as a Data object
+     */
     public func readBinary(): Data {
         let length = readVarint32()
         return transport.readAll(Int32(length))
     }
 
+    /**
+     * @brief Read a UUID from the transport.
+     * @return The UUID object from 16 bytes
+     */
     public func readUuid(): UUID {
         let b = transport.readAll(16)
         UUID(b)
@@ -391,7 +452,11 @@ public class TCompactProtocol <: TProtocol {
     }
 
     /**
-     * @throws TException
+     * @brief Write the beginning of a message to the transport.
+     * @param name The name of the message/method
+     * @param messageType The type of the message
+     * @param sequenceID The sequence ID for message correlation
+     * @throws TException if message writing fails
      */
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         writeByteDirect(TCompactProtocol.PROTOCOL_ID)
@@ -403,13 +468,24 @@ public class TCompactProtocol <: TProtocol {
         this.currentMessageName = Some(name)
     }
 
+    /**
+     * @brief Write the end of a message.
+     * No-op for compact protocol.
+     */
     public func writeMessageEnd(): Unit {}
 
+    /**
+     * @brief Write the beginning of a struct.
+     * @param name The struct name (ignored in compact protocol)
+     */
     public func writeStructBegin(_: String): Unit {
         lastField.add(lastFieldId)
         lastFieldId = 0
     }
 
+    /**
+     * @brief Write the end of a struct.
+     */
     public func writeStructEnd(): Unit {
         lastFieldId = lastField.remove() ?? 0
     }
@@ -446,10 +522,17 @@ public class TCompactProtocol <: TProtocol {
         lastFieldId = fieldID
     }
 
+    /**
+     * @brief Write a field stop marker.
+     */
     public func writeFieldStop(): Unit {
         writeByteDirect(UInt8(TCType.STOP.value))
     }
 
+    /**
+     * @brief Write the end of a field.
+     * No-op for compact protocol.
+     */
     public func writeFieldEnd(): Unit {}
 
     /**
@@ -495,6 +578,10 @@ public class TCompactProtocol <: TProtocol {
 
     public func writeListEnd(): Unit {}
 
+    /**
+     * @brief Write a string to the transport.
+     * @param value The string to write (UTF-8 encoded)
+     */
     public func writeString(value: String): Unit {
         let writeStringData = Data(value)
         writeVarint32(UInt32(writeStringData.size))
@@ -554,6 +641,10 @@ public class TCompactProtocol <: TProtocol {
         transport.write(float64ToLittleEndianBytes(value))
     }
 
+    /**
+     * @brief Write binary data to the transport.
+     * @param data The binary data to write
+     */
     public func writeBinary(data: Data): Unit {
         writeVarint32(UInt32(data.size))
         if (data.size > 0) {
@@ -561,6 +652,10 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write a UUID to the transport.
+     * @param uuid The UUID to write (16 bytes)
+     */
     public func writeUuid(uuid: UUID): Unit {
         let b = uuid.getBytes()
         transport.write(b)
@@ -570,6 +665,10 @@ public class TCompactProtocol <: TProtocol {
         this.writeFieldBegin(field.name, field.fieldType, Int32(field.id))
     }
 
+    /**
+     * @brief Get the underlying transport.
+     * @return The transport used by this protocol
+     */
     public func getTransport(): TTransport {
         this.transport
     }
