@@ -1,8 +1,9 @@
 package thrift4cj
 
 /**
- * TByteArrayTransport implements TTransport using Data as storage.
+ * @brief TByteArrayTransport implements TTransport using Data as storage.
  * This is a simple in-memory transport for testing and small data operations.
+ * Provides efficient random access to buffered data with automatic growth.
  */
 public class TByteArrayTransport <: TEndpointTransport {
     private var buffer: Data
@@ -10,7 +11,7 @@ public class TByteArrayTransport <: TEndpointTransport {
     private var readPosition: Int32
 
     /**
-     * Default constructor - creates an empty transport
+     * @brief Default constructor - creates an empty transport.
      */
     public init() {
         buffer = Data()
@@ -19,7 +20,8 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Constructor with initial data
+     * @brief Constructor with initial data.
+     * @param data Initial data to populate the transport buffer
      */
     public init(data: Data) {
         buffer = data
@@ -28,7 +30,8 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Constructor with preallocated capacity.
+     * @brief Constructor with preallocated capacity.
+     * @param capacity The initial capacity of the buffer in bytes
      */
     public init(capacity: Int64) {
         buffer = Data(capacity, repeat: 0_u8)

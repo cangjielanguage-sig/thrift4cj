@@ -1,8 +1,16 @@
 package thrift4cj
 
+/**
+ * @brief Enumeration of Thrift message types.
+ * Defines the types of messages that can be sent in Thrift RPC communication.
+ */
 public enum TMessageType <: Equatable<TMessageType> {
     CALL | REPLY | EXCEPTION | ONEWAY
 
+    /**
+     * @brief Convert this message type to its 32-bit integer representation.
+     * @return The integer value used in the protocol
+     */
     public func toInt32(): Int32 {
         return match (this) {
             case CALL => 1
@@ -22,6 +30,10 @@ public enum TMessageType <: Equatable<TMessageType> {
         }
     }
 
+    /**
+     * @brief Convert this message type to its byte representation.
+     * @return The byte value used in the protocol
+     */
     public func toByte(): Byte {
         match (this) {
             case CALL => 1u8
@@ -32,7 +44,10 @@ public enum TMessageType <: Equatable<TMessageType> {
     }
 
     /**
-     * @throws TProtocolException if the byte is invalid
+     * @brief Create a TMessageType from a byte value.
+     * @param byte The byte value from the protocol
+     * @return The corresponding TMessageType
+     * @throws TProtocolException if the byte value is invalid
      */
     public static func fromByte(byte: Byte): TMessageType {
         match (byte) {

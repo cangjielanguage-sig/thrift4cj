@@ -6,8 +6,8 @@ import std.core.ToString
 import std.core.DefaultHasher
 
 /**
- * Helper class that encapsulates field metadata.
- *
+ * @brief Helper class that encapsulates field metadata.
+ * Represents a Thrift struct field with name, type, and ID information.
  * Two fields are considered equal if they have the same type and id.
  */
 public class TField <: Hashable & Equatable<TField> & ToString {
@@ -15,12 +15,21 @@ public class TField <: Hashable & Equatable<TField> & ToString {
     public let fieldType: TType
     public let id: Int16
 
+    /**
+     * @brief Creates a default TField with empty name, STOP type, and zero ID.
+     */
     public init() {
         this.name = String.empty
         this.fieldType = TType.STOP
         this.id = 0
     }
 
+    /**
+     * @brief Creates a TField with the specified metadata.
+     * @param name The field name
+     * @param fieldType The Thrift type of the field
+     * @param id The field ID
+     */
     public init(name: String, fieldType: TType, id: Int16) {
         this.name = name
         this.fieldType = fieldType

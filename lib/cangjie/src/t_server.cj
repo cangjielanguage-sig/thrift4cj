@@ -1,40 +1,47 @@
 package thrift4cj
 
 /**
- * Abstract server interface for Thrift servers.
- * This interface defines the contract for server implementations.
+ * @brief Abstract server interface for Thrift servers.
+ * This interface defines the contract for server implementations,
+ * providing methods for starting, stopping, and managing server state.
  */
 public interface TServer {
     /**
-     * The serve method fires up the server and gets things going.
+     * @brief The serve method fires up the server and gets things going.
+     * This is the main entry point for server operation.
      */
     func serve(): Unit
 
     /**
-     * Stop the server. This is optional on a per-implementation basis.
+     * @brief Stop the server.
+     * This is optional on a per-implementation basis.
      * Not all servers are required to be cleanly stoppable.
      */
     func stop(): Unit {}
 
     /**
-     * Check if the server is currently serving.
+     * @brief Check if the server is currently serving.
+     * @return True if the server is currently active and serving requests
      */
     func isServing(): Bool
 
     /**
-     * Check if the server should stop.
+     * @brief Check if the server should stop.
+     * @return True if the server is scheduled to stop
      */
     func getShouldStop(): Bool
 
     /**
-     * Set whether the server should stop.
+     * @brief Set whether the server should stop.
+     * @param shouldStop True to signal the server to stop, false otherwise
      */
     func setShouldStop(shouldStop: Bool): Unit
 }
 
 /**
- * Server arguments structure that holds configuration for server creation.
+ * @brief Server arguments structure that holds configuration for server creation.
  * Instead of factories, this uses functions to create new instances.
+ * Provides a fluent API for configuring server components.
  */
 public class ServerArgs {
     public let serverTransport: TServerTransport
@@ -45,10 +52,11 @@ public class ServerArgs {
     public var outputProtocol: (TTransport) -> TProtocol
 
     /**
-     * Initialize the ServerArgs with a default transport.
+     * @brief Creates a new ServerArgs with the specified server transport.
+     * Sets default values that throw errors if not configured properly.
+     * @param transport The server transport to use for accepting connections
      * @throws TApplicationException if no processor is configured
      * @throws TProtocolException if no input protocol is configured
-     * @throws TProtocolException if no output protocol is configured
      */
     public init(transport: TServerTransport) {
         this.serverTransport = transport
@@ -67,7 +75,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the processor function.
+     * @brief Set the processor function.
+     * @param processorFunc Function that creates a processor from a transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setProcessor(processorFunc: (TTransport) -> TProcessor): ServerArgs {
         processor = processorFunc
@@ -75,7 +85,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the transport function for both input and output.
+     * @brief Set the transport function for both input and output.
+     * @param transportFunc Function that transforms a transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         inputTransport = transportFunc

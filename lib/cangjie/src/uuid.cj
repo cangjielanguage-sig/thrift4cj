@@ -3,16 +3,27 @@ package thrift4cj
 import std.random.Random
 import std.convert.RadixConvertible
 
-// cjlint-ignore -start !G.ENU.01
+/**
+ * @brief Universally Unique Identifier (UUID) implementation.
+ * Provides generation, parsing, and comparison of UUIDs.
+ * Implements standard UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ */
 public class UUID <: Hashable & Comparable<UUID> & ToString {
-    // cjlint-ignore -end !G.ENU.01
     private let bytes: Data
 
+    /**
+     * @brief Creates a new random UUID.
+     * Generates a random 128-bit UUID using system randomness.
+     */
     public init() {
         // Generate random UUID
         this(generateRandomBytes(16))
     }
 
+    /**
+     * @brief Creates a UUID from raw byte data.
+     * @param bytes The 16-byte data representing the UUID
+     */
     public init(bytes: Data) {
         if (bytes.size != 16) {
             // Handle invalid UUID size
@@ -22,29 +33,55 @@ public class UUID <: Hashable & Comparable<UUID> & ToString {
         }
     }
 
+    /**
+     * @brief Creates a UUID by parsing a standard UUID string.
+     * @param uuidString The UUID string in format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+     */
     public init(uuidString: String) {
         // Parse UUID string format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
         bytes = parseUUIDString(uuidString)
     }
 
+    /**
+     * @brief Compares this UUID with another for equality.
+     * @param other The UUID to compare with
+     * @return True if both UUIDs have identical byte representations
+     */
     public operator func ==(other: UUID): Bool {
         bytes == other.bytes
     }
 
+    /**
+     * @brief Compares this UUID with another for inequality.
+     * @param other The UUID to compare with
+     * @return True if the UUIDs have different byte representations
+     */
     public operator func !=(other: UUID): Bool {
         bytes != other.bytes
     }
 
+    /**
+     * @brief Computes a hash code for this UUID.
+     * @return A hash code based on the UUID's byte content
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
         hasher.write(bytes.hashCode())
         hasher.finish()
     }
 
+    /**
+     * @brief Gets the raw byte data of this UUID.
+     * @return The 16-byte Data object representing this UUID
+     */
     public func getBytes(): Data {
         bytes
     }
 
+    /**
+     * @brief Converts this UUID to its standard string representation.
+     * @return A string in format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+     */
     public func toString(): String {
         if (bytes.size != 16) {
             return ""
@@ -93,6 +130,11 @@ public class UUID <: Hashable & Comparable<UUID> & ToString {
         Byte.parse(hex, radix: 16)
     }
 
+    /**
+     * @brief Compares this UUID with another for ordering.
+     * @param that The UUID to compare with
+     * @return Ordering result (LT, EQ, or GT) based on byte comparison
+     */
     public func compare(that: UUID): Ordering {
         bytes.compare(that.bytes)
     }

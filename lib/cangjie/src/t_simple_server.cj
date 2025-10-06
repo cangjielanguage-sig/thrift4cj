@@ -4,8 +4,9 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 /**
- * Simple server implementation that handles one client at a time.
+ * @brief Simple server implementation that handles one client at a time.
  * This server accepts connections, processes requests, and handles errors gracefully.
+ * Uses a single-threaded approach with spawned tasks for each client connection.
  */
 public class TSimpleServer <: TServer {
     private static let LOGGER: Logger = getGlobalLogger()
@@ -15,11 +16,20 @@ public class TSimpleServer <: TServer {
     private var serving: Bool = false
     private var stopped: Bool = false
 
+    /**
+     * @brief Creates a new TSimpleServer with the specified configuration.
+     * @param args Server configuration including transport, processor, and protocol factories
+     */
     public init(args: ServerArgs) {
         this.serverTransport = args.serverTransport
         this.args = args
     }
 
+    /**
+     * @brief Start the server and begin accepting client connections.
+     * Runs in a loop accepting connections and spawning tasks to handle each client.
+     * Each client is processed independently in its own task.
+     */
     public func serve(): Unit {
         this.serverTransport.listen()
 
@@ -59,19 +69,35 @@ public class TSimpleServer <: TServer {
         this.serving = false
     }
 
+    /**
+     * @brief Stop the server and interrupt the server transport.
+     * Sets the stopped flag and interrupts the server transport to break out of the accept loop.
+     */
     public func stop(): Unit {
         this.stopped = true
         this.serverTransport.interrupt()
     }
 
+    /**
+     * @brief Check if the server is currently serving.
+     * @return True if the server is actively serving requests
+     */
     public func isServing(): Bool {
         this.serving
     }
 
+    /**
+     * @brief Check if the server should stop.
+     * @return True if the server is scheduled to stop
+     */
     public func getShouldStop(): Bool {
         this.stopped
     }
 
+    /**
+     * @brief Set whether the server should stop.
+     * @param shouldStop True to signal the server to stop, false otherwise
+     */
     public func setShouldStop(shouldStop: Bool): Unit {
         this.stopped = shouldStop
     }

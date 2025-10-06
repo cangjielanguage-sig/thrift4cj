@@ -6,12 +6,19 @@ import stdx.net.http.HttpHeaders
 import stdx.net.http.HttpStatusCode
 
 /**
- * HTTP handler that bridges stdx HTTP server and a Thrift TProcessor.
+ * @brief HTTP handler that bridges stdx HTTP server and a Thrift TProcessor.
+ * Handles HTTP requests by delegating to Thrift processor for RPC processing.
+ * Only supports POST method for Thrift binary protocol over HTTP.
  */
 public class THttpServerHandler <: HttpRequestHandler {
     private let processor: TProcessor
     private let protocolFactory: (TTransport) -> TProtocol
 
+    /**
+     * @brief Creates a new HTTP handler for Thrift processing.
+     * @param processor The Thrift processor that will handle RPC requests
+     * @param protocolFactory Factory function to create protocol instances from transports
+     */
     public init(
         processor: TProcessor,
         protocolFactory!: (TTransport) -> TProtocol
@@ -21,7 +28,10 @@ public class THttpServerHandler <: HttpRequestHandler {
     }
 
     /**
-     * Handle HTTP request by delegating to the Thrift processor. Only POST is supported.
+     * @brief Handle HTTP request by delegating to the Thrift processor.
+     * Only POST method is supported for Thrift RPC calls.
+     * @param httpContext The HTTP context containing request and response builders
+     * @throws Exception Any processing errors are mapped to HTTP 500 status
      */
     public func handle(httpContext: HttpContext): Unit {
         if (httpContext.request.method != "POST") {

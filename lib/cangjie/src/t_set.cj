@@ -3,21 +3,21 @@ package thrift4cj
 import std.collection.HashSet
 
 /**
- * TSet
+ * @brief Thrift set implementation wrapping HashSet.
+ * Provides serializable set operations with type safety for Thrift protocol.
  */
 public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     private var storage: HashSet<E>
 
     /**
-     * Create an empty set with default capacity.
+     * @brief Create an empty set with default capacity.
      */
     public init() {
         storage = HashSet<E>()
     }
 
     /**
-     * Create an empty set with a specified initial capacity.
-     *
+     * @brief Create an empty set with a specified initial capacity.
      * @param capacity initial storage capacity
      */
     public init(capacity: Int64) {
@@ -25,9 +25,8 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
     }
 
     /**
-     * Create a set from a collection.
+     * @brief Create a set from a collection.
      * Duplicate elements are ignored according to set semantics.
-     *
      * @param elements initial elements to insert
      */
     public init(elements: Collection<E>) {
@@ -35,8 +34,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
     }
 
     /**
-     * Create a set from an existing HashSet.
-     *
+     * @brief Create a set from an existing HashSet.
      * @param set the HashSet to initialize with
      */
     public init(set: HashSet<E>) {

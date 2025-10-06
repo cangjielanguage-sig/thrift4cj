@@ -8,40 +8,64 @@ import std.core.Hashable
 type Storage<E> = ArrayList<E>
 
 /**
- * TList
+ * @brief Thrift list implementation wrapping ArrayList.
+ * Provides serializable list operations with type safety for Thrift protocol.
  */
 public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     let storage: Storage<E>
 
+    /**
+     * @brief Create an empty list with default capacity.
+     */
     public init() {
         storage = ArrayList<E>()
     }
 
+    /**
+     * @brief Create an empty list with specified initial capacity.
+     * @param capacity The initial capacity of the underlying storage
+     */
     public init(capacity: Int64) {
         storage = ArrayList<E>(capacity)
     }
 
+    /**
+     * @brief Create a list from a collection of elements.
+     * @param elements The collection of elements to initialize with
+     */
     public init(elements: Collection<E>) {
         storage = ArrayList<E>(elements)
     }
 
     /**
-     * Create a list from an existing ArrayList.
-     *
+     * @brief Create a list from an existing ArrayList.
      * @param list the ArrayList to initialize with
      */
     public init(list: ArrayList<E>) {
         storage = list
     }
 
+    /**
+     * @brief Check if the list contains a specific element.
+     * @param element The element to search for
+     * @return True if the element is found, false otherwise
+     */
     public func contains(element: E): Bool {
         return storage.contains(element)
     }
 
+    /**
+     * @brief Add an element to the end of the list.
+     * @param element The element to add
+     */
     public func add(element: E): Unit {
         storage.add(element)
     }
 
+    /**
+     * @brief Add all elements from a collection to the end of the list.
+     * @param all The collection of elements to add
+     */
     public func add(all!: Collection<E>): Unit {
         storage.add(all: all)
     }
@@ -57,8 +81,7 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
     }
 
     /**
-     * Get the underlying ArrayList storage.
-     *
+     * @brief Get the underlying ArrayList storage.
      * @return the internal ArrayList storage
      */
     public func getStorage(): ArrayList<E> {
@@ -77,6 +100,10 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         storage != other.storage
     }
 
+    /**
+     * @brief Returns the Thrift type identifier for lists.
+     * @return TType.LIST
+     */
     public static func thriftType(): TType {
         TType.LIST
     }
