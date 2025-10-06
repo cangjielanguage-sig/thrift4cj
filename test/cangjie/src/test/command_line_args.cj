@@ -28,6 +28,7 @@ public class CommandLineArgs {
     public var httpClient: Bool = false
     public var help: Bool = false
     public var serverType: String = "simple"
+    public var multithreading: Bool = false
 
     /*
      * Constructor that parses command line arguments and populates the class fields.
@@ -41,7 +42,7 @@ public class CommandLineArgs {
         const argTypeName = "type"
         const argHost = "host"
         const argPort = "port"
-        const argNumTests = "test-loops"
+        const argNumTests = "testloops"
         const argTimeout = "timeout"
         const argProtocol = "protocol"
         const argTransport = "transport"
@@ -50,12 +51,14 @@ public class CommandLineArgs {
         const argHttpClient = "client"
         const argHelp = "help"
         const argServerType = "server-type"
+        const argMultithreading = "multithreading"
 
         let result = parseArguments(args,
             [Long(argTypeName, RequiredValue), Long(argHost, RequiredValue), Long(argPort, RequiredValue),
                 Long(argNumTests, RequiredValue), Long(argTimeout, RequiredValue), Long(argProtocol, RequiredValue),
                 Long(argTransport, RequiredValue), Long(argSsl, OptionalValue), Long(argZlib, OptionalValue),
-                Long(argHttpClient, OptionalValue), Long(argHelp, OptionalValue), Long(argServerType, RequiredValue)])
+                Long(argHttpClient, OptionalValue), Long(argHelp, OptionalValue), Long(argServerType, RequiredValue),
+                Long(argMultithreading, OptionalValue)])
 
         // Parse required argument
         if (let Some(runType) <- result.options.get(argTypeName)) {
@@ -108,6 +111,10 @@ public class CommandLineArgs {
         if (let Some(serverTypeValue) <- result.options.get(argServerType)) {
             this.serverType = serverTypeValue
         }
+
+        if (let Some(multithreadingValue) <- result.options.get(argMultithreading)) {
+            this.multithreading = true
+        }
     }
 
     /*
@@ -137,6 +144,6 @@ public class CommandLineArgs {
         return "CommandLineArgs{" + "runType='${this.runType}', " + "host='${this.host}', " + "port=${this.port}, " +
             "testLoops=${this.testLoops}, " + "timeout='${this.timeout}', " + "protocol='${this.protocol}', " +
             "transport='${this.transport}', " + "ssl=${this.ssl}, " + "httpClient=${this.httpClient}, " +
-            "help=${this.help}, " + "serverType=${this.serverType}" + "}"
+            "help=${this.help}, " + "serverType=${this.serverType}, " + "multithreading=${this.multithreading}" + "}"
     }
 }
