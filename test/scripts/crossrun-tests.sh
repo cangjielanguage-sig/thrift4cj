@@ -51,7 +51,7 @@ pushd "$WORK_DIR" >/dev/null
 
 project_name="[test/scripts]"
 remove_directory "$project_name" "log"
-run_command "$project_name" "python3" "./test.py --server $SERVER --client $CLIENT"
+run_command "$project_name" "python3" "./test.py --server $SERVER --client $CLIENT -s"
 print_status "$project_name: server[$SERVER] <==> client[$CLIENT] crossrun tests succeeded"
 
 popd >/dev/null

@@ -88,5 +88,6 @@ func printUsage(errorMessage: String) {
     println("    --zlib use Zlib transport")
     println("    --client use HTTP client (applicable only for client type)")
     println("    --help produce help message")
+    println("    --multithreading use multiple threads (applicable only for client type)")
     exit(1)
 }
