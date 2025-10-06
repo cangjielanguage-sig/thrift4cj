@@ -12,9 +12,13 @@ import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
 import std.unittest.fail
 import std.unittest.failExpect
-import std.unittest.mock.*
+import std.unittest.mock.mock
 import std.unittest.mock.mockmacro.On
 import std.unittest.mock.mockmacro.Called
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Matchers
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
@@ -32,7 +36,7 @@ class TMultiplexedProcessorTest {
         @On(inProto.readMessageBegin()).returns(("svc:foo", TMessageType.CALL, 1_i32))
         @On(svcProc.process(any(), any())).returns()
 
-        let mp = MultiplexedProcessor()
+        let mp = TMultiplexedProcessor()
         mp.register(svcProc, "svc")
 
         mp.process(inProto, outProto)
@@ -46,7 +50,7 @@ class TMultiplexedProcessorTest {
         let outProto = mock<TProtocol>()
         @On(inProto.readMessageBegin()).returns(("svc:foo", TMessageType.REPLY, 2_i32))
 
-        let mp = MultiplexedProcessor()
+        let mp = TMultiplexedProcessor()
 
         let e = @ExpectThrows[TException]({ mp.process(inProto, outProto) })
         @Assert("Incompatible message type", e.getOrThrow().message)
@@ -58,7 +62,7 @@ class TMultiplexedProcessorTest {
         let outProto = mock<TProtocol>()
         @On(inProto.readMessageBegin()).returns(("svc:bar", TMessageType.CALL, 3_i32))
 
-        let mp = MultiplexedProcessor()
+        let mp = TMultiplexedProcessor()
 
         let e = @ExpectThrows[TException]({ mp.process(inProto, outProto) })
         @Assert("Missing processor for service 'svc'", e.getOrThrow().message)
@@ -72,7 +76,7 @@ class TMultiplexedProcessorTest {
         @On(inProto.readMessageBegin()).returns(("foo", TMessageType.CALL, 4_i32))
         @On(defProc.process(any(), any())).returns()
 
-        let mp = MultiplexedProcessor(defaultProcessor: Some(defProc))
+        let mp = TMultiplexedProcessor(defaultProcessor: Some(defProc))
 
         mp.process(inProto, outProto)
 
@@ -85,7 +89,7 @@ class TMultiplexedProcessorTest {
         let outProto = mock<TProtocol>()
         @On(inProto.readMessageBegin()).returns(("foo", TMessageType.CALL, 5_i32))
 
-        let mp = MultiplexedProcessor()
+        let mp = TMultiplexedProcessor()
 
         let e = @ExpectThrows[TException]({ mp.process(inProto, outProto) })
         @Assert("Missing default processor", e.getOrThrow().message)

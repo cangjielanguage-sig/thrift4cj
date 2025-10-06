@@ -56,6 +56,7 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
             case _ => false
         }
     }
+
     public func hashCode(): Int64 {
         toByte().hashCode()
     }
@@ -79,6 +80,9 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
         }
     }
 
+    /**
+     * @throws TProtocolException if the byte is invalid
+     */
     public static func fromByte(byte: Byte): TType {
         match (byte) {
             case 0 => STOP

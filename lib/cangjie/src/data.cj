@@ -1,6 +1,7 @@
 package thrift4cj
 
 import std.collection.ArrayList
+import std.collection.forEach
 import std.core.Array
 import std.core.Iterator
 
@@ -105,15 +106,11 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
     }
 
     public func hashCode(): Int64 {
-        var hasher = DefaultHasher(res: 19)
-        let it = storage.iterator()
-        while (true) {
-            match (it.next()) {
-                case Some(b) => hasher.write(b)
-                case _ => break
-            }
+        let hasher = Box(DefaultHasher(res: 19))
+        if (storage.size > 0) {
+            storage |> forEach {e: UInt8 => hasher.value.write(e)}
         }
-        hasher.finish()
+        hasher.value.finish()
     }
 
     public func compare(that: Data): Ordering {

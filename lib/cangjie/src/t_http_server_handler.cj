@@ -4,7 +4,6 @@ import stdx.net.http.HttpRequestHandler
 import stdx.net.http.HttpContext
 import stdx.net.http.HttpHeaders
 import stdx.net.http.HttpStatusCode
-// no extra IO adapters needed
 
 /**
  * HTTP handler that bridges stdx HTTP server and a Thrift TProcessor.
@@ -30,15 +29,12 @@ public class THttpServerHandler <: HttpRequestHandler {
             return
         }
 
-        // Build stream-backed input and an in-memory output transport
-        let inTransport = TStreamTransport(inputStream: httpContext.request.body)
-        let outTransport = TMemoryBufferTransport()
-
-        // Create protocols using provided builder
-        let inProtocol = protocolFactory(inTransport)
-        let outProtocol = protocolFactory(outTransport)
-
         try {
+            let inTransport = TStreamTransport(inputStream: httpContext.request.body)
+            let inProtocol = protocolFactory(inTransport)
+
+            let outTransport = TMemoryBufferTransport()
+            let outProtocol = protocolFactory(outTransport)
             processor.process(inProtocol, outProtocol)
 
             // Ensure any buffered data is visible

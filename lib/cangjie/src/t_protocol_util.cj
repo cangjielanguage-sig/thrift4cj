@@ -1,12 +1,9 @@
 package thrift4cj
 
-import std.math.*
-
 /**
  * Utility class with static methods for interacting with protocol data streams.
  */
 public class TProtocolUtil {
-    // no instantiation
     private init() {}
 
     /** The maximum recursive depth the skip() function will traverse before throwing a TException. */
@@ -45,6 +42,7 @@ public class TProtocolUtil {
      * @param dataType the next value will be interpreted as this TType value.
      * @param maxDepth this function will only skip complex objects to this recursive depth, to
      * prevent stack overflow.
+     * @throws TException if the maximum skip depth is exceeded
      */
     public static func skip(prot: TProtocol, dataType: TType, maxDepth: Int32): Unit {
         if (maxDepth <= 0) {
@@ -60,38 +58,49 @@ public class TProtocolUtil {
             case TType.I64 => prot.readInt64()
             case TType.UUID => prot.readUuid()
             case TType.STRING => prot.readBinary()
-            case TType.STRUCT =>
-                prot.readStructBegin()
-                while (true) {
-                    let field = prot.readFieldBegin()
-                    if (field.fieldType == TType.STOP) {
-                        break
-                    }
-                    skip(prot, field.fieldType, maxDepth - 1)
-                    prot.readFieldEnd()
-                }
-                prot.readStructEnd()
-            case TType.MAP =>
-                let (keyType, valueType, size) = prot.readMapBegin()
-                for (i in 0..size) {
-                    skip(prot, keyType, maxDepth - 1)
-                    skip(prot, valueType, maxDepth - 1)
-                }
-                prot.readMapEnd()
-            case TType.SET =>
-                let (elemType, size) = prot.readSetBegin()
-                for (i in 0..size) {
-                    skip(prot, elemType, maxDepth - 1)
-                }
-                prot.readSetEnd()
-            case TType.LIST =>
-                let (elemType, size) = prot.readListBegin()
-                for (i in 0..size) {
-                    skip(prot, elemType, maxDepth - 1)
-                }
-                prot.readListEnd()
-            case TType.STOP => () // STOP is a marker, nothing to read
-            case TType.VOID => () // VOID type has no data to read
+            case TType.STRUCT => readStruct(prot, maxDepth)
+            case TType.MAP => readMap(prot, maxDepth)
+            case TType.SET => readSet(prot, maxDepth)
+            case TType.LIST => readList(prot, maxDepth)
+            case TType.STOP | TType.VOID => () // STOP is a marker, nothing to read, while VOID type has no data to read
         }
+    }
+
+    private static func readStruct(prot: TProtocol, maxDepth: Int32): Unit {
+        prot.readStructBegin()
+        while (true) {
+            let field = prot.readFieldBegin()
+            if (field.fieldType == TType.STOP) {
+                break
+            }
+            skip(prot, field.fieldType, maxDepth - 1)
+            prot.readFieldEnd()
+        }
+        prot.readStructEnd()
+    }
+
+    private static func readMap(prot: TProtocol, maxDepth: Int32): Unit {
+        let (keyType, valueType, size) = prot.readMapBegin()
+        for (i in 0..size) {
+            skip(prot, keyType, maxDepth - 1)
+            skip(prot, valueType, maxDepth - 1)
+        }
+        prot.readMapEnd()
+    }
+
+    private static func readSet(prot: TProtocol, maxDepth: Int32): Unit {
+        let (elemType, size) = prot.readSetBegin()
+        for (i in 0..size) {
+            skip(prot, elemType, maxDepth - 1)
+        }
+        prot.readSetEnd()
+    }
+
+    private static func readList(prot: TProtocol, maxDepth: Int32): Unit {
+        let (elemType, size) = prot.readListBegin()
+        for (i in 0..size) {
+            skip(prot, elemType, maxDepth - 1)
+        }
+        prot.readListEnd()
     }
 }

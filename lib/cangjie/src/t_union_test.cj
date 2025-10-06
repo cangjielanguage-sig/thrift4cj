@@ -119,7 +119,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @brief Gets the value of string_thing
      * @return the current value of string_thing
      */
-    public func getString_thing(): String {
+    public func getStringThing(): String {
         string_thing
     }
 
@@ -128,8 +128,8 @@ public class Xtruct <: TStruct<Xtruct> {
      * @param string_thing the new value to set
      * @return this instance
      */
-    public func setString_thing(string_thing: String): Xtruct {
-        this.string_thing = string_thing
+    public func setStringThing(thing: String): Xtruct {
+        string_thing = thing
         this
     }
 
@@ -137,7 +137,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @brief Gets the value of byte_thing
      * @return the current value of byte_thing
      */
-    public func getByte_thing(): Int8 {
+    public func getByteThing(): Int8 {
         byte_thing
     }
 
@@ -146,8 +146,8 @@ public class Xtruct <: TStruct<Xtruct> {
      * @param byte_thing the new value to set
      * @return this instance
      */
-    public func setByte_thing(byte_thing: Int8): Xtruct {
-        this.byte_thing = byte_thing
+    public func setByteThing(thing: Int8): Xtruct {
+        byte_thing = thing
         this
     }
 
@@ -155,7 +155,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @brief Gets the value of i32_thing
      * @return the current value of i32_thing
      */
-    public func getI32_thing(): Int32 {
+    public func getI32Thing(): Int32 {
         i32_thing
     }
 
@@ -164,8 +164,8 @@ public class Xtruct <: TStruct<Xtruct> {
      * @param i32_thing the new value to set
      * @return this instance
      */
-    public func setI32_thing(i32_thing: Int32): Xtruct {
-        this.i32_thing = i32_thing
+    public func setI32Thing(thing: Int32): Xtruct {
+        i32_thing = thing
         this
     }
 
@@ -173,7 +173,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @brief Gets the value of i64_thing
      * @return the current value of i64_thing
      */
-    public func getI64_thing(): Int64 {
+    public func getI64Thing(): Int64 {
         i64_thing
     }
 
@@ -182,8 +182,8 @@ public class Xtruct <: TStruct<Xtruct> {
      * @param i64_thing the new value to set
      * @return this instance
      */
-    public func setI64_thing(i64_thing: Int64): Xtruct {
-        this.i64_thing = i64_thing
+    public func setI64Thing(thing: Int64): Xtruct {
+        i64_thing = thing
         this
     }
 
@@ -334,28 +334,11 @@ public class Xtruct <: TStruct<Xtruct> {
         }
         protocol.readStructEnd()
 
-        // Validate required field
-        if (string_thing.isNone()) {
-            throw TProtocolException("Required field 'string_thing' is missing")
-        }
-        // Validate required field
-        if (byte_thing.isNone()) {
-            throw TProtocolException("Required field 'byte_thing' is missing")
-        }
-        // Validate required field
-        if (i32_thing.isNone()) {
-            throw TProtocolException("Required field 'i32_thing' is missing")
-        }
-        // Validate required field
-        if (i64_thing.isNone()) {
-            throw TProtocolException("Required field 'i64_thing' is missing")
-        }
-
         Xtruct(
-            string_thing.getOrThrow(),
-            byte_thing.getOrThrow(),
-            i32_thing.getOrThrow(),
-            i64_thing.getOrThrow()
+            string_thing.getOrDefault({=> throw TProtocolException("Required field 'string_thing' is missing")}),
+            byte_thing.getOrDefault({=> throw TProtocolException("Required field 'byte_thing' is missing")}),
+            i32_thing.getOrDefault({=> throw TProtocolException("Required field 'i32_thing' is missing")}),
+            i64_thing.getOrDefault({=> throw TProtocolException("Required field 'i64_thing' is missing")})
         )
     }
 
@@ -421,8 +404,8 @@ public class Insanity <: TStruct<Insanity> {
      * @param userMap the new value to set
      * @return this instance
      */
-    public func setUserMap(userMap: TMap<Numberz, Int64>): Insanity {
-        this.userMap = userMap
+    public func setUserMap(map: TMap<Numberz, Int64>): Insanity {
+        userMap = map
         this
     }
 
@@ -439,8 +422,8 @@ public class Insanity <: TStruct<Insanity> {
      * @param xtructs the new value to set
      * @return this instance
      */
-    public func setXtructs(xtructs: TList<Xtruct>): Insanity {
-        this.xtructs = xtructs
+    public func setXtructs(list: TList<Xtruct>): Insanity {
+        xtructs = list
         this
     }
 
@@ -553,18 +536,9 @@ public class Insanity <: TStruct<Insanity> {
         }
         protocol.readStructEnd()
 
-        // Validate required field
-        if (userMap.isNone()) {
-            throw TProtocolException("Required field 'userMap' is missing")
-        }
-        // Validate required field
-        if (xtructs.isNone()) {
-            throw TProtocolException("Required field 'xtructs' is missing")
-        }
-
         Insanity(
-            userMap.getOrThrow(),
-            xtructs.getOrThrow()
+            userMap.getOrDefault({=> throw TProtocolException("Required field 'userMap' is missing")}),
+            xtructs.getOrDefault({=> throw TProtocolException("Required field 'xtructs' is missing")})
         )
     }
 
@@ -595,7 +569,7 @@ public class TestUnionWithDefaultMethods <: TUnion<TestUnionWithDefaultMethods> 
     }
 
     // cjlint-ignore -start !G.ITF.04
-    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+    protected func writeAny(_ /* protocol */ : TProtocol, _ /* value */ : Any): Unit {
     }
     // cjlint-ignore -end !G.ITF.04
 
@@ -603,7 +577,7 @@ public class TestUnionWithDefaultMethods <: TUnion<TestUnionWithDefaultMethods> 
         return 0
     }
 
-    public func compare(other: TestUnionWithDefaultMethods): Ordering {
+    public func compare(_ /* other */ : TestUnionWithDefaultMethods): Ordering {
         return Ordering.EQ
     }
 }
@@ -613,71 +587,96 @@ public class SomeUnion <: TUnion<SomeUnion> {
     private let fieldMap: HashMap<Int16, TField>
     public init(structName: String) {
         super(structName)
-        this.fieldMap = createFieldMap()
+        fieldMap = createFieldMap()
     }
 
     protected func getFieldMap(): HashMap<Int16, TField> {
         fieldMap
     }
 
+    /**
+     * @throws TException if the current field is not map_thing
+     */
     public func getMapThing(): TMap<Numberz, Int64> {
         if (currentField.id == 1) {
-            return (value as TMap<Numberz, Int64>).getOrThrow()
+            if (let Some(v) <- (value as TMap<Numberz, Int64>)) {
+                return v
+            }
         }
         throw TException("can not get map_thing field currently holding ${currentField.name}")
     }
 
     public func setMapThing(map_thing: TMap<Numberz, Int64>): Unit {
-        this.value = map_thing
-        this.currentField = fieldMap[1]
+        value = map_thing
+        currentField = fieldMap[1]
     }
 
+    /**
+     * @throws TException if the current field is not string_thing
+     */
     public func getStringThing(): String {
         if (currentField.id == 2) {
-            return (value as String).getOrThrow()
+            if (let Some(v) <- (value as String)) {
+                return v
+            }
         }
         throw TException("can not get string_thing field currently holding ${currentField.name}")
     }
 
     public func setStringThing(string_thing: String): Unit {
-        this.value = string_thing
-        this.currentField = fieldMap[2]
+        value = string_thing
+        currentField = fieldMap[2]
     }
 
+    /**
+     * @throws TException if the current field is not i32_thing
+     */
     public func getI32Thing(): Int32 {
         if (currentField.id == 3) {
-            return (value as Int32).getOrThrow()
+            if (let Some(v) <- (value as Int32)) {
+                return v
+            }
         }
         throw TException("can not get i32_thing field currently holding ${currentField.name}")
     }
 
     public func setI32Thing(i32_thing: Int32): Unit {
-        this.value = i32_thing
-        this.currentField = fieldMap[3]
+        value = i32_thing
+        currentField = fieldMap[3]
     }
 
+    /**
+     * @throws TException if the current field is not xtruct_thing
+     */
     public func getXtructThing(): Xtruct {
         if (currentField.id == 4) {
-            return (value as Xtruct).getOrThrow()
+            if (let Some(v) <- (value as Xtruct)) {
+                return v
+            }
         }
         throw TException("can not get xtruct_thing field currently holding ${currentField.name}")
     }
 
     public func setXtructThing(xtruct_thing: Xtruct): Unit {
-        this.value = xtruct_thing
-        this.currentField = fieldMap[4]
+        value = xtruct_thing
+        currentField = fieldMap[4]
     }
 
+    /**
+     * @throws TException if the current field is not insanity_thing
+     */
     public func getInsanityThing(): Insanity {
         if (currentField.id == 5) {
-            return (value as Insanity).getOrThrow()
+            if (let Some(v) <- (value as Insanity)) {
+                return v
+            }
         }
         throw TException("can not get insanity_thing field currently holding ${currentField.name}")
     }
 
     public func setInsanityThing(insanity_thing: Insanity): Unit {
-        this.value = insanity_thing
-        this.currentField = fieldMap[5]
+        value = insanity_thing
+        currentField = fieldMap[5]
     }
 
     private static func createFieldMap(): HashMap<Int16, TField> {
@@ -690,17 +689,23 @@ public class SomeUnion <: TUnion<SomeUnion> {
         fieldMap
     }
 
+    /**
+     * @throws TException if the value is not a supported type
+     */
     protected func writeAny(protocol: TProtocol, value: Any): Unit {
         match {
-            case value is TMap<Numberz, Int64> => (value as TMap<Numberz, Int64>).getOrThrow().write(protocol)
-            case value is String => (value as String).getOrThrow().write(protocol)
-            case value is Int32 => (value as Int32).getOrThrow().write(protocol)
-            case value is TStruct<Xtruct> => (value as TStruct<Xtruct>).getOrThrow().write(protocol)
-            case value is TStruct<Insanity> => (value as TStruct<Insanity>).getOrThrow().write(protocol)
+            case value is TMap<Numberz, Int64> => (value as TMap<Numberz, Int64>)?.write(protocol)
+            case value is String => (value as String)?.write(protocol)
+            case value is Int32 => (value as Int32)?.write(protocol)
+            case value is TStruct<Xtruct> => (value as TStruct<Xtruct>)?.write(protocol)
+            case value is TStruct<Insanity> => (value as TStruct<Insanity>)?.write(protocol)
             case _ => throw TException("Unsupported value type: ${currentField}")
         }
     }
 
+    /**
+     * @throws TProtocolException if more than one field is present
+     */
     public static func read(protocol: TProtocol): SomeUnion {
         var map_thing: ?TMap<Numberz, Int64> = None
         var string_thing: ?String = None
@@ -710,40 +715,13 @@ public class SomeUnion <: TUnion<SomeUnion> {
         let structName = protocol.readStructBegin()
         while (true) {
             let field = protocol.readFieldBegin()
-            if (field.fieldType == TType.STOP) {
-                break
-            }
             match (field.id) {
-                case 1 =>
-                    if (field.fieldType == TType.MAP) {
-                        map_thing = TMap<Numberz, Int64>.read(protocol)
-                    } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-                case 2 =>
-                    if (field.fieldType == TType.STRING) {
-                        string_thing = protocol.readString()
-                    } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-                case 3 =>
-                    if (field.fieldType == TType.I32) {
-                        i32_thing = protocol.readInt32()
-                    } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-                case 4 =>
-                    if (field.fieldType == TType.STRUCT) {
-                        xtruct_thing = Xtruct.read(protocol)
-                    } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
-                    }
-                case 5 =>
-                    if (field.fieldType == TType.STRUCT) {
-                        insanity_thing = Insanity.read(protocol)
-                    } else {
-                        TProtocolUtil.skip(protocol, field.fieldType)
-                    }
+                case 1 where field.fieldType == TType.MAP => map_thing = TMap<Numberz, Int64>.read(protocol)
+                case 2 where field.fieldType == TType.STRING => string_thing = protocol.readString()
+                case 3 where field.fieldType == TType.I32 => i32_thing = protocol.readInt32()
+                case 4 where field.fieldType == TType.STRUCT => xtruct_thing = Xtruct.read(protocol)
+                case 5 where field.fieldType == TType.STRUCT => insanity_thing = Insanity.read(protocol)
+                case _ where field.fieldType == TType.STOP => break
                 case _ => TProtocolUtil.skip(protocol, field.fieldType)
             }
             protocol.readFieldEnd()
@@ -784,26 +762,26 @@ public class SomeUnion <: TUnion<SomeUnion> {
             return true
         }
         // Different active fields -> not equal; avoid accessing wrong accessors
-        if (this.currentField.id != other.currentField.id) {
+        if (currentField.id != other.currentField.id) {
             return false
         }
-        return match {
-            case this.currentField.id == 1 => this.getMapThing() == other.getMapThing()
-            case this.currentField.id == 2 => this.getStringThing() == other.getStringThing()
-            case this.currentField.id == 3 => this.getI32Thing() == other.getI32Thing()
-            case this.currentField.id == 4 => this.getXtructThing() == other.getXtructThing()
-            case this.currentField.id == 5 => this.getInsanityThing() == other.getInsanityThing()
+        match {
+            case currentField.id == 1 => getMapThing() == other.getMapThing()
+            case currentField.id == 2 => getStringThing() == other.getStringThing()
+            case currentField.id == 3 => getI32Thing() == other.getI32Thing()
+            case currentField.id == 4 => getXtructThing() == other.getXtructThing()
+            case currentField.id == 5 => getInsanityThing() == other.getInsanityThing()
             case _ => false
         }
     }
 
     public func hashCode(): Int64 {
-        return match {
-            case this.currentField.id == 1 => this.getMapThing().hashCode()
-            case this.currentField.id == 2 => this.getStringThing().hashCode()
-            case this.currentField.id == 3 => this.getI32Thing().hashCode()
-            case this.currentField.id == 4 => this.getXtructThing().hashCode()
-            case this.currentField.id == 5 => this.getInsanityThing().hashCode()
+        match {
+            case currentField.id == 1 => getMapThing().hashCode()
+            case currentField.id == 2 => getStringThing().hashCode()
+            case currentField.id == 3 => getI32Thing().hashCode()
+            case currentField.id == 4 => getXtructThing().hashCode()
+            case currentField.id == 5 => getInsanityThing().hashCode()
             case _ => 0
         }
     }
@@ -812,22 +790,21 @@ public class SomeUnion <: TUnion<SomeUnion> {
         if (refEq(this, other)) {
             return Ordering.EQ
         }
-        if (!(other is SomeUnion)) {
-            return Ordering.LT
+        if (let Some(otherUnion) <- (other as SomeUnion)) {
+            let compareResult = currentField.id.compare(otherUnion.currentField.id)
+            if (compareResult != Ordering.EQ) {
+                return compareResult
+            }
+            return match {
+                case currentField.id == 1 => getMapThing().compare(otherUnion.getMapThing())
+                case currentField.id == 2 => getStringThing().compare(otherUnion.getStringThing())
+                case currentField.id == 3 => getI32Thing().compare(otherUnion.getI32Thing())
+                case currentField.id == 4 => getXtructThing().compare(otherUnion.getXtructThing())
+                case currentField.id == 5 => getInsanityThing().compare(otherUnion.getInsanityThing())
+                case _ => Ordering.EQ
+            }
         }
-        let otherUnion = (other as SomeUnion).getOrThrow()
-        var compareResult: Ordering = this.currentField.id.compare(otherUnion.currentField.id)
-        if (compareResult != Ordering.EQ) {
-            return compareResult
-        }
-        return match {
-            case this.currentField.id == 1 => this.getMapThing().compare(otherUnion.getMapThing())
-            case this.currentField.id == 2 => this.getStringThing().compare(otherUnion.getStringThing())
-            case this.currentField.id == 3 => this.getI32Thing().compare(otherUnion.getI32Thing())
-            case this.currentField.id == 4 => this.getXtructThing().compare(otherUnion.getXtructThing())
-            case this.currentField.id == 5 => this.getInsanityThing().compare(otherUnion.getInsanityThing())
-            case _ => Ordering.EQ
-        }
+        Ordering.LT
     }
 }
 
@@ -836,8 +813,7 @@ class TUnionTest {
     private let protocol: TBinaryProtocol
 
     public init() {
-        let transport = TMemoryBufferTransport()
-        this.protocol = TBinaryProtocol(transport)
+        protocol = TBinaryProtocol(TMemoryBufferTransport())
     }
 
     @TestCase
@@ -1069,10 +1045,10 @@ class TUnionTest {
         union.setXtructThing(xtruct)
 
         let retrievedXtruct = union.getXtructThing()
-        @Assert("test", retrievedXtruct.getString_thing())
-        @Assert(42i8, retrievedXtruct.getByte_thing())
-        @Assert(123i32, retrievedXtruct.getI32_thing())
-        @Assert(456i64, retrievedXtruct.getI64_thing())
+        @Assert("test", retrievedXtruct.getStringThing())
+        @Assert(42i8, retrievedXtruct.getByteThing())
+        @Assert(123i32, retrievedXtruct.getI32Thing())
+        @Assert(456i64, retrievedXtruct.getI64Thing())
         @Assert(4, union.currentField.id)
         @Assert("xtruct_thing", union.currentField.name)
         @Assert(TType.STRUCT, union.currentField.fieldType)
@@ -1282,16 +1258,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadStringThing(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setStringThing("hello world")
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert("hello world", readUnion.getStringThing())
@@ -1303,16 +1279,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadI32Thing(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setI32Thing(42i32)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(42i32, readUnion.getI32Thing())
@@ -1323,7 +1299,6 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadMapThing(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let map = TMap<Numberz, Int64>()
@@ -1332,11 +1307,12 @@ class TUnionTest {
         map.add(Numberz.THREE, 300i64)
         originalUnion.setMapThing(map)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(1, readUnion.currentField.id)
@@ -1353,17 +1329,17 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadXtructThing(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let xtruct = Xtruct("test string", 42i8, 123i32, 456i64)
         originalUnion.setXtructThing(xtruct)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(4, readUnion.currentField.id)
@@ -1371,16 +1347,15 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.currentField.fieldType)
 
         let readXtruct = readUnion.getXtructThing()
-        @Assert("test string", readXtruct.getString_thing())
-        @Assert(42i8, readXtruct.getByte_thing())
-        @Assert(123i32, readXtruct.getI32_thing())
-        @Assert(456i64, readXtruct.getI64_thing())
+        @Assert("test string", readXtruct.getStringThing())
+        @Assert(42i8, readXtruct.getByteThing())
+        @Assert(123i32, readXtruct.getI32Thing())
+        @Assert(456i64, readXtruct.getI64Thing())
     }
 
     @TestCase
     public func testWriteAndReadInsanityThing(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let map = TMap<Numberz, Int64>()
@@ -1392,11 +1367,12 @@ class TUnionTest {
         let insanity = Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(5, readUnion.currentField.id)
@@ -1413,16 +1389,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadEmptyString(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setStringThing("")
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert("", readUnion.getStringThing())
@@ -1434,16 +1410,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadZeroInt(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setI32Thing(0i32)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(0i32, readUnion.getI32Thing())
@@ -1454,16 +1430,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadNegativeInt(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setI32Thing(-42i32)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(-42i32, readUnion.getI32Thing())
@@ -1474,16 +1450,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadMaxInt32(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setI32Thing(2147483647i32)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(2147483647i32, readUnion.getI32Thing())
@@ -1494,16 +1470,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadMinInt32(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setI32Thing(-2147483648i32)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(-2147483648i32, readUnion.getI32Thing())
@@ -1514,17 +1490,17 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadLargeString(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let largeString = "a" * 1000
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setStringThing(largeString)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(largeString, readUnion.getStringThing())
@@ -1536,17 +1512,17 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadEmptyMap(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let map = TMap<Numberz, Int64>()
         originalUnion.setMapThing(map)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(1, readUnion.currentField.id)
@@ -1560,17 +1536,17 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadEmptyXtruct(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let xtruct = Xtruct()
         originalUnion.setXtructThing(xtruct)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(4, readUnion.currentField.id)
@@ -1578,16 +1554,15 @@ class TUnionTest {
         @Assert(TType.STRUCT, readUnion.currentField.fieldType)
 
         let readXtruct = readUnion.getXtructThing()
-        @Assert("", readXtruct.getString_thing())
-        @Assert(0i8, readXtruct.getByte_thing())
-        @Assert(0i32, readXtruct.getI32_thing())
-        @Assert(0i64, readXtruct.getI64_thing())
+        @Assert("", readXtruct.getStringThing())
+        @Assert(0i8, readXtruct.getByteThing())
+        @Assert(0i32, readXtruct.getI32Thing())
+        @Assert(0i64, readXtruct.getI64Thing())
     }
 
     @TestCase
     public func testWriteAndReadEmptyInsanity(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let map = TMap<Numberz, Int64>()
@@ -1595,11 +1570,12 @@ class TUnionTest {
         let insanity = Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(5, readUnion.currentField.id)
@@ -1614,16 +1590,16 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadRoundTripEquality(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         originalUnion.setStringThing("round trip test")
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         // Test equality
         @Assert(originalUnion == readUnion)
@@ -1664,14 +1640,15 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadMultipleFieldsSequentially(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         // Test string field
         let stringUnion = SomeUnion("TestUnion")
         stringUnion.setStringThing("test string")
-        stringUnion.write(protocol)
 
-        let readStringUnion = SomeUnion.read(protocol)
+        let proto = TBinaryProtocol(transport)
+        stringUnion.write(proto)
+
+        let readStringUnion = SomeUnion.read(proto)
         @Assert("test string", readStringUnion.getStringThing())
 
         // Reset transport for next test
@@ -1690,7 +1667,6 @@ class TUnionTest {
     @TestCase
     public func testWriteAndReadComplexNestedStructures(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let originalUnion = SomeUnion("TestUnion")
         let map = TMap<Numberz, Int64>()
@@ -1709,11 +1685,12 @@ class TUnionTest {
         let insanity = Insanity(map, xtructs)
         originalUnion.setInsanityThing(insanity)
 
+        let proto = TBinaryProtocol(transport)
         // Write to protocol
-        originalUnion.write(protocol)
+        originalUnion.write(proto)
 
         // Read from protocol
-        let readUnion = SomeUnion.read(protocol)
+        let readUnion = SomeUnion.read(proto)
 
         @Assert(String.empty, readUnion.structName)
         @Assert(5, readUnion.currentField.id)
@@ -1740,14 +1717,15 @@ class TUnionTest {
     @TestCase
     public func testUnionFieldReplacementWithProtocol(): Unit {
         let transport = TByteArrayTransport()
-        let protocol = TBinaryProtocol(transport)
 
         let union = SomeUnion("TestUnion")
 
         // Set string field and write/read
         union.setStringThing("initial string")
-        union.write(protocol)
-        let readUnion1 = SomeUnion.read(protocol)
+
+        let proto = TBinaryProtocol(transport)
+        union.write(proto)
+        let readUnion1 = SomeUnion.read(proto)
         @Assert("initial string", readUnion1.getStringThing())
         @Assert(2, readUnion1.currentField.id)
 

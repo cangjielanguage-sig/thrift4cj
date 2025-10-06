@@ -1,6 +1,12 @@
 package thrift4cj
 
-import std.unittest.testmacro.*
+import std.collection.HashMap
+import std.unittest.Configuration
+import std.unittest.TestClass
+import std.unittest.TestPackage
+import std.unittest.TestSuite
+import std.unittest.assertEqual
+import std.unittest.UnitTestCase
 import std.unittest.mock.ConfigureMock
 import std.unittest.mock.StubMode
 import std.unittest.mock.mock
@@ -10,7 +16,11 @@ import std.unittest.mock.VerifyStatement
 import std.unittest.mock.Matchers
 import std.unittest.mock.mockmacro.On
 import std.unittest.mock.mockmacro.Called
-import std.collection.HashMap
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 
 /**
  * Test class for TBaseProcessor
@@ -213,11 +223,14 @@ class TestService {
     private var shouldThrowException: Bool = false
 
     func setShouldThrowException(value: Bool): Unit {
-        this.shouldThrowException = value
+        shouldThrowException = value
     }
 
+    /**
+     * @throws Exception if shouldThrowException is true
+     */
     func processRequest(input: Int32): Int32 {
-        if (this.shouldThrowException) {
+        if (shouldThrowException) {
             throw Exception("Test exception")
         }
         input * 2
@@ -245,12 +258,9 @@ class TestProcessFunction <: ProcessFunction<TestService, Int32, Int32> {
     }
 }
 
-// cjlint-ignore -start !G.ERR.01
-// cjlint-ignore -start !G.FUN.02
-// cjlint-ignore -start !G.ITF.04
-func processWithThrow(seqid: Int32, iprot: TProtocol, oprot: TProtocol, iface: TestService): Unit {
+/**
+ * @throws Exception - test exception
+ */
+func processWithThrow(_ /* seqid */ : Int32, _ /* iprot */ : TProtocol, _ /* oprot */ : TProtocol, _ /* iface */ : TestService): Unit {
     throw Exception("Test Exception")
 }
-// cjlint-ignore -end !G.ITF.04
-// cjlint-ignore -end !G.FUN.02
-// cjlint-ignore -end !G.ERR.01

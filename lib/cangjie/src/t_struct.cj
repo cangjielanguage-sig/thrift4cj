@@ -1,6 +1,6 @@
 package thrift4cj
 
-public interface TStruct<T> <: TSerializable<T> & Equatable<T> & Comparable<T> & Hashable where T <: TStruct<T> {
+public interface TStruct<T> <: TSerializable<T> & Comparable<T> & Hashable where T <: TStruct<T> {
     static func thriftType(): TType {
         TType.STRUCT
     }

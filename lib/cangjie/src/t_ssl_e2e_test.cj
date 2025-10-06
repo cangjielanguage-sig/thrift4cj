@@ -1,9 +1,6 @@
 package thrift4cj
 
 import std.core.Duration
-import std.fs.Path
-import std.fs.File
-import std.fs.exists
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
@@ -23,14 +20,11 @@ import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.TestCase
-import stdx.crypto.x509.X509Certificate
-import stdx.crypto.x509.PrivateKey
 import stdx.net.tls.TlsServerConfig
 import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
 import stdx.net.tls.TlsException
-
 
 /**
  * End-to-end TLS echo using a self-signed certificate provided via files.
@@ -42,11 +36,9 @@ import stdx.net.tls.TlsException
  * Client verification is configured to trust only the provided cert(s).
  */
 @Test
-public class TLSE2ETest {
+public class TLSE2ETest <: CertAwareAbstractTest {
     @TestCase
     func echoOverTlsSelfSigned(): Unit {
-        let (certs, key) = loadCreds()
-
         // Start TCP server on a random port
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
@@ -87,8 +79,6 @@ public class TLSE2ETest {
 
     @TestCase
     func echoOverTlsIpWithPresetSniDomain(): Unit {
-        let (certs, key) = loadCreds()
-
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = UInt16((server.localAddress as IPSocketAddress).getOrThrow().port)
@@ -124,8 +114,6 @@ public class TLSE2ETest {
 
     @TestCase
     func echoWithoutCustomCAFails(): Unit {
-        let (certs, key) = loadCreds()
-
         let server = TcpServerSocket(bindAt: 0)
         server.bind()
         let port = UInt16((server.localAddress as IPSocketAddress).getOrThrow().port)
@@ -140,11 +128,14 @@ public class TLSE2ETest {
             )
             try {
                 tlsSocket.handshake(timeout: Duration.second * 5)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                e.printStackTrace()
             } finally {
                 try {
                     tlsSocket.close()
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
 
@@ -157,23 +148,4 @@ public class TLSE2ETest {
 
         serverJob.get()
     }
-}
-
-/**
- * Load credentials from files.
- *
- * @return Tuple containing an array of X509 certificates and a PrivateKey.
- * @throws IllegalArgumentException if the cert/key files are not found.
- */
-func loadCreds(): (Array<X509Certificate>, PrivateKey) {
-    let certPath = Path("../../test/keys/server.crt")
-    let keyPath = Path("../../test/keys/server.key")
-    if (!exists(certPath) || !exists(keyPath)) {
-        throw IllegalArgumentException("Test cert/key files not found")
-    }
-    let certPem = String.fromUtf8(File.readFrom(certPath))
-    let keyPem = String.fromUtf8(File.readFrom(keyPath))
-    let certs = X509Certificate.decodeFromPem(certPem)
-    let key = PrivateKey.decodeFromPem(keyPem)
-    (certs, key)
 }

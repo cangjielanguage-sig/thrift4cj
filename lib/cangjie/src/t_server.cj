@@ -44,6 +44,12 @@ public class ServerArgs {
     public var inputProtocol: (TTransport) -> TProtocol
     public var outputProtocol: (TTransport) -> TProtocol
 
+    /**
+     * Initialize the ServerArgs with a default transport.
+     * @throws TApplicationException if no processor is configured
+     * @throws TProtocolException if no input protocol is configured
+     * @throws TProtocolException if no output protocol is configured
+     */
     public init(transport: TServerTransport) {
         this.serverTransport = transport
         // Set default values that throw errors if not configured properly
@@ -64,57 +70,57 @@ public class ServerArgs {
      * Set the processor function.
      */
     public func setProcessor(processorFunc: (TTransport) -> TProcessor): ServerArgs {
-        this.processor = processorFunc
-        return this
+        processor = processorFunc
+        this
     }
 
     /**
      * Set the transport function for both input and output.
      */
     public func setTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
-        this.inputTransport = transportFunc
-        this.outputTransport = transportFunc
-        return this
+        inputTransport = transportFunc
+        outputTransport = transportFunc
+        this
     }
 
     /**
      * Set the input transport function.
      */
     public func setInputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
-        this.inputTransport = transportFunc
-        return this
+        inputTransport = transportFunc
+        this
     }
 
     /**
      * Set the output transport function.
      */
     public func setOutputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
-        this.outputTransport = transportFunc
-        return this
+        outputTransport = transportFunc
+        this
     }
 
     /**
      * Set the protocol function for both input and output.
      */
     public func setProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
-        this.inputProtocol = protocolFunc
-        this.outputProtocol = protocolFunc
-        return this
+        inputProtocol = protocolFunc
+        outputProtocol = protocolFunc
+        this
     }
 
     /**
      * Set the input protocol function.
      */
     public func setInputProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
-        this.inputProtocol = protocolFunc
-        return this
+        inputProtocol = protocolFunc
+        this
     }
 
     /**
      * Set the output protocol function.
      */
     public func setOutputProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
-        this.outputProtocol = protocolFunc
-        return this
+        outputProtocol = protocolFunc
+        this
     }
 }

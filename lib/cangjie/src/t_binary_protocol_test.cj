@@ -485,12 +485,12 @@ class TBinaryProtocolTest {
         let testValue = 0x12345678i32
         this.protocol.writeInt32(testValue)
 
-        let buffer = this.transport.getBuffer()
+        let buff = this.transport.getBuffer()
         // In big-endian, the most significant byte comes first
-        @Assert(buffer[0], 0x12u8)
-        @Assert(buffer[1], 0x34u8)
-        @Assert(buffer[2], 0x56u8)
-        @Assert(buffer[3], 0x78u8)
+        @Assert(buff[0], 0x12u8)
+        @Assert(buff[1], 0x34u8)
+        @Assert(buff[2], 0x56u8)
+        @Assert(buff[3], 0x78u8)
     }
 
     @TestCase
@@ -500,9 +500,9 @@ class TBinaryProtocolTest {
         let testValue = 0x1234i16
         this.protocol.writeInt16(testValue)
 
-        let buffer = this.transport.getBuffer()
-        @Assert(buffer[0], 0x12u8)
-        @Assert(buffer[1], 0x34u8)
+        let buff = this.transport.getBuffer()
+        @Assert(buff[0], 0x12u8)
+        @Assert(buff[1], 0x34u8)
     }
 
     @TestCase
@@ -512,11 +512,11 @@ class TBinaryProtocolTest {
         let testValue = 0x1234567890ABCDEFi64
         this.protocol.writeInt64(testValue)
 
-        let buffer = this.transport.getBuffer()
-        @Assert(buffer[0], 0x12u8)
-        @Assert(buffer[1], 0x34u8)
-        @Assert(buffer[6], 0xCDu8)
-        @Assert(buffer[7], 0xEFu8)
+        let buff = this.transport.getBuffer()
+        @Assert(buff[0], 0x12u8)
+        @Assert(buff[1], 0x34u8)
+        @Assert(buff[6], 0xCDu8)
+        @Assert(buff[7], 0xEFu8)
     }
 
     @TestCase
@@ -526,9 +526,9 @@ class TBinaryProtocolTest {
         let testValue = 123.456
         this.protocol.writeFloat64(testValue)
 
-        let buffer = this.transport.getBuffer()
-        @Assert(buffer[0] != 0u8)
-        @Assert(buffer[1] != 0u8)
+        let buff = this.transport.getBuffer()
+        @Assert(buff[0] != 0u8)
+        @Assert(buff[1] != 0u8)
     }
 
     @TestCase
@@ -807,8 +807,7 @@ class TBinaryProtocolTest {
         @Assert(resultType, messageType)
         @Assert(resultSeqID, sequenceID)
 
-        let structName = this.protocol.readStructBegin()
-        @Assert(structName, String.empty)
+        @Assert(protocol.readStructBegin(), String.empty)
 
         // Read fields
         let readField1 = this.protocol.readFieldBegin()
@@ -828,12 +827,10 @@ class TBinaryProtocolTest {
         let readField3 = this.protocol.readFieldBegin()
         @Assert(readField3.fieldType, TType.BOOL)
         @Assert(readField3.id, 3i16)
-        let value3 = this.protocol.readBool()
-        @Assert(value3, true)
+        @Assert(protocol.readBool(), true)
         this.protocol.readFieldEnd()
 
-        let stopField = this.protocol.readFieldBegin()
-        @Assert(stopField.fieldType, TType.STOP)
+        @Assert(protocol.readFieldBegin().fieldType, TType.STOP)
 
         this.protocol.readStructEnd()
         this.protocol.readMessageEnd()

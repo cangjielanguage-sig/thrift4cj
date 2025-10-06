@@ -344,7 +344,7 @@ private class FailingProcessor <: TProcessor {
     /**
      * @throws TException
      */
-    public func process(_: TProtocol, _: TProtocol): Unit {
+    public func process(_ /* input */ : TProtocol, _ /* output */ : TProtocol): Unit {
         throw TException("boom")
     }
 }
@@ -356,6 +356,9 @@ private class FailingProcessor <: TProcessor {
  * with struct { 0:i32 success }.
  */
 private class CalculatorProcessor <: TProcessor {
+    /**
+     * @throws TException
+     */
     public func process(input: TProtocol, output: TProtocol): Unit {
         let (name, msgType, seqId) = input.readMessageBegin()
         if (name != "add" || msgType != TMessageType.CALL) {

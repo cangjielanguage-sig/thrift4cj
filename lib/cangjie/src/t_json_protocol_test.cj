@@ -21,6 +21,7 @@ import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Fail
 
 @Test
 class TJSONProtocolTest {
@@ -644,64 +645,44 @@ class TJSONProtocolTest {
         protocol.readSetEnd()
     }
 
-    // cjlint-ignore -start !G.FUN.01
     @TestCase
     func testFullJsonRoundtripAllTypes(): Unit {
         transport.clear()
-        // cjlint-ignore -start !G.OTH.02
-        let u = UUID("00112233-4455-6677-8899-aabbccddeeff")
-        // cjlint-ignore -end !G.OTH.02
+
+        let u = UUID("00112233-4455-6677-8899-aabbccddeeff") // cjlint-ignore !G.OTH.02 // 00112233 is sensitive information is hard-coded in the program
 
         // Write all types into one message/struct
         protocol.writeMessageBegin("all", TMessageType.CALL, 1i32)
         protocol.writeStructBegin("S")
 
         // 1: BOOL
-        protocol.writeFieldBegin(TField("b", TType.BOOL, 1i16))
-        protocol.writeBool(true)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("b", TType.BOOL, 1i16), true)
 
         // 2: BYTE
-        protocol.writeFieldBegin(TField("by", TType.BYTE, 2i16))
-        protocol.writeByte(42u8)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("by", TType.BYTE, 2i16), 42u8)
 
         // 3: I16
-        protocol.writeFieldBegin(TField("i16", TType.I16, 3i16))
-        protocol.writeInt16(12345i16)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("i16", TType.I16, 3i16), 12345i16)
 
         // 4: I32
-        protocol.writeFieldBegin(TField("i32", TType.I32, 4i16))
-        protocol.writeInt32(-6789i32)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("i32", TType.I32, 4i16), -6789i32)
 
         // 5: I64
-        protocol.writeFieldBegin(TField("i64", TType.I64, 5i16))
-        protocol.writeInt64(1234567890123456789i64)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("i64", TType.I64, 5i16), 1234567890123456789i64)
 
         // 6: DOUBLE
-        protocol.writeFieldBegin(TField("dbl", TType.DOUBLE, 6i16))
-        protocol.writeFloat64(3.5)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("dbl", TType.DOUBLE, 6i16), 3.5)
 
         // 7: STRING
-        protocol.writeFieldBegin(TField("str", TType.STRING, 7i16))
-        protocol.writeString("str")
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("str", TType.STRING, 7i16), "str")
 
         // 8: BINARY (encoded as base64 string value)
-        protocol.writeFieldBegin(TField("bin", TType.STRING, 8i16))
-        protocol.writeBinary([0u8, 255u8, 254u8, 127u8].toData())
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("bin", TType.STRING, 8i16), [0u8, 255u8, 254u8, 127u8].toData())
 
         // 9: STRUCT (nested)
         protocol.writeFieldBegin(TField("rec", TType.STRUCT, 9i16))
         protocol.writeStructBegin("N")
-        protocol.writeFieldBegin(TField("s", TType.STRING, 1i16))
-        protocol.writeString("x")
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("s", TType.STRING, 1i16), "x")
         protocol.writeStructEnd()
         protocol.writeFieldEnd()
 
@@ -730,73 +711,38 @@ class TJSONProtocolTest {
         protocol.writeFieldEnd()
 
         // 13: UUID
-        protocol.writeFieldBegin(TField("uuid", TType.UUID, 13i16))
-        protocol.writeUuid(u)
-        protocol.writeFieldEnd()
+        writeSimpleField(protocol, TField("uuid", TType.UUID, 13i16), u, writer: {
+            value => protocol.writeUuid(value)
+        })
 
         protocol.writeStructEnd()
         protocol.writeMessageEnd()
 
         // Verify raw JSON
-        let raw = String.fromUtf8(transport.getBuffer())
-        @Assert(raw, ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP/+fw"},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"##)
+        let actual = String.fromUtf8(transport.getBuffer())
+        let expected = ##"[1,"all",1,1,{"1":{"tf":1},"2":{"i8":42},"3":{"i16":12345},"4":{"i32":-6789},"5":{"i64":1234567890123456789},"6":{"dbl":3.500000},"7":{"str":"str"},"8":{"str":"AP/+fw"},"9":{"rec":{"1":{"str":"x"}}},"10":{"map":["str","i32",1,{"k":42}]},"11":{"set":["i16",2,7,8]},"12":{"lst":["dbl",2,1.250000,-2.500000]},"13":{"uid":"00112233-4455-6677-8899-aabbccddeeff"}}]"## // cjlint-ignore !G.OTH.02 // 00112233 is sensitive information is hard-coded in the program
+        @Assert(expected, actual)
 
-        // Now read back and verify values
+        readJsonFieldsAndAssert(protocol, u)
+    }
+
+    private func readJsonFieldsAndAssert(protocol: TProtocol, u: UUID) {
         let (mname, mtype, mseq) = protocol.readMessageBegin()
         @Assert(mname, "all")
         @Assert(mtype, TMessageType.CALL)
-        @Assert(mseq, 1i32)
+        @Assert(mseq, 1)
         @Assert(protocol.readStructBegin(), String.empty)
 
-        var f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.BOOL)
-        @Assert(f.id, 1i16)
-        @Assert(protocol.readBool(), true)
-        protocol.readFieldEnd()
+        readSimpleFieldAndAssert(protocol, TType.BOOL, 1, true)
+        readSimpleFieldAndAssert(protocol, TType.BYTE, 2, 42u8)
+        readSimpleFieldAndAssert(protocol, TType.I16, 3, 12345i16)
+        readSimpleFieldAndAssert(protocol, TType.I32, 4, -6789i32)
+        readSimpleFieldAndAssert(protocol, TType.I64, 5, 1234567890123456789i64)
+        readSimpleFieldAndAssert(protocol, TType.DOUBLE, 6, 3.5)
+        readSimpleFieldAndAssert(protocol, TType.STRING, 7, "str")
+        readSimpleFieldAndAssert(protocol, TType.STRING, 8, [0u8, 255u8, 254u8, 127u8].toData())
 
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.BYTE)
-        @Assert(f.id, 2i16)
-        @Assert(protocol.readByte(), 42u8)
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.I16)
-        @Assert(f.id, 3i16)
-        @Assert(protocol.readInt16(), 12345i16)
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.I32)
-        @Assert(f.id, 4i16)
-        @Assert(protocol.readInt32(), -6789i32)
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.I64)
-        @Assert(f.id, 5i16)
-        @Assert(protocol.readInt64(), 1234567890123456789i64)
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.DOUBLE)
-        @Assert(f.id, 6i16)
-        @Assert(protocol.readFloat64(), 3.5)
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.STRING)
-        @Assert(f.id, 7i16)
-        @Assert(protocol.readString(), "str")
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.STRING)
-        @Assert(f.id, 8i16)
-        @Assert(protocol.readBinary(), [0u8, 255u8, 254u8, 127u8].toData())
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
+        let f = protocol.readFieldBegin()
         @Assert(f.fieldType, TType.STRUCT)
         @Assert(f.id, 9i16)
         @Assert(protocol.readStructBegin(), String.empty)
@@ -810,45 +756,10 @@ class TJSONProtocolTest {
         protocol.readStructEnd()
         protocol.readFieldEnd()
 
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.MAP)
-        @Assert(f.id, 10i16)
-        let (kt, vt, mc) = protocol.readMapBegin()
-        @Assert(kt, TType.STRING)
-        @Assert(vt, TType.I32)
-        @Assert(mc, 1i32)
-        @Assert(protocol.readString(), "k")
-        @Assert(protocol.readInt32(), 42i32)
-        protocol.readMapEnd()
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.SET)
-        @Assert(f.id, 11i16)
-        let (st, sc) = protocol.readSetBegin()
-        @Assert(st, TType.I16)
-        @Assert(sc, 2i32)
-        @Assert(protocol.readInt16(), 7i16)
-        @Assert(protocol.readInt16(), 8i16)
-        protocol.readSetEnd()
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.LIST)
-        @Assert(f.id, 12i16)
-        let (lt, lc) = protocol.readListBegin()
-        @Assert(lt, TType.DOUBLE)
-        @Assert(lc, 2i32)
-        @Assert(protocol.readFloat64(), 1.25)
-        @Assert(protocol.readFloat64(), -2.5)
-        protocol.readListEnd()
-        protocol.readFieldEnd()
-
-        f = protocol.readFieldBegin()
-        @Assert(f.fieldType, TType.UUID)
-        @Assert(f.id, 13i16)
-        @Assert(protocol.readUuid(), u)
-        protocol.readFieldEnd()
+        readJsonMapAndAssert(10i16, (TType.STRING, TType.I32), [("k", 42i32)])
+        readJsonSetAndAssert(11i16, TType.I16, [7i16, 8i16])
+        readJsonListAndAssert(12i16, TType.DOUBLE, [1.25, -2.5])
+        readSimpleFieldAndAssert(protocol, TType.UUID, 13i16, u, reader: {=> protocol.readUuid()})
 
         let stop = protocol.readFieldBegin()
         @Assert(stop.fieldType, TType.STOP)
@@ -856,14 +767,62 @@ class TJSONProtocolTest {
         protocol.readMessageEnd()
     }
 
+    private func readJsonMapAndAssert<K, V>(id: Int16, kvType: (TType, TType), expected: Array<(K, V)>,
+        keyReader!: ?(() -> K) = None, valueReader!: ?(() -> V) = None): Unit where K <: TSerializable<K>,
+        V <: TSerializable<V> {
+        let field = protocol.readFieldBegin()
+        @Assert(field.fieldType, TType.MAP)
+        @Assert(field.id, id)
+
+        let (keyType, valueType, mapSize) = protocol.readMapBegin()
+        @Assert(keyType, kvType[0])
+        @Assert(valueType, kvType[1])
+        @Assert(Int64(mapSize), expected.size)
+
+        for (i in 0..expected.size) {
+            assertFieldValue(protocol, expected[i][0], reader: keyReader)
+            assertFieldValue(protocol, expected[i][1], reader: valueReader)
+        }
+
+        protocol.readMapEnd()
+        protocol.readFieldEnd()
+    }
+
+    private func readJsonSetAndAssert<T>(id: Int16, ttype: TType, expected: Array<T>, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> {
+        let field = protocol.readFieldBegin()
+        @Assert(field.fieldType, TType.SET)
+        @Assert(field.id, id)
+        let (setType, setSize) = protocol.readSetBegin()
+        @Assert(setType, ttype)
+        @Assert(Int64(setSize), expected.size)
+        for (i in 0..expected.size) {
+            assertFieldValue(protocol, expected[i], reader: reader)
+        }
+        protocol.readSetEnd()
+        protocol.readFieldEnd()
+    }
+
+    private func readJsonListAndAssert<T>(id: Int16, ttype: TType, expected: Array<T>, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> {
+        let field = protocol.readFieldBegin()
+        @Assert(field.fieldType, TType.LIST)
+        @Assert(field.id, id)
+        let (listType, listSize) = protocol.readListBegin()
+        @Assert(listType, ttype)
+        @Assert(Int64(listSize), expected.size)
+        for (i in 0..expected.size) {
+            assertFieldValue(protocol, expected[i], reader: reader)
+        }
+        protocol.readListEnd()
+        protocol.readFieldEnd()
+    }
+
     @TestCase
     func testStructRestore(): Unit {
         let json = "[1,\"testBinary\",2,8,{\"0\":{\"str\":\"gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+fw\"}}]"
         let data = json.toData()
-        let transport = TByteArrayTransport(data)
-        let protocol = TJSONProtocol(transport)
-        protocol.readMessageBegin()
-        let result = TestBinaryResult.read(protocol)
+        let proto = TJSONProtocol(TByteArrayTransport(data))
+        proto.readMessageBegin()
+        let result = TestBinaryResult.read(proto)
 
         @Assert(result.success.isSome(), true)
         for (i in 0..256) {

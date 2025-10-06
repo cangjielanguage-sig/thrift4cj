@@ -99,6 +99,10 @@ public class TFastFramedTransport <: TTransport {
 
     /**
      * Read a complete frame from the underlying transport.
+     *
+     * @throws TTransportException - CORRUPTED_DATA if the frame is corrupted
+     * @throws TTransportException - MESSAGE_SIZE_LIMIT if the frame size exceeds maxLength
+     * @throws TTransportException - END_OF_FILE if the frame is not found
      */
     private func readFrame(): Unit {
         // Read frame header (4 bytes)

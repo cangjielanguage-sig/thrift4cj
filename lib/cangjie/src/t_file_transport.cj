@@ -114,7 +114,8 @@ public class TFileTransport <: TEndpointTransport {
 
     /**
      * Write provided bytes; no-op for empty input.
-     * @throws TTransportError(Unknown) if the file cannot be written
+     *
+     * @throws TTransportException - UNKNOWN if the file cannot be written
      */
     public override func write(data: Data): Unit {
         if (data.size == 0) {

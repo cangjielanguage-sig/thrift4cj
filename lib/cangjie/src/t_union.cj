@@ -2,20 +2,23 @@ package thrift4cj
 
 import std.collection.HashMap
 
-public abstract class TUnion<T> <: TSerializable<T> & Hashable & Equatable<T> & Comparable<T> where T <: TUnion<T> {
+public abstract class TUnion<T> <: TSerializable<T> & Hashable & Comparable<T> where T <: TUnion<T> {
     protected var value: Any
     protected var currentField: TField
     protected var structName: String
 
-    public init(structName: String) {
-        this.value = String.empty
-        this.currentField = TField(String.empty, TType.STRING, 0)
-        this.structName = structName
+    public init(name: String) {
+        value = String.empty
+        currentField = TField(String.empty, TType.STRING, 0)
+        structName = name
     }
 
     protected func getFieldMap(): HashMap<Int16, TField>
 
-    public static func read(protocol: TProtocol): T {
+    /**
+     * @throws TException - should be implemented by subclasses
+     */
+    public static func read(_ /* protocol */ : TProtocol): T {
         throw TException("Not implemented. Use read from subclass instead.")
     }
 

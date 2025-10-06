@@ -34,7 +34,7 @@ public class TFramedTransport <: TTransport {
      */
     public init(transport!: TTransport, maxSize!: Int32) {
         this.transport = transport
-        this.maxFrameSize = maxSize
+        maxFrameSize = maxSize
     }
 
     /**
@@ -43,7 +43,7 @@ public class TFramedTransport <: TTransport {
      */
     public init(transport!: TTransport) {
         this.transport = transport
-        this.maxFrameSize = DEFAULT_MAX_FRAME_SIZE
+        maxFrameSize = DEFAULT_MAX_FRAME_SIZE
     }
 
     /**
@@ -72,6 +72,7 @@ public class TFramedTransport <: TTransport {
      *
      * @param size maximum number of bytes to read
      * @return at most {@code size} bytes from the current frame
+     * @throws TTransportException - CORRUPTED_DATA if the frame is corrupted
      */
     public override func read(size: Int32): Data {
         if (size <= 0) {
@@ -85,8 +86,10 @@ public class TFramedTransport <: TTransport {
         let data = transport.readAll(toRead)
         if (data.size != Int64(toRead)) {
             close()
-            throw TTransportException(TTransportException.CORRUPTED_DATA,
-                "Read a frame payload with non equal than the expected size (${size})!")
+            throw TTransportException(
+                TTransportException.CORRUPTED_DATA,
+                "Read a frame payload with non equal than the expected size (${size})!"
+            )
         }
         remainingBytesInFrame -= Int32(data.size)
         data
@@ -115,8 +118,10 @@ public class TFramedTransport <: TTransport {
         writeBuffer = Data()
 
         if (Int32(buff.size) > maxFrameSize) {
-            throw TTransportException(TTransportException.MESSAGE_SIZE_LIMIT,
-                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${buff.size})")
+            throw TTransportException(
+                TTransportException.MESSAGE_SIZE_LIMIT,
+                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${buff.size})"
+            )
         }
 
         let header = encodeFrameSize(Int32(buff.size))

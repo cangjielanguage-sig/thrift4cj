@@ -12,9 +12,13 @@ import std.unittest.expectCaughtUnexpectedE
 import std.unittest.expectEqual
 import std.unittest.fail
 import std.unittest.failExpect
-import std.unittest.mock.*
+import std.unittest.mock.mock
 import std.unittest.mock.mockmacro.On
 import std.unittest.mock.mockmacro.Called
+import std.unittest.mock.ConfigureMock
+import std.unittest.mock.Matchers
+import std.unittest.mock.Verify
+import std.unittest.mock.VerifyStatement
 import std.unittest.testmacro.TestCase
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Assert

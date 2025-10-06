@@ -1,6 +1,5 @@
 package thrift4cj
 
-import std.unittest.testmacro.*
 import std.unittest.mock.ConfigureMock
 import std.unittest.mock.StubMode
 import std.unittest.mock.mock
@@ -11,8 +10,18 @@ import std.unittest.mock.Matchers
 import std.unittest.mock.mockmacro.On
 import std.unittest.mock.mockmacro.Called
 import std.unittest.mock.spy
+import std.unittest.testmacro.Assert
+import std.unittest.testmacro.Expect
+import std.unittest.testmacro.ExpectThrows
+import std.unittest.testmacro.Fail
+import std.unittest.testmacro.Test
+import std.unittest.testmacro.TestCase
 import std.unittest.assertEqual
 import std.unittest.expectEqual
+import std.unittest.failExpect
+import std.unittest.AssertException
+import std.unittest.AssertIntermediateException
+import std.unittest.expectCaughtUnexpectedE
 import std.unittest.Configuration
 import std.unittest.TestClass
 import std.unittest.TestPackage
@@ -48,7 +57,7 @@ class TServerTest {
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
     public func transportFunc(ttransport: TTransport): TTransport {
-        return mock<TTransport>()
+        mock<TTransport>()
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02
@@ -77,7 +86,7 @@ class TServerTest {
     // cjlint-ignore -start !G.FUN.02
     // cjlint-ignore -start !G.ITF.04
     public func transport2ProtocolFunc(ttransport: TTransport): TProtocol {
-        return mock<TProtocol>()
+        mock<TProtocol>()
     }
     // cjlint-ignore -end !G.ITF.04
     // cjlint-ignore -end !G.FUN.02
@@ -98,6 +107,6 @@ class TServerTest {
 
     private func getServerArgs(): ServerArgs {
         let serverTransportMock = mock<TServerTransport>(StubMode.ReturnsDefaults)
-        return ServerArgs(serverTransportMock)
+        ServerArgs(serverTransportMock)
     }
 }

@@ -7,7 +7,7 @@ import std.collection.HashMap
  * dispatching to a service-specific processor based on the `Service:Function` name
  * embedded in the message name for CALL and ONEWAY messages.
  */
-public class MultiplexedProcessor <: TProcessor {
+public class TMultiplexedProcessor <: TProcessor {
     private var processors: HashMap<String, TProcessor>
     private var defaultProcessor: ?TProcessor
 
@@ -24,6 +24,9 @@ public class MultiplexedProcessor <: TProcessor {
         this.processors.add(service, processor)
     }
 
+    /**
+     * @throws TException if the message type is incompatible
+     */
     public func process(inProtocol: TProtocol, outProtocol: TProtocol): Unit {
         let (fullName, messageType, sequenceID) = inProtocol.readMessageBegin()
 
@@ -45,17 +48,22 @@ public class MultiplexedProcessor <: TProcessor {
 
         if (sepIndex >= 0) {
             let serviceName = fullName[0..sepIndex]
-            let messageName = fullName[(sepIndex + 1)..n]
 
             match (this.processors.get(serviceName)) {
-                case Some(proc) => proc.process(StoredMessage((messageName, messageType, sequenceID), inProtocol),
-                    outProtocol)
+                case Some(proc) =>
+                    let messageName = fullName[(sepIndex + 1)..n]
+                    proc.process(
+                        StoredMessage((messageName, messageType, sequenceID), inProtocol),
+                        outProtocol
+                    )
                 case None => throw TException("Missing processor for service '${serviceName}'")
             }
         } else {
             match (this.defaultProcessor) {
-                case Some(proc) => proc.process(StoredMessage((fullName, messageType, sequenceID), inProtocol),
-                    outProtocol)
+                case Some(proc) => proc.process(
+                    StoredMessage((fullName, messageType, sequenceID), inProtocol),
+                    outProtocol
+                )
                 case None => throw TException("Missing default processor")
             }
         }
