@@ -1,34 +1,29 @@
 package org.apache.thrift.benchmark.jobs;
 
-import org.apache.thrift.TConfiguration;
-import org.apache.thrift.transport.AutoExpandingBufferWriteTransport;
-import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TProtocol;
+import org.apache.thrift.transport.AutoExpandingBufferReadTransport;
+import org.apache.thrift.transport.AutoExpandingBufferWriteTransport;
 
-public class BinaryProtocolBenchmarkJob implements BenchmarkJob {
-
-    private final TTransport transport;
-    private final TProtocol protocol;
-
-    private final GeoLocation locationBJ;
+public class BinaryProtocolBenchmarkJob extends AbstractProtocolReadWriteJob<TBinaryProtocol> {
 
     public BinaryProtocolBenchmarkJob() {
+        super();
+    }
+
+    @Override
+    protected TProtocol createWriteProtocolInstance(AutoExpandingBufferWriteTransport writeTransport) {
         try {
-            transport = new AutoExpandingBufferWriteTransport(new TConfiguration(), 1024*1024, 1024);
-            protocol = new TBinaryProtocol(transport);
-            locationBJ = new GeoLocation(39.9042, 116.4074);
-            locationBJ.setCity("Beijing");
-            locationBJ.setCountryCode(CountryCode.CN);
+            return new TBinaryProtocol(writeTransport);
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }
     }
 
     @Override
-    public void runIteration() {
+    protected TProtocol createReadProtocolInstance(AutoExpandingBufferReadTransport readTransport) {
         try {
-            locationBJ.write(protocol);
+            return new TBinaryProtocol(readTransport);
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }

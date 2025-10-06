@@ -1,35 +1,30 @@
 package org.apache.thrift.benchmark.jobs;
 
-import org.apache.thrift.TConfiguration;
-import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TCompactProtocol;
+import org.apache.thrift.protocol.TJSONProtocol;
 import org.apache.thrift.protocol.TProtocol;
+import org.apache.thrift.transport.AutoExpandingBufferReadTransport;
 import org.apache.thrift.transport.AutoExpandingBufferWriteTransport;
-import org.apache.thrift.transport.TTransport;
 
-public class CompactProtocolBenchmarkJob implements BenchmarkJob {
-
-    private final TTransport transport;
-    private final TProtocol protocol;
-
-    private final GeoLocation locationBJ;
+public class CompactProtocolBenchmarkJob extends AbstractProtocolReadWriteJob<TJSONProtocol> {
 
     public CompactProtocolBenchmarkJob() {
+        super();
+    }
+
+    @Override
+    protected TProtocol createWriteProtocolInstance(AutoExpandingBufferWriteTransport writeTransport) {
         try {
-            transport = new AutoExpandingBufferWriteTransport(new TConfiguration(), 1024*1024, 1024);
-            protocol = new TCompactProtocol.Factory().getProtocol(transport);
-            locationBJ = new GeoLocation(39.9042, 116.4074);
-            locationBJ.setCity("Beijing");
-            locationBJ.setCountryCode(CountryCode.CN);
+            return new TCompactProtocol.Factory().getProtocol(writeTransport);
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }
     }
 
     @Override
-    public void runIteration() {
+    protected TProtocol createReadProtocolInstance(AutoExpandingBufferReadTransport readTransport) {
         try {
-            locationBJ.write(protocol);
+            return new TCompactProtocol.Factory().getProtocol(readTransport);
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }
