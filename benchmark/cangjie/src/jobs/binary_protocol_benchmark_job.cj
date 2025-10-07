@@ -1,10 +1,10 @@
 package thrift_benchmark_cangjie.jobs
 
 import thrift4cj.TBinaryProtocol
-import thrift4cj.TByteArrayTransport
+import thrift4cj.TPagedByteArrayTransport
 
 public class BinaryProtocolBenchmarkJob <: BenchmarkJob {
-    let transport = TByteArrayTransport(1024 * 1024)
+    let transport = TPagedByteArrayTransport(1024 * 1024)
     let protocol = TBinaryProtocol(transport)
     let locationBJ = Thrift_GeoLocation(39.9042, 116.4074, "Beijing", Thrift_CountryCode.CN)
     // let locationNY = GeoLocation(40.7128, 74.0060, "NY", CountryCode.US)
