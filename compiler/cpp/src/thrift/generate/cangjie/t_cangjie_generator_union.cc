@@ -42,10 +42,13 @@ void t_cangjie_generator::generate_union(t_struct* tunion) {
     field_data["is_container"] = field_type->is_container();
     field_data["is_struct"] = field_type->is_struct() || field_type->is_xception();
     field_data["is_data_base"] = false;
+    field_data["is_double_base"] = false;
 
     if (field_type->is_base_type()) {
       auto tbase = ((t_base_type*)field_type)->get_base();
       field_data["is_i8_base"] = (tbase == t_base_type::TYPE_I8);
+      bool is_double_base = (tbase == t_base_type::TYPE_DOUBLE);
+      field_data["is_double_base"] = is_double_base;
       bool is_data_base
           = (tbase == t_base_type::TYPE_STRING) && ((t_base_type*)field_type)->is_binary();
       field_data["is_data_base"] = is_data_base;

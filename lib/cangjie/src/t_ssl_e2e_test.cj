@@ -129,12 +129,12 @@ public class TLSE2ETest <: CertAwareAbstractTest {
             try {
                 tlsSocket.handshake(timeout: Duration.second * 5)
             } catch (e: Exception) {
-                e.printStackTrace()
+                LOGGER.error(e.message)
             } finally {
                 try {
                     tlsSocket.close()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    LOGGER.error(e.message)
                 }
             }
         }

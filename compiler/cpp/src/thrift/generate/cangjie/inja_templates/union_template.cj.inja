@@ -65,7 +65,11 @@ public class {{ union_name }} <: TUnion<{{ union_name }}> {
     /**
      * @throws TException if the value type is unsupported for the active field or the protocol write fails
      */
-    protected func writeAny(protocol: TProtocol, value: Any): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter 'value' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+    //cjlint-ignore -start !G.ITF.04 // The type of parameter 'value' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+    //cjlint-ignore -start !G.FUN.02 // Parameter is unused parameter
+    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+    //cjlint-ignore -end !G.FUN.02
+    //cjlint-ignore -end !G.ITF.04
         match {
 {%- for field in fields %}
 {% if field.is_primitive -%}
@@ -161,7 +165,7 @@ public class {{ union_name }} <: TUnion<{{ union_name }}> {
         }
         return match {
 {%- for field in fields %}
-            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}() == other.get{{ field.accessor_name }}()
+            case this.currentField.id == {{ field.id }} => this.get{{ field.accessor_name }}() == other.get{{ field.accessor_name }}(){% if field.is_double_base %} //cjlint-ignore !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}
 {%- endfor %}
             case _ => false
         }

@@ -1,10 +1,12 @@
 package thrift4cj
 
+import stdx.crypto.x509.X509Certificate
+import stdx.crypto.x509.PrivateKey
+import stdx.log.Logger
+import stdx.log.getGlobalLogger
 import std.fs.Path
 import std.fs.File
 import std.fs.exists
-import stdx.crypto.x509.X509Certificate
-import stdx.crypto.x509.PrivateKey
 import std.unittest.Configuration
 import std.unittest.TestClass
 import std.unittest.TestPackage
@@ -15,6 +17,8 @@ import std.unittest.testmacro.TestTemplate
 
 @TestTemplate
 public abstract class CertAwareAbstractTest {
+    static let LOGGER: Logger = getGlobalLogger()
+
     public var certs: Array<X509Certificate>
 
     public var key: PrivateKey

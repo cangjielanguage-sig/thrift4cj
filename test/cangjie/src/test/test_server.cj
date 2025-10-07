@@ -85,7 +85,6 @@ public class TestServer {
         }
 
         // Transport factory
-
         let baseTransportFactory: ((TTransport) -> TTransport) = if (transportType == "framed") {
             {transport => TFramedTransport(transport: transport)}
         } else if (transportType == "fastframed") {
@@ -101,7 +100,7 @@ public class TestServer {
             var wrapped = baseTransportFactory(transport)
             if (useZlib && transportType != "zlib") {
                 // ZLIB wrapper support is not implemented yet.
-                // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/64
+                // See: https://gitcode.com/Cangjie-TPC/thrift4cj/issues/64 //cjlint-ignore !G.OTH.03 // https://gitcode.com/Cangjie-TPC/thrift4cj/issues/64 is public url, hard-coded in the program
                 throw IllegalStateException("ZLIB is not supported!")
             }
             wrapped
@@ -113,7 +112,6 @@ public class TestServer {
         multiplexedProcessor.register(secondProcessor, "SecondService")
 
         // SSL socket
-
         let tServerSocket: TServerTransport = if (ssl) {
             let (certs, key) = loadTestCredentials()
 
@@ -156,6 +154,10 @@ public class TestServer {
         println("done.")
     }
 
+    /**
+     * Load test credentials
+     * @throws IllegalArgumentException if test cert/key files not found
+     */
     private func loadTestCredentials(): (Array<X509Certificate>, PrivateKey) {
         let certPath = Path("../keys/server.crt")
         let keyPath = Path("../keys/server.key")

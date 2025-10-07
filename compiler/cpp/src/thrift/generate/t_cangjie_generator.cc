@@ -212,6 +212,37 @@ void t_cangjie_generator::create_new_source_file(
 
   file_stream.open(filename.c_str());
 
+  // Add a 'cjlint-ignore' comment to thrift_constants.cj file
+  if (snake_case_name == "thrift_constants") {
+    std::string basename = filename;
+    size_t slash = basename.find_last_of('/');
+    if (slash != std::string::npos) {
+      basename = basename.substr(slash + 1);
+    }
+    file_stream << "//cjlint-ignore !G.NAM.02 // Filename '" << basename
+                << "' does not match the unique externally visible top-level element identifier\n";
+  }
+
+  // Add a 'cjlint-ignore' comment if the class name ends with 'Test' but the file name does not
+  if (is_test_file) {
+    // Check the logical class name ends with 'Test'
+    bool class_ends_with_test = false;
+    if (construct_name.size() >= 4) {
+      class_ends_with_test = construct_name.compare(construct_name.size() - 4, 4, "Test") == 0;
+    }
+
+    if (class_ends_with_test) {
+      // Extract basename for message
+      std::string basename = filename;
+      size_t slash = basename.find_last_of('/');
+      if (slash != std::string::npos) {
+        basename = basename.substr(slash + 1);
+      }
+      file_stream << "//cjlint-ignore !G.NAM.02 // Filename '" << basename
+                  << "' does not match the unique externally visible top-level element identifier '"
+                  << construct_name << "'\n";
+    }
+  }
   file_stream << autogen_comment() << "\n";
 }
 

@@ -131,14 +131,16 @@ public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: Proce
 {%- endif %}
      * @throws TException if parameter is required
      */
-    protected override func processEndpoint(iface: {{ service_name }}, {% if method.has_args %}args{% else %}_ /* args */{% endif %}: {{ service_name }}{{ method.class_prefix }}Args): {{ service_name }}{{ method.class_prefix }}Result { //cjlint-ignore !G.ITF.04 // The type of parameter '{{ service_name }}' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+    protected override func processEndpoint(
+        iface: {{ service_name }}, //cjlint-ignore !G.ITF.04 // The type of parameter '{{ service_name }}' is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        {% if method.has_args %}args{% else %}_ /* args */{% endif %}: {{ service_name }}{{ method.class_prefix }}Args): {{ service_name }}{{ method.class_prefix }}Result {
 {%- if method.has_throws %}
         try {
 {%- endif %}
 {%- if method.is_void %}
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
-        if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
+        if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) { //cjlint-ignore !G.VAR.02 // Prefer variable '{{ arg.name }}' to follow the principle of minimizing scope
 {%- endif %}
 {%- endfor %}
             iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})
@@ -153,7 +155,7 @@ public class {{ service_name }}{{ method.class_prefix }}ProcessFunction <: Proce
 {%- else %}
 {%- for arg in method.args %}
 {%- if arg.is_required_struct %}
-            if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) {
+            if (let Some({{ arg.name }}) <- args.get{{ arg.name_title }}()) { //cjlint-ignore !G.VAR.02 // Prefer variable '{{ arg.name }}' to follow the principle of minimizing scope
 {%- endif %}
 {%- endfor %}
             let result = iface.{{ method.name }}({% for arg in method.args %}{% if arg.is_required_struct %}{{ arg.name }}{% else %}args.get{{ arg.name_title }}(){% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %})

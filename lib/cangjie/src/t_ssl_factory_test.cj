@@ -190,13 +190,12 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
             try {
                 tlsSock.handshake(timeout: Duration.second * 5)
             } catch (e: Exception) {
-                // Expected: client aborts due to verification failure
-                e.printStackTrace()
+                LOGGER.error(e.message)
             } finally {
                 try {
                     tlsSock.close()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    LOGGER.error(e.message)
                 }
             }
         }
@@ -393,13 +392,12 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
             try {
                 tlsSock.handshake(timeout: Duration.second * 5)
             } catch (e: Exception) {
-                // Expected: client aborts due to verification failure
-                e.printStackTrace()
+                LOGGER.error(e.message)
             } finally {
                 try {
                     tlsSock.close()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    LOGGER.error(e.message)
                 }
             }
         }
