@@ -21,14 +21,6 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
     public init() {
     }
 
-    // /**
-    //  * Constructor with initial data
-    //  */
-    // public init(data: Data) {
-    //     this.pageSize = data.size
-    //     this.pages.add(PageData(data.size, data.toArray()))
-    // }
-
     /**
      * Constructor with preallocated capacity.
      */
@@ -50,15 +42,6 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
         super(config: config)
         this.pageSize = capacity
     }
-
-    // /**
-    //  * Constructor with capacity and configuration
-    //  */
-    // public init(config: TConfiguration, data: Data) {
-    //     super(config: config)
-    //     this.pageSize = data.size
-    //     this.pages.add(PageData(data.size, data.toArray()))
-    // }
 
     /**
      * Read data from the transport
