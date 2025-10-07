@@ -245,7 +245,9 @@ public class {{ service_name }}{{ method.class_prefix }}Args <: TSerializable<{{
         true
 {%- else %}
 {%- for arg in method.args %}
-        {{ arg.name }} == other.{{ arg.name }}{% if arg.is_double_base %} //cjlint-ignore !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}{% if not loop.is_last %} &&{% endif %}
+        {% if arg.is_double_base %} //cjlint-ignore -start !G.EXP.02 // Floating-point numbers typically come with errors when representing real numbers, so it is recommended to avoid using '==' for direct comparison.{% endif %}
+        {{ arg.name }} == other.{{ arg.name }}{% if not loop.is_last %} &&{% endif %}
+        {% if arg.is_double_base %} //cjlint-ignore -end !G.EXP.02{% endif %}
 {%- endfor %}
 {%- endif %}
     }

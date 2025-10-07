@@ -8,7 +8,7 @@ import std.convert.RadixConvertible
  * Provides generation, parsing, and comparison of UUIDs.
  * Implements standard UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
  */
-public class UUID <: Hashable & Comparable<UUID> & ToString {
+public class UUID <: Hashable & Comparable<UUID> & ToString { //cjlint-ignore !G.ENU.01 // 'UUID' redeclared as different kind of symbol
     private let bytes: Data
 
     /**
