@@ -99,6 +99,8 @@ if(BUILD_CPP)
 endif()
 
 if(BUILD_C_GLIB)
+    # Ensure Zlib variables (e.g., ZLIB_INCLUDE_DIRS) are available for C GLib tests
+    find_package(ZLIB QUIET)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/lib/c_glib)
     if(BUILD_TESTING)
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/test/c_glib)
