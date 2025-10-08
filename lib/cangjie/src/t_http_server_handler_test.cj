@@ -19,7 +19,6 @@ import stdx.net.http.ClientBuilder
 import stdx.net.http.HttpRequestBuilder
 import stdx.net.http.HttpResponse
 import stdx.log.LogLevel
-import std.sync.Mutex
 
 // cjlint-ignore -start !G.FUN.01
 @Test
@@ -292,25 +291,10 @@ class THttpServerHandlerTest {
             )
         )
 
-        let lock0 = Mutex()
-        let cond0 = synchronized(lock0) {
-            lock0.condition()
-        }
-        let server = ServerBuilder()
-            .addr("127.0.0.1")
-            .port(PORT)
-            .distributor(distributor)
-            .afterBind({
-                => synchronized(lock0) {
-                    cond0.notify()
-                }
-            })
-            .build()
+        let server = ServerBuilder().addr("127.0.0.1").port(PORT).distributor(distributor).build()
         server.logger.level = LogLevel.ERROR
         spawn {server.serve()}
-        synchronized(lock0) {
-            _ = cond0.wait(timeout: 2 * Duration.second)
-        }
+        sleep(3000 * Duration.millisecond)
         try {
             clientAction()
         } finally {

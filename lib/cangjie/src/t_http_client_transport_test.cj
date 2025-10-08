@@ -1,8 +1,6 @@
 package thrift4cj
 
 import std.collection.HashMap
-import std.sync.Condition
-import std.sync.Mutex
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
@@ -263,8 +261,8 @@ class THttpClientTransportTest {
         @Assert(maxSize, 1000)
 
         // Test that reading beyond max size throws exception
-        let exception = @ExpectThrows[TTransportException]({ 
-            transport.read(Int32(maxSize + 1)) 
+        let exception = @ExpectThrows[TTransportException]({
+            transport.read(Int32(maxSize + 1))
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
     }
@@ -306,25 +304,10 @@ class THttpClientTransportTest {
         distributor.register("/api",
             LocalCaptureHandler(responseStatus, responseBody, requestHeadersCapture, requestBodyCapture))
         // wait for afterBind to avoid hangs
-        let lock0 = Mutex()
-        let cond0 = synchronized(lock0) {
-            lock0.condition()
-        }
-        let server = ServerBuilder()
-            .addr("127.0.0.1")
-            .port(PORT)
-            .distributor(distributor)
-            .afterBind({
-                => synchronized(lock0) {
-                    cond0.notify()
-                }
-            })
-            .build()
+        let server = ServerBuilder().addr("127.0.0.1").port(PORT).distributor(distributor).build()
         server.logger.level = LogLevel.ERROR
         spawn {server.serve()}
-        synchronized(lock0) {
-            _ = cond0.wait(timeout: 2 * Duration.second)
-        }
+        sleep(3000 * Duration.millisecond)
         try {
             clientAction()
         } finally {
