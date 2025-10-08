@@ -16,6 +16,15 @@ class TPagedByteArrayTransportTest {
         let transport = TPagedByteArrayTransport()
         @Assert(true, transport.isOpen())
         @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(1u8, 2u8, 3u8)
+        transport.write(testData)
+        let readData = transport.read(3)
+        @Assert(3, readData.size)
+        @Assert(1u8, readData[0])
+        @Assert(2u8, readData[1])
+        @Assert(3u8, readData[2])
     }
 
     @TestCase
@@ -24,6 +33,16 @@ class TPagedByteArrayTransportTest {
         let transport = TPagedByteArrayTransport(capacity)
         @Assert(true, transport.isOpen())
         @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(1u8, 2u8, 3u8, 4u8)
+        transport.write(testData)
+        let readData = transport.read(4)
+        @Assert(4, readData.size)
+        @Assert(1u8, readData[0])
+        @Assert(2u8, readData[1])
+        @Assert(3u8, readData[2])
+        @Assert(4u8, readData[3])
     }
 
     @TestCase
@@ -32,6 +51,15 @@ class TPagedByteArrayTransportTest {
         let transport = TPagedByteArrayTransport(config)
         @Assert(true, transport.isOpen())
         @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(5u8, 6u8, 7u8)
+        transport.write(testData)
+        let readData = transport.read(3)
+        @Assert(3, readData.size)
+        @Assert(5u8, readData[0])
+        @Assert(6u8, readData[1])
+        @Assert(7u8, readData[2])
     }
 
     @TestCase
@@ -41,6 +69,110 @@ class TPagedByteArrayTransportTest {
         let transport = TPagedByteArrayTransport(config, capacity)
         @Assert(true, transport.isOpen())
         @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(8u8, 9u8, 10u8, 11u8, 12u8)
+        transport.write(testData)
+        let readData = transport.read(5)
+        @Assert(5, readData.size)
+        @Assert(8u8, readData[0])
+        @Assert(9u8, readData[1])
+        @Assert(10u8, readData[2])
+        @Assert(11u8, readData[3])
+        @Assert(12u8, readData[4])
+    }
+
+    @TestCase
+    func testConstructorWithCapacityAndPageCount(): Unit {
+        let capacity = 1024i64
+        let pageCount = 5i64
+        let transport = TPagedByteArrayTransport(capacity, pageCount)
+        @Assert(true, transport.isOpen())
+        @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(1u8, 2u8, 3u8, 4u8, 5u8)
+        transport.write(testData)
+        let readData = transport.read(5)
+        @Assert(5, readData.size)
+        @Assert(1u8, readData[0])
+        @Assert(2u8, readData[1])
+        @Assert(3u8, readData[2])
+        @Assert(4u8, readData[3])
+        @Assert(5u8, readData[4])
+    }
+
+    @TestCase
+    func testConstructorWithSmallCapacity(): Unit {
+        let capacity = 1i64
+        let transport = TPagedByteArrayTransport(capacity)
+        @Assert(true, transport.isOpen())
+        @Assert(false, transport.isClosed())
+
+        // Test that we can still write and read data
+        let testData = Data(1u8, 2u8)
+        transport.write(testData)
+        let readData = transport.read(2)
+        @Assert(2, readData.size)
+        @Assert(1u8, readData[0])
+        @Assert(2u8, readData[1])
+    }
+
+    @TestCase
+    func testConstructorWithZeroPageCount(): Unit {
+        let capacity = 100i64
+        let pageCount = 0i64
+        let transport = TPagedByteArrayTransport(capacity, pageCount)
+        @Assert(true, transport.isOpen())
+        @Assert(false, transport.isClosed())
+
+        // Test that we can still write and read data
+        let testData = Data(3u8, 4u8, 5u8)
+        transport.write(testData)
+        let readData = transport.read(3)
+        @Assert(3, readData.size)
+        @Assert(3u8, readData[0])
+        @Assert(4u8, readData[1])
+        @Assert(5u8, readData[2])
+    }
+
+    @TestCase
+    func testConstructorWithLargeCapacity(): Unit {
+        let capacity = 1024 * 1024i64 // 1MB
+        let transport = TPagedByteArrayTransport(capacity)
+        @Assert(true, transport.isOpen())
+        @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(6u8, 7u8, 8u8, 9u8, 10u8, 11u8)
+        transport.write(testData)
+        let readData = transport.read(6)
+        @Assert(6, readData.size)
+        @Assert(6u8, readData[0])
+        @Assert(7u8, readData[1])
+        @Assert(8u8, readData[2])
+        @Assert(9u8, readData[3])
+        @Assert(10u8, readData[4])
+        @Assert(11u8, readData[5])
+    }
+
+    @TestCase
+    func testConstructorWithLargePageCount(): Unit {
+        let capacity = 100i64
+        let pageCount = 10i64
+        let transport = TPagedByteArrayTransport(capacity, pageCount)
+        @Assert(true, transport.isOpen())
+        @Assert(false, transport.isClosed())
+
+        // Test that we can write and read data
+        let testData = Data(12u8, 13u8, 14u8, 15u8)
+        transport.write(testData)
+        let readData = transport.read(4)
+        @Assert(4, readData.size)
+        @Assert(12u8, readData[0])
+        @Assert(13u8, readData[1])
+        @Assert(14u8, readData[2])
+        @Assert(15u8, readData[3])
     }
 
     @TestCase

@@ -29,6 +29,19 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
     }
 
     /**
+     * Constructor with preallocated capacity.
+     */
+    public init(capacity: Int64, pageCount: Int64) {
+        this.pageSize = capacity
+        for (i in 0i64..pageCount) {
+            let pg = PageData(pageSize)
+            pages.add(pg)
+            pageNumbersQueue.addLast(pages.size - 1)
+            freePageNumbers.add(pages.size - 1)
+        }
+    }
+
+    /**
      * Constructor with configuration
      */
     public init(config: TConfiguration) {
