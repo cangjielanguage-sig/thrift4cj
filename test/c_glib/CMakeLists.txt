@@ -48,6 +48,11 @@ endif ()
 add_executable(test_server src/test_server.c src/thrift_test_handler.c src/thrift_second_service_handler.c)
 target_link_libraries(test_server crosstestgencglib ${ZLIB_LIBRARIES})
 
+# Link Zlib transport explicitly when enabled to satisfy zlib factory symbol
+if (WITH_ZLIB)
+  target_link_libraries(test_server thrift_c_glib_zlib)
+endif ()
+
 add_executable(test_client src/test_client.c)
 target_link_libraries(test_client crosstestgencglib "${OPENSSL_LIBRARIES}")
 

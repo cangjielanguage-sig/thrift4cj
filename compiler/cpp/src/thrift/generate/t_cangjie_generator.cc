@@ -1,5 +1,6 @@
 #include "thrift/generate/cangjie/t_cangjie_generator.h"
 #include <algorithm>
+#include <sstream>
 
 std::string t_cangjie_generator::get_package_name() {
   return get_package_name(program_);
@@ -195,14 +196,22 @@ void t_cangjie_generator::create_new_source_file(
   // Ensure directories exist (base_dir + sub_path)
   std::string dir_path = base_dir + sub_path;
   if (!dir_path.empty()) {
-    // create step by step
-    std::string accum;
-    for (size_t i = 0; i < dir_path.size(); ++i) {
-      accum.push_back(dir_path[i]);
-      if (dir_path[i] == '/' || i + 1 == dir_path.size()) {
-        // avoid calling MKDIR on empty/just slash
-        if (!accum.empty() && accum != "/") {
-          MKDIR(accum.c_str());
+    // Create directories step by step, following the pattern used by other generators
+    std::string current_dir = base_dir;
+    MKDIR(current_dir.c_str());
+    
+    // Split sub_path by '/' and create each directory component
+    if (!sub_path.empty()) {
+      // Remove leading '/' if present
+      std::string path_to_split = (sub_path[0] == '/') ? sub_path.substr(1) : sub_path;
+      
+      // Split by '/' and create each directory
+      std::stringstream ss(path_to_split);
+      std::string component;
+      while (std::getline(ss, component, '/')) {
+        if (!component.empty()) {
+          current_dir += "/" + component;
+          MKDIR(current_dir.c_str());
         }
       }
     }

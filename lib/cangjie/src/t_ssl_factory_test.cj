@@ -4,6 +4,7 @@ import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
 import std.net.SocketException
+import std.net.SocketTimeoutException
 import std.unittest.AssertException
 import std.unittest.AssertIntermediateException
 import std.unittest.Configuration
@@ -368,11 +369,16 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
     @TestCase
     func connectFailureClosesTcp(): Unit {
         // Attempt to connect to a closed port to exercise TCP connect catch-path
-        let ex = @ExpectThrows[SocketException]({
+        let ex = @ExpectThrows[Exception]({
             var cfg = TlsClientConfig()
             _ = TSSLSocketTransport(host: "127.0.0.1", port: UInt16(1), timeoutMillis: 200, config: cfg)
         })
-        @Expect(true, ex.getOrThrow().message.contains("Failed to connect") && ex.getOrThrow().message.contains("Connection refused"))
+        println("Exception: ${ex.toString()}")
+        // Windows 10 Exception: Failed to connect: connect timeout.
+        @Expect(true, ex.getOrThrow() is SocketException || ex.getOrThrow() is SocketTimeoutException)
+        var failedToConnect = ex.getOrThrow().message.contains("Failed to connect")
+        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") || ex.getOrThrow().message.contains("connect timeout")
+        @Expect(true, failedToConnect && connectionDetails)
     }
 
     @TestCase
@@ -553,10 +559,15 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
     @TestCase
     func factorySocketCreateMapsToCustomError(): Unit {
         // Use valid hostname, but provoke connect failure and ensure factory doesn't wrap transport errors
-        let ex = @ExpectThrows[SocketException]({
+        let ex = @ExpectThrows[Exception]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 1, 100)
         })
-        @Expect(true, ex.getOrThrow().message.contains("Failed to connect") && ex.getOrThrow().message.contains("Connection refused"))
+        println("Exception: ${ex.toString()}")
+        // Windows 10 Exception: SocketTimeoutException: Failed to connect: connect timeout.
+        @Expect(true, ex.getOrThrow() is SocketException || ex.getOrThrow() is SocketTimeoutException)
+        var failedToConnect = ex.getOrThrow().message.contains("Failed to connect")
+        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") || ex.getOrThrow().message.contains("connect timeout")
+        @Expect(true, failedToConnect && connectionDetails)
     }
 
     @TestCase

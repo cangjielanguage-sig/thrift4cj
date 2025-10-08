@@ -20,6 +20,7 @@ cmake -S . -B cmake-build       \
     -DWITH_NODEJS=OFF           \
     -DWITH_JAVASCRIPT=OFF       \
     -DWITH_PYTHON=OFF           \
+    -DWITH_ZLIB=ON              \
     -DBUILD_TUTORIALS=OFF       \
     -DCMAKE_CXX_STANDARD=17     \
     -DCMAKE_BUILD_TYPE=Release
