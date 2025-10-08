@@ -4,7 +4,7 @@ import thrift4cj.TJSONProtocol
 import thrift4cj.TPagedByteArrayTransport
 
 public class JsonProtocolBenchmarkJob <: BenchmarkJob {
-    let transport = TPagedByteArrayTransport(1024 * 1024)
+    let transport = TPagedByteArrayTransport(50 * 1024 * 1024, 50)
     let protocol = TJSONProtocol(transport)
     let locationBJ = Thrift_GeoLocation(39.9042, 116.4074, "Beijing", Thrift_CountryCode.CN)
     // let locationNY = GeoLocation(40.7128, 74.0060, "NY", CountryCode.US)

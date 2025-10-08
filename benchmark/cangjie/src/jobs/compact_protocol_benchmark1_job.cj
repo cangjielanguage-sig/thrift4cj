@@ -4,7 +4,7 @@ import thrift4cj.TCompactProtocol
 import thrift4cj.TPagedByteArrayTransport
 
 public class CompactProtocolBenchmark1Job <: BenchmarkJob {
-    let transport = TPagedByteArrayTransport(1024 * 1024)
+    let transport = TPagedByteArrayTransport(50 * 1024 * 1024, 50)
     let protocol = TCompactProtocol(transport)
 
     public override func runIteration(): Unit {
