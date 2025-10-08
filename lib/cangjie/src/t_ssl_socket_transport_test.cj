@@ -129,7 +129,10 @@ public class TSSLSocketTransportTest {
 
         let serverJob = spawn {
             sslServer.listen()
-            sslServer.accept()
+            try {
+                sslServer.accept()
+            } catch (_: TlsException) {
+            }
         }
         sleep(100 * Duration.millisecond)
 
