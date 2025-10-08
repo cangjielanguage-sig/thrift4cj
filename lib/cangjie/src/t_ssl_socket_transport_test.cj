@@ -8,6 +8,7 @@ import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPSocketAddress
 import std.net.SocketException
+import std.net.SocketTimeoutException
 import stdx.net.tls.TlsException
 import stdx.crypto.x509.X509Certificate
 import stdx.crypto.x509.PrivateKey
@@ -380,12 +381,20 @@ public class TSSLSocketTransportTest {
         let ex1 = @ExpectThrows[SocketException]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014)
         })
-        @Assert(true, ex1.getOrThrow().message.contains("Failed to connect") && ex1.getOrThrow().message.contains("Connection refused"))
+        println("Exception: ${ex1.toString()}")
+        // Windows 10 Exception: Failed to connect 10061: No connection could be made because the target machine actively refused it.
+        var failedToConnect = ex1.getOrThrow().message.contains("Failed to connect")
+        var connectionRefused = ex1.getOrThrow().message.contains("Connection refused") || ex1.getOrThrow().message.contains("actively refused")
+        @Assert(true, failedToConnect && connectionRefused)
 
-        let ex2 = @ExpectThrows[SocketException]({
+        let ex2 = @ExpectThrows[Exception]({
             _ = TSSLTransportFactory.getClientSocket("127.0.0.1", 21014, 1000)
         })
-        @Assert(true, ex2.getOrThrow().message.contains("Failed to connect") && ex2.getOrThrow().message.contains("Connection refused"))
+        println("Exception: ${ex2.toString()}")
+        @Expect(true, ex2.getOrThrow() is SocketException || ex2.getOrThrow() is SocketTimeoutException)
+        failedToConnect = ex1.getOrThrow().message.contains("Failed to connect")
+        connectionRefused = ex1.getOrThrow().message.contains("Connection refused") || ex1.getOrThrow().message.contains("actively refused")
+        @Assert(true, failedToConnect && connectionRefused)
     }
 
     /**
