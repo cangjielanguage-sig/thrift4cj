@@ -84,7 +84,6 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
                 page.writePosition - page.readPosition
             }
             let initialReadPosition = bytesRead
-            bytesRead += bytesToReadFromPage
             if (page.readPosition + bytesToReadFromPage == page.writePosition) {
                 let pageNumber = pageNumbersQueue.removeFirst() ?? 0
                 freePageNumbers.add(pageNumber)
@@ -92,14 +91,15 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
             if (initialReadPosition == 0 && bytesRead == size) {
                 let slice = page.storage.slice(page.readPosition, bytesToReadFromPage)
                 page.readPosition += bytesToReadFromPage
+                bytesRead += bytesToReadFromPage
                 return slice
             } else {
-                println("Copying to result")
                 if (initialReadPosition == 0) {
                     result = Array<Byte>(size, repeat: 0_u8)
                 }
                 page.storage.copyTo(result.getOrThrow(), page.readPosition, bytesRead, bytesToReadFromPage)
                 page.readPosition += bytesToReadFromPage
+                bytesRead += bytesToReadFromPage
             }
         }
         return result.getOrThrow()
@@ -149,7 +149,6 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
             let page = PageData(pageSize)
             pages.add(page)
             pageNumbersQueue.addLast(pages.size - 1)
-            println("Adding page ${pages.size - 1}")
             page
         }
     }
