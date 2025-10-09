@@ -9,31 +9,31 @@ public class Config {
 
     public static prop numberOfWarmupIterations: Int64 {
         get() {
-            100
+            3000
         }
     }
 
     public static prop numberOfIterations: Int64 {
         get() {
-            100
+            6000
         }
     }
 
     public static prop pageSize: Int64 {
         get() {
-            1024 * 1024
+            2 * 1024 * 1024
         }
     }
 
     public static prop numberOfPagesToPreAllocate: Int64 {
         get() {
-            10
+            20
         }
     }
 
     public static prop numberOfBatches: Int64 {
         get() {
-            1000
+            10
         }
     }
 

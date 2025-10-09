@@ -19,6 +19,8 @@ import std.unittest.UnitTestCase
 import std.unittest.testmacro.Bench
 import std.unittest.testmacro.Configure
 import std.unittest.testmacro.Test
+import thrift4cj.TByteArrayTransport
+import thrift4cj.TPagedByteArrayTransport
 
 @Configure[
     warmup: 5,
@@ -29,10 +31,21 @@ import std.unittest.testmacro.Test
 ]
 @Test
 class JsonProtocolBenchmarkTest {
-    let job = JsonProtocolBenchmarkJob()
+    let jobWithByteArrayTransport = JsonProtocolBenchmarkJob(
+        TByteArrayTransport(Config.pageSize * Config.numberOfPagesToPreAllocate), Config.numberOfBatches,
+        Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead)
+
+    let jobWithPagedByteArrayTransport = JsonProtocolBenchmarkJob(
+        TPagedByteArrayTransport(Config.pageSize, Config.numberOfPagesToPreAllocate), Config.numberOfBatches,
+        Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead)
 
     @Bench
-    func benchmarkValidate() {
-        job.runIteration()
+    func binaryProtocolWithByteArrayTransport() {
+        jobWithByteArrayTransport.runIteration()
+    }
+
+    @Bench
+    func binaryProtocolWithPagedByteArrayTransport() {
+        jobWithPagedByteArrayTransport.runIteration()
     }
 }
