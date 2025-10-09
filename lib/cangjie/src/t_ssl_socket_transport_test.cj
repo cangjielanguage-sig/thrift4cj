@@ -388,7 +388,8 @@ public class TSSLSocketTransportTest {
         println("Exception: ${ex1.toString()}")
         // Windows 10 Exception: Failed to connect 10061: No connection could be made because the target machine actively refused it.
         var failedToConnect = ex1.getOrThrow().message.contains("Failed to connect")
-        var connectionRefused = ex1.getOrThrow().message.contains("Connection refused") || ex1.getOrThrow().message.contains("actively refused")
+        var connectionRefused = ex1.getOrThrow().message.contains("Connection refused") ||
+            ex1.getOrThrow().message.contains("actively refused")
         @Assert(true, failedToConnect && connectionRefused)
 
         let ex2 = @ExpectThrows[Exception]({
@@ -397,7 +398,8 @@ public class TSSLSocketTransportTest {
         println("Exception: ${ex2.toString()}")
         @Expect(true, ex2.getOrThrow() is SocketException || ex2.getOrThrow() is SocketTimeoutException)
         failedToConnect = ex1.getOrThrow().message.contains("Failed to connect")
-        connectionRefused = ex1.getOrThrow().message.contains("Connection refused") || ex1.getOrThrow().message.contains("actively refused")
+        connectionRefused = ex1.getOrThrow().message.contains("Connection refused") ||
+            ex1.getOrThrow().message.contains("actively refused")
         @Assert(true, failedToConnect && connectionRefused)
     }
 
