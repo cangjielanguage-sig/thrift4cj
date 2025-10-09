@@ -36,7 +36,6 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
         for (i in 0i64..pageCount) {
             let pg = PageData(pageSize)
             pages.add(pg)
-            pageNumbersQueue.addLast(pages.size - 1)
             freePageNumbers.add(pages.size - 1)
         }
     }
@@ -79,14 +78,13 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
         let result = Array<Byte>(size, repeat: 0_u8)
         var bytesRead = 0i64
         while (bytesRead < size) {
-            let pageNumber = pageNumbersQueue.first ?? 0
-            let page = pages[pageNumber]
+            let page = getPageForRead()
             let bytesToReadFromPage = min(size - bytesRead, page.writePosition - page.readPosition)
             page.storage.copyTo(result, page.readPosition, bytesRead, bytesToReadFromPage)
             page.readPosition += bytesToReadFromPage
             bytesRead += bytesToReadFromPage
             if (page.readPosition == page.writePosition) {
-                pageNumbersQueue.removeFirst()
+                let pageNumber = pageNumbersQueue.removeFirst() ?? 0
                 freePageNumbers.add(pageNumber)
             }
         }
@@ -107,9 +105,7 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
     private func writeInternal(array: Array<Byte>): Unit {
         let size = array.size
         if (pageNumbersQueue.isEmpty()) {
-            let pg = PageData(pageSize)
-            pages.add(pg)
-            pageNumbersQueue.addLast(pages.size - 1)
+            getPageForWrite()
         }
         var bytesWrite = 0
         while (bytesWrite < size) {
@@ -120,19 +116,32 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
             lastPage.writePosition += bytesToWriteToPage
             bytesWrite += bytesToWriteToPage
             if (bytesWrite < size) {
-                // need to create a new page or reuse an existing one
-                if (let Some(pageNumber) <- freePageNumbers.iterator().next()) {
-                    let page = pages[pageNumber]
-                    page.reset()
-                    pageNumbersQueue.addLast(pageNumber)
-                    freePageNumbers.remove(pageNumber)
-                } else {
-                    let pg = PageData(pageSize)
-                    pages.add(pg)
-                    pageNumbersQueue.addLast(pages.size - 1)
-                }
+                getPageForWrite()
             }
         }
+    }
+
+    private func getPageForWrite(): PageData {
+        return if (let Some(pageNumber) <- freePageNumbers.iterator().next()) {
+            let page = pages[pageNumber]
+            page.reset()
+            pageNumbersQueue.addLast(pageNumber)
+            freePageNumbers.remove(pageNumber)
+            page
+        } else {
+            let page = PageData(pageSize)
+            pages.add(page)
+            pageNumbersQueue.addLast(pages.size - 1)
+            println("Adding page ${pages.size - 1}")
+            page
+        }
+    }
+
+    private func getPageForRead(): PageData {
+        if (pageNumbersQueue.isEmpty()) {
+            throw TTransportException("No page available for read")
+        }
+        return pages[pageNumbersQueue.first ?? 0]
     }
 
     private func unreadBytesCount(): Int {
