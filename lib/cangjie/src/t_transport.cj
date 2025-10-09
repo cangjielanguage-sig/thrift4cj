@@ -12,11 +12,13 @@ public interface TTransport <: Resource {
      * @return The data that was read (may be less than requested size)
      */
     func read(size: Int32): Data
+
     /**
      * @brief Write data to the transport.
      * @param data The data to write
      */
     func write(data: Data): Unit
+
     /**
      * @brief Flush any buffered data to the underlying transport.
      */
@@ -29,6 +31,7 @@ public interface TTransport <: Resource {
     func isOpen(): Bool {
         true
     }
+
     /**
      * @brief Check if the transport is closed.
      * @return True if the transport is closed, false otherwise
@@ -36,11 +39,13 @@ public interface TTransport <: Resource {
     func isClosed(): Bool {
         !isOpen()
     }
+
     /**
      * @brief Open the transport for I/O operations.
      * Default implementation is a no-op.
      */
     func open(): Unit {}
+
     /**
      * @brief Close the transport and release resources.
      * Default implementation is a no-op.

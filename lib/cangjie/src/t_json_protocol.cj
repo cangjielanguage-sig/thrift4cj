@@ -6,28 +6,81 @@ import std.convert.Parsable
 
 // cjlint-ignore -start !G.ITF.04
 /**
- * Thrift JSON protocol (version 1) implementation.
- * No built-in JSON parser is used all parsing and emitting is done manually.
+ * @brief Thrift JSON protocol (version 1) implementation
+ * This protocol provides JSON-based serialization for Thrift data structures.
+ * No built-in JSON parser is used - all parsing and emitting is done manually
+ * to ensure compatibility and control over the JSON format.
  */
 public class TJSONProtocol <: TProtocol {
+    /**
+     * @brief JSON colon character ":"
+     */
     public static let COLON: Data = ":".toData()
+    /**
+     * @brief JSON comma character ","
+     */
     public static let COMMA: Data = ",".toData()
+    /**
+     * @brief JSON quote character "\""
+     */
     public static let QUOTE: Data = "\"".toData()
+    /**
+     * @brief JSON backslash character "\\"
+     */
     public static let BACKSLASH: Data = "\\".toData()
+    /**
+     * @brief JSON left brace character "{"
+     */
     public static let LEFT_BRACE: Data = "{".toData()
+    /**
+     * @brief JSON right brace character "}"
+     */
     public static let RIGHT_BRACE: Data = "}".toData()
+    /**
+     * @brief JSON left bracket character "["
+     */
     public static let LEFT_BRACKET: Data = "[".toData()
+    /**
+     * @brief JSON right bracket character "]"
+     */
     public static let RIGHT_BRACKET: Data = "]".toData()
 
+    /**
+     * @brief Quote byte (0x22) for JSON escaping
+     */
     public static let QUOTE_BYTE: Data = [0x22u8].toData()
+    /**
+     * @brief Backslash byte (0x5C) for JSON escaping
+     */
     public static let BACKSLASH_BYTE: Data = [0x5Cu8].toData()
 
+    /**
+     * @brief Character '0' byte (0x30) for JSON escaping
+     */
     public static let CHAR_0: Data = [0x30u8].toData()
+    /**
+     * @brief Character 'b' byte (0x62) for JSON escaping
+     */
     public static let CHAR_B: Data = [0x62u8].toData()
+    /**
+     * @brief Character 'f' byte (0x66) for JSON escaping
+     */
     public static let CHAR_F: Data = [0x66u8].toData()
+    /**
+     * @brief Character 'n' byte (0x6E) for JSON escaping
+     */
     public static let CHAR_N: Data = [0x6Eu8].toData()
+    /**
+     * @brief Character 'r' byte (0x72) for JSON escaping
+     */
     public static let CHAR_R: Data = [0x72u8].toData()
+    /**
+     * @brief Character 't' byte (0x74) for JSON escaping
+     */
     public static let CHAR_T: Data = [0x74u8].toData()
+    /**
+     * @brief Character 'u' byte (0x75) for JSON escaping
+     */
     public static let CHAR_U: Data = [0x75u8].toData()
 
     private static let VERSION: Int32 = 1
@@ -38,6 +91,10 @@ public class TJSONProtocol <: TProtocol {
 
     private var currentContext: TJSONBaseContext
 
+    /**
+     * @brief Create JSON protocol with transport
+     * @param transport The underlying transport for reading and writing JSON data
+     */
     public init(transport: TTransport) {
         this.transport = transport
         reader = TJSONLookaheadReader(transport)
@@ -45,16 +102,16 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Returns the underlying transport used by this protocol.
-     * @return transport instance
+     * @brief Get the underlying transport used by this protocol
+     * @return The transport instance
      */
     public func getTransport(): TTransport {
         transport
     }
 
     /**
-     * Begins reading a message header from the stream.
-     * @return tuple of (message name, message type, sequence id)
+     * @brief Begin reading a message header from the stream
+     * @return Tuple of (message name, message type, sequence id)
      * @throws TProtocolException on malformed data or bad version
      */
     public func readMessageBegin(): (String, TMessageType, Int32) {
@@ -74,14 +131,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a message header (closes array context).
+     * @brief Finish reading a message header (closes array context)
      */
     public func readMessageEnd(): Unit {
         readJsonArrayEnd()
     }
 
     /**
-     * Begins reading a struct. Returns empty name for JSON protocol.
+     * @brief Begin reading a struct
+     * @return Empty name for JSON protocol
      */
     public func readStructBegin(): String {
         readJsonObjectStart()
@@ -89,14 +147,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a struct.
+     * @brief Finish reading a struct
      */
     public func readStructEnd(): Unit {
         readJsonObjectEnd()
     }
 
     /**
-     * Begins reading a field. Returns STOP if '}' encountered.
+     * @brief Begin reading a field
+     * @return TField with field information, or STOP if '}' encountered
      */
     public func readFieldBegin(): TField {
         // If next non-space is '}', we're done
@@ -113,14 +172,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a field value.
+     * @brief Finish reading a field value
      */
     public func readFieldEnd(): Unit {
         readJsonObjectEnd()
     }
 
     /**
-     * Begins reading a map header: returns (keyType, valueType, count).
+     * @brief Begin reading a map header
+     * @return Tuple of (keyType, valueType, count)
      */
     public func readMapBegin(): (TType, TType, Int32) {
         readJsonArrayStart()
@@ -137,7 +197,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a map (closes object and header array).
+     * @brief Finish reading a map (closes object and header array)
      */
     public func readMapEnd(): Unit {
         readJsonObjectEnd()
@@ -145,7 +205,8 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Begins reading a set header: returns (elemType, count).
+     * @brief Begin reading a set header
+     * @return Tuple of (elemType, count)
      */
     public func readSetBegin(): (TType, Int32) {
         readJsonArrayStart()
@@ -158,14 +219,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a set.
+     * @brief Finish reading a set
      */
     public func readSetEnd(): Unit {
         readJsonArrayEnd()
     }
 
     /**
-     * Begins reading a list header: returns (elemType, count).
+     * @brief Begin reading a list header
+     * @return Tuple of (elemType, count)
      */
     public func readListBegin(): (TType, Int32) {
         readJsonArrayStart()
@@ -178,77 +240,89 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes reading a list.
+     * @brief Finish reading a list
      */
     public func readListEnd(): Unit {
         readJsonArrayEnd()
     }
 
     /**
-     * Reads a boolean value.
+     * @brief Read a boolean value
+     * @return Boolean value read from JSON
      */
     public func readBool(): Bool {
         readJsonInteger() != 0
     }
 
     /**
-     * Reads binary data encoded as base64 string.
+     * @brief Read binary data encoded as base64 string
+     * @return Binary data decoded from base64
      */
     public func readBinary(): Data {
         readJsonBase64()
     }
 
     /**
-     * Reads a byte value.
+     * @brief Read a byte value
+     * @return Byte value read from JSON
      */
     public func readByte(): Byte {
         UInt8(Int64(readJsonInteger()) & 0xFF_i64)
     }
 
     /**
-     * Reads a 16-bit integer.
+     * @brief Read a 16-bit integer
+     * @return 16-bit integer value read from JSON
      */
     public func readInt16(): Int16 {
         Int16(readJsonInteger())
     }
 
     /**
-     * Reads a 32-bit integer.
+     * @brief Read a 32-bit integer
+     * @return 32-bit integer value read from JSON
      */
     public func readInt32(): Int32 {
         Int32(readJsonInteger())
     }
 
     /**
-     * Reads a 64-bit integer.
+     * @brief Read a 64-bit integer
+     * @return 64-bit integer value read from JSON
      */
     public func readInt64(): Int64 {
         readJsonInteger()
     }
 
     /**
-     * Reads a double-precision floating point number.
+     * @brief Read a double-precision floating point number
+     * @return Double-precision floating point value read from JSON
      */
     public func readFloat64(): Float64 {
         readJsonDouble()
     }
 
     /**
-     * Reads a string value.
+     * @brief Read a string value
+     * @return String value read from JSON
      */
     public func readString(): String {
         readJsonString(false)
     }
 
     /**
-     * Reads a message type encoded as integer.
+     * @brief Read a message type encoded as integer
+     * @return Message type read from JSON
      */
     public func readMessageType(): TMessageType {
         intToMessageType(Int32(readJsonInteger()))
     }
 
     /**
-     * Begins writing a message header.
+     * @brief Begin writing a message header
+     * @param name Message name
+     * @param messageType Type of message
+     * @param sequenceID Sequence identifier
      */
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         resetContext()
@@ -260,14 +334,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes writing a message header.
+     * @brief Finish writing a message header
      */
     public func writeMessageEnd(): Unit {
         writeJsonArrayEnd()
     }
 
     /**
-     * Begins writing a struct (name ignored by JSON protocol).
+     * @brief Begin writing a struct
+     * @param name Struct name (ignored by JSON protocol)
      */
     public func writeStructBegin(name: String): Unit {
         _ = name
@@ -275,14 +350,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes writing a struct.
+     * @brief Finish writing a struct
      */
     public func writeStructEnd(): Unit {
         writeJsonObjectEnd()
     }
 
     /**
-     * Begins writing a field header.
+     * @brief Begin writing a field header
+     * @param field Field information to write
      */
     public func writeFieldBegin(field: TField): Unit {
         writeJsonInteger(Int64(field.id))
@@ -291,19 +367,22 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Writes STOP (no-op body).
+     * @brief Write STOP field (no-op body)
      */
     public func writeFieldStop(): Unit {}
 
     /**
-     * Finishes writing a field value.
+     * @brief Finish writing a field value
      */
     public func writeFieldEnd(): Unit {
         writeJsonObjectEnd()
     }
 
     /**
-     * Begins writing a map header.
+     * @brief Begin writing a map header
+     * @param keyType Type of map keys
+     * @param valueType Type of map values
+     * @param size Number of elements in the map
      */
     public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
         writeJsonArrayStart()
@@ -314,7 +393,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes writing a map.
+     * @brief Finish writing a map
      */
     public func writeMapEnd(): Unit {
         writeJsonObjectEnd()
@@ -322,7 +401,9 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Begins writing a set header.
+     * @brief Begin writing a set header
+     * @param elementType Type of set elements
+     * @param size Number of elements in the set
      */
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
         writeJsonArrayStart()
@@ -331,14 +412,16 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes writing a set.
+     * @brief Finish writing a set
      */
     public func writeSetEnd(): Unit {
         writeJsonArrayEnd()
     }
 
     /**
-     * Begins writing a list header.
+     * @brief Begin writing a list header
+     * @param elementType Type of list elements
+     * @param size Number of elements in the list
      */
     public func writeListBegin(elementType: TType, size: Int32): Unit {
         writeJsonArrayStart()
@@ -347,14 +430,15 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Finishes writing a list.
+     * @brief Finish writing a list
      */
     public func writeListEnd(): Unit {
         writeJsonArrayEnd()
     }
 
     /**
-     * Writes a boolean value.
+     * @brief Write a boolean value
+     * @param value Boolean value to write
      */
     public func writeBool(value: Bool): Unit {
         writeJsonInteger(if (value) {
@@ -365,56 +449,64 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Writes binary data encoded as base64 string.
+     * @brief Write binary data encoded as base64 string
+     * @param data Binary data to encode and write
      */
     public func writeBinary(data: Data): Unit {
         writeJsonBase64(data)
     }
 
     /**
-     * Writes a byte value.
+     * @brief Write a byte value
+     * @param value Byte value to write
      */
     public func writeByte(value: Byte): Unit {
         writeJsonInteger(Int64(Int32(value)))
     }
 
     /**
-     * Writes a 16-bit integer value.
+     * @brief Write a 16-bit integer value
+     * @param value 16-bit integer value to write
      */
     public func writeInt16(value: Int16): Unit {
         writeJsonInteger(Int64(value))
     }
 
     /**
-     * Writes a 32-bit integer value.
+     * @brief Write a 32-bit integer value
+     * @param value 32-bit integer value to write
      */
     public func writeInt32(value: Int32): Unit {
         writeJsonInteger(Int64(value))
     }
 
     /**
-     * Writes a 64-bit integer value.
+     * @brief Write a 64-bit integer value
+     * @param value 64-bit integer value to write
      */
     public func writeInt64(value: Int64): Unit {
         writeJsonInteger(value)
     }
 
     /**
-     * Writes a double-precision floating point value.
+     * @brief Write a double-precision floating point value
+     * @param value Double-precision floating point value to write
      */
     public func writeFloat64(value: Float64): Unit {
         writeJsonDouble(value)
     }
 
     /**
-     * Writes a string value.
+     * @brief Write a string value
+     * @param value String value to write
      */
     public func writeString(value: String): Unit {
         writeJsonString(value)
     }
 
     /**
-     * Reads UUID from JSON as a hyphenated string.
+     * @brief Read UUID from JSON as a hyphenated string
+     * @return UUID value read from JSON
      */
     public func readUuid(): UUID {
         let s = readString()
@@ -422,7 +514,8 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Writes UUID to JSON as a hyphenated string.
+     * @brief Write UUID to JSON as a hyphenated string
+     * @param uuid UUID value to write
      */
     public func writeUuid(uuid: UUID): Unit {
         writeString(uuid.toString())
@@ -466,7 +559,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Read and verify an expected punctuation character.
+     * @brief Read and verify an expected punctuation character.
      * @throws TProtocolException if an unexpected character is encountered
      */
     func readJsonSyntaxChar(expected: Byte): Unit {
@@ -525,7 +618,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Read a JSON string and unescape sequences (including \uXXXX and surrogate pairs).
+     * @brief Read a JSON string and unescape sequences (including \uXXXX and surrogate pairs).
      * @throws TProtocolException on invalid escapes or unmatched surrogates
      */
     // cjlint-ignore -start !G.FUN.01
@@ -535,7 +628,7 @@ public class TJSONProtocol <: TProtocol {
     // cjlint-ignore -end !G.FUN.01
 
     /**
-     * Read a JSON string and unescape sequences (including \uXXXX and surrogate pairs).
+     * @brief Read a JSON string and unescape sequences (including \uXXXX and surrogate pairs).
      * @throws TProtocolException on invalid escapes or unmatched surrogates
      */
     // cjlint-ignore -start !G.FUN.01
@@ -687,7 +780,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Read base64-encoded binary string.
+     * @brief Read base64-encoded binary string.
      * @throws TProtocolException if base64 content is invalid
      */
     private func readJsonBase64(): Data {
@@ -827,7 +920,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Map TType to compact JSON type name.
+     * @brief Map TType to compact JSON type name.
      * @throws TProtocolException if the type is not recognized
      */
     private func typeToTypeName(t: TType): String {
@@ -850,7 +943,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Map compact JSON type name to TType.
+     * @brief Map compact JSON type name to TType.
      * @throws TProtocolException if the type name is not recognized
      */
     private func typeNameToType(name: String): TType {
@@ -873,7 +966,7 @@ public class TJSONProtocol <: TProtocol {
     }
 
     /**
-     * Map integer code to TMessageType.
+     * @brief Map integer code to TMessageType.
      * @throws TProtocolException if the code is invalid
      */
     private func intToMessageType(v: Int32): TMessageType {
@@ -945,6 +1038,11 @@ public class TJSONProtocol <: TProtocol {
         out
     }
 
+    /**
+     * @brief Get minimum serialized size for a data type
+     * @param dataType The Thrift data type
+     * @return Minimum number of bytes required for serialization
+     */
     public func getMinSerializedSize(dataType: TType): Int32 {
         match (dataType) {
             case TType.STOP => 0
@@ -966,9 +1064,10 @@ public class TJSONProtocol <: TProtocol {
 }
 
 /**
- * Base JSON context that coordinates punctuation between elements
- * and tracks whether numeric tokens must be escaped (quoted).
- * Used as a parent for pair (object) and list (array) contexts.
+ * @brief Base JSON context that coordinates punctuation between elements
+ * This class tracks whether numeric tokens must be escaped (quoted) and
+ * coordinates punctuation between JSON elements. Used as a parent for
+ * pair (object) and list (array) contexts.
  */
 open class TJSONBaseContext {
     public var parent: ?TJSONBaseContext = None
@@ -981,24 +1080,27 @@ open class TJSONBaseContext {
 
     public var pairColon: Bool = true
 
+    /**
+     * @brief Create a new JSON base context
+     */
     public init() {}
 
     /**
-     * Writes a delimiter if required by the current JSON context
-     * (e.g., comma between array elements or colon/comma in objects).
+     * @brief Write a delimiter if required by the current JSON context
+     * Writes delimiters like comma between array elements or colon/comma in objects.
      */
     public open func writeConditionalDelimiter(): Unit {}
 
     /**
-     * Consumes an expected delimiter from input when required by the
-     * current JSON context (e.g., comma/colon between tokens).
+     * @brief Consume an expected delimiter from input when required
+     * Consumes delimiters like comma/colon between tokens as required by
+     * the current JSON context.
      */
     public open func readConditionalDelimiter(): Unit {}
 
     /**
-     * Indicates whether numeric values must be quoted in this context
-     * (true for object key positions; false otherwise).
-     * @return true if numbers should be emitted as strings
+     * @brief Indicate whether numeric values must be quoted in this context
+     * @return True if numbers should be emitted as strings (e.g., for object keys)
      */
     public open func escapeNumbers(): Bool {
         false
@@ -1006,8 +1108,9 @@ open class TJSONBaseContext {
 }
 
 /**
- * JSON list (array) context. Manages comma insertion when
- * writing and expects commas between elements when reading.
+ * @brief JSON list (array) context
+ * Manages comma insertion when writing and expects commas between
+ * elements when reading JSON arrays.
  */
 class TJSONListContext <: TJSONBaseContext {
     public override func writeConditionalDelimiter(): Unit {
@@ -1028,14 +1131,14 @@ class TJSONListContext <: TJSONBaseContext {
 }
 
 /**
- * JSON pair (object) context. Alternates between name/value
- * positions: writes/reads ':' between them and ',' between pairs.
- * Returns true from escapeNumbers() while at the name position,
- * forcing numeric keys to be quoted per JSON rules.
+ * @brief JSON pair (object) context
+ * Alternates between name/value positions: writes/reads ':' between them
+ * and ',' between pairs. Returns true from escapeNumbers() while at the
+ * name position, forcing numeric keys to be quoted per JSON rules.
  */
 class TJSONPairContext <: TJSONBaseContext {
     /**
-     * Writes the required delimiter for object context.
+     * @brief Write the required delimiter for object context
      * On first write, emits nothing; then alternates between ':' (key→value)
      * and ',' (between pairs).
      */
@@ -1054,7 +1157,7 @@ class TJSONPairContext <: TJSONBaseContext {
     }
 
     /**
-     * Consumes the expected delimiter in object context.
+     * @brief Consume the expected delimiter in object context
      * On first read, consumes nothing; then alternates between ':' (before value)
      * and ',' (before the next key).
      */
@@ -1072,36 +1175,42 @@ class TJSONPairContext <: TJSONBaseContext {
         }
     }
     /**
-     * Returns true when positioned at a key (numbers must be quoted),
-     * false when positioned at a value.
+     * @brief Return true when positioned at a key (numbers must be quoted)
+     * @return True when at key position, false when at value position
      */
     public override func escapeNumbers(): Bool {
         pairColon
     }
 }
 
+/**
+ * @brief JSON lookahead reader for one-byte lookahead semantics
+ * Provides one-byte lookahead functionality for JSON parsing,
+ * allowing peeking at the next byte without consuming it.
+ */
 class TJSONLookaheadReader {
     private let transport: TTransport
     private var hasData: Bool = false
     private var byteData: Byte = 0u8
 
     /**
-     * Creates a 1-byte lookahead reader on top of a transport.
-     * @param transport underlying transport to read from
+     * @brief Create a 1-byte lookahead reader on top of a transport
+     * @param transport Underlying transport to read from
      */
     public init(transport: TTransport) {
         this.transport = transport
     }
     /**
-     * Resets the lookahead state so the next read fetches a new byte.
+     * @brief Reset the lookahead state so the next read fetches a new byte
      */
     public func reset(): Unit {
         hasData = false
     }
 
     /**
-     * Read one byte from the underlying transport (with one-byte lookahead semantics).
-     * @return the next byte
+     * @brief Read one byte from the underlying transport
+     * Uses one-byte lookahead semantics.
+     * @return The next byte
      * @throws TProtocolException when EOF is reached unexpectedly
      */
     public func read(): Byte {
@@ -1117,8 +1226,8 @@ class TJSONLookaheadReader {
     }
 
     /**
-     * Peek one byte ahead without consuming it from the stream.
-     * @return the next byte (not consumed)
+     * @brief Peek one byte ahead without consuming it from the stream
+     * @return The next byte (not consumed)
      * @throws TProtocolException when EOF is reached unexpectedly
      */
     public func peek(): Byte {

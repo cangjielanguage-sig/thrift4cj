@@ -1,9 +1,10 @@
 package thrift4cj
 
 /**
- * @brief Enumeration of Thrift data types.
+ * @brief Enumeration of Thrift data types
  * Defines all supported data types in the Thrift protocol with their
- * corresponding wire format byte values.
+ * corresponding wire format byte values. Each type has a unique byte
+ * identifier used in the binary wire format for efficient serialization.
  */
 public enum TType <: Equatable<TType> & Hashable & ToString {
     STOP
@@ -46,6 +47,11 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
         }
     }
 
+    /**
+     * @brief Check if two TType values are equal
+     * @param other The other TType to compare with
+     * @return True if the types are equal, false otherwise
+     */
     public operator func ==(other: TType): Bool {
         match ((this, other)) {
             case (STOP, STOP) => true
@@ -66,10 +72,18 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
         }
     }
 
+    /**
+     * @brief Get the hash code for this TType
+     * @return The hash code based on the byte value
+     */
     public func hashCode(): Int64 {
         toByte().hashCode()
     }
 
+    /**
+     * @brief Get the string representation of this TType
+     * @return The string name of the type
+     */
     public func toString(): String {
         match (this) {
             case STOP => "STOP"

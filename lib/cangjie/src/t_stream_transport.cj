@@ -4,25 +4,26 @@ import std.io.InputStream
 import std.io.OutputStream
 
 /**
- * Stream-backed transport that adapts std.io streams to Thrift's TTransport.
+ * @brief Stream-backed transport that adapts std.io streams to Thrift's TTransport
  * Uses an InputStream for reads and an OutputStream for writes.
+ * Provides a bridge between Thrift's transport layer and standard I/O streams,
+ * enabling Thrift to work with any stream-based data source or destination.
  */
 public open class TStreamTransport <: TEndpointTransport {
     /**
-     * Optional input stream used by read operations.
+     * @brief Optional input stream used by read operations
      */
     public var inputStream: ?InputStream
 
     /**
-     * Optional output stream used by write/flush operations.
+     * @brief Optional output stream used by write/flush operations
      */
     public var outputStream: ?OutputStream
 
     /**
-     * Creates a stream transport with optional input and output streams.
-     *
-     * @param input optional input stream for reading
-     * @param output optional output stream for writing
+     * @brief Create a stream transport with optional input and output streams
+     * @param inputStream Optional input stream for reading
+     * @param outputStream Optional output stream for writing
      */
     public init(inputStream!: ?InputStream = None, outputStream!: ?OutputStream = None) {
         this.inputStream = inputStream
@@ -30,11 +31,10 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * Creates a stream transport with configuration and optional input and output streams.
-     *
-     * @param config configuration for the transport
-     * @param input optional input stream for reading
-     * @param output optional output stream for writing
+     * @brief Create a stream transport with configuration and optional input and output streams
+     * @param config Configuration for the transport
+     * @param inputStream Optional input stream for reading
+     * @param outputStream Optional output stream for writing
      */
     public init(config: TConfiguration, inputStream!: ?InputStream = None, outputStream!: ?OutputStream = None) {
         super(config: config)
@@ -43,11 +43,10 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * Reads up to size bytes from the input stream.
+     * @brief Read up to size bytes from the input stream
      * Returns empty data on EOF. Throws if input stream is not set.
-     *
-     * @param size number of bytes to try to read
-     * @return data read (may be smaller than size); empty on EOF
+     * @param size Number of bytes to try to read
+     * @return Data read (may be smaller than size); empty on EOF
      * @throws TTransportException when input stream is not available
      */
     public open override func read(size: Int32): Data {
@@ -67,10 +66,9 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * Writes the provided data to the output stream.
+     * @brief Write the provided data to the output stream
      * No-op for empty data. Throws if output stream is not set.
-     *
-     * @param data buffer to write
+     * @param data Buffer to write
      * @throws TTransportException when output stream is not available
      */
     public override func write(data: Data): Unit {
@@ -85,7 +83,7 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * Flushes the output stream if present.
+     * @brief Flush the output stream if present
      */
     public open override func flush(): Unit {
         if (let Some(output) <- outputStream) {
@@ -95,14 +93,15 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * Indicates whether this transport is considered open/usable.
+     * @brief Check if this transport is considered open/usable
+     * @return True if either input or output stream is available
      */
     public open override func isOpen(): Bool {
         inputStream.isSome() || outputStream.isSome()
     }
 
     /**
-     * Closes this transport by releasing references to the underlying streams.
+     * @brief Close this transport by releasing references to the underlying streams
      * Subsequent read/write operations will throw NotOpen.
      */
     public open override func close(): Unit {

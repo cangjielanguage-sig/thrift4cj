@@ -9,7 +9,11 @@ import stdx.net.http.HttpHeaders
 import stdx.net.http.HttpRequestBuilder
 
 /**
- * HTTP Client transport.
+ * @brief HTTP Client transport for Thrift operations
+ * This transport provides HTTP-based communication for Thrift protocols,
+ * allowing data to be sent via HTTP POST requests and responses to be
+ * read from HTTP response bodies. It extends TEndpointTransport to provide
+ * message size tracking and configuration support.
  */
 public class THttpClientTransport <: TEndpointTransport {
     private let factory: THttpClientTransportFactory
@@ -17,12 +21,18 @@ public class THttpClientTransport <: TEndpointTransport {
     private var responseData: Data = Data()
     private var responseDataOffset: Int32 = 0
 
+    /**
+     * @brief Create HTTP client transport with factory
+     * @param factory The factory used to create HTTP clients and send requests
+     */
     public init(factory: THttpClientTransportFactory) {
         this.factory = factory
     }
 
     /**
-     * Constructor with factory and configuration
+     * @brief Create HTTP client transport with factory and configuration
+     * @param config Configuration for the transport
+     * @param factory The factory used to create HTTP clients and send requests
      */
     public init(config: TConfiguration, factory: THttpClientTransportFactory) {
         super(config: config)
@@ -30,7 +40,9 @@ public class THttpClientTransport <: TEndpointTransport {
     }
 
     /**
-     * Reads up to size bytes from the last HTTP response body.
+     * @brief Read up to size bytes from the last HTTP response body
+     * @param size Maximum number of bytes to read
+     * @return Data read from the response body, empty if no data available
      */
     public func read(size: Int32): Data {
         ensureReadBytesAvailable(Int64(size))
@@ -52,7 +64,8 @@ public class THttpClientTransport <: TEndpointTransport {
     }
 
     /**
-     * Buffers request data to be sent on the next flush.
+     * @brief Buffer request data to be sent on the next flush
+     * @param data The data to buffer for the next HTTP request
      */
     public func write(data: Data): Unit {
         if (data.size == 0) {
@@ -62,8 +75,9 @@ public class THttpClientTransport <: TEndpointTransport {
     }
 
     /**
-     * Sends buffered request via the factory client and stages the response for reads.
-     * Calls completion with optional transport error when status != 200.
+     * @brief Send buffered request via the factory client and stage the response for reads
+     * Sends the buffered request data via HTTP POST and stages the response
+     * for subsequent read operations. Throws THTTPTransportException when HTTP status is not 200.
      */
     public func flush(): Unit {
         let payload = requestData
@@ -96,7 +110,10 @@ public class THttpClientTransport <: TEndpointTransport {
 }
 
 /**
- * Factory holding shared config and constructing THttpClientTransport.
+ * @brief Factory for creating HTTP client transports
+ * This factory holds shared configuration and constructs THttpClientTransport
+ * instances. It manages HTTP client configuration, headers, and provides
+ * methods for sending HTTP requests.
  */
 public class THttpClientTransportFactory {
     public var validateResponse: ?(Int32, Data) -> Unit = None
@@ -105,7 +122,8 @@ public class THttpClientTransportFactory {
     public var headers: HashMap<String, String>
 
     /**
-     * Configure default headers similar to Swift implementation.
+     * @brief Configure default headers for Thrift requests
+     * @return HashMap containing default HTTP headers for Thrift requests
      */
     public static func defaultHeaders(): HashMap<String, String> {
         var h = HashMap<String, String>()
@@ -116,30 +134,37 @@ public class THttpClientTransportFactory {
         h
     }
 
+    /**
+     * @brief Create factory with URL
+     * @param url The URL to send HTTP requests to
+     */
     public init(url!: String) {
         this.client = ClientBuilder().build()
         this.url = url
         this.headers = THttpClientTransportFactory.defaultHeaders()
     }
 
+    /**
+     * @brief Set up default headers for HTTP requests
+     */
     public func setupDefaultsForHeaders(): Unit {
         this.headers = THttpClientTransportFactory.defaultHeaders()
     }
 
+    /**
+     * @brief Create a new HTTP client transport instance
+     * @return New THttpClientTransport instance using this factory
+     */
     public func newTransport(): TTransport {
         THttpClientTransport(this)
     }
 
     /**
-     * Sends a single HTTP POST request to the configured `url` using current headers.
+     * @brief Send a single HTTP POST request to the configured URL using current headers
      * The request body is provided as-is, and the full response body is read into memory.
-     *
-     * - Returns: tuple of (statusCode, responseBody)
-     * - Header source: values from `headers` at the time of invocation
-     * - Blocking: this method performs a synchronous request/response roundtrip
-     *
-     * @param body request payload to send
-     * @return (Int32 HTTP status code, Data response body bytes)
+     * This method performs a synchronous request/response roundtrip.
+     * @param body Request payload to send
+     * @return Tuple of (HTTP status code, response body bytes)
      */
     public func post(body: Data): (Int32, Data) {
         // Build HttpHeaders from HashMap

@@ -4,32 +4,32 @@ import std.net.IPSocketAddress
 import std.net.SocketKeepAliveConfig
 
 /**
- * Abstract server transport interface for accepting client connections.
+ * @brief Abstract server transport interface for accepting client connections
+ * This interface defines the contract for server transport implementations
+ * that can accept incoming client connections in Thrift servers.
  */
 public interface TServerTransport {
     /**
-     * Start listening for incoming connections.
+     * @brief Start listening for incoming connections
      * @throws TTransportException if there's an error starting the server
      */
     func listen(): Unit
 
     /**
-     * Accept incoming connection on the server socket. When there is no incoming connection
-     * available: either it should block infinitely in a blocking implementation, either it should
-     * return null in a nonblocking implementation.
-     *
-     * @return new connection or null if no connection available
-     * @throws TTransportException if IO error
+     * @brief Accepts an incoming connection on the server socket.
+     * Blocks until a connection is available.
+     * @return a new server transport for the accepted connection
+     * @throws TTransportException if an I/O error occurs    
      */
     func accept(): TTransport
 
     /**
-     * Close the server transport and stop accepting connections.
+     * @brief Close the server transport and stop accepting connections.
      */
     func close(): Unit
 
     /**
-     * Optional method implementation. This signals to the server transport that it should break out
+     * @brief Optional method implementation. This signals to the server transport that it should break out
      * of any accept() or listen() that it is currently blocked on. This method, if implemented, MUST
      * be thread safe, as it may be called from a different thread context than the other
      * TServerTransport methods.
@@ -38,7 +38,11 @@ public interface TServerTransport {
 }
 
 /**
- * Abstract base class for server transport arguments.
+ * @brief Abstract base class for server transport arguments
+ * Provides a common structure for configuring server transport properties,
+ * including network settings, timeouts, and buffer sizes.
+ * This class supports method chaining for fluent configuration.
+ * @tparam T The concrete type of the arguments class, enabling method chaining
  */
 public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTransportArgs<T> {
     protected var _backlog: Int32 = 0 // A value of 0 means the default value will be used (currently set at 50)
@@ -53,10 +57,14 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     protected var _socketReceiveBufferSize: ?Int64 = None
     protected var _socketSendBufferSize: ?Int64 = None
 
+    /**
+     * @brief Return this instance for method chaining
+     * @return This instance cast to the concrete type T
+     */
     public open func self(): T
 
     /**
-     * Set the backlog for the server socket.
+     * @brief Set the backlog for the server socket
      * @param backlog the backlog value
      * @return this instance for method chaining
      */
@@ -66,7 +74,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the client timeout.
+     * @brief Set the client timeout
      * @param clientTimeout the timeout value in milliseconds
      * @return this instance for method chaining
      */
@@ -76,7 +84,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the port to bind to.
+     * @brief Set the port to bind to
      * @param port the port number
      * @return this instance for method chaining
      */
@@ -86,7 +94,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the bind address.
+     * @brief Set the bind address
      * @param bindAddr the address string in format "host:port"
      * @return this instance for method chaining
      */
@@ -96,7 +104,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the maximum frame size.
+     * @brief Set the maximum frame size
      * @param maxFrameSize the maximum frame size in bytes
      * @return this instance for method chaining
      */
@@ -106,7 +114,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket keep-alive configuration.
+     * @brief Set the socket keep-alive configuration
      * @param socketKeepAliveConfig the keep-alive configuration
      * @return this instance for method chaining
      */
@@ -116,7 +124,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket linger duration.
+     * @brief Set the socket linger duration
      * @param socketLinger the linger duration
      * @return this instance for method chaining
      */
@@ -126,7 +134,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set whether to enable TCP_NODELAY.
+     * @brief Set whether to enable TCP_NODELAY
      * @param socketNoDelay true to enable TCP_NODELAY, false to disable
      * @return this instance for method chaining
      */
@@ -136,7 +144,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket read timeout.
+     * @brief Set the socket read timeout
      * @param socketReadTimeout the read timeout duration
      * @return this instance for method chaining
      */
@@ -146,7 +154,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket write timeout.
+     * @brief Set the socket write timeout
      * @param socketWriteTimeout the write timeout duration
      * @return this instance for method chaining
      */
@@ -156,7 +164,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket receive buffer size.
+     * @brief Set the socket receive buffer size
      * @param socketReceiveBufferSize the receive buffer size in bytes
      * @return this instance for method chaining
      */
@@ -166,7 +174,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Set the socket send buffer size.
+     * @brief Set the socket send buffer size
      * @param socketSendBufferSize the send buffer size in bytes
      * @return this instance for method chaining
      */
@@ -176,7 +184,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the backlog value.
+     * @brief Get the backlog value
      * @return the backlog value
      */
     public func getBacklog(): Int32 {
@@ -184,7 +192,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the client timeout value.
+     * @brief Get the client timeout value
      * @return the client timeout value
      */
     public func getClientTimeout(): Int32 {
@@ -192,7 +200,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the bind address.
+     * @brief Get the bind address
      * @return the bind address string or None if not set
      */
     public func getBindAddr(): ?IPSocketAddress {
@@ -200,7 +208,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the maximum frame size.
+     * @brief Get the maximum frame size
      * @return the maximum frame size
      */
     public func getMaxFrameSize(): Int {
@@ -208,7 +216,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket keep-alive configuration.
+     * @brief Get the socket keep-alive configuration
      * @return the socket keep-alive configuration or None if not set
      */
     public func getSocketKeepAliveConfig(): ?SocketKeepAliveConfig {
@@ -216,7 +224,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket linger duration.
+     * @brief Get the socket linger duration
      * @return the socket linger duration or None if not set
      */
     public func getSocketLinger(): ?Duration {
@@ -224,7 +232,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get whether TCP_NODELAY is enabled.
+     * @brief Get whether TCP_NODELAY is enabled
      * @return true if TCP_NODELAY is enabled, false otherwise
      */
     public func getSocketNoDelay(): Bool {
@@ -232,7 +240,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket read timeout.
+     * @brief Get the socket read timeout
      * @return the socket read timeout duration or None if not set
      */
     public func getSocketReadTimeout(): ?Duration {
@@ -240,7 +248,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket write timeout.
+     * @brief Get the socket write timeout
      * @return the socket write timeout duration or None if not set
      */
     public func getSocketWriteTimeout(): ?Duration {
@@ -248,7 +256,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket receive buffer size.
+     * @brief Get the socket receive buffer size
      * @return the socket receive buffer size in bytes or None if not set
      */
     public func getSocketReceiveBufferSize(): ?Int64 {
@@ -256,7 +264,7 @@ public abstract class AbstractServerTransportArgs<T> where T <: AbstractServerTr
     }
 
     /**
-     * Get the socket send buffer size.
+     * @brief Get the socket send buffer size
      * @return the socket send buffer size in bytes or None if not set
      */
     public func getSocketSendBufferSize(): ?Int64 {

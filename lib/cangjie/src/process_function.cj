@@ -4,8 +4,12 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 /**
- * Abstract base class for process functions in Thrift services.
- * Handles the common processing logic for Thrift method calls.
+ * @brief Abstract base class for process functions in Thrift services
+ * This class handles the common processing logic for Thrift method calls,
+ * including protocol reading, error handling, and response writing.
+ * @tparam ServiceInterface The type of the service interface
+ * @tparam InArg The input argument type that must be serializable
+ * @tparam OutArg The output argument type that must be serializable
  */
 public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InArg <: TSerializable<InArg>,
     OutArg <: TSerializable<OutArg> {
@@ -13,11 +17,22 @@ public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InA
 
     private static let LOGGER: Logger = getGlobalLogger()
 
+    /**
+     * @brief Constructs a new ProcessFunction instance
+     * @param name The name of the method this process function handles
+     */
     public init(name: String) {
         methodName = name
     }
 
     /**
+     * @brief Processes a Thrift method call
+     * This method handles the complete lifecycle of a Thrift method call including
+     * reading arguments, processing the request, handling errors, and writing responses.
+     * @param seqid The sequence ID of the message
+     * @param iprot Input protocol for reading the request
+     * @param oprot Output protocol for writing the response
+     * @param iface The service interface instance to call the method on
      * @throws Exception if the protocol error occurs
      */
     public func process(seqid: Int32, iprot: TProtocol, oprot: TProtocol, iface: ServiceInterface): Unit {
@@ -82,6 +97,10 @@ public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InA
 
     protected func readArgsInstance(iprot: TProtocol): InArg
 
+    /**
+     * @brief Gets the name of the method this process function handles
+     * @return The method name
+     */
     public func getMethodName(): String {
         methodName
     }

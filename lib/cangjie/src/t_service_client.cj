@@ -1,27 +1,36 @@
 package thrift4cj
 
 /**
- * A TServiceClient is used to communicate with a TService implementation across protocols and
- * transports.
+ * @brief A TServiceClient is used to communicate with a TService implementation across protocols and transports
+ * This abstract base class provides the foundation for Thrift service clients,
+ * handling protocol communication, message sequencing, and error handling.
  */
 public abstract class TServiceClient {
     protected let iprot: TProtocol
     protected let oprot: TProtocol
     protected var seqid: Int32 = 0
 
+    /**
+     * @brief Create a service client with the same protocol for input and output
+     * @param prot The protocol to use for both input and output
+     */
     public init(prot: TProtocol) {
         this.iprot = prot
         this.oprot = prot
     }
 
+    /**
+     * @brief Create a service client with separate input and output protocols
+     * @param iprot The input protocol for reading responses
+     * @param oprot The output protocol for sending requests
+     */
     public init(iprot: TProtocol, oprot: TProtocol) {
         this.iprot = iprot
         this.oprot = oprot
     }
 
     /**
-     * Get the TProtocol being used as the input (read) protocol.
-     *
+     * @brief Get the TProtocol being used as the input (read) protocol.
      * @return the TProtocol being used as the input (read) protocol.
      */
     public func getInputProtocol(): TProtocol {
@@ -29,8 +38,7 @@ public abstract class TServiceClient {
     }
 
     /**
-     * Get the TProtocol being used as the output (write) protocol.
-     *
+     * @brief Get the TProtocol being used as the output (write) protocol.
      * @return the TProtocol being used as the output (write) protocol.
      */
     public func getOutputProtocol(): TProtocol {
@@ -55,8 +63,7 @@ public abstract class TServiceClient {
     }
 
     /**
-     * Receive a base response from the server.
-     *
+     * @brief Receive a base response from the server.
      * @param creator the creator function for the response
      * @param methodName the name of the method
      * @return the response

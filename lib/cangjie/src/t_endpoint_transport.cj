@@ -1,7 +1,10 @@
 package thrift4cj
 
 /**
- * Base transport with endpoint-oriented message size tracking and configuration.
+ * @brief Base transport with endpoint-oriented message size tracking and configuration
+ * This abstract class provides message size tracking capabilities for Thrift transports.
+ * It includes configuration support, message size limits, and consumption tracking
+ * to prevent resource exhaustion attacks and ensure proper message handling.
  */
 public abstract class TEndpointTransport <: TTransport {
     private let configuration: TConfiguration
@@ -11,7 +14,8 @@ public abstract class TEndpointTransport <: TTransport {
     protected var remainingMessageSize: Int64 = 0
 
     /**
-     * Creates a new endpoint transport with the given configuration.
+     * @brief Creates a new endpoint transport with the given configuration
+     * @param config Optional configuration object (uses default if None)
      */
     public init(config!: ?TConfiguration = None) {
         configuration = config ?? TConfiguration.DEFAULT
@@ -23,7 +27,6 @@ public abstract class TEndpointTransport <: TTransport {
 
     /**
      * Resets remainingMessageSize to the configured maximum.
-     *
      * @throws TTransportException when attempting to grow beyond known size
      */
     protected func resetConsumedMessageSize(newSize: Int64): Unit {
@@ -43,7 +46,8 @@ public abstract class TEndpointTransport <: TTransport {
     }
 
     /**
-     * Returns the configuration associated with this transport.
+     * @brief Returns the configuration associated with this transport
+     * @return The TConfiguration object used by this transport
      */
     public func getConfiguration(): TConfiguration {
         configuration
@@ -57,23 +61,26 @@ public abstract class TEndpointTransport <: TTransport {
     }
 
     /**
-     * Returns the maximum allowed frame size from the configuration.
+     * @brief Returns the maximum allowed frame size from the configuration
+     * @return The maximum allowed frame size in bytes
      */
     public func getMaxFrameSize(): Int {
         configuration.getMaxFrameSize()
     }
 
     /**
-     * Updates the maximum allowed frame size in the configuration.
+     * @brief Updates the maximum allowed frame size in the configuration
+     * @param maxFrameSize The new maximum allowed frame size in bytes
      */
     public func setMaxFrameSize(maxFrameSize: Int): Unit {
         configuration.setMaxFrameSize(maxFrameSize)
     }
 
     /**
-     * Updates known message size (e.g., after reading a frame header) while
-     * preserving already-consumed bytes.
-     *
+     * @brief Updates known message size while preserving already-consumed bytes
+     * This method is typically called after reading a frame header to update
+     * the known message size while preserving the count of already-consumed bytes.
+     * @param size The new known message size (0 to reset to maximum)
      * @throws TTransportException when new size is invalid or limits exceeded
      */
     public func updateKnownMessageSize(size: Int64): Unit {
@@ -87,8 +94,10 @@ public abstract class TEndpointTransport <: TTransport {
     }
 
     /**
-     * Throws if fewer than numBytes remain or if numBytes is negative.
-     *
+     * @brief Ensures that the specified number of bytes are available for reading
+     * Throws an exception if fewer than the requested number of bytes remain
+     * or if the requested number is negative.
+     * @param numBytes The number of bytes that must be available
      * @throws TTransportException when remaining capacity is insufficient
      */
     public func ensureReadBytesAvailable(numBytes: Int64): Unit {
@@ -100,13 +109,17 @@ public abstract class TEndpointTransport <: TTransport {
         }
     }
 
+    /**
+     * @brief Flushes the transport and resets message size tracking
+     * This method resets the consumed message size to the maximum allowed,
+     * effectively clearing the current message tracking state.
+     */
     public open override func flush(): Unit {
         this.resetConsumedMessageSize(-1)
     }
 
     /**
      * Consumes numBytes from the remaining message budget.
-     *
      * @throws TTransportException when consumption exceeds remaining bytes
      */
     protected func countConsumedMessageBytes(numBytes: Int64): Unit {

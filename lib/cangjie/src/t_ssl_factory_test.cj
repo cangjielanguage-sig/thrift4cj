@@ -39,19 +39,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcp = server.accept(timeout: Duration.second * 5)
-            let tls = TlsSocket.server(
-                tcp,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tls.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(1024, repeat: 0)
-            let n = tls.read(buf)
-            if (n > 0) {
-                tls.write(buf.slice(0, n))
-            }
-            tls.close()
+                let tcp = server.accept(timeout: Duration.second * 5)
+                let tls = TlsSocket.server(
+                    tcp,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tls.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(1024, repeat: 0)
+                let n = tls.read(buf)
+                if (n > 0) {
+                    tls.write(buf.slice(0, n))
+                }
+                tls.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -80,15 +80,15 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSocket.handshake(timeout: Duration.second * 5)
-            // Send nothing; close immediately
-            tlsSocket.close()
+                let tcpSocket = server.accept(timeout: Duration.second * 5)
+                let tlsSocket = TlsSocket.server(
+                    tcpSocket,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSocket.handshake(timeout: Duration.second * 5)
+                // Send nothing; close immediately
+                tlsSocket.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -109,16 +109,16 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSocket.handshake(timeout: Duration.second * 5)
-            tlsSocket.write("abc".toArray())
-            tlsSocket.flush()
-            tlsSocket.close()
+                let tcpSocket = server.accept(timeout: Duration.second * 5)
+                let tlsSocket = TlsSocket.server(
+                    tcpSocket,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSocket.handshake(timeout: Duration.second * 5)
+                tlsSocket.write("abc".toArray())
+                tlsSocket.flush()
+                tlsSocket.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -140,19 +140,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSocket = server.accept(timeout: Duration.second * 5)
-            let tlsSocket = TlsSocket.server(
-                tcpSocket,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSocket.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(16, repeat: 0)
-            let n = tlsSocket.read(buf)
-            if (n > 0) {
-                tlsSocket.write(buf.slice(0, n))
-            }
-            tlsSocket.close()
+                let tcpSocket = server.accept(timeout: Duration.second * 5)
+                let tlsSocket = TlsSocket.server(
+                    tcpSocket,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSocket.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(16, repeat: 0)
+                let n = tlsSocket.read(buf)
+                if (n > 0) {
+                    tlsSocket.write(buf.slice(0, n))
+                }
+                tlsSocket.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -182,23 +182,23 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            try {
-                tlsSock.handshake(timeout: Duration.second * 5)
-            } catch (e: Exception) {
-                LOGGER.error(e.message)
-            } finally {
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
                 try {
-                    tlsSock.close()
+                    tlsSock.handshake(timeout: Duration.second * 5)
                 } catch (e: Exception) {
                     LOGGER.error(e.message)
+                } finally {
+                    try {
+                        tlsSock.close()
+                    } catch (e: Exception) {
+                        LOGGER.error(e.message)
+                    }
                 }
-            }
         }
 
         // Without CustomCA we expect handshake/client-creation failure
@@ -216,15 +216,15 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            // Do not read; close cleanly after handshake
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                // Do not read; close cleanly after handshake
+                tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -246,14 +246,14 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -277,15 +277,15 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            // No reads; just close after handshake
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                // No reads; just close after handshake
+                tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -310,13 +310,13 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(tcpSock, sessionContext: None, serverConfig: TlsServerConfig(certs, key))
-            tlsSock.handshake(timeout: Duration.second * 5)
-            // keep open until client closes
-            let buf = Array<Byte>(1, repeat: 0)
-            _ = tlsSock.read(buf) // may block until client closes
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(tcpSock, sessionContext: None, serverConfig: TlsServerConfig(certs, key))
+                tlsSock.handshake(timeout: Duration.second * 5)
+                // keep open until client closes
+                let buf = Array<Byte>(1, repeat: 0)
+                _ = tlsSock.read(buf) // may block until client closes
+                tlsSock.close()
         }
 
         var cfg = TlsClientConfig()
@@ -346,14 +346,14 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                tlsSock.close()
         }
 
         var clientCfg = TlsClientConfig()
@@ -377,7 +377,8 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         // Windows 10 Exception: Failed to connect: connect timeout.
         @Expect(true, ex.getOrThrow() is SocketException || ex.getOrThrow() is SocketTimeoutException)
         var failedToConnect = ex.getOrThrow().message.contains("Failed to connect")
-        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") || ex.getOrThrow().message.contains("connect timeout")
+        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") ||
+            ex.getOrThrow().message.contains("connect timeout")
         @Expect(true, failedToConnect && connectionDetails)
     }
 
@@ -389,23 +390,23 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            try {
-                tlsSock.handshake(timeout: Duration.second * 5)
-            } catch (e: Exception) {
-                LOGGER.error(e.message)
-            } finally {
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
                 try {
-                    tlsSock.close()
+                    tlsSock.handshake(timeout: Duration.second * 5)
                 } catch (e: Exception) {
                     LOGGER.error(e.message)
+                } finally {
+                    try {
+                        tlsSock.close()
+                    } catch (e: Exception) {
+                        LOGGER.error(e.message)
+                    }
                 }
-            }
         }
 
         @AssertThrows[Exception]({
@@ -422,19 +423,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(32, repeat: 0)
-            let n = tlsSock.read(buf)
-            if (n > 0) {
-                tlsSock.write(buf.slice(0, n))
-            }
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(32, repeat: 0)
+                let n = tlsSock.read(buf)
+                if (n > 0) {
+                    tlsSock.write(buf.slice(0, n))
+                }
+                tlsSock.close()
         }
 
         let client = TSSLTransportFactory.getClientSocketWithCerts("localhost", port, 5000, certs)
@@ -456,19 +457,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(24, repeat: 0)
-            let n = tlsSock.read(buf)
-            if (n > 0) {
-                tlsSock.write(buf.slice(0, n))
-            }
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(24, repeat: 0)
+                let n = tlsSock.read(buf)
+                if (n > 0) {
+                    tlsSock.write(buf.slice(0, n))
+                }
+                tlsSock.close()
         }
 
         var cfg = TlsClientConfig()
@@ -493,19 +494,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(32, repeat: 0)
-            let n = tlsSock.read(buf)
-            if (n > 0) {
-                tlsSock.write(buf.slice(0, n))
-            }
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(32, repeat: 0)
+                let n = tlsSock.read(buf)
+                if (n > 0) {
+                    tlsSock.write(buf.slice(0, n))
+                }
+                tlsSock.close()
         }
 
         let client = TSSLTransportFactory.getClientSocketWithCaPem(
@@ -531,19 +532,19 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
 
         let serverJob = spawn {
             =>
-            let tcpSock = server.accept(timeout: Duration.second * 5)
-            let tlsSock = TlsSocket.server(
-                tcpSock,
-                sessionContext: None,
-                serverConfig: TlsServerConfig(certs, key)
-            )
-            tlsSock.handshake(timeout: Duration.second * 5)
-            var buf = Array<Byte>(16, repeat: 0)
-            let n = tlsSock.read(buf)
-            if (n > 0) {
-                tlsSock.write(buf.slice(0, n))
-            }
-            tlsSock.close()
+                let tcpSock = server.accept(timeout: Duration.second * 5)
+                let tlsSock = TlsSocket.server(
+                    tcpSock,
+                    sessionContext: None,
+                    serverConfig: TlsServerConfig(certs, key)
+                )
+                tlsSock.handshake(timeout: Duration.second * 5)
+                var buf = Array<Byte>(16, repeat: 0)
+                let n = tlsSock.read(buf)
+                if (n > 0) {
+                    tlsSock.write(buf.slice(0, n))
+                }
+                tlsSock.close()
         }
 
         let client = TSSLTransportFactory.getClientSocketTrustAll("localhost", port, 5000)
@@ -566,7 +567,8 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         // Windows 10 Exception: SocketTimeoutException: Failed to connect: connect timeout.
         @Expect(true, ex.getOrThrow() is SocketException || ex.getOrThrow() is SocketTimeoutException)
         var failedToConnect = ex.getOrThrow().message.contains("Failed to connect")
-        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") || ex.getOrThrow().message.contains("connect timeout")
+        var connectionDetails = ex.getOrThrow().message.contains("Connection refused") ||
+            ex.getOrThrow().message.contains("connect timeout")
         @Expect(true, failedToConnect && connectionDetails)
     }
 

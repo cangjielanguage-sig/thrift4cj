@@ -1,7 +1,10 @@
 package thrift4cj
 
 /**
- * In-memory transport with independent read and write buffers.
+ * @brief In-memory transport with independent read and write buffers
+ * This transport provides in-memory data storage with separate read and write
+ * buffers, allowing for efficient data processing and manipulation. It extends
+ * TEndpointTransport to provide message size tracking and configuration support.
  */
 public class TMemoryBufferTransport <: TEndpointTransport {
     private var _position: Int32 = 0
@@ -11,8 +14,8 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     private var flushHandler: ?(TMemoryBufferTransport, Data) -> Unit = None
 
     /**
-     * Current read position (index) within the read buffer.
-     * @return current position, in bytes from the start of {@code readBuffer}
+     * @brief Current read position (index) within the read buffer
+     * @return Current position, in bytes from the start of readBuffer
      */
     public prop position: Int32 {
         get() {
@@ -21,9 +24,9 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Accessor to the current read buffer contents.
+     * @brief Accessor to the current read buffer contents
      * Note: This exposes the internal array; do not mutate it from outside.
-     * @return the internal read buffer
+     * @return The internal read buffer
      */
     public prop readBuffer: Data {
         get() {
@@ -32,9 +35,9 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Accessor to the current write buffer contents.
+     * @brief Accessor to the current write buffer contents
      * Note: This exposes the internal array; do not mutate it from outside.
-     * @return the internal write buffer
+     * @return The internal write buffer
      */
     public prop writeBuffer: Data {
         get() {
@@ -43,9 +46,9 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Remaining readable bytes from the current position.
+     * @brief Remaining readable bytes from the current position
      * Never negative; values less than zero are clamped to 0.
-     * @return number of bytes available to read
+     * @return Number of bytes available to read
      */
     public prop bytesRemainingInBuffer: Int32 {
         get() {
@@ -59,9 +62,9 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Advance the read position by the requested amount, without overrunning the buffer.
-     * The advance is clamped to the current {@link #bytesRemainingInBuffer}.
-     * @param size desired number of bytes to consume
+     * @brief Advance the read position by the requested amount, without overrunning the buffer
+     * The advance is clamped to the current bytesRemainingInBuffer.
+     * @param size Desired number of bytes to consume
      */
     public func consumeBuffer(size: Int32): Unit {
         let advance = min(size, bytesRemainingInBuffer)
@@ -69,8 +72,8 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Clear both read and write buffers.
-     * Note: The current {@link #position} is preserved.
+     * @brief Clear both read and write buffers.
+     * Note: The current position is preserved.
      */
     public func clear(): Unit {
         _readBuffer = Data()
@@ -78,17 +81,17 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Create transport with optional flush handler.
-     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     * @brief Create transport with optional flush handler.
+     * @param flushHandler callback invoked on flush() as (this, writeBuffer); may be None
      */
     public init(flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
         this.flushHandler = flushHandler
     }
 
     /**
-     * Create transport with predefined read buffer and optional flush handler.
+     * @brief Create transport with predefined read buffer and optional flush handler.
      * @param readBuffer initial contents of the read buffer
-     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     * @param flushHandler callback invoked on flush() as (this, writeBuffer); may be None
      */
     public init(readBuffer: Data, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
         this.flushHandler = flushHandler
@@ -96,9 +99,9 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Create transport with configuration and optional flush handler.
+     * @brief Create transport with configuration and optional flush handler.
      * @param config configuration for the transport
-     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     * @param flushHandler callback invoked on flush() as (this, writeBuffer); may be None
      */
     public init(config: TConfiguration, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
         super(config: config)
@@ -106,10 +109,10 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Create transport with predefined read buffer, configuration, and optional flush handler.
+     * @brief Create transport with predefined read buffer, configuration, and optional flush handler.
      * @param readBuffer initial contents of the read buffer
      * @param config configuration for the transport
-     * @param flushHandler callback invoked on {@link #flush()} as {@code (this, writeBuffer)}; may be None
+     * @param flushHandler callback invoked on flush() as (this, writeBuffer); may be None
      */
     public init(config: TConfiguration, readBuffer: Data, flushHandler!: ?(TMemoryBufferTransport, Data) -> Unit = None) {
         super(config: config)
@@ -118,7 +121,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Replace internal buffers.
+     * @brief Replace internal buffers.
      * Position is preserved to allow incremental parsing across buffer boundaries.
      * @param readBuffer new read buffer; defaults to empty
      * @param writeBuffer new write buffer; defaults to empty
@@ -129,7 +132,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Read up to {@code size} bytes, advancing {@link #position} accordingly.
+     * @brief Read up to size bytes, advancing position accordingly.
      * Returns an empty buffer when no bytes remain.
      * @param size maximum number of bytes to read
      * @return a buffer with the bytes read; empty if nothing available
@@ -146,8 +149,8 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Append data to the write buffer.
-     * No-op if {@code data} is empty.
+     * @brief Append data to the write buffer.
+     * No-op if data is empty.
      * @param data bytes to append
      */
     public func write(data: Data): Unit {
@@ -158,8 +161,8 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * Invoke the flush handler with the current write buffer.
-     * This method does not clear or modify the {@link #writeBuffer}.
+     * @brief Invoke the flush handler with the current write buffer.
+     * This method does not clear or modify the write buffer.
      */
     public override func flush(): Unit {
         flushHandler?(this, writeBuffer)

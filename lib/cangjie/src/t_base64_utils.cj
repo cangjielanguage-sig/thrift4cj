@@ -1,8 +1,9 @@
 package thrift4cj
 
 /**
- * Base64 encoding and decoding utilities for Thrift.
- * Provides efficient low-level Base64 operations for encoding/decoding byte arrays.
+ * @brief Base64 encoding and decoding utilities for Thrift
+ * This class provides efficient low-level Base64 operations for encoding/decoding byte arrays.
+ * It includes static methods for direct array manipulation without creating intermediate objects.
  */
 public class TBase64Utils {
     /**
@@ -28,11 +29,10 @@ public class TBase64Utils {
         255, 255, 255, 255, 255]
 
     /**
-     * Encode len bytes of data in src at offset srcOff, storing the result into dst at offset dstOff.
+     * @brief Encode len bytes of data in src at offset srcOff, storing the result into dst at offset dstOff
      * len must be 1, 2, or 3. dst must have at least len+1 bytes of space at dstOff. src and dst
      * should not be the same object. This method does no validation of the input values in the
      * interest of performance.
-     *
      * @param src the source of bytes to encode
      * @param srcOff the offset into the source to read the unencoded bytes
      * @param len the number of bytes to encode (must be 1, 2, or 3)
@@ -56,11 +56,10 @@ public class TBase64Utils {
     }
 
     /**
-     * Decode len bytes of data in src at offset srcOff, storing the result into dst at offset dstOff.
+     * @brief Decode len bytes of data in src at offset srcOff, storing the result into dst at offset dstOff
      * len must be 2, 3, or 4. dst must have at least len-1 bytes of space at dstOff. src and dst may
      * be the same object as long as dstoff <= srcOff. This method does no validation of the input
      * values in the interest of performance.
-     *
      * @param src the source of bytes to decode
      * @param srcOff the offset into the source to read the encoded bytes
      * @param len the number of bytes to decode (must be 2, 3, or 4)

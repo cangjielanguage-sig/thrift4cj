@@ -5,7 +5,10 @@ import std.net.TcpSocket
 import std.net.IPSocketAddress
 
 /**
- * TServerSocket implements TServerTransport using std.net.ServerSocket.
+ * @brief TServerSocket implements TServerTransport using std.net.ServerSocket
+ * This class provides a Thrift server transport that binds to a TCP port
+ * and accepts incoming client connections. It manages client timeouts
+ * and integrates with `ServerSocketTransportArgs` for detailed configuration.
  */
 public class TServerSocket <: TServerTransport {
     /**
@@ -16,56 +19,65 @@ public class TServerSocket <: TServerTransport {
     private let args: ServerSocketTransportArgs
 
     /**
-     * Timeout for client sockets from accept
+     * @brief Timeout for client sockets from accept
      */
     private var clientTimeout: Int32 = 0
 
     /**
-     * Creates a server socket from underlying socket object
+     * @brief Create a server socket from underlying socket object
+     * @param serverSocket The underlying TcpServerSocket to use
      */
     public init(serverSocket: TcpServerSocket) {
         this(serverSocket, 0)
     }
 
     /**
-     * Creates a server socket from underlying socket object
+     * @brief Create a server socket from underlying socket object with client timeout
+     * @param serverSocket The underlying TcpServerSocket to use
+     * @param clientTimeout Timeout for client connections in milliseconds
      */
     public init(serverSocket: TcpServerSocket, clientTimeout: Int32) {
         this(ServerSocketTransportArgs().serverSocket(serverSocket).clientTimeout(clientTimeout))
     }
 
     /**
-     * Creates just a port listening server socket
+     * @brief Create a server socket listening on a specific port
+     * @param port The port number to listen on
      */
     public init(port: UInt16) {
         this(port, 0)
     }
 
     /**
-     * Creates just a port listening server socket
+     * @brief Create a server socket listening on a specific port with client timeout
+     * @param port The port number to listen on
+     * @param clientTimeout Timeout for client connections in milliseconds
      */
     public init(port: UInt16, clientTimeout: Int32) {
         this(IPSocketAddress("127.0.0.1", port), clientTimeout)
     }
 
     /**
-     * Creates a server socket bound to a specific address
+     * @brief Create a server socket bound to a specific address
+     * @param bindAddr The IP address and port to bind to
      */
     public init(bindAddr: IPSocketAddress) {
         this(bindAddr, 0)
     }
 
     /**
-     * Creates a server socket bound to a specific address with timeout
+     * @brief Create a server socket bound to a specific address with client timeout
+     * @param bindAddr The IP address and port to bind to
+     * @param clientTimeout Timeout for client connections in milliseconds
      */
     public init(bindAddr: IPSocketAddress, clientTimeout: Int32) {
         this(ServerSocketTransportArgs().bindAddr(bindAddr).clientTimeout(clientTimeout))
     }
 
     /**
-     * Creates a server socket from transport arguments
-     *
-     * @throws TTransportException - NOT_OPEN if no bind address is provided
+     * @brief Create a server socket from transport arguments
+     * @param args The server socket transport configuration arguments
+     * @throws TTransportException NOT_OPEN if no bind address is provided
      */
     public init(args: ServerSocketTransportArgs) {
         this.args = args
@@ -85,10 +97,17 @@ public class TServerSocket <: TServerTransport {
         }
     }
 
+    /**
+     * @brief Start listening for incoming connections
+     */
     public func listen(): Unit {
         serverSocket.bind()
     }
 
+    /**
+     * @brief Accept an incoming client connection
+     * @return A TTransport representing the client connection
+     */
     public func accept(): TTransport {
         let result = serverSocket.accept()
         let socket = TSocket(result)
@@ -96,20 +115,31 @@ public class TServerSocket <: TServerTransport {
         socket
     }
 
+    /**
+     * @brief Close the server socket
+     */
     public func close(): Unit {
         serverSocket.close()
     }
 
+    /**
+     * @brief Interrupt the server socket (closes it)
+     */
     public func interrupt(): Unit {
         close()
     }
 
+    /**
+     * @brief Check if the server socket is closed
+     * @return True if the socket is closed, false otherwise
+     */
     public func isClosed(): Bool {
         serverSocket.isClosed()
     }
 
     /**
-     * Get the underlying server socket
+     * @brief Get the underlying server socket
+     * @return The underlying TcpServerSocket instance
      */
     public func getServerSocket(): TcpServerSocket {
         serverSocket

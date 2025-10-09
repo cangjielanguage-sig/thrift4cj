@@ -7,7 +7,10 @@ import stdx.net.tls.TlsSocket
 import stdx.net.tls.TlsServerConfig
 
 /**
- * SSL/TLS server socket implementation that wraps a TcpServerSocket with TLS functionality.
+ * @brief SSL/TLS server socket implementation that wraps a TcpServerSocket with TLS functionality
+ * This class provides secure server socket functionality by wrapping a TcpServerSocket
+ * with TLS encryption. It handles TLS handshakes, socket configuration, and creates
+ * secure transport instances for client connections.
  */
 public class TSSLServerSocket <: TServerTransport {
     private let serverSocket: TcpServerSocket
@@ -15,7 +18,10 @@ public class TSSLServerSocket <: TServerTransport {
     private let args: TSSLServerSocketTransportArgs
 
     /**
-     * Create a TLS server socket with the specified configuration
+     * @brief Create a TLS server socket with the specified configuration
+     * @param serverSocket The underlying TcpServerSocket to wrap
+     * @param serverConfig The TLS server configuration for encryption
+     * @param args The SSL server socket transport arguments
      */
     public init(
         serverSocket: TcpServerSocket,
@@ -27,13 +33,16 @@ public class TSSLServerSocket <: TServerTransport {
         this.args = args
     }
 
+    /**
+     * @brief Start listening for incoming TLS connections
+     */
     public func listen(): Unit {
         serverSocket.bind()
     }
 
     /**
-     * Accept a TLS connection from the server socket
-     * @return a TTransport object representing the TLS connection
+     * @brief Accept a TLS connection from the server socket
+     * @return A TTransport object representing the TLS connection
      * @throws TTransportException if the connection cannot be accepted
      */
     public func accept(): TTransport {
@@ -78,20 +87,31 @@ public class TSSLServerSocket <: TServerTransport {
         throw TTransportException(TTransportException.NOT_OPEN, "Failed to accept TLS connection")
     }
 
+    /**
+     * @brief Close the TLS server socket
+     */
     public func close(): Unit {
         serverSocket.close()
     }
 
+    /**
+     * @brief Interrupt the TLS server socket (closes it)
+     */
     public func interrupt(): Unit {
         close()
     }
 
+    /**
+     * @brief Check if the TLS server socket is closed
+     * @return True if the socket is closed, false otherwise
+     */
     public func isClosed(): Bool {
         serverSocket.isClosed()
     }
 
     /**
-     * Get the underlying server socket
+     * @brief Get the underlying server socket
+     * @return The underlying TcpServerSocket instance
      */
     public func getServerSocket(): TcpServerSocket {
         serverSocket

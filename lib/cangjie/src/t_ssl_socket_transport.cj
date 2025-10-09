@@ -7,8 +7,10 @@ import stdx.log.Logger
 import stdx.log.getGlobalLogger
 
 /**
- * TLS-backed transport. Wraps a TlsSocket and adapts it to TTransport.
- *
+ * @brief TLS-backed transport that wraps a TlsSocket and adapts it to TTransport
+ * This class provides secure transport functionality by wrapping a TlsSocket
+ * with TLS encryption. It handles TLS handshakes, connection establishment,
+ * and provides secure data transmission for Thrift protocols.
  * Notes:
  * - Cangjie does not provide a global CA store. Configure verification per-socket
  *   via TlsClientConfig.verifyMode (e.g., CustomCA or TrustAll).
@@ -21,12 +23,20 @@ public class TSSLSocketTransport <: TEndpointTransport {
     private let _tls: TlsSocket
     private static let LOGGER: Logger = getGlobalLogger()
 
+    /**
+     * @brief Get the underlying TLS socket
+     * @return The TlsSocket instance used for secure communication
+     */
     public prop tls: TlsSocket {
         get() {
             _tls
         }
     }
 
+    /**
+     * @brief Get the underlying TCP socket
+     * @return The TcpSocket instance used for the underlying connection
+     */
     public prop tcp: TcpSocket {
         get() {
             _tcp
@@ -34,11 +44,10 @@ public class TSSLSocketTransport <: TEndpointTransport {
     }
 
     /**
-     * Create a TLS client transport and perform the TLS handshake.
-     *
-     * @param host remote hostname or IP
-     * @param port remote port
-     * @param timeoutMillis connect/handshake timeout in milliseconds (0 means no timeout)
+     * @brief Create a TLS client transport and perform the TLS handshake
+     * @param host Remote hostname or IP address
+     * @param port Remote port number
+     * @param timeoutMillis Connect/handshake timeout in milliseconds (0 means no timeout)
      * @param config TLS client configuration (must set verifyMode explicitly)
      * @throws TTransportException.NOT_OPEN on connect or TLS handshake failures
      */
@@ -82,17 +91,26 @@ public class TSSLSocketTransport <: TEndpointTransport {
     }
 
     /**
-     * Alternative constructor with an existing connected TlsSocket.
+     * @brief Alternative constructor with an existing connected TlsSocket
+     * @param tcp The underlying TCP socket
+     * @param tls The TLS socket for secure communication
      */
     public init(tcp: TcpSocket, tls: TlsSocket) {
         _tcp = tcp
         _tls = tls
     }
 
+    /**
+     * @brief Check if the TLS transport is open
+     * @return True if the transport is open, false otherwise
+     */
     public func isOpen(): Bool {
         !_tls.isClosed()
     }
 
+    /**
+     * @brief Close the TLS transport
+     */
     public func close(): Unit {
         try {
             _tls.close()
@@ -102,6 +120,9 @@ public class TSSLSocketTransport <: TEndpointTransport {
     }
 
     /**
+     * @brief Read data from the TLS transport
+     * @param size Number of bytes to read
+     * @return Data containing the read bytes
      * @throws TTransportException.END_OF_FILE when the stream closes before reading requested bytes
      */
     public func read(size: Int32): Data {
@@ -121,6 +142,10 @@ public class TSSLSocketTransport <: TEndpointTransport {
         Data(buf)
     }
 
+    /**
+     * @brief Write data to the TLS transport
+     * @param data The data to write
+     */
     public func write(data: Data): Unit {
         if (data.size == 0) {
             LOGGER.warn("TSSLSocketTransport.write called with empty data")
@@ -129,10 +154,17 @@ public class TSSLSocketTransport <: TEndpointTransport {
         _tls.write(data.toArray())
     }
 
+    /**
+     * @brief Flush any buffered data to the TLS transport
+     */
     public func flush(): Unit {
         _tls.flush()
     }
 
+    /**
+     * @brief Get or set the read timeout for the TLS transport
+     * @return The current read timeout duration, or None if no timeout is set
+     */
     public mut prop readTimeout: ?Duration {
         get() {
             _tls.readTimeout
@@ -142,6 +174,10 @@ public class TSSLSocketTransport <: TEndpointTransport {
         }
     }
 
+    /**
+     * @brief Get or set the write timeout for the TLS transport
+     * @return The current write timeout duration, or None if no timeout is set
+     */
     public mut prop writeTimeout: ?Duration {
         get() {
             _tls.writeTimeout
