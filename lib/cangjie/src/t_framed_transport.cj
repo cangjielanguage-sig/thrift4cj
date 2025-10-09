@@ -1,24 +1,21 @@
 package thrift4cj
 
 /**
- * @brief Length-prefixed (framed) transport layered over another TTransport.
- *
+ * @brief Length-prefixed (framed) transport layered over another TTransport
  * Frames are written as: a 4-byte big-endian header containing the payload size,
  * followed by the payload bytes. Reads never cross frame boundaries and will
  * transparently read the next frame header once the current frame is exhausted.
- *
  * Size limits are enforced both when reading headers and when flushing writes.
- *
  * Thread-safety: instances are not thread-safe; synchronize externally if needed.
  */
 public class TFramedTransport <: TTransport {
     /**
-     * 4-byte big-endian frame header length, in bytes.
+     * @brief 4-byte big-endian frame header length, in bytes
      */
     public static let HEADER_SIZE: Int32 = 4
 
     /**
-     * Default maximum allowed frame size, in bytes.
+     * @brief Default maximum allowed frame size, in bytes
      */
     public static let DEFAULT_MAX_FRAME_SIZE: Int32 = 16384000
 
@@ -47,8 +44,7 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Read and validate the next frame header.
-     *
+     * @brief Read and validate the next frame header.
      * @throws TTransportException(SizeLimit) if the decoded size exceeds maxFrameSize.
      */
     private func readHeader(): Unit {
@@ -66,13 +62,12 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Read up to {@code size} bytes from the current frame.
+     * @brief Read up to size bytes from the current frame
      * If the current frame is exhausted, the next call will read a new header.
-     * Returns an empty buffer only if {@code size <= 0}.
-     *
-     * @param size maximum number of bytes to read
-     * @return at most {@code size} bytes from the current frame
-     * @throws TTransportException - CORRUPTED_DATA if the frame is corrupted
+     * Returns an empty buffer only if size <= 0.
+     * @param size Maximum number of bytes to read
+     * @return At most size bytes from the current frame
+     * @throws TTransportException.CORRUPTED_DATA if the frame is corrupted
      */
     public override func read(size: Int32): Data {
         if (size <= 0) {
@@ -96,9 +91,9 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Buffer data for the next frame.
-     * The data is not sent until {@link #flush()} is called.
-     * @param data bytes to append to the pending frame; no-op if empty
+     * @brief Buffer data for the next frame
+     * The data is not sent until flush() is called.
+     * @param data Bytes to append to the pending frame; no-op if empty
      */
     public override func write(data: Data): Unit {
         if (data.size == 0) {
@@ -108,10 +103,9 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Flush the buffered payload as a single frame.
+     * @brief Flush the buffered payload as a single frame
      * Writes a 4-byte big-endian header followed by the payload bytes.
-     *
-     * @throws TTransportException(SizeLimit) when the payload exceeds {@code maxFrameSize}
+     * @throws TTransportException.MESSAGE_SIZE_LIMIT when the payload exceeds maxFrameSize
      */
     public override func flush(): Unit {
         let buff = writeBuffer
@@ -131,28 +125,29 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Open the underlying transport.
+     * @brief Open the underlying transport
      */
     public override func open(): Unit {
         transport.open()
     }
     /**
-     * Close the underlying transport.
+     * @brief Close the underlying transport
      */
     public override func close(): Unit {
         transport.close()
     }
     /**
-     * Whether the underlying transport is open.
+     * @brief Check whether the underlying transport is open
+     * @return True if the underlying transport is open, false otherwise
      */
     public override func isOpen(): Bool {
         transport.isOpen()
     }
 
     /**
-     * Encode a payload length as a 4-byte big-endian header.
-     * @param size payload size in bytes; only the low 32 bits are encoded
-     * @return a 4-byte buffer containing the big-endian representation
+     * @brief Encode a payload length as a 4-byte big-endian header
+     * @param size Payload size in bytes; only the low 32 bits are encoded
+     * @return A 4-byte buffer containing the big-endian representation
      */
     public static func encodeFrameSize(size: Int32): Data {
         var d: Data = Data(4, repeat: 0)
@@ -164,9 +159,9 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * Decode a 4-byte big-endian header into a payload length.
-     * @param data a buffer of exactly 4 bytes representing the frame header
-     * @return decoded payload size in bytes (non-negative)
+     * @brief Decode a 4-byte big-endian header into a payload length
+     * @param data A buffer of exactly 4 bytes representing the frame header
+     * @return Decoded payload size in bytes (non-negative)
      */
     public static func decodeFrameSize(data: Data): Int32 {
         var s: Int32 = 0

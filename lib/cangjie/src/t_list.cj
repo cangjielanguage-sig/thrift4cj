@@ -8,8 +8,10 @@ import std.core.Hashable
 type Storage<E> = ArrayList<E>
 
 /**
- * @brief Thrift list implementation wrapping ArrayList.
+ * @brief Thrift list implementation wrapping ArrayList
  * Provides serializable list operations with type safety for Thrift protocol.
+ * This generic list class supports all Thrift serializable element types and
+ * implements standard collection interfaces for interoperability.
  */
 public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E>> where E <: TSerializable<E> & Hashable & Equatable<E> {
     let storage: Storage<E>
@@ -70,10 +72,17 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         storage.add(all: all)
     }
 
+    /**
+     * @brief Clear all elements from the list
+     */
     public func clear(): Unit {
         storage.clear()
     }
 
+    /**
+     * @brief Get the number of elements in the list
+     * @return The size of the list
+     */
     public prop size: Int64 {
         get() {
             return storage.size
@@ -88,14 +97,28 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         storage
     }
 
+    /**
+     * @brief Get an iterator over the list elements
+     * @return Iterator for traversing the list elements
+     */
     public func iterator(): Iterator<E> {
         return storage.iterator()
     }
 
+    /**
+     * @brief Check if two lists are equal
+     * @param other The other list to compare with
+     * @return True if the lists contain the same elements in the same order
+     */
     public operator func ==(other: TList<E>): Bool {
         storage == other.storage
     }
 
+    /**
+     * @brief Check if two lists are not equal
+     * @param other The other list to compare with
+     * @return True if the lists contain different elements or different order
+     */
     public operator func !=(other: TList<E>): Bool {
         storage != other.storage
     }
@@ -108,7 +131,10 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         TType.LIST
     }
 
-    /*
+    /**
+     * @brief Read a list from a Thrift protocol
+     * @param proto The Thrift protocol to read from
+     * @return A new TList containing the read elements
      * @throws TException if the element type mismatches `E`
      */
     public static func read(proto: TProtocol): TList<E> {
@@ -129,6 +155,10 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         return list
     }
 
+    /**
+     * @brief Write the list to a Thrift protocol
+     * @param proto The Thrift protocol to write to
+     */
     public func write(proto: TProtocol): Unit {
         proto.writeListBegin(E.thriftType(), Int32(storage.size))
         for (element in storage) {
@@ -137,6 +167,10 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         proto.writeListEnd()
     }
 
+    /**
+     * @brief Calculate hash code for the list
+     * @return Hash code based on all elements in the list
+     */
     public func hashCode(): Int64 {
         var hasher = DefaultHasher()
 
@@ -148,6 +182,11 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         return hasher.finish()
     }
 
+    /**
+     * @brief Compare this list with another list
+     * @param that The other list to compare with
+     * @return Ordering based on list size comparison
+     */
     public func compare(that: TList<E>): Ordering {
         if (size > that.size) {
             return Ordering.GT
@@ -158,6 +197,10 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
         Ordering.EQ
     }
 
+    /**
+     * @brief Get string representation of the list
+     * @return String showing the list type and size
+     */
     public func toString(): String {
         "TList[size=${storage.size}]"
     }

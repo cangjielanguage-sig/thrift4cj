@@ -3,9 +3,10 @@ package thrift4cj
 import std.convert.Parsable
 
 /**
- * @brief TBinaryProtocol implements the Thrift binary protocol.
+ * @brief TBinaryProtocol implements the Thrift binary protocol
  * This protocol writes data in a binary format that is efficient for network transmission.
- * Supports both strict and non-strict modes for reading and writing messages.
+ * It supports both strict and non-strict modes for reading and writing messages, providing
+ * compatibility with different Thrift client versions.
  */
 public class TBinaryProtocol <: TProtocol {
     // Version constants
@@ -245,30 +246,58 @@ public class TBinaryProtocol <: TProtocol {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a map
+     * @param keyType The type of the map keys
+     * @param valueType The type of the map values
+     * @param size The number of key-value pairs in the map
+     */
     public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
         this.writeByte(keyType.toByte())
         this.writeByte(valueType.toByte())
         this.writeInt32(size)
     }
 
+    /**
+     * @brief Write the end of a map
+     * No-op for binary protocol.
+     */
     public func writeMapEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a set
+     * @param elementType The type of elements in the set
+     * @param size The number of elements in the set
+     */
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
         this.writeByte(elementType.toByte())
         this.writeInt32(size)
     }
 
+    /**
+     * @brief Write the end of a set
+     * No-op for binary protocol.
+     */
     public func writeSetEnd(): Unit {
         // No-op for binary protocol
     }
 
+    /**
+     * @brief Write the beginning of a list
+     * @param elementType The type of elements in the list
+     * @param size The number of elements in the list
+     */
     public func writeListBegin(elementType: TType, size: Int32): Unit {
         this.writeByte(elementType.toByte())
         this.writeInt32(size)
     }
 
+    /**
+     * @brief Write the end of a list
+     * No-op for binary protocol.
+     */
     public func writeListEnd(): Unit {
         // No-op for binary protocol
     }
@@ -327,8 +356,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a 16-bit integer
-     *
+     * @brief Read a 16-bit integer
      * @return the 16-bit integer
      * @throws TProtocolException on malformed data or bad version
      */
@@ -342,8 +370,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a 32-bit integer
-     *
+     * @brief Read a 32-bit integer
      * @return the 32-bit integer
      * @throws TProtocolException on malformed data or bad version
      */
@@ -357,8 +384,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a 32-bit unsigned integer
-     *
+     * @brief Read a 32-bit unsigned integer
      * @return the 32-bit unsigned integer
      * @throws TProtocolException on malformed data or bad version
      */
@@ -372,8 +398,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a 64-bit integer
-     *
+     * @brief Read a 64-bit integer
      * @return the 64-bit integer
      * @throws TProtocolException on malformed data or bad version
      */
@@ -388,8 +413,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Read a 64-bit floating point number
-     *
+     * @brief Read a 64-bit floating point number
      * @return the 64-bit floating point number
      * @throws TProtocolException on malformed data or bad version
      */
@@ -427,6 +451,11 @@ public class TBinaryProtocol <: TProtocol {
         String.fromUtf8(bytes)
     }
 
+    /**
+     * @brief Read a message type from the transport
+     * @return The message type (CALL, REPLY, EXCEPTION, ONEWAY)
+     * @throws TProtocolException if unexpected end of input occurs
+     */
     public func readMessageType(): TMessageType {
         let byte = this.readByte()
         TMessageType.fromByte(byte)
@@ -474,16 +503,28 @@ public class TBinaryProtocol <: TProtocol {
         this.writeByte(byteValue)
     }
 
+    /**
+     * @brief Write a single byte to the transport
+     * @param value The byte value to write
+     */
     public func writeByte(value: Byte): Unit {
         this.transport.write(Data(value))
     }
 
+    /**
+     * @brief Write a 16-bit integer to the transport
+     * @param value The 16-bit integer to write (big-endian format)
+     */
     public func writeInt16(value: Int16): Unit {
         // Convert Int16 to big-endian bytes
         let bytes: Data = Data(UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
         this.transport.write(bytes)
     }
 
+    /**
+     * @brief Write a 32-bit integer to the transport
+     * @param value The 32-bit integer to write (big-endian format)
+     */
     public func writeInt32(value: Int32): Unit {
         // Convert Int32 to big-endian bytes
         let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
@@ -498,6 +539,10 @@ public class TBinaryProtocol <: TProtocol {
         this.transport.write(bytes)
     }
 
+    /**
+     * @brief Write a 64-bit integer to the transport
+     * @param value The 64-bit integer to write (big-endian format)
+     */
     public func writeInt64(value: Int64): Unit {
         // Convert Int64 to big-endian bytes
         let bytes: Data = Data(UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
@@ -506,6 +551,10 @@ public class TBinaryProtocol <: TProtocol {
         this.transport.write(bytes)
     }
 
+    /**
+     * @brief Write a 64-bit floating point number to the transport
+     * @param value The 64-bit floating point number to write (big-endian format)
+     */
     public func writeFloat64(value: Float64): Unit {
         // Convert Float64 to big-endian bytes using bit manipulation
         let bits = value.toBits()
@@ -586,8 +635,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * Check if the string read length is valid.
-     *
+     * @brief Check if the string read length is valid.
      * @param size The length of the string to read.
      * @throws TProtocolException if the string read length is invalid.
      */

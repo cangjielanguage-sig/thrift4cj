@@ -1,9 +1,10 @@
 package thrift4cj
 
 /**
- * @brief TByteArrayTransport implements TTransport using Data as storage.
+ * @brief TByteArrayTransport implements TTransport using Data as storage
  * This is a simple in-memory transport for testing and small data operations.
- * Provides efficient random access to buffered data with automatic growth.
+ * It provides efficient random access to buffered data with automatic growth
+ * and supports both reading and writing operations on the internal buffer.
  */
 public class TByteArrayTransport <: TEndpointTransport {
     private var buffer: Data
@@ -40,7 +41,8 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Constructor with configuration
+     * @brief Constructor with configuration
+     * @param config The transport configuration
      */
     public init(config: TConfiguration) {
         super(config: config)
@@ -50,7 +52,9 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Constructor with initial data and configuration
+     * @brief Constructor with initial data and configuration
+     * @param config The transport configuration
+     * @param capacity The initial capacity of the buffer in bytes
      */
     public init(config: TConfiguration, capacity: Int64) {
         super(config: config)
@@ -60,7 +64,9 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Constructor with capacity and configuration
+     * @brief Constructor with capacity and configuration
+     * @param config The transport configuration
+     * @param data Initial data to populate the transport buffer
      */
     public init(config: TConfiguration, data: Data) {
         super(config: config)
@@ -70,7 +76,9 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Read data from the transport
+     * @brief Read data from the transport
+     * @param size The number of bytes to read
+     * @return The data read from the transport
      * @throws TTransportException if there is not enough data available
      */
     public func read(size: Int32): Data {
@@ -88,7 +96,8 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Write data to the transport
+     * @brief Write data to the transport
+     * @param data The data to write to the transport
      */
     public func write(data: Data): Unit {
         let size = data.size
@@ -121,49 +130,52 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Check if the transport is open
+     * @brief Check if the transport is open
+     * @return Always true for in-memory transport
      */
     public func isOpen(): Bool {
         true
     }
 
     /**
-     * Open the transport (no-op for in-memory transport)
+     * @brief Open the transport (no-op for in-memory transport)
      */
     public func open(): Unit {
         // No-op for in-memory transport
     }
 
     /**
-     * Close the transport (no-op for in-memory transport)
+     * @brief Close the transport (no-op for in-memory transport)
      */
     public func close(): Unit {
         // No-op for in-memory transport
     }
 
     /**
-     * Get the current buffer
+     * @brief Get the current buffer
+     * @return A slice of the buffer containing only the written data
      */
     public func getBuffer(): Data {
         buffer.slice(0, Int64(writePosition))
     }
 
     /**
-     * Get the current read position
+     * @brief Get the current read position
+     * @return The current read position in the buffer
      */
     public func getReadPosition(): Int32 {
         readPosition
     }
 
     /**
-     * Reset the read position to the beginning
+     * @brief Reset the read position to the beginning
      */
     public func reset(): Unit {
         readPosition = 0
     }
 
     /**
-     * Clear the buffer and reset position
+     * @brief Clear the buffer and reset position
      */
     public func clear(): Unit {
         buffer = Data()
@@ -172,7 +184,8 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Set new data and reset position
+     * @brief Set new data and reset position
+     * @param data The new data to set as the buffer content
      */
     public func setBuffer(data: Data): Unit {
         buffer = data
@@ -181,21 +194,24 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * Get the size of the buffer
+     * @brief Get the size of the buffer
+     * @return The number of bytes written to the buffer
      */
     public func getSize(): Int32 {
         writePosition
     }
 
     /**
-     * Check if there's more data to read
+     * @brief Check if there's more data to read
+     * @return True if there is more data available to read
      */
     public func hasMoreData(): Bool {
         readPosition < writePosition
     }
 
     /**
-     * Get remaining data size
+     * @brief Get remaining data size
+     * @return The number of bytes remaining to be read
      */
     public func getRemainingSize(): Int32 {
         max(0, writePosition - readPosition)

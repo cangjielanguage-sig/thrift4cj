@@ -5,30 +5,34 @@ import std.fs.OpenMode
 import std.fs.Path
 
 /**
- * File-backed transport.
+ * @brief File-backed transport for Thrift operations
+ * This transport provides file-based I/O for Thrift protocols, allowing
+ * data to be read from and written to files. It extends TEndpointTransport
+ * to provide message size tracking and configuration support.
  */
 public class TFileTransport <: TEndpointTransport {
     private var file: File
 
     /**
-     * Create transport from an existing File.
+     * @brief Create transport from an existing File
+     * @param file The file object to use for I/O operations
      */
     public init(file: File) {
         this.file = file
     }
 
     /**
-     * Open file by name using ReadWrite mode (create if absent).
-     * @param filename path to the file
-     * @throws TTransportError(NotOpen) if the file cannot be opened
+     * @brief Open file by name using ReadWrite mode (create if absent)
+     * @param filename Path to the file
+     * @throws TTransportException.NOT_OPEN if the file cannot be opened
      */
     public init(filename: String) {
         this(Path(filename))
     }
 
     /**
-     * Open file by path using ReadWrite mode (create if absent).
-     * @param path filesystem path
+     * @brief Open file by path using ReadWrite mode (create if absent)
+     * @param path Filesystem path
      * @throws TTransportException.NOT_OPEN if the file cannot be opened
      */
     public init(path: Path) {
@@ -40,7 +44,9 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Create transport from an existing File with configuration.
+     * @brief Create transport from an existing File with configuration
+     * @param config Configuration for the transport
+     * @param file The file object to use for I/O operations
      */
     public init(config: TConfiguration, file: File) {
         super(config: config)
@@ -48,19 +54,19 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Open file by name using ReadWrite mode with configuration.
-     * @param filename path to the file
-     * @param config configuration for the transport
-     * @throws TTransportError(NotOpen) if the file cannot be opened
+     * @brief Open file by name using ReadWrite mode with configuration
+     * @param filename Path to the file
+     * @param config Configuration for the transport
+     * @throws TTransportException.NOT_OPEN if the file cannot be opened
      */
     public init(config: TConfiguration, filename: String) {
         this(config, Path(filename))
     }
 
     /**
-     * Open file by path using ReadWrite mode with configuration.
-     * @param path filesystem path
-     * @param config configuration for the transport
+     * @brief Open file by path using ReadWrite mode with configuration
+     * @param path Filesystem path
+     * @param config Configuration for the transport
      * @throws TTransportException.NOT_OPEN if the file cannot be opened
      */
     public init(config: TConfiguration, path: Path) {
@@ -73,14 +79,15 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Whether the underlying file is open.
+     * @brief Check whether the underlying file is open
+     * @return True if the file is open, false otherwise
      */
     public override func isOpen(): Bool {
         !file.isClosed()
     }
 
     /**
-     * Close the file if open.
+     * @brief Close the file if open
      */
     public override func close(): Unit {
         if (!file.isClosed()) {
@@ -89,7 +96,9 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Read up to size bytes; returns empty on EOF.
+     * @brief Read up to size bytes from the file
+     * @param size Maximum number of bytes to read
+     * @return Data read from the file, empty on EOF
      */
     public override func read(size: Int32): Data {
         if (size <= 0) {
@@ -113,9 +122,10 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Write provided bytes; no-op for empty input.
-     *
-     * @throws TTransportException - UNKNOWN if the file cannot be written
+     * @brief Write provided bytes to the file
+     * No-op for empty input.
+     * @param data The data to write to the file
+     * @throws TTransportException.UNKNOWN if the file cannot be written
      */
     public override func write(data: Data): Unit {
         if (data.size == 0) {
@@ -129,7 +139,9 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * Flush underlying buffers (std.fs.File flush is a no-op).
+     * @brief Flush underlying buffers
+     * Note: std.fs.File flush is a no-op, but this method also calls
+     * the parent class flush to reset message size tracking.
      */
     public override func flush(): Unit {
         file.flush()

@@ -1,7 +1,10 @@
 package thrift4cj
 
 /**
- * Utility class with static methods for interacting with protocol data streams.
+ * @brief Utility class with static methods for interacting with protocol data streams
+ * Provides utility functions for working with Thrift protocols, including
+ * skipping over data elements and managing recursive depth limits to prevent
+ * stack overflow during complex data structure traversal.
  */
 public class TProtocolUtil {
     private init() {}
@@ -10,38 +13,39 @@ public class TProtocolUtil {
     private static var maxSkipDepth: Int32 = Int32.Max
 
     /**
-     * Specifies the maximum recursive depth that the skip function will traverse before throwing a
-     * TException.
-     * @param depth the maximum recursive depth. A value of 2 would allow the skip function to skip a
-     *     structure or collection with basic children, but it would not permit skipping a struct that
-     *     had a field containing a child struct. A value of 1 would only allow skipping of simple
-     *     types and empty structs/collections.
+     * @brief Specify the maximum recursive depth that the skip function will traverse before throwing a TException
+     * @param depth The maximum recursive depth. A value of 2 would allow the skip function to skip a
+     * structure or collection with basic children, but it would not permit skipping a struct that
+     * had a field containing a child struct. A value of 1 would only allow skipping of simple
+     * types and empty structs/collections.
      */
     public static func setMaxSkipDepth(depth: Int32): Unit {
         maxSkipDepth = depth
     }
 
+    /**
+     * @brief Get the maximum recursive depth for skip operations
+     * @return The current maximum skip depth
+     */
     public static func getMaxSkipDepth(): Int32 {
         maxSkipDepth
     }
 
     /**
-     * Skips over the next data element from the provided input TProtocol object.
-     *
-     * @param prot the protocol object to read from
-     * @param dataType the next value will be interpreted as this TType value.
+     * @brief Skip over the next data element from the provided input TProtocol object
+     * @param prot The protocol object to read from
+     * @param dataType The next value will be interpreted as this TType value
      */
     public static func skip(prot: TProtocol, dataType: TType): Unit {
         skip(prot, dataType, maxSkipDepth)
     }
 
     /**
-     * Skips over the next data element from the provided input TProtocol object.
-     *
-     * @param prot the protocol object to read from
-     * @param dataType the next value will be interpreted as this TType value.
-     * @param maxDepth this function will only skip complex objects to this recursive depth, to
-     * prevent stack overflow.
+     * @brief Skip over the next data element from the provided input TProtocol object
+     * @param prot The protocol object to read from
+     * @param dataType The next value will be interpreted as this TType value
+     * @param maxDepth This function will only skip complex objects to this recursive depth, to
+     * prevent stack overflow
      * @throws TException if the maximum skip depth is exceeded
      */
     public static func skip(prot: TProtocol, dataType: TType, maxDepth: Int32): Unit {

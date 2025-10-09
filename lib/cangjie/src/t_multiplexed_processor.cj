@@ -3,29 +3,47 @@ package thrift4cj
 import std.collection.HashMap
 
 /**
- * TMultiplexedProcessor allows a single server to provide multiple services by
- * dispatching to a service-specific processor based on the `Service:Function` name
- * embedded in the message name for CALL and ONEWAY messages.
+ * @brief TMultiplexedProcessor allows a single server to provide multiple services
+ * Dispatches to a service-specific processor based on the `Service:Function` name
+ * embedded in the message name for CALL and ONEWAY messages. This enables a single
+ * Thrift server to handle multiple services by routing requests based on the
+ * service name prefix in the message name.
  */
 public class TMultiplexedProcessor <: TProcessor {
     private var processors: HashMap<String, TProcessor>
     private var defaultProcessor: ?TProcessor
 
+    /**
+     * @brief Create a multiplexed processor with an optional default processor
+     * @param defaultProcessor Optional default processor to use when no service-specific processor is found
+     */
     public init(defaultProcessor!: ?TProcessor = None) {
         this.processors = HashMap<String, TProcessor>()
         this.defaultProcessor = defaultProcessor
     }
 
+    /**
+     * @brief Register a default processor for handling requests without service prefix
+     * @param processor The processor to use as default
+     */
     public func registerDefault(processor: TProcessor): Unit {
         this.defaultProcessor = Some(processor)
     }
 
+    /**
+     * @brief Register a processor for a specific service
+     * @param processor The processor to handle requests for the service
+     * @param service The service name to register the processor for
+     */
     public func register(processor: TProcessor, service: String): Unit {
         this.processors.add(service, processor)
     }
 
     /**
-     * @throws TException if the message type is incompatible
+     * @brief Process a Thrift message by routing it to the appropriate service processor
+     * @param inProtocol Input protocol for reading the message
+     * @param outProtocol Output protocol for writing the response
+     * @throws TException if the message type is incompatible or if no processor is found
      */
     public func process(inProtocol: TProtocol, outProtocol: TProtocol): Unit {
         let (fullName, messageType, sequenceID) = inProtocol.readMessageBegin()
@@ -71,18 +89,29 @@ public class TMultiplexedProcessor <: TProcessor {
 }
 
 /**
- * A protocol wrapper that returns a pre-stored message tuple on readMessageBegin,
- * delegating all other behavior to the wrapped protocol instance.
+ * @brief A protocol wrapper that returns a pre-stored message tuple on readMessageBegin
+ * This class delegates all other behavior to the wrapped protocol instance while
+ * providing a pre-stored message tuple for readMessageBegin calls. Used internally
+ * by TMultiplexedProcessor to route messages to specific service processors.
  */
 class StoredMessage <: TWrappedProtocol {
     private let message: (String, TMessageType, Int32)
 
+    /**
+     * @brief Create a StoredMessage wrapper with a pre-stored message tuple
+     * @param message The pre-stored message tuple (name, type, sequenceID)
+     * @param proto The protocol to wrap and delegate other operations to
+     */
     init(message: (String, TMessageType, Int32), proto: TProtocol) {
         super(proto)
         this.message = message
     }
 
     // Reading Methods
+    /**
+     * @brief Return the pre-stored message tuple instead of reading from protocol
+     * @return The pre-stored message tuple (name, type, sequenceID)
+     */
     public func readMessageBegin(): (String, TMessageType, Int32) {
         this.message
     }

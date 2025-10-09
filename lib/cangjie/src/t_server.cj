@@ -1,7 +1,7 @@
 package thrift4cj
 
 /**
- * @brief Abstract server interface for Thrift servers.
+ * @brief Abstract server interface for Thrift servers
  * This interface defines the contract for server implementations,
  * providing methods for starting, stopping, and managing server state.
  */
@@ -39,16 +39,39 @@ public interface TServer {
 }
 
 /**
- * @brief Server arguments structure that holds configuration for server creation.
+ * @brief Server arguments structure that holds configuration for server creation
  * Instead of factories, this uses functions to create new instances.
  * Provides a fluent API for configuring server components.
  */
 public class ServerArgs {
+    /**
+     * @brief The server transport for accepting connections
+     */
     public let serverTransport: TServerTransport
+
+    /**
+     * @brief Function that creates a processor from a transport
+     */
     public var processor: (TTransport) -> TProcessor
+
+    /**
+     * @brief Function that creates an input transport from a base transport
+     */
     public var inputTransport: (TTransport) -> TTransport
+
+    /**
+     * @brief Function that creates an output transport from a base transport
+     */
     public var outputTransport: (TTransport) -> TTransport
+
+    /**
+     * @brief Function that creates an input protocol from a transport
+     */
     public var inputProtocol: (TTransport) -> TProtocol
+
+    /**
+     * @brief Function that creates an output protocol from a transport
+     */
     public var outputProtocol: (TTransport) -> TProtocol
 
     /**
@@ -96,7 +119,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the input transport function.
+     * @brief Set the input transport function
+     * @param transportFunc Function that creates an input transport from a base transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setInputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         inputTransport = transportFunc
@@ -104,7 +129,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the output transport function.
+     * @brief Set the output transport function
+     * @param transportFunc Function that creates an output transport from a base transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setOutputTransport(transportFunc: (TTransport) -> TTransport): ServerArgs {
         outputTransport = transportFunc
@@ -112,7 +139,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the protocol function for both input and output.
+     * @brief Set the protocol function for both input and output
+     * @param protocolFunc Function that creates a protocol from a transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
         inputProtocol = protocolFunc
@@ -121,7 +150,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the input protocol function.
+     * @brief Set the input protocol function
+     * @param protocolFunc Function that creates an input protocol from a transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setInputProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
         inputProtocol = protocolFunc
@@ -129,7 +160,9 @@ public class ServerArgs {
     }
 
     /**
-     * Set the output protocol function.
+     * @brief Set the output protocol function
+     * @param protocolFunc Function that creates an output protocol from a transport
+     * @return This ServerArgs instance for method chaining
      */
     public func setOutputProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
         outputProtocol = protocolFunc

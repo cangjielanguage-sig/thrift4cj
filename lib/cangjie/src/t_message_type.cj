@@ -1,8 +1,10 @@
 package thrift4cj
 
 /**
- * @brief Enumeration of Thrift message types.
+ * @brief Enumeration of Thrift message types
  * Defines the types of messages that can be sent in Thrift RPC communication.
+ * Each message type has a corresponding integer and byte representation used
+ * in the Thrift protocol.
  */
 public enum TMessageType <: Equatable<TMessageType> {
     CALL | REPLY | EXCEPTION | ONEWAY
@@ -20,6 +22,11 @@ public enum TMessageType <: Equatable<TMessageType> {
         }
     }
 
+    /**
+     * @brief Check if two message types are equal
+     * @param other The other message type to compare with
+     * @return True if the message types are the same, false otherwise
+     */
     public operator func ==(other: TMessageType): Bool {
         match ((this, other)) {
             case (CALL, CALL) => true

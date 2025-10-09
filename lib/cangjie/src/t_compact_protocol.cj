@@ -25,6 +25,9 @@ public enum TCType {
     | STRUCT
     | TUUID
 
+    /**
+     * @brief Returns enum value as integer.
+     */
     public prop value: Int32 {
         get() {
             match (this) {
@@ -48,10 +51,11 @@ public enum TCType {
 }
 
 /**
- * @brief TCompactProtocol implements the Thrift compact protocol.
+ * @brief TCompactProtocol implements the Thrift compact protocol
  * This protocol uses variable-length encoding and compact representations
- * to minimize the size of serialized data. More efficient than binary protocol
- * for sparse data structures and small numeric values.
+ * to minimize the size of serialized data. It is more efficient than the binary protocol
+ * for sparse data structures and small numeric values, using zigzag encoding
+ * for integers and field delta encoding for structs.
  */
 public class TCompactProtocol <: TProtocol {
     public static let PROTOCOL_ID: Byte = 0x82_u8
@@ -338,7 +342,9 @@ public class TCompactProtocol <: TProtocol {
     public func readFieldEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Read the beginning of a map
+     * @return Tuple containing (key type, value type, size)
+     * @throws TException if map reading fails
      */
     public func readMapBegin(): (TType, TType, Int32) {
         var keyAndValueType: Byte = 0x08_u8 // default BINARY
@@ -351,19 +357,31 @@ public class TCompactProtocol <: TProtocol {
         return (keyType, valueType, Int32(size))
     }
 
+    /**
+     * @brief Read the end of a map
+     * No-op for compact protocol.
+     */
     public func readMapEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Read the beginning of a set
+     * @return Tuple containing (element type, size)
+     * @throws TException if set reading fails
      */
     public func readSetBegin(): (TType, Int32) {
         readListBegin()
     }
 
+    /**
+     * @brief Read the end of a set
+     * No-op for compact protocol.
+     */
     public func readSetEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Read the beginning of a list
+     * @return Tuple containing (element type, size)
+     * @throws TException if list reading fails
      */
     public func readListBegin(): (TType, Int32) {
         let sizeAndType = readByteDirect()
@@ -375,6 +393,10 @@ public class TCompactProtocol <: TProtocol {
         return (elementType, Int32(size))
     }
 
+    /**
+     * @brief Read the end of a list
+     * No-op for compact protocol.
+     */
     public func readListEnd(): Unit {}
 
     /**
@@ -414,16 +436,36 @@ public class TCompactProtocol <: TProtocol {
     public func readByte(): Byte {
         readByteDirect()
     }
+    /**
+     * @brief Read a 16-bit integer from the transport
+     * @return The 16-bit integer value (zigzag decoded)
+     * @throws TException if reading fails
+     */
     public func readInt16(): Int16 {
         Int16(zigZagToI32(readVarint32()))
     }
+    /**
+     * @brief Read a 32-bit integer from the transport
+     * @return The 32-bit integer value (zigzag decoded)
+     * @throws TException if reading fails
+     */
     public func readInt32(): Int32 {
         zigZagToI32(readVarint32())
     }
+    /**
+     * @brief Read a 64-bit integer from the transport
+     * @return The 64-bit integer value (zigzag decoded)
+     * @throws TException if reading fails
+     */
     public func readInt64(): Int64 {
         zigZagToI64(readVarint64())
     }
 
+    /**
+     * @brief Read a 64-bit floating point number from the transport
+     * @return The 64-bit floating point value
+     * @throws TException if reading fails
+     */
     public func readFloat64(): Float64 {
         return littleEndianBytesToFloat64(transport.readAll(8).toArray())
     }
@@ -446,6 +488,11 @@ public class TCompactProtocol <: TProtocol {
         UUID(b)
     }
 
+    /**
+     * @brief Read a message type from the transport
+     * @return The message type (CALL, REPLY, EXCEPTION, ONEWAY)
+     * @throws TException if reading fails
+     */
     public func readMessageType(): TMessageType {
         let b = this.readByte()
         TMessageType.fromByte(b)
@@ -491,7 +538,11 @@ public class TCompactProtocol <: TProtocol {
     }
 
     /**
-     * @throws TException
+     * @brief Write the beginning of a field
+     * @param name The field name
+     * @param fieldType The field type
+     * @param fieldID The field ID
+     * @throws TException if field writing fails
      */
     public func writeFieldBegin(name: String, fieldType: TType, fieldID: Int32): Unit {
         if (fieldType == TType.BOOL) {
@@ -536,7 +587,11 @@ public class TCompactProtocol <: TProtocol {
     public func writeFieldEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Write the beginning of a map
+     * @param keyType The type of the map keys
+     * @param valueType The type of the map values
+     * @param size The number of key-value pairs in the map
+     * @throws TException if map writing fails
      */
     public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
         if (size == 0) {
@@ -548,19 +603,33 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write the end of a map
+     * No-op for compact protocol.
+     */
     public func writeMapEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Write the beginning of a set
+     * @param elementType The type of elements in the set
+     * @param size The number of elements in the set
+     * @throws TException if set writing fails
      */
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
         writeCollectionBegin(elementType, size)
     }
 
+    /**
+     * @brief Write the end of a set
+     * No-op for compact protocol.
+     */
     public func writeSetEnd(): Unit {}
 
     /**
-     * @throws TException
+     * @brief Write the beginning of a list
+     * @param elementType The type of elements in the list
+     * @param size The number of elements in the list
+     * @throws TException if list writing fails
      */
     public func writeListBegin(elementType: TType, size: Int32): Unit {
         writeCollectionBegin(elementType, size)
@@ -576,6 +645,10 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write the end of a list
+     * No-op for compact protocol.
+     */
     public func writeListEnd(): Unit {}
 
     /**
@@ -591,6 +664,10 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write a boolean value to the transport
+     * @param value The boolean value to write
+     */
     public func writeBool(value: Bool): Unit {
         match (boolFieldId) {
             case Some(fid) => match (boolFieldType) { // cjlint-ignore !G.VAR.02 Prefere variable to follow principle of minimizing scope
@@ -624,19 +701,39 @@ public class TCompactProtocol <: TProtocol {
         }
     }
 
+    /**
+     * @brief Write a single byte to the transport
+     * @param value The byte value to write
+     */
     public func writeByte(value: Byte): Unit {
         writeByteDirect(value)
     }
+    /**
+     * @brief Write a 16-bit integer to the transport
+     * @param value The 16-bit integer to write (zigzag encoded)
+     */
     public func writeInt16(value: Int16): Unit {
         writeVarint32(i32ToZigZag(Int32(value)))
     }
+    /**
+     * @brief Write a 32-bit integer to the transport
+     * @param value The 32-bit integer to write (zigzag encoded)
+     */
     public func writeInt32(value: Int32): Unit {
         writeVarint32(i32ToZigZag(value))
     }
+    /**
+     * @brief Write a 64-bit integer to the transport
+     * @param value The 64-bit integer to write (zigzag encoded)
+     */
     public func writeInt64(value: Int64): Unit {
         writeVarint64(i64ToZigZag(value))
     }
 
+    /**
+     * @brief Write a 64-bit floating point number to the transport
+     * @param value The 64-bit floating point number to write
+     */
     public func writeFloat64(value: Float64): Unit {
         transport.write(float64ToLittleEndianBytes(value))
     }
@@ -661,6 +758,10 @@ public class TCompactProtocol <: TProtocol {
         transport.write(b)
     }
 
+    /**
+     * @brief Write the beginning of a field using TField object
+     * @param field The field information containing name, type, and ID
+     */
     public func writeFieldBegin(field: TField): Unit {
         this.writeFieldBegin(field.name, field.fieldType, Int32(field.id))
     }
@@ -673,13 +774,34 @@ public class TCompactProtocol <: TProtocol {
         this.transport
     }
 
+    /**
+     * @brief Check if there are enough bytes available to read a map
+     * @param _ The map to check (unused parameter)
+     * @tparam KEY The key type of the map
+     * @tparam VALUE The value type of the map
+     */
     public func checkReadBytesAvailable<KEY, VALUE>(_: TMap<KEY, VALUE>): Unit where KEY <: TSerializable<KEY> & Hashable & Equatable<KEY>,
         VALUE <: TSerializable<VALUE> & Hashable & Equatable<VALUE> {}
 
+    /**
+     * @brief Check if there are enough bytes available to read a list
+     * @param _ The list to check (unused parameter)
+     * @tparam T The element type of the list
+     */
     public func checkReadBytesAvailable<T>(_: TList<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {}
 
+    /**
+     * @brief Check if there are enough bytes available to read a set
+     * @param _ The set to check (unused parameter)
+     * @tparam T The element type of the set
+     */
     public func checkReadBytesAvailable<T>(_: TSet<T>): Unit where T <: TSerializable<T> & Hashable & Equatable<T> {}
 
+    /**
+     * @brief Get the minimum serialized size for a byte value
+     * @param _ The byte value (unused parameter)
+     * @return Always returns 0 for byte values
+     */
     public func getMinSerializedSize(_: Byte): Int32 {
         0
     }

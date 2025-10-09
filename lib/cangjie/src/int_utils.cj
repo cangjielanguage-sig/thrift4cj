@@ -1,14 +1,13 @@
 package thrift4cj
 
 /**
- * Utility class for integer operations and constants.
+ * @brief Utility class for integer operations and constants.
  */
 public class IntUtils {
 
     /**
-     * Converts a signed Int8 to an unsigned UInt8.
+     * @brief Converts a signed Int8 to an unsigned UInt8.
      * Negative values are converted using two's complement representation.
-     *
      * @param signedByte the signed byte value to convert
      * @return the unsigned byte representation
      */
@@ -22,9 +21,8 @@ public class IntUtils {
     }
 
     /**
-     * Converts an unsigned UInt8 to a signed Int8.
+     * @brief Converts an unsigned UInt8 to a signed Int8.
      * Values greater than 127 are treated as negative using two's complement.
-     *
      * @param unsignedValue the unsigned byte value to convert
      * @return the signed byte representation
      */
