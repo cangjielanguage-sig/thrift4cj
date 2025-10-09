@@ -88,7 +88,7 @@ public class TPagedByteArrayTransport <: TEndpointTransport {
                 let pageNumber = pageNumbersQueue.removeFirst() ?? 0
                 freePageNumbers.add(pageNumber)
             }
-            if (initialReadPosition == 0 && bytesRead == size) {
+            if (initialReadPosition == 0 && bytesToReadFromPage == size) {
                 let slice = page.storage.slice(page.readPosition, bytesToReadFromPage)
                 page.readPosition += bytesToReadFromPage
                 bytesRead += bytesToReadFromPage
