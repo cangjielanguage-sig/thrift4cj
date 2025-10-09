@@ -24,17 +24,21 @@ func runBenchmarkJob(jobName: String, job: BenchmarkJob) {
 }
 
 main(): Unit {
-    // println("====================")
-    // BenchmarkRunner.printResult("Write to JSON Protocol", BenchmarkRunner.run(JsonProtocolBenchmarkJob(), 1000, 2000))
-
     runBenchmarkJob("BinaryProtocol with PagedByteArrayTransport",
         BinaryProtocolBenchmarkJob(TPagedByteArrayTransport(Config.pageSize, Config.numberOfPagesToPreAllocate),
             Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead))
 
-    // // println("====================")
-    // runBenchmarkJob("BinaryProtocol with ByteArrayTransport",
-    //     BinaryProtocolBenchmarkJob(TByteArrayTransport(Config.pageSize * Config.numberOfPagesToPreAllocate),
-    //         Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead))
+    runBenchmarkJob("BinaryProtocol with ByteArrayTransport",
+        BinaryProtocolBenchmarkJob(TByteArrayTransport(Config.pageSize * Config.numberOfPagesToPreAllocate),
+            Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead))
+
+    runBenchmarkJob("JsonProtocol with PagedByteArrayTransport",
+        JsonProtocolBenchmarkJob(TPagedByteArrayTransport(Config.pageSize, Config.numberOfPagesToPreAllocate),
+            Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead))
+
+    runBenchmarkJob("JsonProtocol with ByteArrayTransport",
+        JsonProtocolBenchmarkJob(TByteArrayTransport(Config.pageSize * Config.numberOfPagesToPreAllocate),
+            Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead))
 
     // println("====================")
     // BenchmarkRunner.printResult("Byte Write to Binary Protocol",
