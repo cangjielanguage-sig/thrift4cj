@@ -421,11 +421,9 @@ class TPagedByteArrayTransportTest {
         transport.write(testData)
 
         // Read more than available
-        let readData = transport.read(10)
-        @Assert(3, readData.size) // Should only return available data
-        @Assert(1u8, readData[0])
-        @Assert(2u8, readData[1])
-        @Assert(3u8, readData[2])
+        @ExpectThrows[TTransportException]({
+            transport.read(10)
+        })
     }
 
     @TestCase
