@@ -475,3 +475,5 @@ cjlintignore.cfg
 # Project directories and files
 reports
 benchmarks/bench-java/build/
+.build
+.cangjie
