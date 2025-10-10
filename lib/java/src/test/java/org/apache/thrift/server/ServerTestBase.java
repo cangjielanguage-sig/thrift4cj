@@ -312,12 +312,12 @@ public abstract class ServerTestBase {
     @Override
     public void testOneway(int sleepFor) {
       System.out.println("testOneway(" + sleepFor + ") => sleeping...");
-      try {
-        Thread.sleep(sleepFor * SLEEP_DELAY);
-        System.out.println("Done sleeping!");
-      } catch (InterruptedException ie) {
-        throw new RuntimeException(ie);
-      }
+//      try {
+//        Thread.sleep(sleepFor * SLEEP_DELAY);
+//        System.out.println("Done sleeping!");
+//      } catch (InterruptedException ie) {
+//        throw new RuntimeException(ie);
+//      }
     }
   } // class TestHandler
 

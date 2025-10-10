@@ -295,6 +295,7 @@ public class TestServer {
               new TThreadedSelectorServer.Args(tNonblockingServerSocket);
           tThreadedSelectorServerArgs.processor(
               protocol_type.startsWith("multi") ? multiplexedProcessor : testProcessor);
+          tThreadedSelectorServerArgs.workerThreads(10);
           tThreadedSelectorServerArgs.protocolFactory(tProtocolFactory);
           tThreadedSelectorServerArgs.transportFactory(tTransportFactory);
           serverEngine = new TThreadedSelectorServer(tThreadedSelectorServerArgs);

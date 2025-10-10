@@ -9,6 +9,9 @@
         "--type",
         "server"
       ],
+      "remote_args": [
+        "--testloops=100"
+      ],
       "protocols": [
         "binary:multi",
         "compact:multic",
@@ -16,7 +19,7 @@
       ]
     },
     "client": {
-      "timeout": 30,
+      "timeout": 60,
       "command": [
         "target/release/bin/main",
         "--type",
@@ -147,10 +150,13 @@
       "command": [
         "testserver",
         "--certPath=../../keys"
+      ],
+      "remote_args": [
+        "--testloops=100"
       ]
     },
     "client": {
-      "timeout": 30,
+      "timeout": 60,
       "command": [
         "testclient"
       ]
@@ -181,6 +187,9 @@
       "command": [
         "build/runserver"
       ],
+      "remote_args": [
+        "--testloops=100"
+      ],
       "protocols": [
         "binary:multi",
         "compact:multic",
@@ -188,7 +197,7 @@
       ]
     },
     "client": {
-      "timeout": 30,
+      "timeout": 60,
       "command": [
         "build/runclient"
       ],
@@ -229,12 +238,15 @@
       "command": [
         "cross-test-server/build/install/TestServer/bin/TestServer"
       ],
+      "remote_args": [
+        "--testloops=100"
+      ],
       "protocols": [
         "binary"
       ]
     },
     "client": {
-      "timeout": 13,
+      "timeout": 60,
       "command": [
         "cross-test-client/build/install/TestClient/bin/TestClient"
       ],
@@ -783,13 +795,16 @@
       "command": [
         "test_server"
       ],
+      "remote_args": [
+        "--testloops=100"
+      ],
       "protocols": [
         "binary:multi",
         "compact:multic"
       ]
     },
     "client": {
-      "timeout": 30,
+      "timeout": 60,
       "command": [
         "test_client"
       ],

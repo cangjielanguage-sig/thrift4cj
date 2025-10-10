@@ -783,8 +783,6 @@ public class TestClient {
         long stop = System.nanoTime();
         long tot = stop - start;
 
-        System.out.println("Total time: " + tot / 1000 + "us");
-
         if (timeMin == 0 || tot < timeMin) {
           timeMin = tot;
         }
@@ -806,6 +804,7 @@ public class TestClient {
     System.out.println("Min time: " + timeMin / 1000 + "us");
     System.out.println("Max time: " + timeMax / 1000 + "us");
     System.out.println("Avg time: " + timeAvg / 1000 + "us");
+    System.out.println("Total time: " + timeTot / 1000 + "us");
 
     try {
       String json = (new TSerializer(new TSimpleJSONProtocol.Factory())).toString(insane);
