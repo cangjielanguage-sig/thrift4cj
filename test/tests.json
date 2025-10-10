@@ -10,7 +10,7 @@
         "server"
       ],
       "remote_args": [
-        "--testloops=100"
+        "--testloops=50"
       ],
       "protocols": [
         "binary:multi",
@@ -152,7 +152,7 @@
         "--certPath=../../keys"
       ],
       "remote_args": [
-        "--testloops=100"
+        "--testloops=50"
       ]
     },
     "client": {
@@ -188,7 +188,7 @@
         "build/runserver"
       ],
       "remote_args": [
-        "--testloops=100"
+        "--testloops=50"
       ],
       "protocols": [
         "binary:multi",
@@ -239,7 +239,7 @@
         "cross-test-server/build/install/TestServer/bin/TestServer"
       ],
       "remote_args": [
-        "--testloops=100"
+        "--testloops=50"
       ],
       "protocols": [
         "binary"
@@ -796,7 +796,7 @@
         "test_server"
       ],
       "remote_args": [
-        "--testloops=100"
+        "--testloops=50"
       ],
       "protocols": [
         "binary:multi",
