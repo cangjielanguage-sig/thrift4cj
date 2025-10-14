@@ -1,11 +1,8 @@
 package org.apache.thrift.benchmark.jobs;
 
-import org.apache.thrift.TConfiguration;
 import org.apache.thrift.protocol.TProtocol;
 import org.apache.thrift.transport.AutoExpandingBufferReadTransport;
 import org.apache.thrift.transport.AutoExpandingBufferWriteTransport;
-import org.apache.thrift.transport.TTransport;
-import org.apache.thrift.transport.TTransportException;
 
 public abstract class BenchmarkProtocolJob implements BenchmarkJob {
 
@@ -16,9 +13,9 @@ public abstract class BenchmarkProtocolJob implements BenchmarkJob {
     private final AutoExpandingBufferReadTransport readTransport;
     private final WriteTransportReader writeTransportReader;
 
-    private int numberOfBatches;
-    private int numberOfRecordsToWrite;
-    private int numberOfRecordsToRead;
+    private final int numberOfBatches;
+    private final int numberOfRecordsToWrite;
+    private final int numberOfRecordsToRead;
 
     private final GeoLocation record = new GeoLocation(39.9042, 116.4074);
 
@@ -58,26 +55,30 @@ public abstract class BenchmarkProtocolJob implements BenchmarkJob {
     @Override
     public void runIteration() {
         for (int batchIndex = 0; batchIndex < numberOfBatches; batchIndex++) {
-            batchDetailsLogger.printProgressInfo(batchIndex, numberOfBatches-1);
+            batchDetailsLogger.printProgressInfo(batchIndex + 1, numberOfBatches);
 
 
             try {
                 int lengthBeforeWrite = writeTransport.getLength();
                 for (int recordIndex = 0; recordIndex < numberOfRecordsToWrite; recordIndex++) {
-                    writeRecordLogger.printProgressInfo(recordIndex, numberOfRecordsToWrite-1);
+                    writeRecordLogger.printProgressInfo(recordIndex + 1, numberOfRecordsToWrite);
                     record.write(writeProtocol);
                 }
 
+                int lengthAfterWrite = writeTransport.getLength();
+                int delta = lengthAfterWrite - lengthBeforeWrite;
+
+                // Read only the newly written bytes from the write transport into the read transport
+                writeTransportReader.setWindow(lengthBeforeWrite, delta);
                 readTransport.fill(writeTransportReader, writeTransportReader.getLengthToRead());
 
-                // for readTransport, we need skip last (already read) bytes and seek to actual, recently wrritten data
-                readTransport.consumeBuffer(lengthBeforeWrite);
-
+                GeoLocation location = new GeoLocation();
                 for (int recordIndex = 0; recordIndex < numberOfRecordsToRead; recordIndex++) {
-                    readRecordLogger.printProgressInfo(recordIndex, numberOfRecordsToWrite-1);
-                    GeoLocation location = new GeoLocation();
+                    readRecordLogger.printProgressInfo(recordIndex + 1, numberOfRecordsToRead);
                     location.read(readProtocol);
                 }
+
+                writeTransport.reset();
             } catch (Throwable t) {
                 throw new RuntimeException(t);
             }
@@ -90,7 +91,7 @@ public abstract class BenchmarkProtocolJob implements BenchmarkJob {
 
     static class IterationProgressLoggerImpl implements IterationProgressLogger {
 
-        private String logLineTemplate;
+        private final String logLineTemplate;
 
         IterationProgressLoggerImpl(String logLineTemplate) {
             this.logLineTemplate = logLineTemplate;
@@ -103,7 +104,8 @@ public abstract class BenchmarkProtocolJob implements BenchmarkJob {
 
     static class IterationProgressLoggerStub implements IterationProgressLogger {
 
-        IterationProgressLoggerStub() { }
+        IterationProgressLoggerStub() {
+        }
 
         public void printProgressInfo(int currentIndex, int totalAmount) {
         }

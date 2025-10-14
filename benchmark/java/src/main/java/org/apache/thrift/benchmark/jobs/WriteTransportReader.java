@@ -7,14 +7,26 @@ import org.apache.thrift.transport.TTransportException;
 
 public class WriteTransportReader extends TTransport {
 
-    private AutoExpandingBufferWriteTransport writeTransport;
+    private final AutoExpandingBufferWriteTransport writeTransport;
+    private int windowOffset;
+    private int windowRemaining;
+    private int windowCursor;
 
     WriteTransportReader(AutoExpandingBufferWriteTransport writeTransport) {
         this.writeTransport = writeTransport;
+        this.windowOffset = 0;
+        this.windowRemaining = 0;
+        this.windowCursor = 0;
     }
 
     public int getLengthToRead() {
-        return writeTransport.getLength();
+        return windowRemaining;
+    }
+
+    void setWindow(int offset, int length) {
+        this.windowOffset = offset;
+        this.windowRemaining = length;
+        this.windowCursor = 0;
     }
 
     @Override
@@ -32,8 +44,19 @@ public class WriteTransportReader extends TTransport {
 
     @Override
     public int read(byte[] buf, int off, int len) throws TTransportException {
-        System.arraycopy(writeTransport.getBuf().array(), 0, buf, off, len);
-        return len;
+        if (len <= 0) {
+            return 0;
+        }
+        if (windowRemaining <= 0) {
+            return 0;
+        }
+
+        int toCopy = Math.min(len, windowRemaining);
+        int srcPos = windowOffset + windowCursor;
+        System.arraycopy(writeTransport.getBuf().array(), srcPos, buf, off, toCopy);
+        windowCursor += toCopy;
+        windowRemaining -= toCopy;
+        return toCopy;
     }
 
     @Override
