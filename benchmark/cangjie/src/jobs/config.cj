@@ -9,7 +9,7 @@ public class Config {
 
     public static prop numberOfWarmupIterations: Int64 {
         get() {
-            3000
+            2000
         }
     }
 
