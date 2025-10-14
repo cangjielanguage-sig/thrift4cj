@@ -15,7 +15,7 @@ public class Config {
 
     public static prop numberOfIterations: Int64 {
         get() {
-            6000
+            5000
         }
     }
 
