@@ -191,6 +191,8 @@ EXTRA_DIST = \
 	known_failures_Linux.json \
 	test.py \
 	tests.json \
+	test_perf_test.py \
+	tests_perf_tests.json \
 	rebuild_known_failures.sh \
 	result.js \
 	index.html \
