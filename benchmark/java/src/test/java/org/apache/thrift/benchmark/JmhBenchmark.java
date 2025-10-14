@@ -1,5 +1,6 @@
 package org.apache.thrift.benchmark;
 
+import org.apache.thrift.benchmark.jobs.*;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -13,18 +14,14 @@ import org.openjdk.jmh.runner.Runner;
 import org.openjdk.jmh.runner.RunnerException;
 import org.openjdk.jmh.runner.options.Options;
 import org.openjdk.jmh.runner.options.OptionsBuilder;
-import org.apache.thrift.benchmark.jobs.BinaryProtocolBenchmarkJob;
-import org.apache.thrift.benchmark.jobs.BinaryProtocolByteWriteBenchmarkJob;
-import org.apache.thrift.benchmark.jobs.CompactProtocolBenchmarkJob;
-import org.apache.thrift.benchmark.jobs.JsonProtocolBenchmarkJob;
 
 public class JmhBenchmark {
 
     @State(Scope.Thread)
     public static class BenchmarkState {
-        public BinaryProtocolBenchmarkJob binaryProtocolBenchmarkJob = new BinaryProtocolBenchmarkJob();
-        public JsonProtocolBenchmarkJob jsonProtocolBenchmarkJob = new JsonProtocolBenchmarkJob();
-        public CompactProtocolBenchmarkJob compactProtocolBenchmarkJob = new CompactProtocolBenchmarkJob();
+        public BinaryProtocolBenchmarkJob binaryProtocolBenchmarkJob = new BinaryProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize);
+        public JsonProtocolBenchmarkJob jsonProtocolBenchmarkJob = new JsonProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize);
+        public CompactProtocolBenchmarkJob compactProtocolBenchmarkJob = new CompactProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize);
         public BinaryProtocolByteWriteBenchmarkJob binaryProtocolByteWriteBenchmarkJob = new BinaryProtocolByteWriteBenchmarkJob();
     }
 

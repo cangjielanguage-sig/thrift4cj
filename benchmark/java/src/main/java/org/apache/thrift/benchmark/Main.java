@@ -9,39 +9,43 @@ public class Main {
         BenchmarkRunner runner = new BenchmarkRunner();
 
         System.out.println("====================");
-        runner.printResult("Write to JSON Protocol", runner.run(new JsonProtocolBenchmarkJob(), 1000, 2000));
+        System.out.println("==================== Read/Write Protocol tests:");
+        System.out.println("====================");
+        runner.printResult("Write/Read to JSON Protocol", runner.run(new JsonProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize), 20, 100));
 
         System.out.println("====================");
-        runner.printResult("Write to binary Protocol", runner.run(new BinaryProtocolBenchmarkJob(), 1000, 2000));
+        runner.printResult("Write/Read to Binary Protocol", runner.run(new BinaryProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize), 20, 100));
+        System.out.println("====================");
 
+        runner.printResult("Write/Read to Compact Protocol", runner.run(new CompactProtocolBenchmarkJob(Config.numberOfBatches, Config.numberOfRecordsToWrite, Config.numberOfRecordsToRead, Config.pageSize), 20, 100));
+
+        System.out.println("\n====================");
+        System.out.println("==================== Micro-operations tests: ");
         System.out.println("====================");
         runner.printResult("Byte Write to Binary Protocol", runner.run(new BinaryProtocolByteWriteBenchmarkJob(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (full)", runner.run(new CompactProtocolBenchmarkJob(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (1): writeStruct", runner.run(new CompactProtocolBenchmark1Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol: writeStruct", runner.run(new CompactProtocolBenchmark1Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (2): writeInt64", runner.run(new CompactProtocolBenchmark2Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol: writeInt64", runner.run(new CompactProtocolBenchmark2Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (3): writeString", runner.run(new CompactProtocolBenchmark3Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol: writeString", runner.run(new CompactProtocolBenchmark3Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (4): Int64 conversion (light)", runner.run(new CompactProtocolBenchmark4Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (4): Int64 conversion (light)", runner.run(new CompactProtocolBenchmark4Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (5): Int64 conversion (full)", runner.run(new CompactProtocolBenchmark5Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (5): Int64 conversion (full)", runner.run(new CompactProtocolBenchmark5Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (6): fill Array", runner.run(new CompactProtocolBenchmark6Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (6): fill Array", runner.run(new CompactProtocolBenchmark6Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (7): fill ArrayList", runner.run(new CompactProtocolBenchmark7Job(), 1000, 2000));
 
         System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (7): fill ArrayList", runner.run(new CompactProtocolBenchmark7Job(), 1000, 5000));
-
-        System.out.println("====================");
-        runner.printResult("Write to Compact Protocol (8): longToZigzag", runner.run(new CompactProtocolBenchmark8Job(), 1000, 5000));
+        runner.printResult("Write to Compact Protocol (8): longToZigzag", runner.run(new CompactProtocolBenchmark8Job(), 1000, 2000));
     }
 }
