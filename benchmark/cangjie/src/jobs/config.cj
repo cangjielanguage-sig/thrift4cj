@@ -15,7 +15,7 @@ public class Config {
 
     public static prop numberOfIterations: Int64 {
         get() {
-            3000
+            6000
         }
     }
 
@@ -27,7 +27,7 @@ public class Config {
 
     public static prop numberOfPagesToPreAllocate: Int64 {
         get() {
-            20
+            19
         }
     }
 
