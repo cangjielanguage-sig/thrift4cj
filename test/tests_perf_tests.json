@@ -86,8 +86,7 @@
     "transports": [
       "buffered",
       "framed",
-      "framed:fastframed",
-      "zlib"
+      "framed:fastframed"
     ],
     "sockets": [
       "ip"
