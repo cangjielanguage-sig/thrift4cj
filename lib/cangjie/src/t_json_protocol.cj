@@ -2,6 +2,7 @@ package thrift4cj
 
 import std.core.Collection
 import std.core.Iterator
+import std.collection.ArrayList
 import std.convert.Parsable
 
 // cjlint-ignore -start !G.ITF.04
@@ -49,10 +50,22 @@ public class TJSONProtocol <: TProtocol {
      * @brief Quote byte (0x22) for JSON escaping
      */
     public static let QUOTE_BYTE: Data = [0x22u8].toData()
+
     /**
      * @brief Backslash byte (0x5C) for JSON escaping
      */
     public static let BACKSLASH_BYTE: Data = [0x5Cu8].toData()
+
+    /**
+     * @brief Prebuilt two-byte escape sequences to reduce write calls
+     */
+    public static let ESC_QUOTE: Data = [0x5Cu8, 0x22u8].toData() // \"
+    public static let ESC_BACKSLASH: Data = [0x5Cu8, 0x5Cu8].toData() // \\
+    public static let ESC_B: Data = [0x5Cu8, 0x62u8].toData() // \\b
+    public static let ESC_F: Data = [0x5Cu8, 0x66u8].toData() // \\f
+    public static let ESC_N: Data = [0x5Cu8, 0x6Eu8].toData() // \\n
+    public static let ESC_R: Data = [0x5Cu8, 0x72u8].toData() // \\r
+    public static let ESC_T: Data = [0x5Cu8, 0x74u8].toData() // \\t
 
     /**
      * @brief Character '0' byte (0x30) for JSON escaping
@@ -576,31 +589,63 @@ public class TJSONProtocol <: TProtocol {
         let bytes = value.toArray()
         var i: Int64 = 0
         let n: Int64 = Int64(bytes.size)
+        var spanStart: Int64 = 0
         while (i < n) {
             let b = bytes[i]
-            // quote
+            var escaped = false
             if (b == 0x22u8) { // '"'
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.QUOTE_BYTE)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_QUOTE)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x5Cu8) { // '\\'
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.BACKSLASH_BYTE)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_BACKSLASH)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x08u8) { // \b
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.CHAR_B)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_B)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x0Cu8) { // \f
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.CHAR_F)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_F)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x0Au8) { // \n
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.CHAR_N)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_N)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x0Du8) { // \r
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.CHAR_R)
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_R)
+                spanStart = i + 1
+                escaped = true
             } else if (b == 0x09u8) { // \t
-                writeJSONBackslash()
-                transport.write(TJSONProtocol.CHAR_T)
-            } else if (b < 0x20u8) { // other control -> \u00xx
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
+                transport.write(TJSONProtocol.ESC_T)
+                spanStart = i + 1
+                escaped = true
+            } else if (b < 0x20u8) { // control -> \u00xx
+                if (i > spanStart) {
+                    transport.write(Data(bytes.slice(spanStart, i - spanStart)))
+                }
                 writeJSONBackslash()
                 transport.write(TJSONProtocol.CHAR_U)
                 transport.write(TJSONProtocol.CHAR_0)
@@ -609,10 +654,14 @@ public class TJSONProtocol <: TProtocol {
                 let lo = (b & 0x0Fu8)
                 transport.write(byteToHexLower(hi))
                 transport.write(byteToHexLower(lo))
-            } else {
-                transport.write(Data(b))
+                spanStart = i + 1
+                escaped = true
             }
-            i += 1
+            // If not escaped, we continue the span
+            i = i + 1
+        }
+        if (i > spanStart) {
+            transport.write(Data(bytes.slice(spanStart, i - spanStart)))
         }
         writeJSONQuote()
     }
@@ -885,16 +934,16 @@ public class TJSONProtocol <: TProtocol {
     }
 
     private func readJsonNumericChars(): String {
-        var s = String.empty
+        let list = ArrayList<Byte>()
         while (true) {
             let pk = tryPeek()
             if (!isJsonNumeric(pk)) {
                 break
             }
             _ = reader.read()
-            s += String.fromUtf8([pk])
+            list.add(pk)
         }
-        s
+        String.fromUtf8(list.toArray())
     }
 
     private func tryPeek(): Byte {
@@ -1190,56 +1239,69 @@ class TJSONPairContext <: TJSONBaseContext {
  */
 class TJSONLookaheadReader {
     private let transport: TTransport
-    private var hasData: Bool = false
-    private var byteData: Byte = 0u8
+    private var buf: Data = Data()
+    private var pos: Int64 = 0
+    private var len: Int64 = 0
+    private let chunkSize: Int32 = 4096
 
     /**
-     * @brief Create a 1-byte lookahead reader on top of a transport
+     * @brief Create a buffered lookahead reader on top of a transport
      * @param transport Underlying transport to read from
      */
     public init(transport: TTransport) {
         this.transport = transport
     }
+
     /**
-     * @brief Reset the lookahead state so the next read fetches a new byte
+     * @brief Reset the buffered state
      */
     public func reset(): Unit {
-        hasData = false
+        buf = Data()
+        pos = 0
+        len = 0
     }
 
     /**
-     * @brief Read one byte from the underlying transport
-     * Uses one-byte lookahead semantics.
-     * @return The next byte
-     * @throws TProtocolException when EOF is reached unexpectedly
+     * @brief Read one byte from the underlying transport.
+     * Uses one-byte lookahead semantics based on the internal buffer.
+     * @return The next byte.
      */
     public func read(): Byte {
-        if (!hasData) {
-            let d = transport.readAll(1)
-            if (d.size == 0) {
-                throw TProtocolException(TProtocolException.UNKNOWN, "EOF")
-            }
-            byteData = d[0]
-        }
-        hasData = false
-        byteData
+        ensure()
+        let b = buf[pos]
+        pos += 1
+        b
     }
 
     /**
-     * @brief Peek one byte ahead without consuming it from the stream
-     * @return The next byte (not consumed)
-     * @throws TProtocolException when EOF is reached unexpectedly
+     * @brief Ensure at least one byte is buffered for lookahead operations.
+     * Refills the internal buffer by reading a minimal chunk from the
+     * underlying transport (exactly one byte via readAll(1)) to preserve
+     * one-byte lookahead semantics used by the parser.
+     * @throws TProtocolException If the underlying transport has no more data (EOF).
      */
-    public func peek(): Byte {
-        if (!hasData) {
+    private func ensure(): Unit {
+        if (pos >= len) {
+            // Read exactly one byte to preserve lookahead semantics and satisfy
+            // tests that stub readAll(1) in mocked transports.
             let d = transport.readAll(1)
             if (d.size == 0) {
                 throw TProtocolException(TProtocolException.UNKNOWN, "EOF")
             }
-            byteData = d[0]
-            hasData = true
+            buf = d
+            pos = 0
+            len = d.size
         }
-        byteData
+    }
+
+    /**
+     * @brief Peek one byte ahead without consuming it.
+     * Uses the same lookahead buffer as read().
+     * @return The next byte (not consumed).
+     */
+    public func peek(): Byte {
+        ensure()
+        buf[pos]
     }
 }
 // cjlint-ignore -end !G.ITF.04

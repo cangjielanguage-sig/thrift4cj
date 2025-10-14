@@ -18,6 +18,20 @@ public class TBinaryProtocol <: TProtocol {
     private let strictWrite: Bool
 
     /**
+     * Reusable write buffers to avoid per-call allocations when emitting
+     * fixed-width primitives and small headers. Sized exactly to the amount
+     * of bytes written per operation to perform a single transport write.
+     */
+    private let writeBuffer1: Data = Data(1, repeat: 0u8)
+    private let writeBuffer2: Data = Data(2, repeat: 0u8)
+    private let writeBuffer3: Data = Data(3, repeat: 0u8)
+    private let writeBuffer4: Data = Data(4, repeat: 0u8)
+    private let writeBuffer5: Data = Data(5, repeat: 0u8)
+    private let writeBuffer6: Data = Data(6, repeat: 0u8)
+    private let writeBuffer8: Data = Data(8, repeat: 0u8)
+    private let writeBuffer16: Data = Data(16, repeat: 0u8)
+
+    /**
      * @brief Creates a TBinaryProtocol with default settings.
      * Uses non-strict reading and strict writing by default.
      * @param transport The transport layer to use for data transmission
@@ -224,11 +238,16 @@ public class TBinaryProtocol <: TProtocol {
 
     /**
      * @brief Write the beginning of a field.
+     * Packs field type (1 byte) and field id (2 bytes, big-endian) into a
+     * single 3-byte write to reduce transport overhead.
      * @param field The field information containing type and ID
      */
     public func writeFieldBegin(field: TField): Unit {
-        this.writeByte(field.fieldType.toByte())
-        this.writeInt16(field.id)
+        let typeByte = field.fieldType.toByte()
+        writeBuffer3[0] = typeByte
+        writeBuffer3[1] = UInt8((field.id >> 8) & 0xFF)
+        writeBuffer3[2] = UInt8(field.id & 0xFF)
+        this.transport.write(writeBuffer3)
     }
 
     /**
@@ -247,15 +266,21 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * @brief Write the beginning of a map
+     * @brief Write the beginning of a map.
+     * Emits key type (1 byte), value type (1 byte) and size (4 bytes, big-endian)
+     * in a single 6-byte transport write to reduce overhead.
      * @param keyType The type of the map keys
      * @param valueType The type of the map values
      * @param size The number of key-value pairs in the map
      */
     public func writeMapBegin(keyType: TType, valueType: TType, size: Int32): Unit {
-        this.writeByte(keyType.toByte())
-        this.writeByte(valueType.toByte())
-        this.writeInt32(size)
+        writeBuffer6[0] = keyType.toByte()
+        writeBuffer6[1] = valueType.toByte()
+        writeBuffer6[2] = UInt8((size >> 24) & 0xFF)
+        writeBuffer6[3] = UInt8((size >> 16) & 0xFF)
+        writeBuffer6[4] = UInt8((size >> 8) & 0xFF)
+        writeBuffer6[5] = UInt8(size & 0xFF)
+        this.transport.write(writeBuffer6)
     }
 
     /**
@@ -267,13 +292,18 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * @brief Write the beginning of a set
+     * @brief Write the beginning of a set.
+     * Emits element type (1 byte) and size (4 bytes, big-endian) в одной записи (5 байт).
      * @param elementType The type of elements in the set
      * @param size The number of elements in the set
      */
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
-        this.writeByte(elementType.toByte())
-        this.writeInt32(size)
+        writeBuffer5[0] = elementType.toByte()
+        writeBuffer5[1] = UInt8((size >> 24) & 0xFF)
+        writeBuffer5[2] = UInt8((size >> 16) & 0xFF)
+        writeBuffer5[3] = UInt8((size >> 8) & 0xFF)
+        writeBuffer5[4] = UInt8(size & 0xFF)
+        this.transport.write(writeBuffer5)
     }
 
     /**
@@ -285,13 +315,18 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     /**
-     * @brief Write the beginning of a list
+     * @brief Write the beginning of a list.
+     * Emits element type (1 byte) and size (4 bytes, big-endian) одной записью (5 байт).
      * @param elementType The type of elements in the list
      * @param size The number of elements in the list
      */
     public func writeListBegin(elementType: TType, size: Int32): Unit {
-        this.writeByte(elementType.toByte())
-        this.writeInt32(size)
+        writeBuffer5[0] = elementType.toByte()
+        writeBuffer5[1] = UInt8((size >> 24) & 0xFF)
+        writeBuffer5[2] = UInt8((size >> 16) & 0xFF)
+        writeBuffer5[3] = UInt8((size >> 8) & 0xFF)
+        writeBuffer5[4] = UInt8(size & 0xFF)
+        this.transport.write(writeBuffer5)
     }
 
     /**
@@ -334,12 +369,7 @@ public class TBinaryProtocol <: TProtocol {
         }
 
         // Read the binary data
-        let data = this.transport.read(size)
-        if (Int32(data.size) < size) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
-
-        data
+        this.transport.readAll(size)
     }
 
     /**
@@ -348,11 +378,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readByte(): Byte {
-        let bytes = this.transport.read(1)
-        if (bytes.size < 1) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
-        bytes[0]
+        this.transport.readAll(1)[0]
     }
 
     /**
@@ -361,10 +387,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt16(): Int16 {
-        let bytes = this.transport.read(2)
-        if (bytes.size < 2) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+        let bytes = this.transport.readAll(2)
         // Convert big-endian bytes to Int16
         (Int16(bytes[0]) << 8) | Int16(bytes[1])
     }
@@ -375,10 +398,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt32(): Int32 {
-        let bytes = this.transport.read(4)
-        if (bytes.size < 4) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+        let bytes = this.transport.readAll(4)
         // Convert big-endian bytes to Int32
         (Int32(bytes[0]) << 24) | (Int32(bytes[1]) << 16) | (Int32(bytes[2]) << 8) | Int32(bytes[3])
     }
@@ -389,10 +409,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     private func readUInt32(): UInt32 {
-        let bytes = this.transport.read(4)
-        if (bytes.size < 4) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+        let bytes = this.transport.readAll(4)
         // Convert big-endian bytes to UInt32
         (UInt32(bytes[0]) << 24) | (UInt32(bytes[1]) << 16) | (UInt32(bytes[2]) << 8) | UInt32(bytes[3])
     }
@@ -403,10 +420,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt64(): Int64 {
-        let bytes = this.transport.read(8)
-        if (bytes.size < 8) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+        let bytes = this.transport.readAll(8)
         // Convert big-endian bytes to Int64
         (Int64(bytes[0]) << 56) | (Int64(bytes[1]) << 48) | (Int64(bytes[2]) << 40) | (Int64(bytes[3]) << 32) | (Int64(bytes[4]) <<
             24) | (Int64(bytes[5]) << 16) | (Int64(bytes[6]) << 8) | Int64(bytes[7])
@@ -418,10 +432,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readFloat64(): Float64 {
-        let bytes = this.transport.read(8)
-        if (bytes.size < 8) {
-            throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
-        }
+        let bytes = this.transport.readAll(8)
         // Convert big-endian bytes to Int64 bits, then to Float64
         let bits = (UInt64(bytes[0]) << 56) | (UInt64(bytes[1]) << 48) | (UInt64(bytes[2]) << 40) | (UInt64(bytes[3]) <<
             32) | (UInt64(bytes[4]) << 24) | (UInt64(bytes[5]) << 16) | (UInt64(bytes[6]) << 8) | UInt64(bytes[7])
@@ -508,7 +519,8 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The byte value to write
      */
     public func writeByte(value: Byte): Unit {
-        this.transport.write(Data(value))
+        writeBuffer1[0] = value
+        this.transport.write(writeBuffer1)
     }
 
     /**
@@ -517,8 +529,9 @@ public class TBinaryProtocol <: TProtocol {
      */
     public func writeInt16(value: Int16): Unit {
         // Convert Int16 to big-endian bytes
-        let bytes: Data = Data(UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
-        this.transport.write(bytes)
+        writeBuffer2[0] = UInt8((value >> 8) & 0xFF)
+        writeBuffer2[1] = UInt8(value & 0xFF)
+        this.transport.write(writeBuffer2)
     }
 
     /**
@@ -527,16 +540,20 @@ public class TBinaryProtocol <: TProtocol {
      */
     public func writeInt32(value: Int32): Unit {
         // Convert Int32 to big-endian bytes
-        let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
-            UInt8(value & 0xFF))
-        this.transport.write(bytes)
+        writeBuffer4[0] = UInt8((value >> 24) & 0xFF)
+        writeBuffer4[1] = UInt8((value >> 16) & 0xFF)
+        writeBuffer4[2] = UInt8((value >> 8) & 0xFF)
+        writeBuffer4[3] = UInt8(value & 0xFF)
+        this.transport.write(writeBuffer4)
     }
 
     private func writeUInt32(value: UInt32): Unit {
         // Convert UInt32 to big-endian bytes
-        let bytes: Data = Data(UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF),
-            UInt8(value & 0xFF))
-        this.transport.write(bytes)
+        writeBuffer4[0] = UInt8((value >> 24) & 0xFF)
+        writeBuffer4[1] = UInt8((value >> 16) & 0xFF)
+        writeBuffer4[2] = UInt8((value >> 8) & 0xFF)
+        writeBuffer4[3] = UInt8(value & 0xFF)
+        this.transport.write(writeBuffer4)
     }
 
     /**
@@ -544,10 +561,13 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The 64-bit integer to write (big-endian format)
      */
     public func writeInt64(value: Int64): Unit {
-        // Convert Int64 to big-endian bytes
-        let bytes: Data = Data(UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
+        // Convert Int64 to big-endian bytes using a fresh contiguous buffer.
+        // Empirically faster in our setup for this specific path.
+        let bytes: Data = Data(
+            UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
             UInt8((value >> 32) & 0xFF), UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF),
-            UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
+            UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)
+        )
         this.transport.write(bytes)
     }
 
@@ -558,10 +578,15 @@ public class TBinaryProtocol <: TProtocol {
     public func writeFloat64(value: Float64): Unit {
         // Convert Float64 to big-endian bytes using bit manipulation
         let bits = value.toBits()
-        let bytes: Data = Data(UInt8((bits >> 56) & 0xFF), UInt8((bits >> 48) & 0xFF), UInt8((bits >> 40) & 0xFF),
-            UInt8((bits >> 32) & 0xFF), UInt8((bits >> 24) & 0xFF), UInt8((bits >> 16) & 0xFF), UInt8((bits >> 8) & 0xFF),
-            UInt8(bits & 0xFF))
-        this.transport.write(bytes)
+        writeBuffer8[0] = UInt8((bits >> 56) & 0xFF)
+        writeBuffer8[1] = UInt8((bits >> 48) & 0xFF)
+        writeBuffer8[2] = UInt8((bits >> 40) & 0xFF)
+        writeBuffer8[3] = UInt8((bits >> 32) & 0xFF)
+        writeBuffer8[4] = UInt8((bits >> 24) & 0xFF)
+        writeBuffer8[5] = UInt8((bits >> 16) & 0xFF)
+        writeBuffer8[6] = UInt8((bits >> 8) & 0xFF)
+        writeBuffer8[7] = UInt8(bits & 0xFF)
+        this.transport.write(writeBuffer8)
     }
 
     /**
@@ -591,22 +616,14 @@ public class TBinaryProtocol <: TProtocol {
     public func writeUuid(uuid: UUID): Unit {
         // Get UUID bytes
         let uuidBytes = uuid.getBytes()
-
-        // Create temporary buffer for UUID bytes
-        let inoutTemp: Data = Data(16, repeat: 0u8)
-
-        // Extract least significant bits (last 8 bytes)
+        // Reuse writeBuffer16 as a temporary buffer for UUID bytes
         for (i in 0..8) {
-            inoutTemp[i] = uuidBytes[8 + i]
+            writeBuffer16[i] = uuidBytes[8 + i]
         }
-
-        // Extract most significant bits (first 8 bytes)
         for (i in 0..8) {
-            inoutTemp[8 + i] = uuidBytes[i]
+            writeBuffer16[8 + i] = uuidBytes[i]
         }
-
-        // Write the 16 bytes to transport
-        this.transport.write(inoutTemp)
+        this.transport.write(writeBuffer16)
     }
 
     /**

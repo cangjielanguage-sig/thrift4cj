@@ -3,6 +3,7 @@ package thrift4cj
 import std.sync.Condition
 import std.sync.Mutex
 import std.collection.HashMap
+import std.collection.ArrayList
 import stdx.net.http.Client
 import stdx.net.http.ClientBuilder
 import stdx.net.http.HttpHeaders
@@ -71,7 +72,7 @@ public class THttpClientTransport <: TEndpointTransport {
         if (data.size == 0) {
             return
         }
-        requestData = requestData.concat(data)
+        requestData = Data.append(requestData, data)
     }
 
     /**
@@ -177,14 +178,23 @@ public class THttpClientTransportFactory {
         // Send synchronously
         let response = client.send(request)
         // Drain response body to Data
-        let buf: Data = Data(4096, repeat: 0)
-        var out: Data = Data()
+        let tmp: Array<UInt8> = Array(4096, repeat: 0u8)
+        let chunks = ArrayList<Data>()
+        var total: Int64 = 0
         while (true) {
-            let n = response.body.read(buf.toArray())
+            let n = response.body.read(tmp)
             if (n <= 0) {
                 break
             }
-            out = out.concat(buf.slice(0, n))
+            let d = Data(tmp.slice(0, Int64(n)))
+            chunks.add(d)
+            total = total + Int64(n)
+        }
+        let out = Data(total, repeat: 0_u8)
+        var offset: Int64 = 0
+        for (d in chunks) {
+            d.copyTo(out, 0, offset, d.size)
+            offset = offset + d.size
         }
         (Int32(response.status), out)
     }

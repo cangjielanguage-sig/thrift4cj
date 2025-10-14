@@ -40,12 +40,11 @@ public open class TMultiplexedProtocol <: TWrappedProtocol {
     public override func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         match (messageType) {
             case TMessageType.CALL | TMessageType.ONEWAY =>
-                var serviceFunction = this.serviceName
-                if (this.serviceName != "") {
-                    serviceFunction += ":"
+                if (serviceName == "") {
+                    super.writeMessageBegin(name, messageType, sequenceID)
+                } else {
+                    super.writeMessageBegin("${serviceName}:${name}", messageType, sequenceID)
                 }
-                serviceFunction += name
-                super.writeMessageBegin(serviceFunction, messageType, sequenceID)
 
             case _ => super.writeMessageBegin(name, messageType, sequenceID)
         }

@@ -251,6 +251,30 @@ extend Array<Byte> {
     }
 }
 
+extend Data {
+    /**
+     * @brief Append one Data buffer to another by allocating exact combined size.
+     * Avoids repeated concatenations and intermediate allocations.
+     * @param base Original buffer (left side)
+     * @param extra Buffer to append (right side)
+     * @return New Data containing base followed by extra
+     */
+    public static func append(base: Data, extra: Data): Data {
+        if (extra.size == 0) {
+            return base
+        }
+        if (base.size == 0) {
+            // Avoid aliasing external mutable buffers by returning a copy rather than the original reference.
+            return extra.clone()
+        }
+        let total = base.size + extra.size
+        let out = Data(total, repeat: 0_u8)
+        base.copyTo(out, 0, 0, base.size)
+        extra.copyTo(out, 0, base.size, extra.size)
+        out
+    }
+}
+
 extend String {
     /**
      * @brief Converts this string to a Data object using UTF-8 encoding.

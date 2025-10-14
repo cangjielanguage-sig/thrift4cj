@@ -99,7 +99,8 @@ public class TFramedTransport <: TTransport {
         if (data.size == 0) {
             return
         }
-        writeBuffer = writeBuffer.concat(data)
+        // Use generalized helper to append efficiently
+        writeBuffer = Data.append(writeBuffer, data)
     }
 
     /**

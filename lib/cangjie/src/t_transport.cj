@@ -60,17 +60,33 @@ public interface TTransport <: Resource {
      * @throws TTransportException If there is an error reading from the transport
      */
     func readAll(size: Int32): Data {
-        var buff: Data = Data()
+        if (size <= 0) {
+            return Data()
+        }
+
+        // Fast-path: if the first read returns at least the requested size, return it directly.
         var have: Int32 = 0
+        var first = this.read(size)
+        if (first.size <= 0) {
+            throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
+        }
+        have = Int32(first.size)
+        if (have >= size) {
+            return first
+        }
+
+        // Otherwise, preallocate and copy first + subsequent chunks
+        let out = Data(Int64(size), repeat: 0_u8)
+        first.copyTo(out, 0, 0, first.size)
         while (have < size) {
-            let chunk = this.read(size - have)
+            let chunk = read(size - have)
             if (Int32(chunk.size) <= 0) {
                 throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
             }
+            chunk.copyTo(out, 0, Int64(have), chunk.size)
             have += Int32(chunk.size)
-            buff = buff.concat(chunk)
         }
-        buff
+        out
     }
 
     /**

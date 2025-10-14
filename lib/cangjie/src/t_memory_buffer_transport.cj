@@ -157,7 +157,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
         if (data.size == 0) {
             return
         }
-        _writeBuffer = _writeBuffer.concat(data)
+        _writeBuffer = Data.append(_writeBuffer, data)
     }
 
     /**
