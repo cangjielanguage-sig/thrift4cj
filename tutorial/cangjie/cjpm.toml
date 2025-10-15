@@ -2,7 +2,7 @@
   name = "tutorial"
   description = "Thrift for Cangjie Tutorial"
   output-type = "executable"
-  version = "1.0.0"
+  version = "0.23.0"
   cjc-version = "1.0.0"
   compile-option = "-O1 -Woff all --diagnostic-format=noColor"
   override-compile-option = ""

@@ -30,21 +30,6 @@ For more details on Thrift's design and implementation, see the Thrift
 whitepaper included in this distribution, or at the README.md file
 in your particular subdirectory of interest.
 
-Status
-======
-
-| Branch | Travis | Appveyor | Coverity Scan | codecov.io | Website |
-| :----- | :----- | :------- | :------------ | :--------- | :------ |
-| [`master`](https://github.com/apache/thrift/tree/master) | [![Build Status](https://api.travis-ci.com/apache/thrift.svg?branch=master)](https://app.travis-ci.com/apache/thrift/branches) | [![Build status](https://ci.appveyor.com/api/projects/status/github/apache/thrift?branch=master&svg=true)](https://ci.appveyor.com/project/ApacheSoftwareFoundation/thrift/history) | [![Coverity Scan Build Status](https://scan.coverity.com/projects/1345/badge.svg)](https://scan.coverity.com/projects/thrift) | | [![Website](https://img.shields.io/badge/official-website-brightgreen.svg)](https://thrift.apache.org/) |
-| [`0.17.0`](https://github.com/apache/thrift/tree/0.17.0) | [![Build Status](https://api.travis-ci.com/apache/thrift.svg?branch=0.17.0)](https://app.travis-ci.com/apache/thrift/branches) | | | | |
-
-Releases
-========
-
-Thrift does not maintain a specific release calendar at this time.
-
-We strive to release twice yearly.  Download the [current release](http://thrift.apache.org/download).
-
 License
 =======
 

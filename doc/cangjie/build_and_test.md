@@ -13,11 +13,12 @@
   - [Build All Libraries](#build-all-libraries)
   - [Run Tests](#run-tests)
   - [Run Cross Tests](#run-cross-tests)
+  - [Run Performance Tests](#run-performance-tests)
 - [Build And Run Tests on Windows](#build-and-run-tests-on-windows)
   - [Via Git Bash](#via-git-bash)
   - [Via CMD](#via-cmd)
 - [Run Linter](#run-linter)
-- [Run Tests](#running-the-tests)
+- [Run RPC Runtime Library Tests](#run-rpc-runtime-library-tests)
 - [Test Coverage](#test-coverage)
 - [Running Benchmarks](#running-benchmarks)
   - [Cangjie Benchmarks](#cangjie-benchmarks)
@@ -75,8 +76,10 @@ Install following packages
 ```
 apt install -y -qq \
     git \
-    cmake flex bison ccache clang clang-format lld libtool pkg-config automake autoconf g++-10 \
-    libssl-dev libboost-all-dev libevent-dev libssl-dev libqt5core5a libqt5network5 qtbase5-dev \
+    cmake flex bison ccache clang clang-format lld libtool pkg-config \
+    automake autoconf g++-10 \
+    libssl-dev libboost-all-dev libevent-dev libssl-dev libqt5core5a \
+    libqt5network5 qtbase5-dev \
     python3 python-is-python3 \
     ant
 ```
@@ -114,7 +117,7 @@ Use Flex and Bison for Microsoft Windows. Download and install the latest releas
 
 - [WinFlexBison - Flex and Bison for Microsoft Windows](https://github.com/lexxmark/winflexbison/releases)
     - [win_flex_bison-2.5.25.zip](https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip)
-        - Unzip the archive to the local directory (for example to "C:\WinFlexBison") and add this path to the PATH enviroment variable.
+        - Unzip the archive to the local directory and add this path to the PATH enviroment variable.
 
 ### CMake
 
@@ -200,6 +203,12 @@ $ make check
 $ make cross
 ```
 
+### Run Performance Tests
+
+```bash
+$ make cross-perf
+```
+
 ## Build And Run Tests on Windows
 
 ## Via Git Bash
@@ -237,7 +246,7 @@ Run the `cjlint` command.
 cjlint -f src -c "../../scripts/cangjie/cjlint"
 ```
 
-## Run Tests
+## Run RPC Runtime Library Tests
 
 Change to the Cangjie library project directory:
 
