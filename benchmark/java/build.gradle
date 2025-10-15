@@ -27,8 +27,8 @@ dependencies {
 
 // Comprehensive compiler optimizations
 compileJava {
-    sourceCompatibility = '11'
-    targetCompatibility = '11'
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
     options.debug = false
     options.debugOptions.debugLevel = "none"
     options.compilerArgs += [
@@ -45,6 +45,8 @@ compileJava {
         '-server',                   // Use server VM for compilation
         '-XX:+UseG1GC',             // Use G1 garbage collector
         '-Xmx2g',                   // Increase heap for faster compilation
+	'-XX:CompileThreshold=10',
+	'-XX:+TieredCompilation'
     ]
     options.fork = true
     options.incremental = false      // Disable incremental compilation for JMH annotation processing
@@ -52,8 +54,8 @@ compileJava {
 
 // Optimize test compilation as well
 compileTestJava {
-    sourceCompatibility = '11'
-    targetCompatibility = '11'
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
     options.debug = false
     options.debugOptions.debugLevel = "none"
     options.compilerArgs += [
@@ -69,6 +71,8 @@ compileTestJava {
         '-server',                   // Use server VM for compilation
         '-XX:+UseG1GC',             // Use G1 garbage collector
         '-Xmx2g',                   // Increase heap for faster compilation
+	'-XX:CompileThreshold=10',
+	'-XX:+TieredCompilation'
     ]
     options.fork = true
     options.incremental = false      // Disable incremental compilation for JMH annotation processing
@@ -85,6 +89,7 @@ application {
         '-XX:+UseCompressedOops',          // Compress object pointers (64-bit JVMs)
         '-XX:+TieredCompilation',          // Enable tiered compilation
         '-XX:TieredStopAtLevel=4',         // Use C2 compiler for best optimization
+	'-XX:CompileThreshold=10',
         '-Xms1024m',                        // Initial heap size
         '-Xmx4g'                          // Maximum heap size
     ]
