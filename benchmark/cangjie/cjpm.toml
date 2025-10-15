@@ -2,7 +2,7 @@
   name = "thrift_benchmark_cangjie"
   description = "Thrift Benchmark for Cangjie"
   output-type = "executable"
-  version = "1.0.0"
+  version = "0.23.0"
   cjc-version = "1.0.0"
   # TODO:
   #   -O2 option causes crash during "cjpm test" - https://gitcode.com/Cangjie-TPC/json-schema-validator-cj/issues/61 - Cangjie: cjpm test crashes with "-O2" parameter - terminate called after throwing an instance of...

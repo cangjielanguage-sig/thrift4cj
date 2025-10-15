@@ -1,5 +1,9 @@
 # Apache Thrift Changelog
 
+## 0.23.0
+
+- Implemented support for Cangjie programming language
+
 ## 0.22.0
 
 ### Build Process
