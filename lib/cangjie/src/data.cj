@@ -165,7 +165,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @return A new Data object containing the sliced bytes
      */
     public open func slice(start: Int64, len: Int64): Data {
-        Data(storage.slice(start, len))
+        this[start..(start + len)]
     }
 
     /**

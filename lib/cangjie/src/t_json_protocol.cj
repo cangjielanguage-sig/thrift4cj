@@ -686,8 +686,7 @@ public class TJSONProtocol <: TProtocol {
             currentContext.readConditionalDelimiter()
         }
         readJsonSyntaxChar(QUOTE[0])
-
-        var out: Data = Data()
+        var bytes = ArrayList<Byte>()
         var pendingHigh: Int32 = -1
 
         while (true) {
@@ -697,7 +696,7 @@ public class TJSONProtocol <: TProtocol {
             }
 
             if (ch != BACKSLASH[0]) {
-                out = out.concat([ch])
+                bytes.add(ch)
                 continue
             }
 
@@ -705,7 +704,7 @@ public class TJSONProtocol <: TProtocol {
             let e = reader.read()
             if (e != CHAR_U[0]) {
                 let mapped = mapSimpleEscape(e)
-                out = out.concat([mapped])
+                bytes.add(mapped)
                 continue
             }
 
@@ -730,17 +729,17 @@ public class TJSONProtocol <: TProtocol {
                     throw TProtocolException(TProtocolException.INVALID_DATA, "Unexpected low surrogate")
                 }
                 let cp = 0x10000 + ((pendingHigh - 0xD800) << 10) + (u - 0xDC00)
-                out = out.concat(encodeCodePointToUtf8(Int32(cp)))
+                encodeCodePointToUtf8Into(bytes, Int32(cp))
                 pendingHigh = -1
             } else {
-                out = out.concat(encodeCodePointToUtf8(u))
+                encodeCodePointToUtf8Into(bytes, u)
             }
         }
 
         if (pendingHigh != -1) {
             throw TProtocolException(TProtocolException.INVALID_DATA, "Expected low surrogate")
         }
-        return out
+        return Data(bytes.toArray())
     }
     // cjlint-ignore -end !G.FUN.01
 
@@ -1065,26 +1064,28 @@ public class TJSONProtocol <: TProtocol {
     }
 
     private func encodeCodePointToUtf8(cp: Int32): Data {
-        var out: Data = Data()
+        var tmp = ArrayList<Byte>()
+        encodeCodePointToUtf8Into(tmp, cp)
+        Data(tmp.toArray())
+    }
+
+    // Append UTF-8 encoding of code point directly into a byte list
+    private func encodeCodePointToUtf8Into(out: ArrayList<Byte>, cp: Int32): Unit {
         if (cp <= 0x7F) {
-            out = out.concat([UInt8(cp)])
+            out.add(UInt8(cp))
         } else if (cp <= 0x7FF) {
-            let b0 = UInt8(0xC0 | ((cp >> 6) & 0x1F))
-            let b1 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1])
+            out.add(UInt8(0xC0 | ((cp >> 6) & 0x1F)))
+            out.add(UInt8(0x80 | (cp & 0x3F)))
         } else if (cp <= 0xFFFF) {
-            let b0 = UInt8(0xE0 | ((cp >> 12) & 0x0F))
-            let b1 = UInt8(0x80 | ((cp >> 6) & 0x3F))
-            let b2 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1, b2])
+            out.add(UInt8(0xE0 | ((cp >> 12) & 0x0F)))
+            out.add(UInt8(0x80 | ((cp >> 6) & 0x3F)))
+            out.add(UInt8(0x80 | (cp & 0x3F)))
         } else {
-            let b0 = UInt8(0xF0 | ((cp >> 18) & 0x07))
-            let b1 = UInt8(0x80 | ((cp >> 12) & 0x3F))
-            let b2 = UInt8(0x80 | ((cp >> 6) & 0x3F))
-            let b3 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1, b2, b3])
+            out.add(UInt8(0xF0 | ((cp >> 18) & 0x07)))
+            out.add(UInt8(0x80 | ((cp >> 12) & 0x3F)))
+            out.add(UInt8(0x80 | ((cp >> 6) & 0x3F)))
+            out.add(UInt8(0x80 | (cp & 0x3F)))
         }
-        out
     }
 
     /**
