@@ -17,6 +17,10 @@ public class TBinaryProtocol <: TProtocol {
     private let strictRead: Bool
     private let strictWrite: Bool
 
+    // Small scratch buffer to coalesce frequent tiny writes without отдельного helper
+    private let scratchBuffer: Data = Data(4096, repeat: 0u8)
+    private var scratchLen: Int64 = 0
+
     /**
      * Reusable write buffers to avoid per-call allocations when emitting
      * fixed-width primitives and small headers. Sized exactly to the amount
@@ -30,6 +34,11 @@ public class TBinaryProtocol <: TProtocol {
     private let writeBuffer6: Data = Data(6, repeat: 0u8)
     private let writeBuffer8: Data = Data(8, repeat: 0u8)
     private let writeBuffer16: Data = Data(16, repeat: 0u8)
+    // Combined header+value buffers to minimize write calls for common field types
+    private let comboBuffer4: Data = Data(4, repeat: 0u8) // header3 + byte
+    private let comboBuffer5: Data = Data(5, repeat: 0u8) // header3 + i16
+    private let comboBuffer7: Data = Data(7, repeat: 0u8) // header3 + i32 / length
+    private let comboBuffer11: Data = Data(11, repeat: 0u8) // header3 + i64/double
 
     /**
      * @brief Creates a TBinaryProtocol with default settings.
@@ -61,6 +70,8 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readMessageBegin(): (String, TMessageType, Int32) {
+        // Flush any pending buffered writes before starting to read
+        scratchFlush()
         let size = this.readUInt32()
         if (size > UInt32(Int32.Max)) {
             // Versioned message (new format)
@@ -117,12 +128,16 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readFieldBegin(): TField {
-        let fieldType = this.readByte()
-        if (fieldType == TType.STOP.toByte()) {
+        scratchFlush()
+        // Read the type byte first; STOP marker is a single byte.
+        let typeByte = this.readByte()
+        if (typeByte == TType.STOP.toByte()) {
             return TField(String.empty, TType.STOP, 0)
         }
-        let id = this.readInt16()
-        return TField(String.empty, TType.fromByte(fieldType), id)
+        // Then read the 2-byte field id in one go.
+        let idBuf = this.transport.readAll(2)
+        let id = (Int16(idBuf[0]) << 8) | Int16(idBuf[1])
+        return TField(String.empty, TType.fromByte(typeByte), id)
     }
 
     /**
@@ -139,9 +154,12 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readMapBegin(): (TType, TType, Int32) {
-        let keyType = TType.fromByte(this.readByte())
-        let valueType = TType.fromByte(this.readByte())
-        let size = this.readInt32()
+        scratchFlush()
+        // Read keyType (1), valueType (1), size (4) in one call
+        let buf = this.transport.readAll(6)
+        let keyType = TType.fromByte(buf[0])
+        let valueType = TType.fromByte(buf[1])
+        let size = (Int32(buf[2]) << 24) | (Int32(buf[3]) << 16) | (Int32(buf[4]) << 8) | Int32(buf[5])
         return (keyType, valueType, size)
     }
 
@@ -159,8 +177,11 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readSetBegin(): (TType, Int32) {
-        let elementType = TType.fromByte(this.readByte())
-        let size = this.readInt32()
+        scratchFlush()
+        // Read elementType (1) + size (4) in one call
+        let buf = this.transport.readAll(5)
+        let elementType = TType.fromByte(buf[0])
+        let size = (Int32(buf[1]) << 24) | (Int32(buf[2]) << 16) | (Int32(buf[3]) << 8) | Int32(buf[4])
         return (elementType, size)
     }
 
@@ -178,8 +199,11 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readListBegin(): (TType, Int32) {
-        let elementType = TType.fromByte(this.readByte())
-        let size = this.readInt32()
+        scratchFlush()
+        // Read elementType (1) + size (4) in one call
+        let buf = this.transport.readAll(5)
+        let elementType = TType.fromByte(buf[0])
+        let size = (Int32(buf[1]) << 24) | (Int32(buf[2]) << 16) | (Int32(buf[3]) << 8) | Int32(buf[4])
         return (elementType, size)
     }
 
@@ -199,12 +223,71 @@ public class TBinaryProtocol <: TProtocol {
      * @param sequenceID The sequence ID for message correlation
      */
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
+        // Attempt to coalesce message header into scratch when possible
+        let nameArr = name.toArray()
         if (this.strictWrite) {
+            // version (4) + name (4 + N) + seqid (4)
+            let need = Int64(12) + Int64(nameArr.size)
+            if (need <= (scratchBuffer.size - scratchLen)) {
+                let version = VERSION_1 | UInt32(messageType.toByte())
+                // version u32
+                writeBuffer4[0] = UInt8((version >> 24) & 0xFF)
+                writeBuffer4[1] = UInt8((version >> 16) & 0xFF)
+                writeBuffer4[2] = UInt8((version >> 8) & 0xFF)
+                writeBuffer4[3] = UInt8(version & 0xFF)
+                scratchAppend(writeBuffer4, 0, 4)
+                // name length u32
+                let nlen = Int32(Int64(nameArr.size))
+                writeBuffer4[0] = UInt8((nlen >> 24) & 0xFF)
+                writeBuffer4[1] = UInt8((nlen >> 16) & 0xFF)
+                writeBuffer4[2] = UInt8((nlen >> 8) & 0xFF)
+                writeBuffer4[3] = UInt8(nlen & 0xFF)
+                scratchAppend(writeBuffer4, 0, 4)
+                // name bytes
+                if (Int64(nameArr.size) > 0) {
+                    scratchAppendArray(nameArr, 0, Int64(nameArr.size))
+                }
+                // seqid i32
+                writeBuffer4[0] = UInt8((sequenceID >> 24) & 0xFF)
+                writeBuffer4[1] = UInt8((sequenceID >> 16) & 0xFF)
+                writeBuffer4[2] = UInt8((sequenceID >> 8) & 0xFF)
+                writeBuffer4[3] = UInt8(sequenceID & 0xFF)
+                scratchAppend(writeBuffer4, 0, 4)
+                return
+            }
+            // Fallback
             let version = VERSION_1 | UInt32(messageType.toByte())
             this.writeUInt32(version)
             this.writeString(name)
             this.writeInt32(sequenceID)
         } else {
+            // name (4 + N) + type (1) + seqid (4)
+            let need = Int64(9) + Int64(nameArr.size)
+            if (need <= (scratchBuffer.size - scratchLen)) {
+                // name length u32
+                let nlen = Int32(Int64(nameArr.size))
+                writeBuffer4[0] = UInt8((nlen >> 24) & 0xFF)
+                writeBuffer4[1] = UInt8((nlen >> 16) & 0xFF)
+                writeBuffer4[2] = UInt8((nlen >> 8) & 0xFF)
+                writeBuffer4[3] = UInt8(nlen & 0xFF)
+                scratchAppend(writeBuffer4, 0, 4)
+                // name bytes
+                if (Int64(nameArr.size) > 0) {
+                    scratchAppendArray(nameArr, 0, Int64(nameArr.size))
+                }
+                // message type (1)
+                scratchEnsure(1)
+                scratchBuffer[scratchLen] = messageType.toByte()
+                scratchLen += 1
+                // seqid i32
+                writeBuffer4[0] = UInt8((sequenceID >> 24) & 0xFF)
+                writeBuffer4[1] = UInt8((sequenceID >> 16) & 0xFF)
+                writeBuffer4[2] = UInt8((sequenceID >> 8) & 0xFF)
+                writeBuffer4[3] = UInt8(sequenceID & 0xFF)
+                scratchAppend(writeBuffer4, 0, 4)
+                return
+            }
+            // Fallback
             this.writeString(name)
             this.writeByte(messageType.toByte())
             this.writeInt32(sequenceID)
@@ -216,7 +299,8 @@ public class TBinaryProtocol <: TProtocol {
      * No-op for binary protocol.
      */
     public func writeMessageEnd(): Unit {
-        // No-op for binary protocol
+        // Flush accumulated tiny writes at message boundary
+        scratchFlush()
     }
 
     /**
@@ -247,14 +331,16 @@ public class TBinaryProtocol <: TProtocol {
         writeBuffer3[0] = typeByte
         writeBuffer3[1] = UInt8((field.id >> 8) & 0xFF)
         writeBuffer3[2] = UInt8(field.id & 0xFF)
-        this.transport.write(writeBuffer3)
+        scratchAppend(writeBuffer3, 0, 3)
     }
 
     /**
      * @brief Write a field stop marker to indicate end of struct fields.
      */
     public func writeFieldStop(): Unit {
-        this.writeByte(TType.STOP.toByte())
+        scratchEnsure(1)
+        scratchBuffer[scratchLen] = TType.STOP.toByte()
+        scratchLen += 1
     }
 
     /**
@@ -263,6 +349,137 @@ public class TBinaryProtocol <: TProtocol {
      */
     public func writeFieldEnd(): Unit {
         // No-op for binary protocol
+    }
+
+    // Optimized field writers: pack header (3 bytes) + value into one write
+    public override func writeFieldByte(id: Int16, name: String, value: Byte): Unit {
+        scratchFlush()
+        comboBuffer4[0] = TType.BYTE.toByte()
+        comboBuffer4[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer4[2] = UInt8(id & 0xFF)
+        comboBuffer4[3] = value
+        transport.write(comboBuffer4)
+    }
+
+    public override func writeFieldBool(id: Int16, name: String, value: Bool): Unit {
+        scratchFlush()
+        let b = if (value) {
+            1u8
+        } else {
+            0u8
+        }
+        comboBuffer4[0] = TType.BOOL.toByte()
+        comboBuffer4[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer4[2] = UInt8(id & 0xFF)
+        comboBuffer4[3] = b
+        transport.write(comboBuffer4)
+    }
+
+    public override func writeFieldInt16(id: Int16, name: String, value: Int16): Unit {
+        scratchFlush()
+        comboBuffer5[0] = TType.I16.toByte()
+        comboBuffer5[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer5[2] = UInt8(id & 0xFF)
+        comboBuffer5[3] = UInt8((value >> 8) & 0xFF)
+        comboBuffer5[4] = UInt8(value & 0xFF)
+        transport.write(comboBuffer5)
+    }
+
+    public override func writeFieldInt32(id: Int16, name: String, value: Int32): Unit {
+        scratchFlush()
+        comboBuffer7[0] = TType.I32.toByte()
+        comboBuffer7[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer7[2] = UInt8(id & 0xFF)
+        comboBuffer7[3] = UInt8((value >> 24) & 0xFF)
+        comboBuffer7[4] = UInt8((value >> 16) & 0xFF)
+        comboBuffer7[5] = UInt8((value >> 8) & 0xFF)
+        comboBuffer7[6] = UInt8(value & 0xFF)
+        transport.write(comboBuffer7)
+    }
+
+    public override func writeFieldInt64(id: Int16, name: String, value: Int64): Unit {
+        scratchFlush()
+        comboBuffer11[0] = TType.I64.toByte()
+        comboBuffer11[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer11[2] = UInt8(id & 0xFF)
+        comboBuffer11[3] = UInt8((value >> 56) & 0xFF)
+        comboBuffer11[4] = UInt8((value >> 48) & 0xFF)
+        comboBuffer11[5] = UInt8((value >> 40) & 0xFF)
+        comboBuffer11[6] = UInt8((value >> 32) & 0xFF)
+        comboBuffer11[7] = UInt8((value >> 24) & 0xFF)
+        comboBuffer11[8] = UInt8((value >> 16) & 0xFF)
+        comboBuffer11[9] = UInt8((value >> 8) & 0xFF)
+        comboBuffer11[10] = UInt8(value & 0xFF)
+        transport.write(comboBuffer11)
+    }
+
+    public override func writeFieldFloat64(id: Int16, name: String, value: Float64): Unit {
+        scratchFlush()
+        let bits = value.toBits()
+        comboBuffer11[0] = TType.DOUBLE.toByte()
+        comboBuffer11[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer11[2] = UInt8(id & 0xFF)
+        comboBuffer11[3] = UInt8((bits >> 56) & 0xFF)
+        comboBuffer11[4] = UInt8((bits >> 48) & 0xFF)
+        comboBuffer11[5] = UInt8((bits >> 40) & 0xFF)
+        comboBuffer11[6] = UInt8((bits >> 32) & 0xFF)
+        comboBuffer11[7] = UInt8((bits >> 24) & 0xFF)
+        comboBuffer11[8] = UInt8((bits >> 16) & 0xFF)
+        comboBuffer11[9] = UInt8((bits >> 8) & 0xFF)
+        comboBuffer11[10] = UInt8(bits & 0xFF)
+        transport.write(comboBuffer11)
+    }
+
+    public override func writeFieldString(id: Int16, name: String, value: String): Unit {
+        let arr = value.toArray()
+        let len = Int32(Int64(arr.size))
+        // Prepare 7-byte header: type(1) + id(2) + length(4)
+        comboBuffer7[0] = TType.STRING.toByte()
+        comboBuffer7[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer7[2] = UInt8(id & 0xFF)
+        comboBuffer7[3] = UInt8((len >> 24) & 0xFF)
+        comboBuffer7[4] = UInt8((len >> 16) & 0xFF)
+        comboBuffer7[5] = UInt8((len >> 8) & 0xFF)
+        comboBuffer7[6] = UInt8(len & 0xFF)
+        // Coalesce small payloads into scratch to reduce write() calls
+        if (Int64(7) + Int64(arr.size) <= (scratchBuffer.size - scratchLen)) {
+            scratchAppend(comboBuffer7, 0, 7)
+            if (Int64(arr.size) > 0) {
+                scratchAppendArray(arr, 0, Int64(arr.size))
+            }
+        } else {
+            // Pre-grow output buffer and emit header + payload
+            transport.ensureWritable(Int64(7) + Int64(arr.size))
+            scratchFlush()
+            transport.write(comboBuffer7)
+            if (Int64(arr.size) > 0) {
+                transport.writeBytes(arr)
+            }
+        }
+    }
+
+    public override func writeFieldBinary(id: Int16, name: String, value: Data): Unit {
+        comboBuffer7[0] = TType.STRING.toByte()
+        comboBuffer7[1] = UInt8((id >> 8) & 0xFF)
+        comboBuffer7[2] = UInt8(id & 0xFF)
+        let len = Int32(value.size)
+        comboBuffer7[3] = UInt8((len >> 24) & 0xFF)
+        comboBuffer7[4] = UInt8((len >> 16) & 0xFF)
+        comboBuffer7[5] = UInt8((len >> 8) & 0xFF)
+        comboBuffer7[6] = UInt8(len & 0xFF)
+        if (Int64(7) + value.size <= (scratchBuffer.size - scratchLen)) {
+            scratchAppend(comboBuffer7, 0, 7)
+            if (value.size > 0) {
+                scratchAppend(value, 0, value.size)
+            }
+        } else {
+            transport.ensureWritable(Int64(7) + value.size)
+            scratchFlush()
+            transport.write(comboBuffer7)
+            if (value.size > 0) {
+                transport.write(value)
+            }
+        }
     }
 
     /**
@@ -280,7 +497,7 @@ public class TBinaryProtocol <: TProtocol {
         writeBuffer6[3] = UInt8((size >> 16) & 0xFF)
         writeBuffer6[4] = UInt8((size >> 8) & 0xFF)
         writeBuffer6[5] = UInt8(size & 0xFF)
-        this.transport.write(writeBuffer6)
+        scratchAppend(writeBuffer6, 0, 6)
     }
 
     /**
@@ -293,7 +510,7 @@ public class TBinaryProtocol <: TProtocol {
 
     /**
      * @brief Write the beginning of a set.
-     * Emits element type (1 byte) and size (4 bytes, big-endian) в одной записи (5 байт).
+     * Emits element type (1 byte) and size (4 bytes, big-endian).
      * @param elementType The type of elements in the set
      * @param size The number of elements in the set
      */
@@ -303,7 +520,7 @@ public class TBinaryProtocol <: TProtocol {
         writeBuffer5[2] = UInt8((size >> 16) & 0xFF)
         writeBuffer5[3] = UInt8((size >> 8) & 0xFF)
         writeBuffer5[4] = UInt8(size & 0xFF)
-        this.transport.write(writeBuffer5)
+        scratchAppend(writeBuffer5, 0, 5)
     }
 
     /**
@@ -316,7 +533,7 @@ public class TBinaryProtocol <: TProtocol {
 
     /**
      * @brief Write the beginning of a list.
-     * Emits element type (1 byte) and size (4 bytes, big-endian) одной записью (5 байт).
+     * Emits element type (1 byte) and size (4 bytes, big-endian).
      * @param elementType The type of elements in the list
      * @param size The number of elements in the list
      */
@@ -326,7 +543,7 @@ public class TBinaryProtocol <: TProtocol {
         writeBuffer5[2] = UInt8((size >> 16) & 0xFF)
         writeBuffer5[3] = UInt8((size >> 8) & 0xFF)
         writeBuffer5[4] = UInt8(size & 0xFF)
-        this.transport.write(writeBuffer5)
+        scratchAppend(writeBuffer5, 0, 5)
     }
 
     /**
@@ -361,6 +578,8 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readBinary(): Data {
+        // Ensure any pending buffered writes are committed before reading
+        scratchFlush()
         let size = readInt32()
         // Centralized checks (negative and availability)
         checkStringReadLength(size)
@@ -445,6 +664,8 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if size is negative or unexpected end of input occurs
      */
     public func readString(): String {
+        // Ensure pending writes are flushed before reading
+        scratchFlush()
         let length = this.readInt32()
         readStringBody(length)
     }
@@ -478,6 +699,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readUuid(): UUID {
+        scratchFlush()
         // Read 16 bytes for UUID
         let bytes = this.transport.read(16)
         if (bytes.size < 16) {
@@ -519,8 +741,9 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The byte value to write
      */
     public func writeByte(value: Byte): Unit {
-        writeBuffer1[0] = value
-        this.transport.write(writeBuffer1)
+        scratchEnsure(1)
+        scratchBuffer[scratchLen] = value
+        scratchLen += 1
     }
 
     /**
@@ -528,6 +751,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The 16-bit integer to write (big-endian format)
      */
     public func writeInt16(value: Int16): Unit {
+        scratchFlush()
         // Convert Int16 to big-endian bytes
         writeBuffer2[0] = UInt8((value >> 8) & 0xFF)
         writeBuffer2[1] = UInt8(value & 0xFF)
@@ -539,6 +763,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The 32-bit integer to write (big-endian format)
      */
     public func writeInt32(value: Int32): Unit {
+        scratchFlush()
         // Convert Int32 to big-endian bytes
         writeBuffer4[0] = UInt8((value >> 24) & 0xFF)
         writeBuffer4[1] = UInt8((value >> 16) & 0xFF)
@@ -548,6 +773,7 @@ public class TBinaryProtocol <: TProtocol {
     }
 
     private func writeUInt32(value: UInt32): Unit {
+        scratchFlush()
         // Convert UInt32 to big-endian bytes
         writeBuffer4[0] = UInt8((value >> 24) & 0xFF)
         writeBuffer4[1] = UInt8((value >> 16) & 0xFF)
@@ -561,14 +787,17 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The 64-bit integer to write (big-endian format)
      */
     public func writeInt64(value: Int64): Unit {
-        // Convert Int64 to big-endian bytes using a fresh contiguous buffer.
-        // Empirically faster in our setup for this specific path.
-        let bytes: Data = Data(
-            UInt8((value >> 56) & 0xFF), UInt8((value >> 48) & 0xFF), UInt8((value >> 40) & 0xFF),
-            UInt8((value >> 32) & 0xFF), UInt8((value >> 24) & 0xFF), UInt8((value >> 16) & 0xFF),
-            UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)
-        )
-        this.transport.write(bytes)
+        scratchFlush()
+        // Convert Int64 to big-endian bytes
+        writeBuffer8[0] = UInt8((value >> 56) & 0xFF)
+        writeBuffer8[1] = UInt8((value >> 48) & 0xFF)
+        writeBuffer8[2] = UInt8((value >> 40) & 0xFF)
+        writeBuffer8[3] = UInt8((value >> 32) & 0xFF)
+        writeBuffer8[4] = UInt8((value >> 24) & 0xFF)
+        writeBuffer8[5] = UInt8((value >> 16) & 0xFF)
+        writeBuffer8[6] = UInt8((value >> 8) & 0xFF)
+        writeBuffer8[7] = UInt8(value & 0xFF)
+        this.transport.write(writeBuffer8)
     }
 
     /**
@@ -576,6 +805,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The 64-bit floating point number to write (big-endian format)
      */
     public func writeFloat64(value: Float64): Unit {
+        scratchFlush()
         // Convert Float64 to big-endian bytes using bit manipulation
         let bits = value.toBits()
         writeBuffer8[0] = UInt8((bits >> 56) & 0xFF)
@@ -594,9 +824,27 @@ public class TBinaryProtocol <: TProtocol {
      * @param value The string to write (UTF-8 encoded)
      */
     public func writeString(value: String): Unit {
-        let bytes: Data = Data(value.toArray())
-        this.writeInt32(Int32(bytes.size))
-        this.transport.write(bytes)
+        let arr = value.toArray()
+        let len = Int32(Int64(arr.size))
+        // If small enough, emit length+payload into scratch
+        if (Int64(4) + Int64(arr.size) <= (scratchBuffer.size - scratchLen)) {
+            writeBuffer4[0] = UInt8((len >> 24) & 0xFF)
+            writeBuffer4[1] = UInt8((len >> 16) & 0xFF)
+            writeBuffer4[2] = UInt8((len >> 8) & 0xFF)
+            writeBuffer4[3] = UInt8(len & 0xFF)
+            scratchAppend(writeBuffer4, 0, 4)
+            if (Int64(arr.size) > 0) {
+                // Append array bytes directly into scratch buffer
+                scratchAppendArray(arr, 0, Int64(arr.size))
+            }
+        } else {
+            transport.ensureWritable(Int64(4) + Int64(arr.size))
+            this.writeInt32(len)
+            if (Int64(arr.size) > 0) {
+                scratchFlush()
+                this.transport.writeBytes(arr)
+            }
+        }
     }
 
     /**
@@ -605,8 +853,23 @@ public class TBinaryProtocol <: TProtocol {
      */
     public func writeBinary(data: Data): Unit {
         let length = Int32(data.size)
-        this.writeInt32(length)
-        this.transport.write(data)
+        if (Int64(4) + data.size <= (scratchBuffer.size - scratchLen)) {
+            writeBuffer4[0] = UInt8((length >> 24) & 0xFF)
+            writeBuffer4[1] = UInt8((length >> 16) & 0xFF)
+            writeBuffer4[2] = UInt8((length >> 8) & 0xFF)
+            writeBuffer4[3] = UInt8(length & 0xFF)
+            scratchAppend(writeBuffer4, 0, 4)
+            if (data.size > 0) {
+                scratchAppend(data, 0, data.size)
+            }
+        } else {
+            transport.ensureWritable(Int64(4) + data.size)
+            this.writeInt32(length)
+            if (data.size > 0) {
+                scratchFlush()
+                this.transport.write(data)
+            }
+        }
     }
 
     /**
@@ -614,6 +877,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param uuid The UUID to write (16 bytes in rearranged format)
      */
     public func writeUuid(uuid: UUID): Unit {
+        scratchFlush()
         // Get UUID bytes
         let uuidBytes = uuid.getBytes()
         // Reuse writeBuffer16 as a temporary buffer for UUID bytes
@@ -661,5 +925,41 @@ public class TBinaryProtocol <: TProtocol {
             throw TProtocolException(TProtocolException.NEGATIVE_SIZE, "Negative length: ${size}")
         }
         transport.ensureReadBytesAvailable(Int64(size))
+    }
+
+    private func scratchEnsure(extra: Int64): Unit {
+        if (scratchLen + extra > scratchBuffer.size) {
+            scratchFlush()
+        }
+    }
+
+    private func scratchAppend(src: Data, srcStart: Int64, len: Int64): Unit {
+        if (len <= 0) {
+            return
+        }
+        scratchEnsure(len)
+        src.copyTo(scratchBuffer, srcStart, scratchLen, len)
+        scratchLen += len
+    }
+
+    // Append bytes from an Array<Byte> directly into scratchBuffer
+    private func scratchAppendArray(src: Array<Byte>, srcStart: Int64, len: Int64): Unit {
+        if (len <= 0) {
+            return
+        }
+        scratchEnsure(len)
+        var i: Int64 = 0
+        while (i < len) {
+            scratchBuffer[scratchLen + i] = src[srcStart + i]
+            i = i + 1
+        }
+        scratchLen += len
+    }
+
+    private func scratchFlush(): Unit {
+        if (scratchLen > 0) {
+            transport.write(scratchBuffer.slice(0, scratchLen))
+            scratchLen = 0
+        }
     }
 }

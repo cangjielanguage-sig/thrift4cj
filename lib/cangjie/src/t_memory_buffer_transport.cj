@@ -10,6 +10,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     private var _position: Int32 = 0
     private var _readBuffer: Data = Data()
     private var _writeBuffer: Data = Data()
+    private var _writeLen: Int64 = 0
 
     private var flushHandler: ?(TMemoryBufferTransport, Data) -> Unit = None
 
@@ -41,7 +42,13 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      */
     public prop writeBuffer: Data {
         get() {
-            _writeBuffer
+            if (_writeLen <= 0) {
+                return Data()
+            }
+            if (_writeLen == _writeBuffer.size) {
+                return _writeBuffer
+            }
+            _writeBuffer.slice(0, _writeLen)
         }
     }
 
@@ -77,7 +84,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      */
     public func clear(): Unit {
         _readBuffer = Data()
-        _writeBuffer = Data()
+        _writeLen = 0
     }
 
     /**
@@ -128,7 +135,16 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      */
     public func reset(readBuffer!: Data = Data(), writeBuffer!: Data = Data()): Unit {
         _readBuffer = readBuffer
-        _writeBuffer = writeBuffer
+        _writeLen = 0
+        if (writeBuffer.size > 0) {
+            let required: Int64 = writeBuffer.size
+            if (_writeBuffer.size < required) {
+                // allocate exactly required to seed
+                _writeBuffer = Data(required, repeat: 0_u8)
+            }
+            writeBuffer.copyTo(_writeBuffer, 0, 0, writeBuffer.size)
+            _writeLen = writeBuffer.size
+        }
     }
 
     /**
@@ -157,7 +173,27 @@ public class TMemoryBufferTransport <: TEndpointTransport {
         if (data.size == 0) {
             return
         }
-        _writeBuffer = Data.append(_writeBuffer, data)
+        let required: Int64 = _writeLen + data.size
+        if (_writeBuffer.size < required) {
+            // Growth policy: 1.5x or at least +8 KiB
+            let current = _writeBuffer.size
+            let minStep = 8192_i64
+            let step = max(current >> 1, minStep)
+            var newCap = current + step
+            if (newCap < required) {
+                newCap = required
+            }
+            let newBuf = Data(newCap, repeat: 0_u8)
+            if (_writeLen > 0) {
+                _writeBuffer.copyTo(newBuf, 0, 0, _writeLen)
+            }
+            data.copyTo(newBuf, 0, _writeLen, data.size)
+            _writeBuffer = newBuf
+            _writeLen = required
+        } else {
+            data.copyTo(_writeBuffer, 0, _writeLen, data.size)
+            _writeLen = required
+        }
     }
 
     /**

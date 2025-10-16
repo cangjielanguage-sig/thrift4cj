@@ -94,7 +94,7 @@ public class TFastFramedTransport <: TTransport {
         // Read another frame of data
         readFrame()
 
-        return readBuffer.read(size)
+        readBuffer.read(size)
     }
 
     /**

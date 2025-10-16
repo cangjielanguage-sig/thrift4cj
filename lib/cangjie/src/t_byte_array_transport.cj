@@ -89,7 +89,8 @@ public class TByteArrayTransport <: TEndpointTransport {
         }
 
         let endPos = min(readPosition + size, writePosition)
-        let data = buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
+        // Use range view to avoid copying the underlying bytes
+        let data = buffer[Int64(readPosition)..Int64(readPosition + (endPos - readPosition))]
         countConsumedMessageBytes(data.size)
         readPosition = endPos
         data
@@ -123,10 +124,37 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     private func computeNewSize(requiredSize: Int64): Int64 {
-        // Java-like 1.5x growth: newCapacity = max(current + current/2, requiredSize)
+        // Growth policy: 1.5x or at least +8 KiB, whichever is larger.
+        // This reduces frequent reallocations for many small writes.
         let currentCapacity = buffer.size
-        let growCapacity = currentCapacity + (currentCapacity >> 1)
-        max(growCapacity, requiredSize)
+        let minStep = 8192_i64
+        let step = max(currentCapacity >> 1, minStep)
+        let growCapacity = currentCapacity + step
+        if (growCapacity < requiredSize) {
+            requiredSize
+        } else {
+            growCapacity
+        }
+    }
+
+    /**
+     * @brief Ensure that internal buffer can accommodate additional bytes (pre-grow).
+     * @param additional The number of bytes expected to be written next
+     */
+    public override func ensureWritable(additional: Int64): Unit {
+        if (additional <= 0) {
+            return
+        }
+        let requiredSize = Int64(writePosition) + additional
+        if (requiredSize <= buffer.size) {
+            return
+        }
+        let newSize = computeNewSize(requiredSize)
+        let newBuffer: Data = Data(newSize, repeat: 0_u8)
+        if (writePosition > 0) {
+            buffer.copyTo(newBuffer, 0, 0, Int64(writePosition))
+        }
+        buffer = newBuffer
     }
 
     /**
@@ -178,7 +206,7 @@ public class TByteArrayTransport <: TEndpointTransport {
      * @brief Clear the buffer and reset position
      */
     public func clear(): Unit {
-        buffer = Data()
+        // Preserve allocated capacity to avoid future reallocations.
         writePosition = 0
         readPosition = 0
     }
@@ -215,5 +243,30 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public func getRemainingSize(): Int32 {
         max(0, writePosition - readPosition)
+    }
+
+    /**
+     * @brief Write directly from Array<Byte> without wrapping to Data.
+     * @param array Source bytes
+     */
+    public override func writeBytes(array: Array<Byte>): Unit {
+        let size = array.size
+        if (size == 0) {
+            return
+        }
+        let requiredSize = Int64(writePosition) + size
+        if (requiredSize <= buffer.size) {
+            array.copyTo(buffer.getStorage(), 0, Int64(writePosition), size)
+            writePosition = Int32(requiredSize)
+        } else {
+            let newSize = computeNewSize(requiredSize)
+            let newBuffer: Data = Data(newSize, repeat: 0_u8)
+            if (writePosition > 0) {
+                buffer.copyTo(newBuffer, 0, 0, Int64(writePosition))
+            }
+            array.copyTo(newBuffer.getStorage(), 0, Int64(writePosition), size)
+            buffer = newBuffer
+            writePosition = Int32(requiredSize)
+        }
     }
 }

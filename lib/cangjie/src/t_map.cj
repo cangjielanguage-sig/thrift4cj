@@ -140,7 +140,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
      */
     public static func read(proto: TProtocol): TMap<K, V> {
         let (keyType, valueType, size) = proto.readMapBegin()
-        let map = TMap<K, V>()
+        let map = TMap<K, V>(Int64(size))
         if (size > 0) {
             if (keyType.toByte() != K.thriftType().toByte()) {
                 throw TException(
@@ -150,6 +150,8 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
                 throw TException(
                     "Unexpected TMap Value Type expected ${V.thriftType().toByte()} actual ${valueType.toByte()} size ${size}")
             }
+            // Ensure at least minimal bytes are available for map entries
+            proto.ensureReadBytesAvailable(keyType, valueType, Int64(size))
             for (_ in 0..size) {
                 let key = K.read(proto)
                 let value = V.read(proto)

@@ -76,17 +76,17 @@ public interface TTransport <: Resource {
         }
 
         // Otherwise, preallocate and copy first + subsequent chunks
-        let out = Data(Int64(size), repeat: 0_u8)
-        first.copyTo(out, 0, 0, first.size)
+        let buff = Data(Int64(size), repeat: 0_u8)
+        first.copyTo(buff, 0, 0, first.size)
         while (have < size) {
             let chunk = read(size - have)
             if (Int32(chunk.size) <= 0) {
                 throw TTransportException(TTransportException.END_OF_FILE, "Not enough bytes available")
             }
-            chunk.copyTo(out, 0, Int64(have), chunk.size)
+            chunk.copyTo(buff, 0, Int64(have), chunk.size)
             have += Int32(chunk.size)
         }
-        out
+        buff
     }
 
     /**
@@ -96,4 +96,22 @@ public interface TTransport <: Resource {
      * @param size The number of bytes that should be available
      */
     func ensureReadBytesAvailable(_ /* size */ : Int64): Unit {}
+
+    /**
+     * @brief Ensure there is enough writable capacity for upcoming writes.
+     * Default is a no-op; in-memory transports may override to pre-grow.
+     * @param additional Number of bytes expected to be written next
+     */
+    func ensureWritable(_ /* additional */ : Int64): Unit {}
+
+    /**
+     * @brief Write bytes directly from an Array without wrapping into Data.
+     * Default implementation wraps into Data; in-memory transports may override.
+     */
+    func writeBytes(array: Array<Byte>): Unit {
+        if (array.size == 0) {
+            return
+        }
+        this.write(Data(array))
+    }
 }

@@ -130,11 +130,13 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
      */
     public static func read(proto: TProtocol): TSet<E> {
         let (elementType, size) = proto.readSetBegin()
-        let set = TSet<E>()
+        let set = TSet<E>(Int64(size))
         if (size > 0) {
             if (elementType.toByte() != E.thriftType().toByte()) {
                 throw TException("Unexpected TSet Element Type")
             }
+            // Ensure at least minimal bytes are available for set elements
+            proto.ensureReadBytesAvailable(elementType, Int64(size))
 
             for (_ in 0..size) {
                 let element = E.read(proto)
