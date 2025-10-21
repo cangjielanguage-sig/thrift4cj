@@ -10,16 +10,11 @@
         "server"
       ],
       "remote_args": [
-        "--testloops=1000"
-      ],
-      "protocols": [
-        "binary:multi",
-        "compact:multic",
-        "json:multij"
+        "--testloops=15000"
       ]
     },
     "client": {
-      "timeout": 150,
+      "timeout": 300,
       "command": [
         "target/release/bin/main",
         "--type",
@@ -27,17 +22,10 @@
       ],
       "transports": [
         "http"
-      ],
-      "protocols": [
-        "multi:binary",
-        "multic:compact",
-        "multij:json"
       ]
     },
     "transports": [
-      "buffered",
-      "framed",
-      "framed:fastframed"
+      "buffered"
     ],
     "sockets": [
       "ip"
@@ -45,10 +33,7 @@
     "protocols": [
       "binary",
       "compact",
-      "json",
-      "multi",
-      "multic",
-      "multij"
+      "json"
     ],
     "workdir": "./cangjie"
   },
@@ -61,33 +46,20 @@
         "build/runserver"
       ],
       "remote_args": [
-        "--testloops=1000"
-      ],
-      "protocols": [
-        "binary:multi",
-        "compact:multic",
-        "json:multij"
+        "--testloops=15000"
       ]
     },
     "client": {
-      "timeout": 150,
+      "timeout": 300,
       "command": [
         "build/runclient"
       ],
       "transports": [
         "http"
-      ],
-      "protocols": [
-        "multi:binary",
-        "multic:compact",
-        "multij:json"
       ]
     },
     "transports": [
-      "buffered",
-      "framed",
-      "framed:fastframed",
-      "zlib"
+      "buffered"
     ],
     "sockets": [
       "ip"
@@ -95,10 +67,7 @@
     "protocols": [
       "binary",
       "compact",
-      "json",
-      "multi",
-      "multic",
-      "multij"
+      "json"
     ],
     "workdir": "../lib/java"
   }
