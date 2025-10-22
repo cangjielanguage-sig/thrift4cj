@@ -17,6 +17,7 @@ import stdx.net.tls.TlsClientConfig
 import stdx.net.tls.TlsSocket
 import stdx.net.tls.CertificateVerifyMode
 import std.unittest.assertEqual
+import std.unittest.expectEqual
 import std.unittest.failExpect
 import std.unittest.expectCaughtUnexpectedE
 import std.unittest.AssertException
@@ -131,7 +132,7 @@ public class TSSLSocketTransportTest {
             sslServer.listen()
             try {
                 sslServer.accept()
-            } catch (_: TlsException) {
+            } catch (_: TlsException) { //cjlint-ignore !G.ERR.01 // Exceptions should not be discarded without any processing.
             }
         }
         sleep(100 * Duration.millisecond)

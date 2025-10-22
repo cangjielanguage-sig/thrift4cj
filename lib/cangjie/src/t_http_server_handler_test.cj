@@ -214,7 +214,7 @@ class THttpServerHandlerTest {
         )
     }
 
-    private func writeToProtoAndSend(proto: TProtocol, transport: TMemoryBufferTransport): HttpResponse {
+    private func writeToProtoAndSend(proto: TProtocol, transport: TMemoryBufferTransport): HttpResponse { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         writeToProto(proto)
         let requestBody = transport.writeBuffer
 
@@ -227,7 +227,7 @@ class THttpServerHandlerTest {
         client.send(request)
     }
 
-    private func writeToProto(proto: TProtocol): Unit {
+    private func writeToProto(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeMessageBegin("add", TMessageType.CALL, 1)
         proto.writeStructBegin("add_args")
         proto.writeFieldInt32(1, "a", 7)
@@ -237,7 +237,7 @@ class THttpServerHandlerTest {
         proto.writeMessageEnd()
     }
 
-    private func readFromProto(proto: TProtocol): (String, TMessageType, Int32, Int32) {
+    private func readFromProto(proto: TProtocol): (String, TMessageType, Int32, Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (name, msgType, seqId) = proto.readMessageBegin()
         _ = proto.readStructBegin()
         var result: Int32 = 0
@@ -278,7 +278,7 @@ class THttpServerHandlerTest {
     }
 
     private func withServer(
-        processor!: TProcessor = EchoProcessor(),
+        processor!: TProcessor = EchoProcessor(), //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protoFactory!: (TTransport) -> TProtocol,
         clientAction!: () -> Unit
     ): Unit {
@@ -307,10 +307,10 @@ class THttpServerHandlerTest {
  * A simple processor that echoes raw request bytes into the response
  */
 private class EchoProcessor <: TProcessor {
-    public func process(input: TProtocol, output: TProtocol): Unit {
+    public func process(input: TProtocol, output: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         // Read all available bytes from the underlying transport and write back
-        let inTr = input.getTransport()
-        let outTr = output.getTransport()
+        let inTr = input.getTransport() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+        let outTr = output.getTransport() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         while (true) {
             let chunk = inTr.read(4096)
             if (chunk.size == 0) {
@@ -328,7 +328,7 @@ private class FailingProcessor <: TProcessor {
     /**
      * @throws TException
      */
-    public func process(_ /* input */ : TProtocol, _ /* output */ : TProtocol): Unit {
+    public func process(_ /* input */ : TProtocol, _ /* output */ : TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         throw TException("boom")
     }
 }
@@ -343,7 +343,7 @@ private class CalculatorProcessor <: TProcessor {
     /**
      * @throws TException
      */
-    public func process(input: TProtocol, output: TProtocol): Unit {
+    public func process(input: TProtocol, output: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (name, msgType, seqId) = input.readMessageBegin()
         if (name != "add" || msgType != TMessageType.CALL) {
             throw TException("Unknown method")

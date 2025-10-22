@@ -33,7 +33,7 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
      * @param output Output protocol for writing the response
      * @throws TException if an error occurs during processing
      */
-    public func process(input: TProtocol, output: TProtocol): Unit {
+    public func process(input: TProtocol, output: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (name, messageType, seqid) = input.readMessageBegin()
 
         // Try to find the process function for this method
@@ -41,7 +41,7 @@ public open class TBaseProcessor<INTERFACE> <: TProcessor {
 
         try {
             fn?(seqid, input, output, this.iface)
-        } catch (e: Exception) {
+        } catch (e: Exception) { //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             let message = "Error executing method '${name}': ${e.message}"
 
             // Function execution failed, return error

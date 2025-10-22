@@ -17,7 +17,7 @@ public open class TMultiplexedProtocol <: TWrappedProtocol {
      * @param concreteProtocol The underlying protocol to wrap
      * @param serviceName The service name to prepend to function names
      */
-    public init(concreteProtocol: TProtocol, serviceName: String) {
+    public init(concreteProtocol: TProtocol, serviceName: String) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super(concreteProtocol)
         this.serviceName = serviceName
     }
@@ -26,7 +26,7 @@ public open class TMultiplexedProtocol <: TWrappedProtocol {
      * @brief Create a multiplexed protocol without a service name
      * @param concreteProtocol The underlying protocol to wrap
      */
-    public init(concreteProtocol: TProtocol) {
+    public init(concreteProtocol: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super(concreteProtocol)
         this.serviceName = ""
     }

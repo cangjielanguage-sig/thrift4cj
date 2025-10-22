@@ -726,7 +726,7 @@ class TJSONProtocolTest {
         readJsonFieldsAndAssert(protocol, u)
     }
 
-    private func readJsonFieldsAndAssert(protocol: TProtocol, u: UUID) {
+    private func readJsonFieldsAndAssert(protocol: TProtocol, u: UUID) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (mname, mtype, mseq) = protocol.readMessageBegin()
         @Assert(mname, "all")
         @Assert(mtype, TMessageType.CALL)
@@ -862,7 +862,7 @@ class TestBinaryResult <: TSerializable<TestBinaryResult> & Comparable<TestBinar
         TType.STRUCT
     }
 
-    public static func read(iprot: TProtocol): TestBinaryResult {
+    public static func read(iprot: TProtocol): TestBinaryResult { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let result = TestBinaryResult()
         iprot.readStructBegin()
 
@@ -891,7 +891,7 @@ class TestBinaryResult <: TSerializable<TestBinaryResult> & Comparable<TestBinar
         result
     }
 
-    public func write(oprot: TProtocol): Unit {
+    public func write(oprot: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         validate()
 
         oprot.writeStructBegin("testBinary_result")
@@ -929,7 +929,7 @@ class TestBinaryResult <: TSerializable<TestBinaryResult> & Comparable<TestBinar
         sb.toString()
     }
 
-    public operator func !=(other: TestBinaryResult): Bool {
+    public operator func !=(other: TestBinaryResult): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '!=' that violates usage habits.
         !refEq(this, other)
     }
 

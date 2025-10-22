@@ -22,7 +22,7 @@ public class TFastFramedTransport <: TTransport {
      * Use the defaults for initial buffer size and max frame length.
      * @param underlying Transport that real reads and writes will go through to
      */
-    public init(underlying: TTransport) {
+    public init(underlying: TTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this(underlying, DEFAULT_BUF_CAPACITY, Int32(TConfiguration.DEFAULT_MAX_FRAME_SIZE))
     }
 
@@ -33,7 +33,7 @@ public class TFastFramedTransport <: TTransport {
      * @param initialBufferCapacity The initial size of the read and write buffers. In practice, it's
      * not critical to set this unless you know in advance that your messages are going to be very large
      */
-    public init(underlying: TTransport, initialBufferCapacity: Int32) {
+    public init(underlying: TTransport, initialBufferCapacity: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this(underlying, initialBufferCapacity, Int32(TConfiguration.DEFAULT_MAX_FRAME_SIZE))
     }
 
@@ -45,7 +45,7 @@ public class TFastFramedTransport <: TTransport {
      * @param maxLength The max frame size you are willing to read. You can use this parameter to
      * limit how much memory can be allocated
      */
-    public init(underlying: TTransport, initialBufferCapacity: Int32, maxLength: Int32) {
+    public init(underlying: TTransport, initialBufferCapacity: Int32, maxLength: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = underlying
         this.maxLength = maxLength
         this.initialBufferCapacity = initialBufferCapacity

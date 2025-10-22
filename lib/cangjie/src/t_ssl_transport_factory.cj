@@ -223,7 +223,7 @@ public class TSSLTransportFactory {
         ifAddress: ?IPSocketAddress,
         params: TSSLServerSocketTransportArgs
     ): TSSLServerSocket {
-        let bindAddr = ifAddress ?? IPSocketAddress("127.0.0.1", port)
+        let bindAddr = ifAddress.getOrDefault({=> IPSocketAddress("127.0.0.1", port)})
         let serverSocket = TcpServerSocket(bindAt: bindAddr)
 
         TSSLServerSocket(

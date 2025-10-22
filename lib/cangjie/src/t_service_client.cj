@@ -14,7 +14,7 @@ public abstract class TServiceClient {
      * @brief Create a service client with the same protocol for input and output
      * @param prot The protocol to use for both input and output
      */
-    public init(prot: TProtocol) {
+    public init(prot: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.iprot = prot
         this.oprot = prot
     }
@@ -24,7 +24,7 @@ public abstract class TServiceClient {
      * @param iprot The input protocol for reading responses
      * @param oprot The output protocol for sending requests
      */
-    public init(iprot: TProtocol, oprot: TProtocol) {
+    public init(iprot: TProtocol, oprot: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.iprot = iprot
         this.oprot = oprot
     }
@@ -33,7 +33,7 @@ public abstract class TServiceClient {
      * @brief Get the TProtocol being used as the input (read) protocol.
      * @return the TProtocol being used as the input (read) protocol.
      */
-    public func getInputProtocol(): TProtocol {
+    public func getInputProtocol(): TProtocol { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         iprot
     }
 
@@ -41,19 +41,19 @@ public abstract class TServiceClient {
      * @brief Get the TProtocol being used as the output (write) protocol.
      * @return the TProtocol being used as the output (write) protocol.
      */
-    public func getOutputProtocol(): TProtocol {
+    public func getOutputProtocol(): TProtocol { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         oprot
     }
 
-    protected func sendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
+    protected func sendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         sendBase(methodName, args, TMessageType.CALL)
     }
 
-    protected func sendBaseOneway<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
+    protected func sendBaseOneway<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         sendBase(methodName, args, TMessageType.ONEWAY)
     }
 
-    private func sendBase<T>(methodName: String, args: TSerializable<T>, messageType: TMessageType): Unit where T <: TSerializable<T> {
+    private func sendBase<T>(methodName: String, args: TSerializable<T>, messageType: TMessageType): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         seqid++
         oprot.writeMessageBegin(methodName, messageType, seqid)
         args.write(oprot)

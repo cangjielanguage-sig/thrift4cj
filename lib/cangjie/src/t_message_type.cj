@@ -27,7 +27,7 @@ public enum TMessageType <: Equatable<TMessageType> {
      * @param other The other message type to compare with
      * @return True if the message types are the same, false otherwise
      */
-    public operator func ==(other: TMessageType): Bool {
+    public operator func ==(other: TMessageType): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '==' that violates usage habits.
         match ((this, other)) {
             case (CALL, CALL) => true
             case (REPLY, REPLY) => true

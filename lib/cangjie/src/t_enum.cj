@@ -29,7 +29,7 @@ public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T
      * @return The enum value
      * @throws TProtocolException if the value is not valid for this enum
      */
-    static func read(protocol: TProtocol): T {
+    static func read(protocol: TProtocol): T { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let rawValue = protocol.readInt32()
         match (findByValue(rawValue)) {
             case Some(enumValue) => enumValue
@@ -41,7 +41,7 @@ public interface TEnum<T> <: TSerializable<T> & Comparable<T> & Hashable where T
      * @brief Write this enum value to the protocol.
      * @param protocol The protocol to write to
      */
-    func write(protocol: TProtocol): Unit {
+    func write(protocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocol.writeInt32(rawValue)
     }
 

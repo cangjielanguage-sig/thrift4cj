@@ -84,7 +84,7 @@ public class TCompactProtocol <: TProtocol {
      * @brief Creates a TCompactProtocol instance.
      * @param transport The transport layer to use for data transmission
      */
-    public init(transport: TTransport) {
+    public init(transport: TTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
     }
 
@@ -770,7 +770,7 @@ public class TCompactProtocol <: TProtocol {
      * @brief Get the underlying transport.
      * @return The transport used by this protocol
      */
-    public func getTransport(): TTransport {
+    public func getTransport(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         this.transport
     }
 

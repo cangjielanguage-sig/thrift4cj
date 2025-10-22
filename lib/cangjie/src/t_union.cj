@@ -32,7 +32,7 @@ public abstract class TUnion<T> <: TSerializable<T> & Hashable & Comparable<T> w
      * @return The deserialized union instance
      * @throws TException Should be implemented by subclasses
      */
-    public static func read(_ /* protocol */ : TProtocol): T {
+    public static func read(_ /* protocol */ : TProtocol): T { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         throw TException("Not implemented. Use read from subclass instead.")
     }
 
@@ -65,7 +65,7 @@ public abstract class TUnion<T> <: TSerializable<T> & Hashable & Comparable<T> w
      * @param other The other union to compare with
      * @return True if the unions are not equal, false otherwise
      */
-    public operator func !=(other: T): Bool {
+    public operator func !=(other: T): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '!=' that violates usage habits.
         !(this == other)
     }
 
@@ -73,7 +73,7 @@ public abstract class TUnion<T> <: TSerializable<T> & Hashable & Comparable<T> w
      * @brief Write this union to a protocol
      * @param protocol The protocol to write to
      */
-    public func write(protocol: TProtocol): Unit {
+    public func write(protocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocol.writeStructBegin(structName)
         protocol.writeFieldBegin(currentField)
         writeAny(protocol, value)
@@ -82,7 +82,7 @@ public abstract class TUnion<T> <: TSerializable<T> & Hashable & Comparable<T> w
         protocol.writeStructEnd()
     }
 
-    protected func writeAny(protocol: TProtocol, value: Any): Unit
+    protected func writeAny(protocol: TProtocol, value: Any): Unit //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 
     /**
      * @brief Validate this union (empty implementation by default)

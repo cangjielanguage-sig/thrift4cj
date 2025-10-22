@@ -13,7 +13,7 @@ public open class TWrappedProtocol <: TProtocol {
      * @brief Create a wrapper around an existing concrete TProtocol implementation
      * @param concreteProtocol The concrete protocol instance to wrap
      */
-    public init(concreteProtocol: TProtocol) {
+    public init(concreteProtocol: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.concreteProtocol = concreteProtocol
     }
 
@@ -21,7 +21,7 @@ public open class TWrappedProtocol <: TProtocol {
      * @brief Get the underlying transport
      * @return The transport used by the wrapped protocol
      */
-    public func getTransport(): TTransport {
+    public func getTransport(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         concreteProtocol.getTransport()
     }
 

@@ -246,7 +246,7 @@ class TestProcessFunction <: ProcessFunction<TestService, Int32, Int32> {
         iface.processRequest(args)
     }
 
-    protected override func readArgsInstance(iprot: TProtocol): Int32 {
+    protected override func readArgsInstance(iprot: TProtocol): Int32 { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         iprot.readFieldBegin()
         let arg = iprot.readInt32()
         iprot.readFieldEnd()
@@ -261,6 +261,6 @@ class TestProcessFunction <: ProcessFunction<TestService, Int32, Int32> {
 /**
  * @throws Exception - test exception
  */
-func processWithThrow(_ /* seqid */ : Int32, _ /* iprot */ : TProtocol, _ /* oprot */ : TProtocol, _ /* iface */ : TestService): Unit {
+func processWithThrow(_ /* seqid */ : Int32, _ /* iprot */ : TProtocol, _ /* oprot */ : TProtocol, _ /* iface */ : TestService): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
     throw Exception("Test Exception")
 }

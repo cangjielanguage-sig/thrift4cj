@@ -365,7 +365,7 @@ private class LocalCaptureHandler <: HttpRequestHandler {
             }
         }
         headersCapture?.value = h
-        var buf: Data = Data(4096, repeat: 0)
+        var buf: Data = Data(4096, repeat: 0) //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         var out: Data = Data()
         while (true) {
             let n = ctx.request.body.read(buf.toArray())
