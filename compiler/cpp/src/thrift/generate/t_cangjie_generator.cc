@@ -199,12 +199,12 @@ void t_cangjie_generator::create_new_source_file(
     // Create directories step by step, following the pattern used by other generators
     std::string current_dir = base_dir;
     MKDIR(current_dir.c_str());
-    
+
     // Split sub_path by '/' and create each directory component
     if (!sub_path.empty()) {
       // Remove leading '/' if present
       std::string path_to_split = (sub_path[0] == '/') ? sub_path.substr(1) : sub_path;
-      
+
       // Split by '/' and create each directory
       std::stringstream ss(path_to_split);
       std::string component;

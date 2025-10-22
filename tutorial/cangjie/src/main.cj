@@ -51,6 +51,13 @@ enum RunType {
     | Client(ProtocolType)
 }
 
+//cjlint-ignore -start !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+const ARG_TYPE_NAME = "type"
+const ARG_HOST_NAME = "host"
+const ARG_PORT_NAME = "port"
+const ARG_SECURE_NAME = "secure"
+//cjlint-ignore -end !G.VAR.02
+
 /*
  * This application demonstrates Cangjie Thrift service.
  * Application can start as "client" or as "server"
@@ -64,33 +71,28 @@ enum RunType {
  * cjpm build && ./target/release/bin/main --type client --host 127.0.0.1 --port 9090
  */
 main(args: Array<String>): Int64 {
-    const argTypeName = "type"
-    const argHostName = "host"
-    const argPortName = "port"
-    const argSecureName = "secure"
-
     try {
         var result = parseArguments(args,
-            [Long(argTypeName, RequiredValue), Long(argHostName, RequiredValue), Long(argPortName, RequiredValue),
-                Long(argSecureName, OptionalValue)])
-        let secure = if (let Some(secureValue) <- result.options.get(argSecureName)) {
+            [Long(ARG_TYPE_NAME, RequiredValue), Long(ARG_HOST_NAME, RequiredValue), Long(ARG_PORT_NAME, RequiredValue),
+                Long(ARG_SECURE_NAME, OptionalValue)])
+        let secure = if (let Some(secureValue) <- result.options.get(ARG_SECURE_NAME)) {
             true
         } else {
             false
         }
 
-        if (let Some(argRunType) <- result.options.get(argTypeName)) {
-            if (let Some(argHost) <- result.options.get(argHostName)) {
-                if (let Some(argPort) <- result.options.get(argPortName)) {
+        if (let Some(argRunType) <- result.options.get(ARG_TYPE_NAME)) {
+            if (let Some(argHost) <- result.options.get(ARG_HOST_NAME)) {
+                if (let Some(argPort) <- result.options.get(ARG_PORT_NAME)) {
                     runServerOrClient(getRunType(argRunType), getHostname(argHost), getPort(argPort), secure)
                 } else {
-                    printUsage("--${argHostName} is the required argument")
+                    printUsage("--${ARG_HOST_NAME} is the required argument")
                 }
             } else {
-                printUsage("--${argHostName} is the required argument")
+                printUsage("--${ARG_HOST_NAME} is the required argument")
             }
         } else {
-            printUsage("--${argTypeName} is the required argument")
+            printUsage("--${ARG_TYPE_NAME} is the required argument")
         }
     } catch (e: ArgumentParseException) {
         printUsage(e.message)
@@ -119,8 +121,7 @@ func runClient(client: Thrift_CalculatorClient) {
     client.ping()
 
     println("Testing add()...")
-    let sum = client.add(1, 1)
-    println("1+1=${sum}")
+    println("1+1=${client.add(1, 1)}")
 
     println("Testing divide()...")
     let work = Thrift_Work()
@@ -131,7 +132,7 @@ func runClient(client: Thrift_CalculatorClient) {
     try {
         let quotient = client.calculate(1, work)
         println("Whoa we can divide by 0")
-    } catch (io: Thrift_InvalidOperation) {
+    } catch (io: Thrift_InvalidOperation) { //cjlint-ignore !G.VAR.02 // Prefer variable 'io' to follow the principle of minimizing scope.
         println("Invalid operation: ${io.getWhy()}")
     }
 
@@ -140,15 +141,13 @@ func runClient(client: Thrift_CalculatorClient) {
     work.setNum2(10)
 
     try {
-        let diff = client.calculate(1, work)
-        println("15-10=${diff}")
-    } catch (io: Thrift_InvalidOperation) {
+        println("15-10=${client.calculate(1, work)}")
+    } catch (io: Thrift_InvalidOperation) { //cjlint-ignore !G.VAR.02 // Prefer variable 'io' to follow the principle of minimizing scope.
         println("Invalid operation: ${io.getWhy()}")
     }
 
     println("Testing getStruct()...")
-    let structure = client.getStruct(1)
-    println("Struct: ${structure.toString()}")
+    println("Struct: ${client.getStruct(1).toString()}")
 
     println("Testing zip()...")
     client.zip()
@@ -250,6 +249,25 @@ func runHttpClient(host: String, port: UInt16) {
     }
 }
 
+/**
+ * @throws IllegalArgumentException if no server cert/key found
+ */
+private func loadServerCredentials(): (Array<X509Certificate>, PrivateKey) {
+    let certPath = Path("../../test/keys/server.crt")
+    let keyPath = Path("../../test/keys/server.key")
+    if (!exists(certPath) || !exists(keyPath)) {
+        throw IllegalArgumentException("Test cert/key files not found")
+    }
+    let certPem = String.fromUtf8(File.readFrom(certPath))
+    let keyPem = String.fromUtf8(File.readFrom(keyPath))
+    let certs = X509Certificate.decodeFromPem(certPem)
+    let key = PrivateKey.decodeFromPem(keyPem)
+    (certs, key)
+}
+
+/**
+ * @throws IllegalArgumentException if no client cert/key found
+ */
 private func loadClientCredentials(): (Array<X509Certificate>, PrivateKey) {
     let certPath = Path("../../test/keys/client.crt")
     let keyPath = Path("../../test/keys/client.key")
@@ -271,19 +289,6 @@ private func buildTlsClientConfig(host: String): TlsClientConfig {
     clientConfig.clientCertificate = (clientCerts, clientKey)
     clientConfig.domain = Some(host)
     clientConfig
-}
-
-private func loadServerCredentials(): (Array<X509Certificate>, PrivateKey) {
-    let certPath = Path("../../test/keys/server.crt")
-    let keyPath = Path("../../test/keys/server.key")
-    if (!exists(certPath) || !exists(keyPath)) {
-        throw IllegalArgumentException("Test cert/key files not found")
-    }
-    let certPem = String.fromUtf8(File.readFrom(certPath))
-    let keyPem = String.fromUtf8(File.readFrom(keyPath))
-    let certs = X509Certificate.decodeFromPem(certPem)
-    let key = PrivateKey.decodeFromPem(keyPem)
-    (certs, key)
 }
 
 func printUsage(errorMessage: String) {
