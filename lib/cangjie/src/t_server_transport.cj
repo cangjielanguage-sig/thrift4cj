@@ -19,7 +19,7 @@ public interface TServerTransport {
      * @brief Accepts an incoming connection on the server socket.
      * Blocks until a connection is available.
      * @return a new server transport for the accepted connection
-     * @throws TTransportException if an I/O error occurs    
+     * @throws TTransportException if an I/O error occurs
      */
     func accept(): TTransport
 
