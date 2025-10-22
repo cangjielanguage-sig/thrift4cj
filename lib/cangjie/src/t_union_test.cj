@@ -192,7 +192,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @param other The Xtruct instance to compare with
      * @return true if all fields are equal, false otherwise
      */
-    public operator func ==(other: Xtruct): Bool {
+    public operator func ==(other: Xtruct): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '==' that violates usage habits.
         if (refEq(this, other)) {
             return true
         }
@@ -290,7 +290,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @return new Xtruct instance with data from protocol
      * @throws TProtocolException if required field is missing
      */
-    public static func read(protocol: TProtocol): Xtruct {
+    public static func read(protocol: TProtocol): Xtruct { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         var string_thing: ?String = None
         var byte_thing: ?Int8 = None
         var i32_thing: ?Int32 = None
@@ -346,7 +346,7 @@ public class Xtruct <: TStruct<Xtruct> {
      * @brief Writes this Xtruct instance to the protocol
      * @param protocol The protocol to write to
      */
-    public func write(protocol: TProtocol): Unit {
+    public func write(protocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocol.writeStructBegin("Xtruct")
         protocol.writeFieldString(1, "string_thing", string_thing)
         protocol.writeFieldByte(4, "byte_thing", UInt8(byte_thing))
@@ -432,7 +432,7 @@ public class Insanity <: TStruct<Insanity> {
      * @param other The Insanity instance to compare with
      * @return true if all fields are equal, false otherwise
      */
-    public operator func ==(other: Insanity): Bool {
+    public operator func ==(other: Insanity): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '==' that violates usage habits.
         if (refEq(this, other)) {
             return true
         }
@@ -506,7 +506,7 @@ public class Insanity <: TStruct<Insanity> {
      * @return new Insanity instance with data from protocol
      * @throws TProtocolException if required field is missing
      */
-    public static func read(protocol: TProtocol): Insanity {
+    public static func read(protocol: TProtocol): Insanity { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         var userMap: ?TMap<Numberz, Int64> = None
         var xtructs: ?TList<Xtruct> = None
 
@@ -546,7 +546,7 @@ public class Insanity <: TStruct<Insanity> {
      * @brief Writes this Insanity instance to the protocol
      * @param protocol The protocol to write to
      */
-    public func write(protocol: TProtocol): Unit {
+    public func write(protocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocol.writeStructBegin("Insanity")
         protocol.writeFieldBegin(TField("userMap", TType.MAP, 1))
         userMap.write(protocol)
@@ -692,7 +692,7 @@ public class SomeUnion <: TUnion<SomeUnion> {
     /**
      * @throws TException if the value is not a supported type
      */
-    protected func writeAny(protocol: TProtocol, value: Any): Unit {
+    protected func writeAny(protocol: TProtocol, value: Any): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         match {
             case value is TMap<Numberz, Int64> => (value as TMap<Numberz, Int64>)?.write(protocol)
             case value is String => (value as String)?.write(protocol)
@@ -706,7 +706,7 @@ public class SomeUnion <: TUnion<SomeUnion> {
     /**
      * @throws TProtocolException if more than one field is present
      */
-    public static func read(protocol: TProtocol): SomeUnion {
+    public static func read(protocol: TProtocol): SomeUnion { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         var map_thing: ?TMap<Numberz, Int64> = None
         var string_thing: ?String = None
         var i32_thing: ?Int32 = None

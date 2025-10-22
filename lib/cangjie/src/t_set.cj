@@ -33,7 +33,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
      * Duplicate elements are ignored according to set semantics.
      * @param elements Initial elements to insert
      */
-    public init(elements: Collection<E>) {
+    public init(elements: Collection<E>) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage = HashSet<E>(elements)
     }
 
@@ -93,7 +93,7 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
      * @brief Add all elements from a collection to the set
      * @param all Collection of elements to add
      */
-    public func add(all!: Collection<E>): Unit {
+    public func add(all!: Collection<E>): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage.add(all: all)
     }
 
@@ -128,8 +128,8 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
      * @return New TSet instance with elements read from the protocol
      * @throws TException if the element thrift type mismatches E
      */
-    public static func read(proto: TProtocol): TSet<E> {
-        let (elementType, size) = proto.readSetBegin()
+    public static func read(proto: TProtocol): TSet<E> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (elementType, size) = proto.readSetBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         let set = TSet<E>()
         if (size > 0) {
             if (elementType.toByte() != E.thriftType().toByte()) {
@@ -150,13 +150,15 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
      * @brief Write the set to a Thrift protocol
      * @param proto Target protocol to write to
      */
-    public func write(proto: TProtocol): Unit {
+    public func write(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeSetBegin(E.thriftType(), Int32(size))
         for (e in storage) {
             e.write(proto)
         }
         proto.writeSetEnd()
     }
+
+    private let hashCombine: Int64 = -7046029254386353131
 
     /**
      * @brief Calculate hash code for the set
@@ -170,12 +172,11 @@ public class TSet<E> <: TSerializable<TSet<E>> & Hashable & Comparable<TSet<E>> 
         var acc: Int64 = 0
 
         // Has been stolen from hashable.cj: private func hashCombine(seed: Int64, hashV: Int64): Int64
-        let a: Int64 = -7046029254386353131
         for (e in storage) {
             let h = e.hashCode()
             // Order-independent: XOR accumulate per-element mixed hash so the result
             // does not depend on iteration order over the set.
-            acc = acc ^ (h + a + (h << 6) + (h >> 2))
+            acc = acc ^ (h + hashCombine + (h << 6) + (h >> 2))
         }
         acc
     }

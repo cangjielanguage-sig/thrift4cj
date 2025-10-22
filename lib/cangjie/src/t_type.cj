@@ -52,7 +52,7 @@ public enum TType <: Equatable<TType> & Hashable & ToString {
      * @param other The other TType to compare with
      * @return True if the types are equal, false otherwise
      */
-    public operator func ==(other: TType): Bool {
+    public operator func ==(other: TType): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '==' that violates usage habits.
         match ((this, other)) {
             case (STOP, STOP) => true
             case (VOID, VOID) => true

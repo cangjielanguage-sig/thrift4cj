@@ -26,7 +26,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @param proto The protocol to read from
      * @return A new Data object containing the read bytes
      */
-    public static func read(proto: TProtocol): Data {
+    public static func read(proto: TProtocol): Data { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.readBinary()
     }
 
@@ -34,7 +34,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @brief Writes this Data object to a Thrift protocol.
      * @param proto The protocol to write to
      */
-    public func write(proto: TProtocol): Unit {
+    public func write(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeBinary(this)
     }
 
@@ -110,7 +110,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @param index The index of the byte to access
      * @return The byte value at the given index
      */
-    public open operator func [](index: Int64): Byte {
+    public open operator func [](index: Int64): Byte { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         storage[index]
     }
 
@@ -119,7 +119,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @param index The index where to set the byte
      * @param value The byte value to set
      */
-    public open operator func [](index: Int64, value!: Byte): Unit {
+    public open operator func [](index: Int64, value!: Byte): Unit { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         storage[index] = value
     }
 
@@ -128,7 +128,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @param range The range of indices to slice
      * @return A new Data object containing the sliced bytes
      */
-    public open operator func [](range: Range<Int64>): Data {
+    public open operator func [](range: Range<Int64>): Data { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         Data(storage[range])
     }
 
@@ -209,7 +209,7 @@ public open class Data <: TSerializable<Data> & Hashable & Comparable<Data> {
      * @param other The Data object to compare with
      * @return True if the objects contain different bytes, false otherwise
      */
-    public operator func !=(other: Data): Bool {
+    public operator func !=(other: Data): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '!=' that violates usage habits.
         !(this == other)
     }
 

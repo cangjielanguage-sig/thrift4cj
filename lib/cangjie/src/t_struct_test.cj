@@ -50,7 +50,7 @@ class TestStruct <: TStruct<TestStruct> {
         TestStruct(this)
     }
 
-    public static func read(protocol: TProtocol): TestStruct {
+    public static func read(protocol: TProtocol): TestStruct { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         var stringField: ?String = None
         var intField: ?Int32 = None
         var boolField: ?Bool = None
@@ -102,7 +102,7 @@ class TestStruct <: TStruct<TestStruct> {
         )
     }
 
-    public func write(protocol: TProtocol): Unit {
+    public func write(protocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocol.writeStructBegin("TestStruct")
         protocol.writeFieldString(1, "stringField", stringField)
         protocol.writeFieldInt32(2, "intField", intField)

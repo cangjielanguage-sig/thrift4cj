@@ -291,7 +291,7 @@ public interface TProtocol {
      * This allows access to transport-specific operations like flush().
      * @return the underlying TTransport instance
      */
-    func getTransport(): TTransport
+    func getTransport(): TTransport //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
 
     /**
      * @brief Check if there are enough bytes available to read a map

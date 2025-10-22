@@ -36,7 +36,7 @@ public class SimpleServerTestMethodArgs <: TSerializable<SimpleServerTestMethodA
         value = 0
     }
 
-    public func write(oprot: TProtocol): Unit {
+    public func write(oprot: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         oprot.writeStructBegin("SimpleServerTestMethodArgs")
         oprot.writeFieldBegin(TField("value", TType.I32, 1))
         value.write(oprot)
@@ -49,7 +49,7 @@ public class SimpleServerTestMethodArgs <: TSerializable<SimpleServerTestMethodA
         TType.STRUCT
     }
 
-    public static func read(iprot: TProtocol): SimpleServerTestMethodArgs {
+    public static func read(iprot: TProtocol): SimpleServerTestMethodArgs { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let args = SimpleServerTestMethodArgs()
         iprot.readStructBegin()
         while (true) {
@@ -84,7 +84,7 @@ public class SimpleServerTestMethodResult <: TSerializable<SimpleServerTestMetho
         this.success = success
     }
 
-    public func write(oprot: TProtocol): Unit {
+    public func write(oprot: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         oprot.writeStructBegin("SimpleServerTestMethodResult")
         oprot.writeFieldBegin(TField("success", TType.I32, 0))
         success.write(oprot)
@@ -97,7 +97,7 @@ public class SimpleServerTestMethodResult <: TSerializable<SimpleServerTestMetho
         TType.STRUCT
     }
 
-    public static func read(iprot: TProtocol): SimpleServerTestMethodResult {
+    public static func read(iprot: TProtocol): SimpleServerTestMethodResult { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let result = SimpleServerTestMethodResult(0)
         iprot.readStructBegin()
         while (true) {
@@ -157,7 +157,7 @@ public class SimpleServerTestMethodProcessFunction <: ProcessFunction<SimpleServ
         iface.testMethod(args)
     }
 
-    protected override func readArgsInstance(iprot: TProtocol): SimpleServerTestMethodArgs {
+    protected override func readArgsInstance(iprot: TProtocol): SimpleServerTestMethodArgs { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         SimpleServerTestMethodArgs.read(iprot)
     }
 

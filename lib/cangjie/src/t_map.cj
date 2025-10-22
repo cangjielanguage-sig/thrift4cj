@@ -32,7 +32,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
      * If duplicate keys exist, the last value wins.
      * @param elements initial pairs to insert
      */
-    public init(elements: Collection<(K, V)>) {
+    public init(elements: Collection<(K, V)>) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage = HashMap<K, V>(elements)
     }
 
@@ -103,7 +103,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
      * If duplicate keys exist, the last value wins.
      * @param all The collection of key-value pairs to add
      */
-    public func add(all!: Collection<(K, V)>): Unit {
+    public func add(all!: Collection<(K, V)>): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage.add(all: all)
     }
 
@@ -138,8 +138,8 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
      * @return A new TMap containing the read key-value pairs
      * @throws TException if key or value thrift types mismatch K/V
      */
-    public static func read(proto: TProtocol): TMap<K, V> {
-        let (keyType, valueType, size) = proto.readMapBegin()
+    public static func read(proto: TProtocol): TMap<K, V> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (keyType, valueType, size) = proto.readMapBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         let map = TMap<K, V>()
         if (size > 0) {
             if (keyType.toByte() != K.thriftType().toByte()) {
@@ -165,7 +165,7 @@ public class TMap<K, V> <: TSerializable<TMap<K, V>> & Hashable & Comparable<TMa
      * @brief Write the map to a Thrift protocol
      * @param proto Target protocol to write to
      */
-    public func write(proto: TProtocol): Unit {
+    public func write(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeMapBegin(K.thriftType(), V.thriftType(), Int32(size))
         for ((k, v) in storage) {
             k.write(proto)

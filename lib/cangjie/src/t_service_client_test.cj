@@ -32,11 +32,11 @@ import std.unittest.testmacro.Fail
  * Test implementation of TServiceClient
  */
 class TestServiceClient <: TServiceClient {
-    public init(prot: TProtocol) {
+    public init(prot: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super(prot)
     }
 
-    public init(iprot: TProtocol, oprot: TProtocol) {
+    public init(iprot: TProtocol, oprot: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super(iprot, oprot)
     }
 
@@ -60,11 +60,11 @@ class TestServiceClient <: TServiceClient {
         seqid
     }
 
-    public func testSendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
+    public func testSendBase<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super.sendBase<T>(methodName, args)
     }
 
-    public func testSendBaseOneway<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> {
+    public func testSendBaseOneway<T>(methodName: String, args: TSerializable<T>): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super.sendBaseOneway<T>(methodName, args)
     }
 
@@ -415,7 +415,7 @@ class TServiceClientTest {
         readBackAndAssertComplexData(TBinaryProtocol(transport))
     }
 
-    private static func readBackAndAssertComplexData(readProto: TProtocol): Unit {
+    private static func readBackAndAssertComplexData(readProto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (name, messageType, seqId) = readProto.readMessageBegin()
         @Assert("complexMethod", name)
         @Assert(TMessageType.CALL, messageType)
@@ -736,7 +736,7 @@ class TServiceClientTest {
         readBackAndAssertMixedData(TBinaryProtocol(transport))
     }
 
-    private static func readBackAndAssertMixedData(readProto: TProtocol): Unit {
+    private static func readBackAndAssertMixedData(readProto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (name, messageType, seqId) = readProto.readMessageBegin()
         @Assert("mixedMethod", name)
         @Assert(TMessageType.CALL, messageType)
@@ -933,7 +933,7 @@ class TServiceClientTest {
 /**
  * Read a simple field and assert the value
  */
-func readSimpleFieldAndAssert<T>(protocol: TProtocol, ttype: TType, id: Int16, expected: T, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> {
+func readSimpleFieldAndAssert<T>(protocol: TProtocol, ttype: TType, id: Int16, expected: T, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
     let field = protocol.readFieldBegin()
     @Assert(ttype, field.fieldType)
     @Assert(id, field.id)
@@ -946,7 +946,7 @@ func readSimpleFieldAndAssert<T>(protocol: TProtocol, ttype: TType, id: Int16, e
  * Compare a protocol field value with the expected value
  * @throws IllegalArgumentException if the field value is not a boolean or comparable
  */
-func assertFieldValue<T>(protocol: TProtocol, expected: T, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> {
+func assertFieldValue<T>(protocol: TProtocol, expected: T, reader!: ?(() -> T) = None): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
     match (expected) {
         case e: Bool => @Assert(true, e == protocol.readBool())
         case e: Comparable<T> => @Assert(true, e == (reader?() ?? T.read(protocol)))
@@ -957,7 +957,7 @@ func assertFieldValue<T>(protocol: TProtocol, expected: T, reader!: ?(() -> T) =
 /**
  * Write a simple field and assert the value
  */
-func writeSimpleField<T>(protocol: TProtocol, field: TField, value: T, writer!: ?((T) -> Unit) = None): Unit where T <: TSerializable<T> {
+func writeSimpleField<T>(protocol: TProtocol, field: TField, value: T, writer!: ?((T) -> Unit) = None): Unit where T <: TSerializable<T> { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
     protocol.writeFieldBegin(field)
     writer?(value) ?? value.write(protocol)
     protocol.writeFieldEnd()

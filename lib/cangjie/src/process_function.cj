@@ -35,8 +35,8 @@ public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InA
      * @param iface The service interface instance to call the method on
      * @throws Exception if the protocol error occurs
      */
-    public func process(seqid: Int32, iprot: TProtocol, oprot: TProtocol, iface: ServiceInterface): Unit {
-        let args = try {
+    public func process(seqid: Int32, iprot: TProtocol, oprot: TProtocol, iface: ServiceInterface): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let args = try { //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             readArgsInstance(iprot)
         } catch (e: TProtocolException) {
             iprot.readMessageEnd()
@@ -61,7 +61,7 @@ public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InA
             msgType = TMessageType.EXCEPTION
             error = ex
         } catch (ex: Exception) {
-            let msg = ex.message
+            let msg = ex.message //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             LOGGER.error("Internal error processing ${getMethodName()} ${msg}")
             if (rethrowUnhandledExceptions()) {
                 throw Exception(msg)
@@ -95,7 +95,7 @@ public abstract class ProcessFunction<ServiceInterface, InArg, OutArg> where InA
 
     protected func processEndpoint(iface: ServiceInterface, args: InArg): OutArg
 
-    protected func readArgsInstance(iprot: TProtocol): InArg
+    protected func readArgsInstance(_ /* iprot */ : TProtocol): InArg //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
 
     /**
      * @brief Gets the name of the method this process function handles

@@ -29,7 +29,7 @@ public class TFramedTransport <: TTransport {
      * @param transport underlying transport that provides raw reads/writes
      * @param maxSize maximum allowed frame size (bytes); frames larger than this are rejected
      */
-    public init(transport!: TTransport, maxSize!: Int32) {
+    public init(transport!: TTransport, maxSize!: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
         maxFrameSize = maxSize
     }
@@ -38,7 +38,7 @@ public class TFramedTransport <: TTransport {
      * @brief Create a framed transport over an existing transport using the default size limit.
      * @param transport underlying transport that provides raw reads/writes
      */
-    public init(transport!: TTransport) {
+    public init(transport!: TTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
         maxFrameSize = DEFAULT_MAX_FRAME_SIZE
     }

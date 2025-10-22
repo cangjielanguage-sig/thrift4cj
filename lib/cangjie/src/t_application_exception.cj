@@ -79,7 +79,7 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
      * @return A new TApplicationException instance
      * @throws TException if there is an error reading from the protocol
      */
-    public static func read(proto: TProtocol): TApplicationException {
+    public static func read(proto: TProtocol): TApplicationException { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.readStructBegin()
 
         var message: String = String.empty
@@ -107,7 +107,7 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
      * @return an instance of TApplicationException read from iprot.
      * @throws TException if there is an error reading from iprot.
      */
-    public static func readFrom(iprot: TProtocol): TApplicationException {
+    public static func readFrom(iprot: TProtocol): TApplicationException { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         var result = TApplicationException()
         result = TApplicationException.read(iprot)
         result
@@ -117,7 +117,7 @@ public class TApplicationException <: TException & TSerializable<TApplicationExc
      * @brief Writes this exception to the protocol.
      * @param proto The protocol to write to
      */
-    public func write(proto: TProtocol): Unit {
+    public func write(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeStructBegin("TApplicationException")
         let message = super.message
         if (!message.isEmpty()) {

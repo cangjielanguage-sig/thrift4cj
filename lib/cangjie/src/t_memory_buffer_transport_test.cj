@@ -170,8 +170,8 @@ class TMemoryBufferTransportTest {
         let lastSize = Box<Int>(-1)
         let handler = {
             _: TMemoryBufferTransport, d: Data =>
-                calls.value = calls.value + 1
-                lastSize.value = d.size
+            calls.value = calls.value + 1
+            lastSize.value = d.size
         }
         let t = TMemoryBufferTransport(Data(), flushHandler: handler)
         t.write([1_u8, 2_u8, 3_u8].toData())

@@ -45,7 +45,7 @@ public class TSSLServerSocket <: TServerTransport {
      * @return A TTransport object representing the TLS connection
      * @throws TTransportException if the connection cannot be accepted
      */
-    public func accept(): TTransport {
+    public func accept(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         var tcpSocketOption: ?TcpSocket = Option<TcpSocket>.None
         var tlsSocketOption: ?TlsSocket = Option<TlsSocket>.None
         try {

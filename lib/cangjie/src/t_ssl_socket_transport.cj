@@ -52,7 +52,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
      * @throws TTransportException.NOT_OPEN on connect or TLS handshake failures
      */
     public init(host!: String, port!: UInt16, timeoutMillis!: Int32 = 0, config!: TlsClientConfig = TlsClientConfig()) {
-        let connectTimeout: ?Duration = if (timeoutMillis > 0) {
+        let connectTimeout: ?Duration = if (timeoutMillis > 0) { //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
             Duration.millisecond * Int64(timeoutMillis)
         } else {
             None
@@ -130,7 +130,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
 
         let buf = Array<Byte>(Int64(size), repeat: 0)
         var remaining = size
-        var offset: Int64 = 0
+        var offset: Int64 = 0 //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         while (remaining > 0) {
             let n = _tls.read(buf[offset..])
             if (n <= 0) {

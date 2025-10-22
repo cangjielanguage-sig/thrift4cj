@@ -19,9 +19,9 @@ public interface TServerTransport {
      * @brief Accepts an incoming connection on the server socket.
      * Blocks until a connection is available.
      * @return a new server transport for the accepted connection
-     * @throws TTransportException if an I/O error occurs    
+     * @throws TTransportException if an I/O error occurs
      */
-    func accept(): TTransport
+    func accept(): TTransport //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
 
     /**
      * @brief Close the server transport and stop accepting connections.

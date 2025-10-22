@@ -68,7 +68,7 @@ public class ReusableData <: Data {
      * @param index The index to access
      * @return The byte at the specified index
      */
-    public operator override func [](index: Int64): Byte {
+    public operator override func [](index: Int64): Byte { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         arrayListStorage[index]
     }
 
@@ -77,7 +77,7 @@ public class ReusableData <: Data {
      * @param index The index to set
      * @param value The byte value to set
      */
-    public operator override func [](index: Int64, value!: Byte): Unit {
+    public operator override func [](index: Int64, value!: Byte): Unit { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         arrayListStorage[index] = value
     }
 
@@ -86,7 +86,7 @@ public class ReusableData <: Data {
      * @param range The range of indices to slice
      * @return A new ReusableData containing the sliced data
      */
-    public operator override func [](range: Range<Int64>): Data {
+    public operator override func [](range: Range<Int64>): Data { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '[]' that violates usage habits.
         ReusableData(toArray()[range])
     }
 

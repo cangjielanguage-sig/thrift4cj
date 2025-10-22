@@ -27,7 +27,7 @@ public class TProtocolUtil {
      * @brief Get the maximum recursive depth for skip operations
      * @return The current maximum skip depth
      */
-    public static func getMaxSkipDepth(): Int32 {
+    public static func getMaxSkipDepth(): Int32 { //cjlint-ignore !G.ITF.02 // Prefer implementing interfaces at the type definition level rather than through extension.
         maxSkipDepth
     }
 
@@ -36,7 +36,7 @@ public class TProtocolUtil {
      * @param prot The protocol object to read from
      * @param dataType The next value will be interpreted as this TType value
      */
-    public static func skip(prot: TProtocol, dataType: TType): Unit {
+    public static func skip(prot: TProtocol, dataType: TType): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         skip(prot, dataType, maxSkipDepth)
     }
 
@@ -48,7 +48,7 @@ public class TProtocolUtil {
      * prevent stack overflow
      * @throws TException if the maximum skip depth is exceeded
      */
-    public static func skip(prot: TProtocol, dataType: TType, maxDepth: Int32): Unit {
+    public static func skip(prot: TProtocol, dataType: TType, maxDepth: Int32): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         if (maxDepth <= 0) {
             throw TException("Maximum skip depth exceeded")
         }
@@ -70,7 +70,7 @@ public class TProtocolUtil {
         }
     }
 
-    private static func readStruct(prot: TProtocol, maxDepth: Int32): Unit {
+    private static func readStruct(prot: TProtocol, maxDepth: Int32): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         prot.readStructBegin()
         while (true) {
             let field = prot.readFieldBegin()
@@ -83,8 +83,8 @@ public class TProtocolUtil {
         prot.readStructEnd()
     }
 
-    private static func readMap(prot: TProtocol, maxDepth: Int32): Unit {
-        let (keyType, valueType, size) = prot.readMapBegin()
+    private static func readMap(prot: TProtocol, maxDepth: Int32): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (keyType, valueType, size) = prot.readMapBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         for (i in 0..size) {
             skip(prot, keyType, maxDepth - 1)
             skip(prot, valueType, maxDepth - 1)
@@ -92,16 +92,16 @@ public class TProtocolUtil {
         prot.readMapEnd()
     }
 
-    private static func readSet(prot: TProtocol, maxDepth: Int32): Unit {
-        let (elemType, size) = prot.readSetBegin()
+    private static func readSet(prot: TProtocol, maxDepth: Int32): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (elemType, size) = prot.readSetBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         for (i in 0..size) {
             skip(prot, elemType, maxDepth - 1)
         }
         prot.readSetEnd()
     }
 
-    private static func readList(prot: TProtocol, maxDepth: Int32): Unit {
-        let (elemType, size) = prot.readListBegin()
+    private static func readList(prot: TProtocol, maxDepth: Int32): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (elemType, size) = prot.readListBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         for (i in 0..size) {
             skip(prot, elemType, maxDepth - 1)
         }
