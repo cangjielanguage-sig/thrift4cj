@@ -81,7 +81,7 @@ public class ServerArgs {
      * @throws TApplicationException if no processor is configured
      * @throws TProtocolException if no input protocol is configured
      */
-    public init(transport: TServerTransport) {
+    public init(transport: TServerTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.serverTransport = transport
         // Set default values that throw errors if not configured properly
         this.processor = {

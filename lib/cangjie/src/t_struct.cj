@@ -21,7 +21,7 @@ public interface TStruct<T> <: TSerializable<T> & Comparable<T> & Hashable where
      * @param other The instance to compare with
      * @return true if instances are not equal, false if they are equal
      */
-    operator func !=(other: T): Bool {
+    operator func !=(other: T): Bool { //cjlint-ignore !G.OPR.01 // Avoid overloading the operator '!=' that violates usage habits.
         !(this == other)
     }
 

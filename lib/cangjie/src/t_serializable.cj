@@ -1,5 +1,7 @@
 package thrift4cj
 
+//cjlint-ignore -start !G.ITF.04 // The type of parameter(s) is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+//cjlint-ignore -start !G.ITF.02 // Prefer implementing interfaces at the type definition level rather than through extension.
 /**
  * @brief Thrift-serializable contract for value types used with TProtocol
  * A type implementing this interface must provide static methods to:
@@ -315,3 +317,5 @@ extend UUID <: TSerializable<UUID> {
         proto.writeBinary(this.getBytes())
     }
 }
+//cjlint-ignore -end !G.ITF.02
+//cjlint-ignore -end !G.ITF.04

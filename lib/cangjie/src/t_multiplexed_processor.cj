@@ -26,7 +26,7 @@ public class TMultiplexedProcessor <: TProcessor {
      * @brief Register a default processor for handling requests without service prefix
      * @param processor The processor to use as default
      */
-    public func registerDefault(processor: TProcessor): Unit {
+    public func registerDefault(processor: TProcessor): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.defaultProcessor = Some(processor)
     }
 
@@ -35,7 +35,7 @@ public class TMultiplexedProcessor <: TProcessor {
      * @param processor The processor to handle requests for the service
      * @param service The service name to register the processor for
      */
-    public func register(processor: TProcessor, service: String): Unit {
+    public func register(processor: TProcessor, service: String): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.processors.add(service, processor)
     }
 
@@ -45,7 +45,7 @@ public class TMultiplexedProcessor <: TProcessor {
      * @param outProtocol Output protocol for writing the response
      * @throws TException if the message type is incompatible or if no processor is found
      */
-    public func process(inProtocol: TProtocol, outProtocol: TProtocol): Unit {
+    public func process(inProtocol: TProtocol, outProtocol: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         let (fullName, messageType, sequenceID) = inProtocol.readMessageBegin()
 
         // Validate message type using numeric code to avoid enum equality
@@ -102,7 +102,7 @@ class StoredMessage <: TWrappedProtocol {
      * @param message The pre-stored message tuple (name, type, sequenceID)
      * @param proto The protocol to wrap and delegate other operations to
      */
-    init(message: (String, TMessageType, Int32), proto: TProtocol) {
+    init(message: (String, TMessageType, Int32), proto: TProtocol) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         super(proto)
         this.message = message
     }

@@ -37,6 +37,7 @@ public class TSimpleServer <: TServer {
 
         while (!this.stopped) {
             try {
+                //cjlint-ignore -start !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
                 let client = this.serverTransport.accept()
                 spawn {
                     try (input = args.inputTransport(client), output = args.outputTransport(client)) {
@@ -51,7 +52,7 @@ public class TSimpleServer <: TServer {
                         // Client died, just move on
                         LOGGER.debug("Client transportation exception: ${e.message}")
                     }
-                }
+                } //cjlint-ignore -end !G.VAR.02
             } catch (e: TTransportException) {
                 // Client died, just move on
                 LOGGER.debug("Client transportation exception: ${e.message}")

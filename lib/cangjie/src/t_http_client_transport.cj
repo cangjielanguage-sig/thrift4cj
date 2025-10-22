@@ -155,7 +155,7 @@ public class THttpClientTransportFactory {
      * @brief Create a new HTTP client transport instance
      * @return New THttpClientTransport instance using this factory
      */
-    public func newTransport(): TTransport {
+    public func newTransport(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         THttpClientTransport(this)
     }
 
@@ -168,7 +168,7 @@ public class THttpClientTransportFactory {
      */
     public func post(body: Data): (Int32, Data) {
         // Build HttpHeaders from HashMap
-        let httpHeaders = HttpHeaders()
+        let httpHeaders = HttpHeaders() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         for ((k, v) in headers) {
             httpHeaders.set(k, v)
         }
@@ -177,7 +177,7 @@ public class THttpClientTransportFactory {
         // Send synchronously
         let response = client.send(request)
         // Drain response body to Data
-        let buf: Data = Data(4096, repeat: 0)
+        let buf: Data = Data(4096, repeat: 0) //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         var out: Data = Data()
         while (true) {
             let n = response.body.read(buf.toArray())

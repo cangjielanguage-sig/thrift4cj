@@ -108,7 +108,7 @@ public class TServerSocket <: TServerTransport {
      * @brief Accept an incoming client connection
      * @return A TTransport representing the client connection
      */
-    public func accept(): TTransport {
+    public func accept(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         let result = serverSocket.accept()
         let socket = TSocket(result)
         configureSocket(result)

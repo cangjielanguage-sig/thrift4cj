@@ -22,7 +22,7 @@ public class TBinaryProtocol <: TProtocol {
      * Uses non-strict reading and strict writing by default.
      * @param transport The transport layer to use for data transmission
      */
-    public init(transport: TTransport) {
+    public init(transport: TTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
         this.strictRead = false
         this.strictWrite = true
@@ -34,7 +34,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param strictRead Whether to enforce strict reading of messages
      * @param strictWrite Whether to enforce strict writing of messages
      */
-    public init(transport: TTransport, strictRead: Bool, strictWrite: Bool) {
+    public init(transport: TTransport, strictRead: Bool, strictWrite: Bool) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
         this.strictRead = strictRead
         this.strictWrite = strictWrite
@@ -306,7 +306,7 @@ public class TBinaryProtocol <: TProtocol {
      * @brief Get the underlying transport.
      * @return The transport used by this protocol
      */
-    public func getTransport(): TTransport {
+    public func getTransport(): TTransport { //cjlint-ignore !G.ITF.04 // The return type of function is interface, please avoid directly using interface as return type, and Try to constrain the generic type by interface as return type.
         transport
     }
 

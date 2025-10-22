@@ -35,7 +35,7 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
      * @brief Create a list from a collection of elements.
      * @param elements The collection of elements to initialize with
      */
-    public init(elements: Collection<E>) {
+    public init(elements: Collection<E>) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage = ArrayList<E>(elements)
     }
 
@@ -68,7 +68,7 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
      * @brief Add all elements from a collection to the end of the list.
      * @param all The collection of elements to add
      */
-    public func add(all!: Collection<E>): Unit {
+    public func add(all!: Collection<E>): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         storage.add(all: all)
     }
 
@@ -137,8 +137,8 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
      * @return A new TList containing the read elements
      * @throws TException if the element type mismatches `E`
      */
-    public static func read(proto: TProtocol): TList<E> {
-        let (elementType, size) = proto.readListBegin()
+    public static func read(proto: TProtocol): TList<E> { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        let (elementType, size) = proto.readListBegin() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         var list = TList<E>()
         if (size > 0) {
             if (elementType.toByte() != E.thriftType().toByte()) {
@@ -159,7 +159,7 @@ public class TList<E> <: TSerializable<TList<E>> & Hashable & Comparable<TList<E
      * @brief Write the list to a Thrift protocol
      * @param proto The Thrift protocol to write to
      */
-    public func write(proto: TProtocol): Unit {
+    public func write(proto: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         proto.writeListBegin(E.thriftType(), Int32(storage.size))
         for (element in storage) {
             element.write(proto)

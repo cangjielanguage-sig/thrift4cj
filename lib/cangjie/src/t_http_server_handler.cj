@@ -20,7 +20,7 @@ public class THttpServerHandler <: HttpRequestHandler {
      * @param protocolFactory Factory function to create protocol instances from transports
      */
     public init(
-        processor: TProcessor,
+        processor: TProcessor, //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         protocolFactory!: (TTransport) -> TProtocol
     ) {
         this.processor = processor
