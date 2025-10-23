@@ -20,7 +20,7 @@ run_command "$project_name" "thrift" "--gen cangjie --out ./src/ benchmark.thrif
 # Clean, format, build
 run_cjclean "$project_name" "."
 run_command "$project_name" "cjfmt" "-d src"
-run_command "$project_name" "cjpm"  "build"
+run_command "$project_name" "cjpm"  "build -i --lint"
 
 # Run benchmarks
 run_command "$project_name" "cjpm" "run"
