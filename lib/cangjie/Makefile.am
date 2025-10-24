@@ -22,7 +22,7 @@ SUBDIRS = .
 THRIFT = $(top_builddir)/compiler/cpp/thrift
 
 all-local:
-	$(CJPM) build -i
+	$(CJPM) build -i --lint
 
 install-exec-hook:
 	mkdir -p $(DESTDIR)$(CANGJIE_PREFIX)

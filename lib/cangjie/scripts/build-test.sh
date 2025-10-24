@@ -18,7 +18,7 @@ project_name="[lib/cangjie]"
 run_cjclean "$project_name" "."
 run_cjlint  "$project_name" "." --ignore-warnings
 run_command "$project_name" "cjfmt" "-d src"
-run_command "$project_name" "cjpm"  "build"
+run_command "$project_name" "cjpm"  "build --lint"
 run_command "$project_name" "cjpm"  "test --no-color --show-all-output --no-capture-output --no-progress"
 
 # Coverage report
