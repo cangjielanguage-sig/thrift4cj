@@ -40,7 +40,7 @@ clean-local:
 	$(RM) $(AUTO_GENERATED_FILES)
 
 all-local: $(AUTO_GENERATED_FILES)
-	$(CJPM) build -i
+	$(CJPM) build -i --lint
 
 check-local: all-local
 
