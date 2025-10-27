@@ -105,7 +105,22 @@ public open class TStreamTransport <: TEndpointTransport {
      * Subsequent read/write operations will throw NotOpen.
      */
     public open override func close(): Unit {
+        if (let Some(input) <- inputStream) {
+            if (input is Resource) {
+                try {   
+                    (input as Resource)?.close()
+                } catch (e: Exception) {} //cjlint-ignore !G.ERR.01 // Ignore close errors - resource is being released anyway
+            }
+        }
+        if (let Some(output) <- outputStream) {
+            if (output is Resource) {
+                try {
+                    (output as Resource)?.close()
+                } catch (e: Exception) {} //cjlint-ignore !G.ERR.01 // Ignore close errors - resource is being released anyway
+            }
+        }
         inputStream = None
         outputStream = None
+        super.close()
     }
 }

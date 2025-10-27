@@ -791,11 +791,12 @@ public class TestClient {
         }
         timeTot += tot;
 
-        transport.close();
       } catch (Exception x) {
         System.out.printf("*** FAILURE ***\n");
         x.printStackTrace();
         returnCode |= ERR_UNKNOWN;
+      } finally {
+          transport.close();
       }
     }
 

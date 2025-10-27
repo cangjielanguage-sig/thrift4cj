@@ -2,6 +2,7 @@ package thrift4cj
 
 import stdx.log.Logger
 import stdx.log.getGlobalLogger
+import std.sync.Semaphore
 
 /**
  * @brief Simple server implementation that handles one client at a time.
@@ -34,16 +35,16 @@ public class TSimpleServer <: TServer {
         this.serverTransport.listen()
 
         this.serving = true
-
+        let semaphore = Semaphore(args.maxParallelRequests) //cjlint-ignore !G.VAR.02 // Semaphore needs to be accessible in spawned tasks
         while (!this.stopped) {
             try {
-                //cjlint-ignore -start !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
-                let client = this.serverTransport.accept()
+                semaphore.acquire()
+                let client = this.serverTransport.accept() //cjlint-ignore !G.VAR.02 // Client needs to be captured by spawned task
                 spawn {
-                    try (input = args.inputTransport(client), output = args.outputTransport(client)) {
-                        let processor = args.processor(client)
-                        let inputProtocol = args.inputProtocol(input)
-                        let outputProtocol = args.outputProtocol(output)
+                    try (input = args.inputTransport(client), output = args.outputTransport(client)) { //cjlint-ignore !G.VAR.02 // Variables used throughout client handling
+                        let processor = args.processor(client) //cjlint-ignore !G.VAR.02 // Processor used in loop
+                        let inputProtocol = args.inputProtocol(input) //cjlint-ignore !G.VAR.02 // Protocol used in loop
+                        let outputProtocol = args.outputProtocol(output) //cjlint-ignore !G.VAR.02 // Protocol used in loop
                         // Process requests until client disconnects
                         while (true) {
                             processor.process(inputProtocol, outputProtocol)
@@ -51,8 +52,10 @@ public class TSimpleServer <: TServer {
                     } catch (e: TException) {
                         // Client died, just move on
                         LOGGER.debug("Client transportation exception: ${e.message}")
+                    } finally {
+                        semaphore.release()
                     }
-                } //cjlint-ignore -end !G.VAR.02
+                }
             } catch (e: TTransportException) {
                 // Client died, just move on
                 LOGGER.debug("Client transportation exception: ${e.message}")

@@ -100,10 +100,8 @@ cross-%: precross crossfeature
 
 cross: cross-.*
 
-cross-perf-%: precross crossfeature
+cross-perf: precross
 	$(CROSS_PY) test/test_perf_test.py --jobs 1 --server java,cangjie --client java,cangjie --regex "$*"
-
-cross-perf: cross-perf-.*
 
 TIMES = 1 2 3
 fail: precross

@@ -10,6 +10,7 @@ import std.env.exit
 import std.net.TcpSocket
 import thrift.test.TestServer
 import thrift.test.TestClient
+import thrift.test.TestPerfClient
 import thrift.test.CommandLineArgs
 import std.env.getStdOut
 import stdx.log.LogLevel
@@ -63,6 +64,8 @@ main(args: Array<String>): Int64 {
             TestServer().run(cmdArgs)
         } else if (cmdArgs.isClient()) {
             TestClient().run(cmdArgs)
+        } else if (cmdArgs.isPerfClient()) {
+            TestPerfClient().run(cmdArgs)
         } else {
             printUsage("Invalid run type: ${cmdArgs.runType}")
         }

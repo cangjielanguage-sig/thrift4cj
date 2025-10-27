@@ -138,6 +138,7 @@ public class TestServer {
         }
         serverArgs.setProtocol(tProtocolFactory)
         serverArgs.setTransport(tTransportFactory)
+        serverArgs.setMaxParallelRequests(768)
         let serverEngine = TSimpleServer(serverArgs)
 
         // Run it

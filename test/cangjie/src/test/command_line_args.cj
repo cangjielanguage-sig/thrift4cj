@@ -136,6 +136,15 @@ public class CommandLineArgs {
     }
 
     /*
+     * Check if the application should run as a perf client.
+     *
+     * @return true if runType is "perfclient", false otherwise
+     */
+    public func isPerfClient(): Bool {
+        return this.runType == "perfclient"
+    }
+
+    /*
      * Get a string representation of the command line arguments for debugging.
      *
      * @return formatted string containing all argument values
