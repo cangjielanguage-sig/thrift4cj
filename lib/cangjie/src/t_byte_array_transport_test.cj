@@ -39,7 +39,8 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 3)
         @Assert(transport.getReadPosition(), 0)
 
-        let readData = transport.read(2)
+        let readData = Array(2, repeat: 0_u8)
+        transport.read(readData, 0, 2)
         @Assert(readData.size, 2)
         @Assert(readData[0], 10u8)
         @Assert(readData[1], 20u8)
@@ -54,7 +55,8 @@ class TByteArrayTransportTest {
         let testData: Data = Data(100u8, 200u8, 150u8)
         transport.write(testData)
 
-        let readData = transport.readAll(3)
+        let readData = Array(3, repeat: 0_u8)
+        transport.read(readData, 0, 3)
         @Assert(readData.size, 3)
         @Assert(readData[0], 100u8)
         @Assert(readData[1], 200u8)
@@ -69,7 +71,7 @@ class TByteArrayTransportTest {
         let testData: Data = Data(1u8, 2u8)
         transport.write(testData)
         @ExpectThrows[TTransportException]({
-            transport.readAll(5)
+            transport.readAll(Array(5, repeat: 0_u8), 0, 5)
         })
     }
 
@@ -80,7 +82,8 @@ class TByteArrayTransportTest {
         transport.write(testData)
 
         // Read some data
-        transport.read(2)
+        let readData = Array(2, repeat: 0_u8)
+        transport.read(readData, 0, 2)
         @Assert(transport.getReadPosition(), 2)
         @Assert(transport.getRemainingSize(), 1)
 
@@ -133,7 +136,8 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 5)
         @Assert(transport.getReadPosition(), 0)
 
-        let allData = transport.readAll(5)
+        let allData = Array(5, repeat: 0_u8)
+        transport.read(allData, 0, 5)
         @Assert(allData.size, 5)
         @Assert(allData[0], 1u8)
         @Assert(allData[1], 2u8)
@@ -149,19 +153,22 @@ class TByteArrayTransportTest {
         transport.write(testData)
 
         // Read in chunks
-        let chunk1 = transport.read(2)
+        let chunk1 = Array(2, repeat: 0_u8)
+        transport.read(chunk1, 0, 2)
         @Assert(chunk1.size, 2)
         @Assert(chunk1[0], 10u8)
         @Assert(chunk1[1], 20u8)
         @Assert(transport.getReadPosition(), 2)
 
-        let chunk2 = transport.read(2)
+        let chunk2 = Array(2, repeat: 0_u8)
+        transport.read(chunk2, 0, 2)
         @Assert(chunk2.size, 2)
         @Assert(chunk2[0], 30u8)
         @Assert(chunk2[1], 40u8)
         @Assert(transport.getReadPosition(), 4)
 
-        let chunk3 = transport.read(1)
+        let chunk3 = Array(1, repeat: 0_u8)
+        transport.read(chunk3, 0, 1)
         @Assert(chunk3.size, 1)
         @Assert(chunk3[0], 50u8)
         @Assert(transport.getReadPosition(), 5)
@@ -177,8 +184,9 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 0)
         @Assert(transport.hasMoreData(), false)
 
-        let result = transport.read(1)
-        @Assert(result.size, 0)
+        let result = Array(1, repeat: 0_u8)
+        let bytesRead = transport.read(result, 0, 1)
+        @Assert(0_i64, bytesRead)
     }
 
     @TestCase
@@ -210,11 +218,13 @@ class TByteArrayTransportTest {
         @Assert(transport.getRemainingSize(), 1000)
 
         // Read in large chunks
-        let chunk1 = transport.read(500)
+        let chunk1 = Array(500, repeat: 0_u8)
+        transport.read(chunk1, 0, 500)
         @Assert(chunk1.size, 500)
         @Assert(transport.getRemainingSize(), 500)
 
-        let chunk2 = transport.read(500)
+        let chunk2 = Array(500, repeat: 0_u8)
+        transport.read(chunk2, 0, 500)
         @Assert(chunk2.size, 500)
         @Assert(transport.getRemainingSize(), 0)
         @Assert(transport.hasMoreData(), false)
@@ -227,15 +237,17 @@ class TByteArrayTransportTest {
         transport.write(testData)
 
         // Read exactly what's available
-        let data = transport.read(3)
+        let data = Array(3, repeat: 0_u8)
+        transport.read(data, 0, 3)
         @Assert(data.size, 3)
         @Assert(transport.getReadPosition(), 3)
         @Assert(transport.hasMoreData(), false)
         @Assert(transport.getRemainingSize(), 0)
 
         // Try to read more
-        let result = transport.read(1)
-        @Assert(result.size, 0)
+        let result = Array(1, repeat: 0_u8)
+        let count = transport.read(result, 0, 1)
+        @Assert(count, 0)
     }
 
     @TestCase
@@ -244,11 +256,13 @@ class TByteArrayTransportTest {
 
         // Write, read, write, read pattern
         transport.write([1u8, 2u8].toData())
-        let data1 = transport.read(2)
+        let data1 = Array(2, repeat: 0_u8)
+        transport.read(data1, 0, 2)
         @Assert(data1.size, 2)
 
         transport.write([3u8, 4u8].toData())
-        let data2 = transport.read(2)
+        let data2 = Array(2, repeat: 0_u8)
+        transport.read(data2, 0, 2)
         @Assert(data2.size, 2)
         @Assert(data2[0], 3u8)
         @Assert(data2[1], 4u8)
@@ -273,7 +287,8 @@ class TByteArrayTransportTest {
 
         // Test that reading beyond max size throws exception
         let exception = @ExpectThrows[TTransportException]({ 
-            transport.read(Int32(maxSize + 1)) 
+            let data = Array(maxSize + 1, repeat: 0_u8)
+            transport.read(data, 0, maxSize + 1) 
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
     }
@@ -302,5 +317,105 @@ class TByteArrayTransportTest {
         @Assert(transport.getSize(), 5)
         @Assert(transport.getReadPosition(), 0)
         @Assert(transport.getBuffer(), testData)
+    }
+
+    @TestCase
+    func testResetWritePosition(): Unit {
+        let transport = TByteArrayTransport()
+
+        // Write some data
+        let testData: Data = Data(10u8, 20u8, 30u8, 40u8)
+        transport.write(testData)
+        @Assert(transport.getSize(), 4)
+        @Assert(transport.getReadPosition(), 0)
+
+        // Read some data to advance read position
+        let readData = Array(2, repeat: 0_u8)
+        transport.read(readData, 0, 2)
+        @Assert(transport.getReadPosition(), 2)
+        @Assert(transport.getRemainingSize(), 2)
+
+        // Reset write position
+        transport.resetWritePosition()
+        @Assert(transport.getSize(), 0)
+        @Assert(transport.getReadPosition(), 2) // Read position should remain unchanged
+        @Assert(transport.getRemainingSize(), 0)
+        @Assert(transport.hasMoreData(), false)
+
+        // Write new data after reset
+        let newData: Data = Data(100u8, 200u8)
+        transport.write(newData)
+        @Assert(transport.getSize(), 2)
+        @Assert(transport.getReadPosition(), 2) // Read position still unchanged
+        @Assert(transport.getRemainingSize(), 0) // No data available to read from current position
+
+        // Reset read position to read the new data
+        transport.reset()
+        @Assert(transport.getReadPosition(), 0)
+        @Assert(transport.getRemainingSize(), 2)
+        @Assert(transport.hasMoreData(), true)
+
+        // Verify the new data can be read
+        let verifyData = Array(2, repeat: 0_u8)
+        transport.read(verifyData, 0, 2)
+        @Assert(verifyData[0], 100u8)
+        @Assert(verifyData[1], 200u8)
+    }
+
+    @TestCase
+    func testResetWritePositionOnEmptyTransport(): Unit {
+        let transport = TByteArrayTransport()
+
+        // Reset write position on empty transport
+        transport.resetWritePosition()
+        @Assert(transport.getSize(), 0)
+        @Assert(transport.getReadPosition(), 0)
+        @Assert(transport.getRemainingSize(), 0)
+        @Assert(transport.hasMoreData(), false)
+
+        // Should still be able to write after reset
+        let testData: Data = Data(5u8, 10u8)
+        transport.write(testData)
+        @Assert(transport.getSize(), 2)
+        @Assert(transport.getReadPosition(), 0)
+        @Assert(transport.hasMoreData(), true)
+    }
+
+    @TestCase
+    func testResetWritePositionWithPartialReads(): Unit {
+        let transport = TByteArrayTransport()
+
+        // Write data and read partially
+        let testData: Data = Data(1u8, 2u8, 3u8, 4u8, 5u8)
+        transport.write(testData)
+
+        let partialData = Array(3, repeat: 0_u8)
+        transport.read(partialData, 0, 3)
+        @Assert(transport.getReadPosition(), 3)
+        @Assert(transport.getRemainingSize(), 2)
+
+        // Reset write position
+        transport.resetWritePosition()
+        @Assert(transport.getSize(), 0)
+        @Assert(transport.getReadPosition(), 3) // Read position preserved
+        @Assert(transport.getRemainingSize(), 0)
+
+        // Write new data
+        let newData: Data = Data(10u8, 20u8, 30u8)
+        transport.write(newData)
+        @Assert(transport.getSize(), 3)
+        @Assert(transport.getReadPosition(), 3) // Still at old position
+        @Assert(transport.getRemainingSize(), 0) // No data at current read position
+
+        // Reset read position to access new data
+        transport.reset()
+        @Assert(transport.getReadPosition(), 0)
+        @Assert(transport.getRemainingSize(), 3)
+
+        let verifyData = Array(3, repeat: 0_u8)
+        transport.read(verifyData, 0, 3)
+        @Assert(verifyData[0], 10u8)
+        @Assert(verifyData[1], 20u8)
+        @Assert(verifyData[2], 30u8)
     }
 }

@@ -28,21 +28,28 @@ class TStreamTransportTest {
         let inp = FakeInputStream("abcdef".toData())
         let t = TStreamTransport(inputStream: inp)
 
-        let r1 = t.read(3_i32)
+        let r1 = Array(3, repeat: 0_u8)
+        var bytesRead = t.read(r1, 0, 3)
+        @Expect(3_i64, bytesRead)
         @Assert(3, r1.size)
-        @Expect("abc".toData(), r1)
+        @Expect("abc".toData(), Data(r1.slice(0, bytesRead)))
 
-        let r2 = t.read(10_i32)
-        @Expect("def".toData(), r2)
+        let r2 = Array(10, repeat: 0_u8)
+        bytesRead = t.read(r2, 0, 10)
+        @Expect(3_i64, bytesRead)
+        @Expect("def".toData(), Data(r2.slice(0, bytesRead)))
 
-        let r3 = t.read(1_i32)
-        @Assert(0, r3.size)
+        let r3 = Array(1, repeat: 0_u8)
+        bytesRead = t.read(r3, 0, 1)
+        @Expect(0_i64, bytesRead)
     }
 
     @TestCase
     func readWithoutInputThrowsNotOpen(): Unit {
         let t = TStreamTransport()
-        let e = @ExpectThrows[TTransportException]({ _ = t.read(1_i32) })
+        let e = @ExpectThrows[TTransportException]({ let read = Array(1, repeat: 0_u8)
+            t.read(read, 0, 1)
+        })
         @Assert(TTransportException.NOT_OPEN, e.getOrThrow().getType())
     }
 
@@ -89,8 +96,9 @@ class TStreamTransportTest {
     func readZeroSizeReturnsEmpty(): Unit {
         // Covers early return in read(size <= 0)
         let t = TStreamTransport()
-        let r = t.read(0_i32)
-        @Assert(0, r.size)
+        let r = Array(0, repeat: 0_u8)
+        let bytesRead = t.read(r, 0, 0)
+        @Expect(0_i64, bytesRead)
     }
 
     @TestCase
@@ -106,7 +114,8 @@ class TStreamTransportTest {
 
         // Test that reading beyond max size throws exception
         let exception = @ExpectThrows[TTransportException]({ 
-            transport.read(Int32(maxSize + 1)) 
+            let read = Array(maxSize + 1, repeat: 0_u8)
+            transport.read(read, 0, maxSize + 1)
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
         transport.close()

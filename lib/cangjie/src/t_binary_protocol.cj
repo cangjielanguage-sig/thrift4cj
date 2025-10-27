@@ -16,6 +16,7 @@ public class TBinaryProtocol <: TProtocol {
     private let transport: TTransport
     private let strictRead: Bool
     private let strictWrite: Bool
+    private let tmpBuf = Array<UInt8>(16, repeat: 0u8)
 
     /**
      * @brief Creates a TBinaryProtocol with default settings.
@@ -334,8 +335,9 @@ public class TBinaryProtocol <: TProtocol {
         }
 
         // Read the binary data
-        let data = this.transport.read(size)
-        if (Int32(data.size) < size) {
+        let data = Data(Int64(size), repeat: 0u8)
+        let bytesRead = this.transport.read(data.getStorage())
+        if (bytesRead < Int64(size)) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
 
@@ -348,11 +350,11 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if unexpected end of input occurs
      */
     public func readByte(): Byte {
-        let bytes = this.transport.read(1)
-        if (bytes.size < 1) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 1)
+        if (bytesRead < 1) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
-        bytes[0]
+        tmpBuf[0]
     }
 
     /**
@@ -361,12 +363,12 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt16(): Int16 {
-        let bytes = this.transport.read(2)
-        if (bytes.size < 2) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 2)
+        if (bytesRead < 2) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
         // Convert big-endian bytes to Int16
-        (Int16(bytes[0]) << 8) | Int16(bytes[1])
+        (Int16(tmpBuf[0]) << 8) | Int16(tmpBuf[1])
     }
 
     /**
@@ -375,12 +377,12 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt32(): Int32 {
-        let bytes = this.transport.read(4)
-        if (bytes.size < 4) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 4)
+        if (bytesRead < 4) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
         // Convert big-endian bytes to Int32
-        (Int32(bytes[0]) << 24) | (Int32(bytes[1]) << 16) | (Int32(bytes[2]) << 8) | Int32(bytes[3])
+        (Int32(tmpBuf[0]) << 24) | (Int32(tmpBuf[1]) << 16) | (Int32(tmpBuf[2]) << 8) | Int32(tmpBuf[3])
     }
 
     /**
@@ -389,12 +391,12 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     private func readUInt32(): UInt32 {
-        let bytes = this.transport.read(4)
-        if (bytes.size < 4) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 4)
+        if (bytesRead < 4) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
         // Convert big-endian bytes to UInt32
-        (UInt32(bytes[0]) << 24) | (UInt32(bytes[1]) << 16) | (UInt32(bytes[2]) << 8) | UInt32(bytes[3])
+        (UInt32(tmpBuf[0]) << 24) | (UInt32(tmpBuf[1]) << 16) | (UInt32(tmpBuf[2]) << 8) | UInt32(tmpBuf[3])
     }
 
     /**
@@ -403,13 +405,13 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readInt64(): Int64 {
-        let bytes = this.transport.read(8)
-        if (bytes.size < 8) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 8)
+        if (bytesRead < 8) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
         // Convert big-endian bytes to Int64
-        (Int64(bytes[0]) << 56) | (Int64(bytes[1]) << 48) | (Int64(bytes[2]) << 40) | (Int64(bytes[3]) << 32) | (Int64(bytes[4]) <<
-            24) | (Int64(bytes[5]) << 16) | (Int64(bytes[6]) << 8) | Int64(bytes[7])
+        (Int64(tmpBuf[0]) << 56) | (Int64(tmpBuf[1]) << 48) | (Int64(tmpBuf[2]) << 40) | (Int64(tmpBuf[3]) << 32) | (Int64(tmpBuf[4]) <<
+            24) | (Int64(tmpBuf[5]) << 16) | (Int64(tmpBuf[6]) << 8) | Int64(tmpBuf[7])
     }
 
     /**
@@ -418,13 +420,13 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readFloat64(): Float64 {
-        let bytes = this.transport.read(8)
-        if (bytes.size < 8) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 8)
+        if (bytesRead < 8) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
         // Convert big-endian bytes to Int64 bits, then to Float64
-        let bits = (UInt64(bytes[0]) << 56) | (UInt64(bytes[1]) << 48) | (UInt64(bytes[2]) << 40) | (UInt64(bytes[3]) <<
-            32) | (UInt64(bytes[4]) << 24) | (UInt64(bytes[5]) << 16) | (UInt64(bytes[6]) << 8) | UInt64(bytes[7])
+        let bits = (UInt64(tmpBuf[0]) << 56) | (UInt64(tmpBuf[1]) << 48) | (UInt64(tmpBuf[2]) << 40) | (UInt64(tmpBuf[3]) <<
+            32) | (UInt64(tmpBuf[4]) << 24) | (UInt64(tmpBuf[5]) << 16) | (UInt64(tmpBuf[6]) << 8) | UInt64(tmpBuf[7])
         Float64.fromBits(bits)
     }
 
@@ -444,8 +446,8 @@ public class TBinaryProtocol <: TProtocol {
         if (size == 0) {
             return String.empty
         }
-
-        let bytes = transport.readAll(size)
+        let bytes = Array<Byte>(Int64(size), repeat: 0u8)
+        transport.readAll(bytes)
 
         // Convert bytes to string (assuming UTF-8 encoding)
         String.fromUtf8(bytes)
@@ -468,8 +470,8 @@ public class TBinaryProtocol <: TProtocol {
      */
     public func readUuid(): UUID {
         // Read 16 bytes for UUID
-        let bytes = this.transport.read(16)
-        if (bytes.size < 16) {
+        let bytesRead = this.transport.read(tmpBuf, 0, 16)
+        if (bytesRead < 16) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
 
@@ -478,12 +480,12 @@ public class TBinaryProtocol <: TProtocol {
 
         // Copy least significant bits (first 8 bytes read)
         for (i in 0..8) {
-            uuidBytes[8 + i] = bytes[i]
+            uuidBytes[8 + i] = tmpBuf[i]
         }
 
         // Copy most significant bits (last 8 bytes read)
         for (i in 0..8) {
-            uuidBytes[i] = bytes[8 + i]
+            uuidBytes[i] = tmpBuf[8 + i]
         }
 
         // Create UUID from reconstructed bytes

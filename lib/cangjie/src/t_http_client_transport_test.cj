@@ -66,7 +66,8 @@ class THttpClientTransportTest {
                 transport.write("PING".toData())
                 @ExpectThrows[THTTPTransportException]({ transport.flush() })
                 @Assert(called.value, true)
-                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
+                @ExpectThrows[TTransportException]({ let out = Array(1, repeat: 0_u8)
+                        transport.readAll(out, 0, 1) })
             }
         )
     }
@@ -107,11 +108,15 @@ class THttpClientTransportTest {
                 =>
                 let transport = THttpClientTransport(newFactory())
                 transport.flush()
-                let d1 = transport.read(2_i32)
-                @Assert(String.fromUtf8(d1), "AB")
-                let d2 = transport.read(5_i32)
-                @Assert(String.fromUtf8(d2), "C")
-                @ExpectThrows[TTransportException]({ _ = transport.readAll(1_i32) })
+                let d1 = Array(2, repeat: 0_u8)
+                var bytesRead = transport.read(d1, 0, 2)
+                @Expect(2_i64, bytesRead)
+                @Assert(String.fromUtf8(Data(d1.slice(0, bytesRead))), "AB")
+                let d2 = Array(5, repeat: 0_u8)
+                bytesRead = transport.read(d2, 0, 5)
+                @Expect(1_i64, bytesRead)
+                @Assert(String.fromUtf8(Data(d2.slice(0, bytesRead))), "C")
+                @ExpectThrows[TTransportException]({ _ = transport.readAll(Array(1, repeat: 0_u8), 0, 1) })
             }
         )
     }
@@ -163,8 +168,10 @@ class THttpClientTransportTest {
                 =>
                 let transport = THttpClientTransport(newFactory())
                 transport.flush()
-                let r = transport.readAll(3_i32)
-                @Assert(String.fromUtf8(r), "XYZ")
+                let r = Array(3, repeat: 0_u8)
+                let bytesRead = transport.readAll(r, 0, 3)
+                @Expect(3_i64, bytesRead)
+                @Assert(String.fromUtf8(Data(r.slice(0, bytesRead))), "XYZ")
             }
         )
     }
@@ -195,8 +202,9 @@ class THttpClientTransportTest {
                 =>
                 let transport = THttpClientTransport(newFactory())
                 transport.flush()
-                let r = transport.read(0_i32)
-                @Assert(0, r.size)
+                let r = Array(0, repeat: 0_u8)
+                let bytesRead = transport.read(r, 0, 0)
+                @Expect(0_i64, bytesRead)
             }
         )
     }
@@ -235,18 +243,21 @@ class THttpClientTransportTest {
                 // read response in multiple chunks
                 var acc: Data = Data()
                 while (true) {
-                    let chunk = transport.read(7_i32)
-                    if (chunk.size == 0) {
+                    let chunk = Array(7, repeat: 0_u8)
+                    let bytesRead = transport.read(chunk, 0, 7)
+                    if (bytesRead == 0) {
                         break
                     }
-                    acc = acc.concat(chunk)
+                    acc = acc.concat(chunk.slice(0, bytesRead))
                 }
                 @Assert(String.fromUtf8(acc), expectedResponse)
 
                 // stage another response and read all at once
                 transport.flush()
-                let all = transport.readAll(Int32(expectedResponseData.size))
-                @Assert(String.fromUtf8(all), expectedResponse)
+                let all = Array(expectedResponseData.size, repeat: 0_u8)
+                let bytesRead = transport.readAll(all, 0, expectedResponseData.size)
+                @Expect(expectedResponseData.size, bytesRead)
+                @Assert(String.fromUtf8(Data(all.slice(0, bytesRead))), expectedResponse)
             }
         )
     }
@@ -262,7 +273,8 @@ class THttpClientTransportTest {
 
         // Test that reading beyond max size throws exception
         let exception = @ExpectThrows[TTransportException]({
-            transport.read(Int32(maxSize + 1))
+            let read = Array(maxSize + 1, repeat: 0_u8)
+            transport.read(read)
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
     }

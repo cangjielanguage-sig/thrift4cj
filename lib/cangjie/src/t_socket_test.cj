@@ -154,8 +154,9 @@ public class TSocketTest {
         let clientSocket = getServerSocket().accept()
         let clientTSocket = TSocket(clientSocket)
 
-        let result = clientTSocket.read(10)
-        @Assert(result.size, 5)
+        let result = Array(10, repeat: 0_u8)
+        let bytesRead = clientTSocket.read(result, 0, 10)
+        @Expect(5_i64, bytesRead)
         @Assert(result[0], 1)
         @Assert(result[1], 2)
         @Assert(result[2], 3)
@@ -178,10 +179,15 @@ public class TSocketTest {
         let clientTSocket = TSocket(clientSocket)
 
         // Read all data on server
-        let result = clientTSocket.readAll(2_i32)
+        let result = Array(2, repeat: 0_u8)
+        var bytesRead = clientTSocket.readAll(result, 0, 2)
+        @Expect(2_i64, bytesRead)
 
-        @Expect(testData[0..2], result)
-        @Expect(testData[2..], clientTSocket.readAll(3_i32))
+        @Expect(testData[0..2], Data(result.slice(0, bytesRead)))
+        let remaining = Array(3, repeat: 0_u8)
+        bytesRead = clientTSocket.readAll(remaining, 0, 3)
+        @Expect(3_i64, bytesRead)
+        @Expect(testData[2..], Data(remaining.slice(0, bytesRead)))
 
         // Cleanup
         clientSocket.close()
@@ -201,9 +207,11 @@ public class TSocketTest {
         let clientTSocket = TSocket(clientSocket)
 
         // Read data on server
-        let result = clientTSocket.read(1000_i32)
+        let result = Array(1000, repeat: 0_u8)
+        let bytesRead = clientTSocket.read(result, 0, 1000)
+        @Expect(1000_i64, bytesRead)
 
-        @Expect(largeData, result)
+        @Expect(largeData, Data(result.slice(0, bytesRead)))
 
         // Cleanup
         clientSocket.close()
@@ -221,8 +229,10 @@ public class TSocketTest {
         let clientTSocket = TSocket(clientSocket)
 
         // Client receives from server
-        let receivedFromClient = clientTSocket.read(4_i32)
-        @Expect(clientData, receivedFromClient)
+        let receivedFromClient = Array(4, repeat: 0_u8)
+        let bytesRead = clientTSocket.read(receivedFromClient, 0, 4)
+        @Expect(4_i64, bytesRead)
+        @Expect(clientData, Data(receivedFromClient.slice(0, bytesRead)))
 
         // Client sends to server
         clientTSocket.write(serverData)
@@ -280,8 +290,9 @@ public class TSocketTest {
         @Assert(maxSize, 1000)
 
         // Test that reading beyond max size throws exception
-        let exception = @ExpectThrows[TTransportException]({ 
-            transport.read(Int32(maxSize + 1)) 
+        let exception = @ExpectThrows[TTransportException]({
+            let read = Array(maxSize + 1, repeat: 0_u8)
+            transport.read(read, 0, maxSize + 1)
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
 

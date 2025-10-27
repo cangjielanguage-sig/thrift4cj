@@ -120,26 +120,30 @@ public class TSSLSocketTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read data from the TLS transport
-     * @param size Number of bytes to read
-     * @return Data containing the read bytes
+     * @brief Read data from the TLS transport into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      * @throws TTransportException.END_OF_FILE when the stream closes before reading requested bytes
      */
-    public func read(size: Int32): Data {
-        ensureReadBytesAvailable(Int64(size))
-
-        let buf = Array<Byte>(Int64(size), repeat: 0)
-        var remaining = size
-        var offset: Int64 = 0 //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
-        while (remaining > 0) {
-            let n = _tls.read(buf[offset..])
-            if (n <= 0) {
-                throw TTransportException(TTransportException.END_OF_FILE, "End of file")
-            }
-            remaining -= Int32(n)
-            offset += n
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
-        Data(buf)
+        ensureReadBytesAvailable(len)
+
+        var remaining = len
+        var currentOffset = offset
+        while (remaining > 0) {
+            let n = _tls.read(buffer.slice(currentOffset, remaining))
+            if (n <= 0) {
+                return len - remaining
+            }
+            remaining -= n
+            currentOffset += n
+        }
+        len
     }
 
     /**

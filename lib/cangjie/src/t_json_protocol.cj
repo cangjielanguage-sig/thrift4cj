@@ -1191,7 +1191,7 @@ class TJSONPairContext <: TJSONBaseContext {
 class TJSONLookaheadReader {
     private let transport: TTransport
     private var hasData: Bool = false
-    private var byteData: Byte = 0u8
+    private let tmpBuf = Array<UInt8>(1, repeat: 0u8)
 
     /**
      * @brief Create a 1-byte lookahead reader on top of a transport
@@ -1215,14 +1215,13 @@ class TJSONLookaheadReader {
      */
     public func read(): Byte {
         if (!hasData) {
-            let d = transport.readAll(1)
-            if (d.size == 0) {
+            let bytesRead = transport.readAll(tmpBuf, 0, 1)
+            if (bytesRead == 0) {
                 throw TProtocolException(TProtocolException.UNKNOWN, "EOF")
             }
-            byteData = d[0]
         }
         hasData = false
-        byteData
+        tmpBuf[0]
     }
 
     /**
@@ -1232,14 +1231,13 @@ class TJSONLookaheadReader {
      */
     public func peek(): Byte {
         if (!hasData) {
-            let d = transport.readAll(1)
-            if (d.size == 0) {
+            let bytesRead = transport.readAll(tmpBuf, 0, 1)
+            if (bytesRead == 0) {
                 throw TProtocolException(TProtocolException.UNKNOWN, "EOF")
             }
-            byteData = d[0]
             hasData = true
         }
-        byteData
+        tmpBuf[0]
     }
 }
 // cjlint-ignore -end !G.ITF.04

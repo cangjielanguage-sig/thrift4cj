@@ -43,24 +43,21 @@ public open class TStreamTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read up to size bytes from the input stream
-     * Returns empty data on EOF. Throws if input stream is not set.
-     * @param size Number of bytes to try to read
-     * @return Data read (may be smaller than size); empty on EOF
+     * @brief Read up to len bytes from the input stream into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      * @throws TTransportException when input stream is not available
      */
-    public open override func read(size: Int32): Data {
-        if (size <= 0) {
-            return Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
         if (let Some(input) <- inputStream) {
-            var buf: Data = Data(Int64(size), repeat: 0)
-            let n = input.read(buf.toArray())
-            countConsumedMessageBytes(n)
-            if (n <= 0) {
-                return Data()
-            }
-            return buf.slice(0, n)
+            let n = input.read(buffer.slice(offset, len))
+            countConsumedMessageBytes(Int64(n))
+            return Int64(n)
         }
         throw TTransportException(TTransportException.NOT_OPEN, "Input stream not available")
     }

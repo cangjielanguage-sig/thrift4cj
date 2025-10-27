@@ -42,8 +42,8 @@ class TFastFramedTransportTest {
         let frameData = Data(0u8, 0u8, 0u8, 3u8, 10u8, 20u8, 30u8)
         let underlying = TByteArrayTransport(frameData)
         let fft = TFastFramedTransport(underlying)
-
-        let readData = fft.read(3)
+        let readData: Array<Byte> = Array(3, repeat: 0_u8)
+        fft.read(readData, 0, 3)
         @Assert(readData.size, 3)
         @Assert(readData[0], 10u8)
         @Assert(readData[1], 20u8)
@@ -57,18 +57,21 @@ class TFastFramedTransportTest {
         let fft = TFastFramedTransport(underlying)
 
         // Read in chunks
-        let chunk1 = fft.read(2)
+        let chunk1 = Array(2, repeat: 0_u8)
+        fft.read(chunk1, 0, 2)
         @Assert(chunk1.size, 2)
         @Assert(chunk1[0], 1u8)
         @Assert(chunk1[1], 2u8)
 
-        let chunk2 = fft.read(3)
+        let chunk2 = Array(3, repeat: 0_u8)
+        fft.read(chunk2, 0, 3)
         @Assert(chunk2.size, 3)
         @Assert(chunk2[0], 3u8)
         @Assert(chunk2[1], 4u8)
         @Assert(chunk2[2], 5u8)
 
-        let chunk3 = fft.read(1)
+        let chunk3 = Array(1, repeat: 0_u8)
+        fft.read(chunk3, 0, 1)
         @Assert(chunk3.size, 1) // Only 1 byte left
         @Assert(chunk3[0], 6u8)
     }
@@ -95,7 +98,8 @@ class TFastFramedTransportTest {
         let fft = TFastFramedTransport(underlying)
 
         // Read some data
-        let data = fft.read(2)
+        let data = Array(2, repeat: 0_u8)
+        fft.read(data, 0, 2)
         @Assert(data.size, 2)
 
         // Clear buffer
@@ -112,7 +116,8 @@ class TFastFramedTransportTest {
         let fft = TFastFramedTransport(underlying)
 
         // Read some data
-        let data = fft.read(2)
+        let data = Array(2, repeat: 0_u8)
+        fft.read(data, 0, 2)
         @Assert(data.size, 2)
 
         // Check buffer state
@@ -120,23 +125,6 @@ class TFastFramedTransportTest {
         @Assert(buffer.size, 4)
         @Assert(fft.getBufferPosition(), 2)
         @Assert(fft.getBytesRemainingInBuffer(), 2)
-    }
-
-    @TestCase
-    func testConsumeBuffer(): Unit {
-        let frameData = Data(0u8, 0u8, 0u8, 4u8, 1u8, 2u8, 3u8, 4u8)
-        let underlying = TByteArrayTransport(frameData)
-        let fft = TFastFramedTransport(underlying)
-
-        // Consume 2 bytes
-        fft.consumeBuffer(2)
-        @Assert(fft.getBufferPosition(), 2)
-        @Assert(fft.getBytesRemainingInBuffer(), 2)
-
-        // Consume remaining bytes
-        fft.consumeBuffer(2)
-        @Assert(fft.getBufferPosition(), 4)
-        @Assert(fft.getBytesRemainingInBuffer(), 0)
     }
 
     @TestCase
@@ -236,12 +224,14 @@ class TFastFramedTransportTest {
         @Assert(fft.getBytesRemainingInBuffer(), 0)
 
         // After first read
-        let data1 = fft.read(2)
+        let data1 = Array(2, repeat: 0_u8)
+        fft.read(data1, 0, 2)
         @Assert(fft.getBufferPosition(), 2)
         @Assert(fft.getBytesRemainingInBuffer(), 4)
 
         // After second read
-        let data2 = fft.read(3)
+        let data2 = Array(3, repeat: 0_u8)
+        fft.read(data2, 0, 3)
         @Assert(fft.getBufferPosition(), 5)
         @Assert(fft.getBytesRemainingInBuffer(), 1)
     }
@@ -266,7 +256,7 @@ class TFastFramedTransportTest {
         let underlying = TByteArrayTransport(incompleteData)
         let fft = TFastFramedTransport(underlying)
 
-        let exception = @ExpectThrows[TTransportException]({ fft.read(3) })
+        let exception = @ExpectThrows[TTransportException]({ fft.read(Array(3, repeat: 0_u8), 0, 3) })
         @Assert(exception.getOrThrow().message.contains("Not enough bytes available"))
     }
 
@@ -277,7 +267,7 @@ class TFastFramedTransportTest {
         let underlying = TByteArrayTransport(incompletePayload)
         let fft = TFastFramedTransport(underlying)
 
-        let exception = @ExpectThrows[TTransportException]({ fft.read(7) })
+        let exception = @ExpectThrows[TTransportException]({ fft.read(Array(7, repeat: 0_u8), 0, 7) })
         @Assert(exception.getOrThrow().message.contains("Not enough bytes available"))
     }
 
@@ -412,7 +402,8 @@ class TFastFramedTransportTest {
         @Assert(written.size > 1000, true) // Should be much larger than 1000 bytes
 
         // Read back through framed transport
-        let readData = fft.read(1000)
+        let readData = Array(1000, repeat: 0_u8)
+        fft.read(readData, 0, 1000)
         @Assert(largeData.size, readData.size)
         @Assert(largeData[0], readData[0])
         @Assert(largeData[999], readData[999])

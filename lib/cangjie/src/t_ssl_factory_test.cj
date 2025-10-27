@@ -65,8 +65,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         let payload = "factory tls".toData()
         client.write(payload)
         client.flush()
-        let echoed = client.read(Int32(payload.size))
-        @Expect(payload, echoed)
+        let echoed = Array(payload.size, repeat: 0_u8)
+        let bytesRead = client.read(echoed, 0, payload.size)
+        @Expect(payload.size, bytesRead)
+        @Expect(payload, Data(echoed.slice(0, bytesRead)))
 
         client.close()
         serverJob.get()
@@ -95,7 +97,9 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         clientCfg.verifyMode = CertificateVerifyMode.CustomCA(certs)
         clientCfg.domain = "localhost"
         let cli = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 5000, config: clientCfg)
-        let empty = cli.read(0)
+        let empty = Array(0, repeat: 0_u8)
+        let bytesRead = cli.read(empty, 0, 0)
+        @Expect(0_i64, bytesRead)
         @Assert(0, empty.size)
         cli.close()
         serverJob.get()
@@ -126,7 +130,11 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         clientCfg.domain = "localhost"
         let cli = TSSLSocketTransport(host: "127.0.0.1", port: port, timeoutMillis: 5000, config: clientCfg)
         @AssertThrows[TTransportException]({
-            _ = cli.read(5)
+            let read = Array(5, repeat: 0_u8)
+            let bytesRead = cli.read(read, 0, 5)
+            if (bytesRead != read.size) {
+                throw TTransportException(TTransportException.END_OF_FILE, "End of file")
+            }
         })
         cli.close()
         serverJob.get()
@@ -168,8 +176,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         transport.write("ok".toData())
         transport.flush()
 
-        let echoed = transport.read(2)
-        @Assert("ok".toData(), echoed)
+        let echoed = Array(2, repeat: 0_u8)
+        let bytesRead = transport.read(echoed, 0, 2)
+        @Expect(2_i64, bytesRead)
+        @Assert("ok".toData(), Data(echoed.slice(0, bytesRead)))
         transport.close()
         serverJob.get()
     }
@@ -443,8 +453,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         let payload = "ca array".toData()
         client.write(payload)
         client.flush()
-        let echoed = client.read(Int32(payload.size))
-        @Expect(payload, echoed)
+        let echoed = Array(payload.size, repeat: 0_u8)
+        let bytesRead = client.read(echoed, 0, payload.size)
+        @Expect(payload.size, bytesRead)
+        @Expect(payload, Data(echoed.slice(0, bytesRead)))
         client.close()
         serverJob.get()
     }
@@ -480,8 +492,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         @Expect("localhost", client.tls.domain.getOrThrow())
         client.write("preset domain".toData())
         client.flush()
-        let echoed = client.read(13_i32)
-        @Expect("preset domain".toData(), echoed)
+        let echoed = Array(13, repeat: 0_u8)
+        let bytesRead = client.read(echoed, 0, 13)
+        @Expect(13_i64, bytesRead)
+        @Expect("preset domain".toData(), Data(echoed.slice(0, bytesRead)))
         client.close()
         serverJob.get()
     }
@@ -518,8 +532,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         let payload = "ca pem".toData()
         client.write(payload)
         client.flush()
-        let echoed = client.read(Int32(payload.size))
-        @Expect(payload, echoed)
+        let echoed = Array(payload.size, repeat: 0_u8)
+        let bytesRead = client.read(echoed, 0, payload.size)
+        @Expect(payload.size, bytesRead)
+        @Expect(payload, Data(echoed.slice(0, bytesRead)))
         client.close()
         serverJob.get()
     }
@@ -551,8 +567,10 @@ public class TSSLFactoryTest <: CertAwareAbstractTest {
         let payload = "trust all".toData()
         client.write(payload)
         client.flush()
-        let echoed = client.read(Int32(payload.size))
-        @Expect(payload, echoed)
+        let echoed = Array(payload.size, repeat: 0_u8)
+        let bytesRead = client.read(echoed, 0, payload.size)
+        @Expect(payload.size, bytesRead)
+        @Expect(payload, Data(echoed.slice(0, bytesRead)))
         client.close()
         serverJob.get()
     }

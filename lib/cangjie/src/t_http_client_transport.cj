@@ -19,7 +19,7 @@ public class THttpClientTransport <: TEndpointTransport {
     private let factory: THttpClientTransportFactory
     private var requestData: Data = Data()
     private var responseData: Data = Data()
-    private var responseDataOffset: Int32 = 0
+    private var responseDataOffset: Int64 = 0
 
     /**
      * @brief Create HTTP client transport with factory
@@ -40,34 +40,40 @@ public class THttpClientTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read up to size bytes from the last HTTP response body
-     * @param size Maximum number of bytes to read
-     * @return Data read from the response body, empty if no data available
+     * @brief Read up to len bytes from the HTTP response body into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      */
-    public func read(size: Int32): Data {
-        ensureReadBytesAvailable(Int64(size))
-
-        let avail = Int32(responseData.size) - responseDataOffset
-        if (size <= 0 || avail <= 0) {
-            return Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
-        let take = if (avail < size) {
+        ensureReadBytesAvailable(len)
+
+        let avail = responseData.size - responseDataOffset
+        if (avail <= 0) {
+            return 0
+        }
+
+        let take = if (avail < len) {
             avail
         } else {
-            size
+            len
         }
-        let start = Int64(responseDataOffset)
-        let stop = Int64(responseDataOffset + take)
-        let slice = responseData[start..stop]
-        responseDataOffset += Int32(slice.size)
-        slice
+
+        // Copy the slice data to the buffer
+        responseData.toArray().copyTo(buffer, responseDataOffset, offset, take)
+        responseDataOffset += take
+        take
     }
 
     /**
      * @brief Buffer request data to be sent on the next flush
      * @param data The data to buffer for the next HTTP request
      */
-    public func write(data: Data): Unit {
+    public override func write(data: Data): Unit {
         if (data.size == 0) {
             return
         }
@@ -79,7 +85,7 @@ public class THttpClientTransport <: TEndpointTransport {
      * Sends the buffered request data via HTTP POST and stages the response
      * for subsequent read operations. Throws THTTPTransportException when HTTP status is not 200.
      */
-    public func flush(): Unit {
+    public override func flush(): Unit {
         let payload = requestData
         requestData = Data()
         var error: ?TTransportException = None

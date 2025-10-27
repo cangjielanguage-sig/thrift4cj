@@ -79,11 +79,15 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying)
 
-        let first = ft.read(2)
-        @Expect(bytes([1, 2]), first)
+        let first = Array(2, repeat: 0_u8)
+        var bytesRead = ft.read(first, 0, 2)
+        @Expect(2_i64, bytesRead)
+        @Expect(bytes([1, 2]), Data(first.slice(0, bytesRead)))
 
-        let second = ft.read(2)
-        @Expect(bytes([3]), second)
+        let second = Array(2, repeat: 0_u8)
+        bytesRead = ft.read(second, 0, 2)
+        @Expect(1_i64, bytesRead)
+        @Expect(bytes([3]), Data(second.slice(0, bytesRead)))
     }
 
     @TestCase
@@ -97,11 +101,15 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying)
 
-        let first = ft.read(10)
-        @Expect(bytes([104, 105]), first)
+        let first = Array(10, repeat: 0_u8)
+        var bytesRead = ft.read(first, 0, 10)
+        @Expect(2_i64, bytesRead)
+        @Expect(bytes([104, 105]), Data(first.slice(0, bytesRead)))
 
-        let second = ft.read(10)
-        @Expect(bytes([97, 98, 99]), second)
+        let second = Array(10, repeat: 0_u8)
+        bytesRead = ft.read(second, 0, 10)
+        @Expect(3_i64, bytesRead)
+        @Expect(bytes([97, 98, 99]), Data(second.slice(0, bytesRead)))
     }
 
     @TestCase
@@ -115,8 +123,10 @@ class TFramedTransportTest {
         let underlying = CapturingTransport(source: src)
         let ft = TFramedTransport(transport: underlying)
 
-        let got = ft.read(10)
-        @Expect(bytes([97, 98, 99]), got)
+        let got = Array(10, repeat: 0_u8)
+        var bytesRead = ft.read(got, 0, 10)
+        @Expect(3_i64, bytesRead)
+        @Expect(bytes([97, 98, 99]), Data(got.slice(0, bytesRead)))
     }
 
     @TestCase
@@ -127,7 +137,8 @@ class TFramedTransportTest {
         let ft = TFramedTransport(transport: underlying, maxSize: 50_i32)
 
         @AssertThrows[TTransportException]({
-            ft.read(1)
+            var buffer: Array<Byte> = Array(1, repeat: 0_u8)
+            ft.read(buffer, 0, 1)
         })
         @Assert(true, underlying.closed)
     }
@@ -140,7 +151,8 @@ class TFramedTransportTest {
         let ft = TFramedTransport(transport: underlying)
 
         @AssertThrows[TTransportException]({
-            ft.read(1)
+            var buffer: Array<Byte> = Array(1, repeat: 0_u8)
+            ft.read(buffer, 0, 1)
         })
     }
 
@@ -152,7 +164,8 @@ class TFramedTransportTest {
         let ft = TFramedTransport(transport: underlying)
 
         @AssertThrows[TTransportException]({
-            ft.read(5)
+            var buffer: Array<Byte> = Array(5, repeat: 0_u8)
+            ft.read(buffer, 0, 5)
         })
     }
 
@@ -161,8 +174,8 @@ class TFramedTransportTest {
         let underlying = CapturingTransport()
         let ft = TFramedTransport(transport: underlying)
 
-        let out = ft.read(0)
-        @Assert(0_i32, Int32(out.size))
+        let bytesRead = ft.read(Array(0, repeat: 0_u8), 0, 0)
+        @Expect(0_i64, bytesRead)
     }
 
     @TestCase
@@ -188,6 +201,367 @@ class TFramedTransportTest {
         @Assert(true, ft.isOpen())
         ft.close()
         @Assert(false, ft.isOpen())
+    }
+
+    @TestCase
+    func readBufferSingleFrameInChunks(): Unit {
+        // one frame: "abc"
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer1: Array<Byte> = Array(2, repeat: 0_u8)
+        let bytesRead1 = ft.read(buffer1, 0, 2)
+        @Assert(2_i64, bytesRead1)
+        @Assert(1_u8, buffer1[0])
+        @Assert(2_u8, buffer1[1])
+
+        var buffer2: Array<Byte> = Array(2, repeat: 0_u8)
+        let bytesRead2 = ft.read(buffer2, 0, 2)
+        @Assert(1_i64, bytesRead2)
+        @Assert(3_u8, buffer2[0])
+        @Assert(0_u8, buffer2[1]) // unchanged
+    }
+
+    @TestCase
+    func readBufferMultipleFramesSequentially(): Unit {
+        // two frames: "hi", "abc"
+        let src = bytes([
+            // "hi"
+            0, 0, 0, 2, 104, 105,
+            // "abc"
+            0, 0, 0, 3, 97, 98, 99])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer1: Array<Byte> = Array(10, repeat: 0_u8)
+        let bytesRead1 = ft.read(buffer1, 0, 10)
+        @Assert(2_i64, bytesRead1)
+        @Assert(104_u8, buffer1[0])
+        @Assert(105_u8, buffer1[1])
+
+        var buffer2: Array<Byte> = Array(10, repeat: 0_u8)
+        let bytesRead2 = ft.read(buffer2, 0, 10)
+        @Assert(3_i64, bytesRead2)
+        @Assert(97_u8, buffer2[0])
+        @Assert(98_u8, buffer2[1])
+        @Assert(99_u8, buffer2[2])
+    }
+
+    @TestCase
+    func readBufferWithOffset(): Unit {
+        let src = bytes([0, 0, 0, 4, 1, 2, 3, 4])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(6, repeat: 0_u8)
+        let bytesRead = ft.read(buffer, 2, 2)
+        @Assert(2_i64, bytesRead)
+        @Assert(0_u8, buffer[0]) // offset area unchanged
+        @Assert(0_u8, buffer[1]) // offset area unchanged
+        @Assert(1_u8, buffer[2]) // data starts at offset
+        @Assert(2_u8, buffer[3]) // data continues
+        @Assert(0_u8, buffer[4]) // beyond read area unchanged
+        @Assert(0_u8, buffer[5]) // beyond read area unchanged
+    }
+
+    @TestCase
+    func readBufferZeroLengthReturnsZero(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(3, repeat: 0_u8)
+        let bytesRead = ft.read(buffer, 0, 0)
+        @Assert(0_i64, bytesRead)
+    }
+
+    @TestCase
+    func readBufferSkipsZeroLengthFrames(): Unit {
+        // two frames: "", "abc"
+        let src = bytes([
+            // ""
+            0, 0, 0, 0,
+            // "abc"
+            0, 0, 0, 3, 97, 98, 99])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(10, repeat: 0_u8)
+        let bytesRead = ft.read(buffer, 0, 10)
+        @Assert(3_i64, bytesRead)
+        @Assert(97_u8, buffer[0])
+        @Assert(98_u8, buffer[1])
+        @Assert(99_u8, buffer[2])
+    }
+
+    @TestCase
+    func readBufferHeaderExceedsLimitThrowsAndCloses(): Unit {
+        // Header says 100, limit is 50 -> should throw and close underlying
+        let src = bytes([0, 0, 0, 100])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying, maxSize: 50_i32)
+
+        var buffer: Array<Byte> = Array(1, repeat: 0_u8)
+        @AssertThrows[TTransportException]({
+            ft.read(buffer, 0, 1)
+        })
+        @Assert(true, underlying.closed)
+    }
+
+    @TestCase
+    func readBufferHeaderEOFThrows(): Unit {
+        // only 3 bytes available, header requires 4 -> EOF while reading header
+        let src = bytes([1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(1, repeat: 0_u8)
+        @AssertThrows[TTransportException]({
+            ft.read(buffer, 0, 1)
+        })
+    }
+
+    @TestCase
+    func readBufferPayloadEOFThrows(): Unit {
+        // header says 5, but only 3 payload bytes present -> EOF while reading payload
+        let src = bytes([0, 0, 0, 5, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(5, repeat: 0_u8)
+        @AssertThrows[TTransportException]({
+            ft.read(buffer, 0, 5)
+        })
+    }
+
+    @TestCase
+    func readAllBufferSingleFrame(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(3, repeat: 0_u8)
+        let bytesRead = ft.readAll(buffer, 0, 3)
+        @Assert(3_i64, bytesRead)
+        @Assert(1_u8, buffer[0])
+        @Assert(2_u8, buffer[1])
+        @Assert(3_u8, buffer[2])
+    }
+
+    @TestCase
+    func readAllBufferMultipleFrames(): Unit {
+        // two frames: "hi", "abc"
+        let src = bytes([
+            // "hi"
+            0, 0, 0, 2, 104, 105,
+            // "abc"
+            0, 0, 0, 3, 97, 98, 99])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer1: Array<Byte> = Array(2, repeat: 0_u8)
+        let bytesRead1 = ft.readAll(buffer1, 0, 2)
+        @Assert(2_i64, bytesRead1)
+        @Assert(104_u8, buffer1[0])
+        @Assert(105_u8, buffer1[1])
+
+        var buffer2: Array<Byte> = Array(3, repeat: 0_u8)
+        let bytesRead2 = ft.readAll(buffer2, 0, 3)
+        @Assert(3_i64, bytesRead2)
+        @Assert(97_u8, buffer2[0])
+        @Assert(98_u8, buffer2[1])
+        @Assert(99_u8, buffer2[2])
+    }
+
+    @TestCase
+    func readAllBufferWithOffset(): Unit {
+        let src = bytes([0, 0, 0, 4, 1, 2, 3, 4])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(6, repeat: 0_u8)
+        let bytesRead = ft.readAll(buffer, 2, 2)
+        @Assert(2_i64, bytesRead)
+        @Assert(0_u8, buffer[0]) // offset area unchanged
+        @Assert(0_u8, buffer[1]) // offset area unchanged
+        @Assert(1_u8, buffer[2]) // data starts at offset
+        @Assert(2_u8, buffer[3]) // data continues
+        @Assert(0_u8, buffer[4]) // beyond read area unchanged
+        @Assert(0_u8, buffer[5]) // beyond read area unchanged
+    }
+
+    @TestCase
+    func readAllBufferZeroLengthReturnsZero(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(3, repeat: 0_u8)
+        let bytesRead = ft.readAll(buffer, 0, 0)
+        @Assert(0_i64, bytesRead)
+    }
+
+    @TestCase
+    func readAllBufferConvenienceMethod(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(3, repeat: 0_u8)
+        let bytesRead = ft.readAll(buffer)
+        @Assert(3_i64, bytesRead)
+        @Assert(1_u8, buffer[0])
+        @Assert(2_u8, buffer[1])
+        @Assert(3_u8, buffer[2])
+    }
+
+    @TestCase
+    func encodeFrameSizeZero(): Unit {
+        let encoded: Array<Byte> = Array(4, repeat: 0_u8)
+        TFramedTransport.encodeFrameSize(0, encoded)
+        @Expect(bytes([0, 0, 0, 0]), Data(encoded))
+    }
+
+    @TestCase
+    func encodeFrameSizeSmall(): Unit {
+        let encoded: Array<Byte> = Array(4, repeat: 0_u8)
+        TFramedTransport.encodeFrameSize(5, encoded)
+        @Expect(bytes([0, 0, 0, 5]), Data(encoded))
+    }
+
+    @TestCase
+    func encodeFrameSizeLarge(): Unit {
+        let encoded: Array<Byte> = Array(4, repeat: 0_u8)
+        TFramedTransport.encodeFrameSize(0x12345678, encoded)
+        @Expect(bytes([0x12, 0x34, 0x56, 0x78]), Data(encoded))
+    }
+
+    @TestCase
+    func encodeFrameSizeMaxInt32(): Unit {
+        let encoded: Array<Byte> = Array(4, repeat: 0_u8)
+        TFramedTransport.encodeFrameSize(0x7FFFFFFF, encoded)
+        @Expect(bytes([0x7F, 0xFF, 0xFF, 0xFF]), Data(encoded))
+    }
+
+    @TestCase
+    func decodeFrameSizeZero(): Unit {
+        let decoded = TFramedTransport.decodeFrameSize(bytes([0, 0, 0, 0]).getStorage())
+        @Assert(0_i32, decoded)
+    }
+
+    @TestCase
+    func decodeFrameSizeSmall(): Unit {
+        let decoded = TFramedTransport.decodeFrameSize(bytes([0, 0, 0, 5]).getStorage())
+        @Assert(5_i32, decoded)
+    }
+
+    @TestCase
+    func decodeFrameSizeLarge(): Unit {
+        let decoded = TFramedTransport.decodeFrameSize(bytes([0x12, 0x34, 0x56, 0x78]).getStorage())
+        @Assert(0x12345678_i32, decoded)
+    }
+
+    @TestCase
+    func decodeFrameSizeMaxInt32(): Unit {
+        let decoded = TFramedTransport.decodeFrameSize(bytes([0x7F, 0xFF, 0xFF, 0xFF]).getStorage())
+        @Assert(0x7FFFFFFF_i32, decoded)
+    }
+
+    @TestCase
+    func multipleWriteOperationsBeforeFlush(): Unit {
+        let underlying = CapturingTransport()
+        let ft = TFramedTransport(transport: underlying)
+
+        ft.write(bytes([1, 2]))
+        ft.write(bytes([3, 4]))
+        ft.write(bytes([5]))
+        ft.flush()
+
+        let expected = concat(bytes([0, 0, 0, 5]), bytes([1, 2, 3, 4, 5]))
+        @Expect(expected, underlying.written())
+        @Assert(1_i32, underlying.flushCount)
+    }
+
+    @TestCase
+    func multipleWriteOperationsWithEmptyData(): Unit {
+        let underlying = CapturingTransport()
+        let ft = TFramedTransport(transport: underlying)
+
+        ft.write(Data())
+        ft.write(bytes([1, 2]))
+        ft.write(Data())
+        ft.write(bytes([3, 4]))
+        ft.write(Data())
+        ft.flush()
+
+        let expected = concat(bytes([0, 0, 0, 4]), bytes([1, 2, 3, 4]))
+        @Expect(expected, underlying.written())
+    }
+
+    @TestCase
+    func constructorWithDefaultMaxSize(): Unit {
+        let underlying = CapturingTransport()
+        let ft = TFramedTransport(transport: underlying)
+
+        // Should use DEFAULT_MAX_FRAME_SIZE
+        let largePayload = Data(Int64(TFramedTransport.DEFAULT_MAX_FRAME_SIZE), repeat: 1_u8)
+        ft.write(largePayload)
+        ft.flush() // Should not throw
+    }
+
+    @TestCase
+    func constructorWithCustomMaxSize(): Unit {
+        let underlying = CapturingTransport()
+        let ft = TFramedTransport(transport: underlying, maxSize: 10_i32)
+
+        let largePayload = Data(11, repeat: 1_u8)
+        ft.write(largePayload)
+        @AssertThrows[TTransportException]({
+            ft.flush()
+        })
+    }
+
+    @TestCase
+    func flushEmptyBufferMultipleTimes(): Unit {
+        let underlying = CapturingTransport()
+        let ft = TFramedTransport(transport: underlying)
+
+        ft.flush()
+        ft.flush()
+        ft.flush()
+
+        let expected = concat(concat(bytes([0, 0, 0, 0]), bytes([0, 0, 0, 0])), bytes([0, 0, 0, 0]))
+        @Expect(expected, underlying.written())
+        @Assert(3_i32, underlying.flushCount)
+    }
+
+    @TestCase
+    func readBufferExceedsFrameSize(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(5, repeat: 0_u8)
+        let bytesRead = ft.read(buffer, 0, 5) // Request 5, but frame only has 3
+        @Assert(3_i64, bytesRead) // Should only read what's available
+        @Assert(1_u8, buffer[0])
+        @Assert(2_u8, buffer[1])
+        @Assert(3_u8, buffer[2])
+        @Assert(0_u8, buffer[3]) // unchanged
+        @Assert(0_u8, buffer[4]) // unchanged
+    }
+
+    @TestCase
+    func readAllBufferExceedsFrameSizeThrows(): Unit {
+        let src = bytes([0, 0, 0, 3, 1, 2, 3])
+        let underlying = CapturingTransport(source: src)
+        let ft = TFramedTransport(transport: underlying)
+
+        var buffer: Array<Byte> = Array(5, repeat: 0_u8)
+        @AssertThrows[TTransportException]({
+            ft.readAll(buffer, 0, 5) // Request 5, but frame only has 3
+        })
     }
 
     private func concat(a: Data, b: Data): Data {
@@ -218,36 +592,46 @@ class CapturingTransport <: TTransport {
         _source = source
     }
 
-    public func read(size: Int32): Data {
-        if (_offset >= Int32(_source.size) || size <= 0) {
-            return Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
-        let toRead = min(size, Int32(_source.size) - _offset)
-        let res = _source[Int64(_offset)..(Int64(_offset) + Int64(toRead))]
-        _offset += Int32(res.size)
-        res
+
+        if (_offset >= Int32(_source.size)) {
+            return 0
+        }
+
+        let toRead = min(Int32(len), Int32(_source.size) - _offset)
+        let dataToRead = _source[Int64(_offset)..(Int64(_offset) + Int64(toRead))]
+
+        // Copy the data to the destination buffer
+        let dataArray = dataToRead.toArray()
+        dataArray.copyTo(buffer, 0, offset, dataArray.size)
+
+        _offset += toRead
+        dataArray.size
     }
 
-    public func write(data: Data): Unit {
+    public override func write(data: Data): Unit {
         if (data.size == 0) {
             return
         }
         _written = _written.concat(data)
     }
 
-    public func flush(): Unit {
+    public override func flush(): Unit {
         flushCount += 1
     }
 
-    public func isOpen(): Bool {
+    public override func isOpen(): Bool {
         _open
     }
 
-    public func open(): Unit {
+    public override func open(): Unit {
         _open = true
     }
 
-    public func close(): Unit {
+    public override func close(): Unit {
         _open = false
         closed = true
     }
