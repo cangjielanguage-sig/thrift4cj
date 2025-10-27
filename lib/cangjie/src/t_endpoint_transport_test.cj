@@ -83,8 +83,8 @@ private class DummyEndpointTransport <: TEndpointTransport {
         super(config: config)
     }
 
-    public override func read(_: Int32): Data {
-        Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        0
     }
 
     public override func write(_: Data): Unit {}

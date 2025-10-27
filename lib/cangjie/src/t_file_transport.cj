@@ -96,29 +96,24 @@ public class TFileTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read up to size bytes from the file
-     * @param size Maximum number of bytes to read
-     * @return Data read from the file, empty on EOF
+     * @brief Read up to len bytes from the file into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      */
-    public override func read(size: Int32): Data {
-        if (size <= 0) {
-            return Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
-        ensureReadBytesAvailable(Int64(size))
-        var buf: Data = Data(Int64(size), repeat: 0)
-        var readBytes: Int32 = 0
+        ensureReadBytesAvailable(len)
+
         try {
-            readBytes = Int32(file.read(buf.toArray()))
+            let n = file.read(buffer.slice(offset, len))
+            return n
         } catch (_: Exception) {
-            return Data()
+            return 0
         }
-        if (readBytes <= 0) {
-            return Data()
-        }
-        if (readBytes == Int32(buf.size)) {
-            return buf
-        }
-        buf[0..Int64(readBytes)]
     }
 
     /**

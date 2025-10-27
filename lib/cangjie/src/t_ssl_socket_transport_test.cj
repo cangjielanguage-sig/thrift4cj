@@ -52,9 +52,10 @@ public class TSSLSocketTransportTest {
             let transport = sslServer.accept()
 
             // Echo server
-            let data = transport.read(16)
-            if (data.size > 0) {
-                transport.write(data)
+            let data = Array(16, repeat: 0_u8)
+            let bytesRead = transport.read(data, 0, 16)
+            if (bytesRead > 0) {
+                transport.write(Data(data.slice(0, bytesRead)))
             }
         }
         sleep(100 * Duration.millisecond)
@@ -67,8 +68,9 @@ public class TSSLSocketTransportTest {
         let testMessage = "Hello TLS World!".toData()
         client.write(testMessage)
         client.flush()
-        let response = client.read(Int32(testMessage.size))
-        @Assert(testMessage, response)
+        let response = Array(testMessage.size, repeat: 0_u8)
+        let bytesRead = client.read(response, 0, testMessage.size)
+        @Assert(testMessage, Data(response.slice(0, bytesRead)) )
 
         client.close()
         @Assert(false, client.isOpen())
@@ -189,9 +191,10 @@ public class TSSLSocketTransportTest {
 
             // Read and echo multiple messages
             for (_ in 0..3) {
-                let data = transport.read(9)
-                if (data.size > 0) {
-                    transport.write(data)
+                let data = Array(9, repeat: 0_u8)
+                let bytesRead = transport.read(data, 0, 9)
+                if (bytesRead > 0) {
+                    transport.write(Data(data.slice(0, bytesRead)))
                 }
             }
         }
@@ -206,8 +209,10 @@ public class TSSLSocketTransportTest {
             client.write(data)
             client.flush()
 
-            let response = client.read(Int32(data.size))
-            @Assert(data, response)
+            let response = Array(data.size, repeat: 0_u8)
+            let bytesRead = client.read(response, 0, data.size)
+            @Expect(data.size, bytesRead)
+            @Assert(data, Data(response.slice(0, bytesRead)))
         }
 
         client.close()

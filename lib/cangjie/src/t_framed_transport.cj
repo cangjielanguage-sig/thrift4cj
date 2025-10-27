@@ -20,9 +20,10 @@ public class TFramedTransport <: TTransport {
     public static let DEFAULT_MAX_FRAME_SIZE: Int32 = 16384000
 
     private let transport: TTransport
-    private var writeBuffer: Data = Data()
+    private var writeBuffer: TByteArrayTransport = TByteArrayTransport()
     private var maxFrameSize: Int32
     private var remainingBytesInFrame: Int32 = 0
+    private var headerBuffer: Array<Byte> = Array(Int64(HEADER_SIZE), repeat: 0_u8)
 
     /**
      * @brief Create a framed transport over an existing transport with a custom size limit.
@@ -48,12 +49,12 @@ public class TFramedTransport <: TTransport {
      * @throws TTransportException(SizeLimit) if the decoded size exceeds maxFrameSize.
      */
     private func readHeader(): Unit {
-        let header = transport.readAll(HEADER_SIZE)
-        if (header.size < Int64(HEADER_SIZE)) {
+        let header = transport.readAll(headerBuffer)
+        if (header < Int64(HEADER_SIZE)) {
             close()
             throw TTransportException(TTransportException.CORRUPTED_DATA, "Read a frame header with less than 4 bytes!")
         }
-        remainingBytesInFrame = decodeFrameSize(header)
+        remainingBytesInFrame = decodeFrameSize(headerBuffer)
         if (remainingBytesInFrame > maxFrameSize) {
             close()
             throw TTransportException(TTransportException.MESSAGE_SIZE_LIMIT,
@@ -62,32 +63,38 @@ public class TFramedTransport <: TTransport {
     }
 
     /**
-     * @brief Read up to size bytes from the current frame
+     * @brief Read up to len bytes from the current frame into the provided buffer
      * If the current frame is exhausted, the next call will read a new header.
-     * Returns an empty buffer only if size <= 0.
-     * @param size Maximum number of bytes to read
-     * @return At most size bytes from the current frame
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      * @throws TTransportException.CORRUPTED_DATA if the frame is corrupted
      */
-    public override func read(size: Int32): Data {
-        if (size <= 0) {
-            return Data()
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
+
         while (remainingBytesInFrame <= 0) {
             readHeader()
         }
 
-        let toRead = min(remainingBytesInFrame, size)
-        let data = transport.readAll(toRead)
-        if (data.size != Int64(toRead)) {
+        let toRead = if (Int64(remainingBytesInFrame) < len) {
+            Int64(remainingBytesInFrame)
+        } else {
+            len
+        }
+        let n = transport.readAll(buffer, offset, toRead)
+        if (n != toRead) {
             close()
             throw TTransportException(
                 TTransportException.CORRUPTED_DATA,
-                "Read a frame payload with non equal than the expected size (${size})!"
+                "Read a frame payload with non equal than the expected size (${toRead})!"
             )
         }
-        remainingBytesInFrame -= Int32(data.size)
-        data
+        remainingBytesInFrame -= Int32(n)
+        n
     }
 
     /**
@@ -99,7 +106,7 @@ public class TFramedTransport <: TTransport {
         if (data.size == 0) {
             return
         }
-        writeBuffer = writeBuffer.concat(data)
+        writeBuffer.write(data)
     }
 
     /**
@@ -108,20 +115,19 @@ public class TFramedTransport <: TTransport {
      * @throws TTransportException.MESSAGE_SIZE_LIMIT when the payload exceeds maxFrameSize
      */
     public override func flush(): Unit {
-        let buff = writeBuffer
-        writeBuffer = Data()
-
-        if (Int32(buff.size) > maxFrameSize) {
+        if (writeBuffer.getSize() > maxFrameSize) {
             throw TTransportException(
                 TTransportException.MESSAGE_SIZE_LIMIT,
-                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${buff.size})"
+                "Payload exceeds maxFrameSize ${maxFrameSize} (received ${writeBuffer.getSize()})"
             )
         }
 
-        let header = encodeFrameSize(Int32(buff.size))
-        transport.write(header)
-        transport.write(buff)
+        encodeFrameSize(writeBuffer.getSize(), headerBuffer)
+        transport.write(Data(headerBuffer))
+        transport.write(writeBuffer.getBuffer())
         transport.flush()
+        writeBuffer.reset()
+        writeBuffer.resetWritePosition()
     }
 
     /**
@@ -149,13 +155,11 @@ public class TFramedTransport <: TTransport {
      * @param size Payload size in bytes; only the low 32 bits are encoded
      * @return A 4-byte buffer containing the big-endian representation
      */
-    public static func encodeFrameSize(size: Int32): Data {
-        var d: Data = Data(4, repeat: 0)
-        d[0] = UInt8(0xff & (size >> 24))
-        d[1] = UInt8(0xff & (size >> 16))
-        d[2] = UInt8(0xff & (size >> 8))
-        d[3] = UInt8(0xff & (size))
-        d
+    public static func encodeFrameSize(size: Int32, buffer: Array<Byte>): Unit {
+        buffer[0] = UInt8(0xff & (size >> 24))
+        buffer[1] = UInt8(0xff & (size >> 16))
+        buffer[2] = UInt8(0xff & (size >> 8))
+        buffer[3] = UInt8(0xff & size)
     }
 
     /**
@@ -163,7 +167,7 @@ public class TFramedTransport <: TTransport {
      * @param data A buffer of exactly 4 bytes representing the frame header
      * @return Decoded payload size in bytes (non-negative)
      */
-    public static func decodeFrameSize(data: Data): Int32 {
+    public static func decodeFrameSize(data: Array<Byte>): Int32 {
         var s: Int32 = 0
         s = (Int32(data[0] & 0xff) << 24)
         s |= (Int32(data[1] & 0xff) << 16)

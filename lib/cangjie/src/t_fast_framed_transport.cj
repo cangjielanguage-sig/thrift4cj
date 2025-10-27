@@ -13,9 +13,11 @@ public class TFastFramedTransport <: TTransport {
     private let transport: TTransport
     private var writeBuffer: TByteArrayTransport
     private var readBuffer: TByteArrayTransport
+    private var readArray: Data
     private let initialBufferCapacity: Int32
     private let maxLength: Int32
     private let config: TConfiguration
+    private let headerBuffer: Array<Byte> = Array(4, repeat: 0_u8)
 
     /**
      * @brief Create a new TFastFramedTransport with default settings
@@ -54,7 +56,9 @@ public class TFastFramedTransport <: TTransport {
         this.config = TConfiguration.custom().setMaxFrameSize(Int64(maxLength)).build()
 
         // Initialize read and write buffers
-        this.readBuffer = TByteArrayTransport(config, Int64(initialBufferCapacity))
+        this.readArray = Data(Int64(initialBufferCapacity), repeat: 0_u8)
+        this.readBuffer = TByteArrayTransport(config, readArray)
+        this.readBuffer.resetWritePosition()
         this.writeBuffer = TByteArrayTransport(config, Int64(initialBufferCapacity))
     }
 
@@ -81,20 +85,26 @@ public class TFastFramedTransport <: TTransport {
     }
 
     /**
-     * @brief Read data from the transport
-     * @param size Maximum number of bytes to read
-     * @return Data read from the transport
+     * @brief Read data from the transport into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      */
-    public override func read(size: Int32): Data {
-        let got = readBuffer.read(size)
-        if (got.size > 0) {
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
+        }
+
+        let got = readBuffer.read(buffer, offset, len)
+        if (got > 0) {
             return got
         }
 
         // Read another frame of data
         readFrame()
 
-        return readBuffer.readAll(size)
+        return readBuffer.readAll(buffer, offset, len)
     }
 
     /**
@@ -105,15 +115,15 @@ public class TFastFramedTransport <: TTransport {
      */
     private func readFrame(): Unit {
         // Read frame header (4 bytes)
-        let header = transport.readAll(4)
-        if (header.size < 4) {
+        let headerBytes = transport.readAll(headerBuffer)
+        if (headerBytes < 4) {
             close()
             throw TTransportException(
                 TTransportException.CORRUPTED_DATA,
                 "Read a frame header with less than 4 bytes!"
             )
         }
-        let size = TFramedTransport.decodeFrameSize(header)
+        let size = TFramedTransport.decodeFrameSize(headerBuffer)
         if (size < 0) {
             close()
             throw TTransportException(
@@ -129,8 +139,11 @@ public class TFastFramedTransport <: TTransport {
                 "Frame size (${size}) larger than max length (${maxLength})!"
             )
         }
-        let payload = transport.readAll(size)
-        readBuffer.setBuffer(payload)
+        if (Int64(size) > readArray.size) {
+            readArray = Data(Int64(size), repeat: 0_u8)
+        }
+        transport.readAll(readArray.getStorage(), 0, Int64(size))
+        readBuffer.setBuffer(readArray.slice(0, Int64(size)))
     }
 
     /**
@@ -142,19 +155,12 @@ public class TFastFramedTransport <: TTransport {
     }
 
     /**
-     * @brief Consume bytes from the read buffer
-     * @param len Number of bytes to consume
-     */
-    public func consumeBuffer(len: Int32): Unit {
-        read(len)
-    }
-
-    /**
      * @brief Clear the read buffer
      * Only clears the read buffer, not the write buffer.
      */
     public func clear(): Unit {
-        readBuffer = TByteArrayTransport(config, Int64(initialBufferCapacity))
+        readBuffer.reset()
+        readBuffer.resetWritePosition()
     }
 
     /**
@@ -162,15 +168,15 @@ public class TFastFramedTransport <: TTransport {
      * Writes the buffered data as a complete framed message to the underlying transport.
      */
     public override func flush(): Unit {
-        let payloadLength = writeBuffer.getSize()
         let data = writeBuffer.getBuffer()
+        let payloadLength = Int32(data.size)
 
         // Encode frame size in the first 4 bytes
-        let header = TFramedTransport.encodeFrameSize(payloadLength)
-        let num = TFramedTransport.decodeFrameSize(header)
-        transport.write(header)
+        TFramedTransport.encodeFrameSize(payloadLength, headerBuffer)
+        transport.write(Data(headerBuffer))
         transport.write(data)
-        writeBuffer = TByteArrayTransport(config, Int64(initialBufferCapacity))
+        writeBuffer.reset()
+        writeBuffer.resetWritePosition()
         transport.flush()
     }
 

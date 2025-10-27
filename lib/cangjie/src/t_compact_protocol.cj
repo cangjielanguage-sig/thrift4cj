@@ -74,6 +74,7 @@ public class TCompactProtocol <: TProtocol {
     private var boolFieldId: ?Int32 = None
     private var boolFieldName: ?String = None
     private var booleanValue: ?Bool = None
+    private let tmpBuf = Array<UInt8>(8, repeat: 0u8)
 
     private var currentMessageName: ?String = None
 
@@ -149,7 +150,8 @@ public class TCompactProtocol <: TProtocol {
     }
 
     private func readByteDirect(): Byte {
-        transport.readAll(1)[0]
+        transport.readAll(tmpBuf, 0, 1)
+        tmpBuf[0]
     }
 
     private let writeVarint32ReusableData = ReusableData(4)
@@ -386,10 +388,10 @@ public class TCompactProtocol <: TProtocol {
     public func readListBegin(): (TType, Int32) {
         let sizeAndType = readByteDirect()
         var size: UInt32 = UInt32(sizeAndType >> 4) & 0x0F
+        let elementType = ttype(sizeAndType & 0x0F)
         if (size == 15) {
             size = readVarint32()
         }
-        let elementType = ttype(sizeAndType & 0x0F)
         return (elementType, Int32(size))
     }
 
@@ -409,8 +411,9 @@ public class TCompactProtocol <: TProtocol {
         if (length == 0) {
             return String.empty
         }
-        let data = transport.readAll(Int32(length))
-        return String.fromUtf8(data.toArray())
+        let data = Array<UInt8>(Int64(length), repeat: 0u8)
+        transport.readAll(data)
+        return String.fromUtf8(data)
     }
 
     /**
@@ -434,7 +437,7 @@ public class TCompactProtocol <: TProtocol {
      * @return The byte value
      */
     public func readByte(): Byte {
-        readByteDirect()
+        UInt8(readByteDirect())
     }
     /**
      * @brief Read a 16-bit integer from the transport
@@ -467,7 +470,8 @@ public class TCompactProtocol <: TProtocol {
      * @throws TException if reading fails
      */
     public func readFloat64(): Float64 {
-        return littleEndianBytesToFloat64(transport.readAll(8).toArray())
+        transport.readAll(tmpBuf, 0, 8)
+        return littleEndianBytesToFloat64(tmpBuf.slice(0, 8))
     }
 
     /**
@@ -476,7 +480,9 @@ public class TCompactProtocol <: TProtocol {
      */
     public func readBinary(): Data {
         let length = readVarint32()
-        return transport.readAll(Int32(length))
+        let data = Array<UInt8>(Int64(length), repeat: 0u8)
+        transport.readAll(data)
+        return Data(data)
     }
 
     /**
@@ -484,8 +490,9 @@ public class TCompactProtocol <: TProtocol {
      * @return The UUID object from 16 bytes
      */
     public func readUuid(): UUID {
-        let b = transport.readAll(16)
-        UUID(b)
+        let data = Array<UInt8>(16, repeat: 0u8)
+        transport.readAll(data, 0, 16)
+        UUID(Data(data))
     }
 
     /**

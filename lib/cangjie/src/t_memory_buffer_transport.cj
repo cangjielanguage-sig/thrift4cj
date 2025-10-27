@@ -62,16 +62,6 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Advance the read position by the requested amount, without overrunning the buffer
-     * The advance is clamped to the current bytesRemainingInBuffer.
-     * @param size Desired number of bytes to consume
-     */
-    public func consumeBuffer(size: Int32): Unit {
-        let advance = min(size, bytesRemainingInBuffer)
-        _position += advance
-    }
-
-    /**
      * @brief Clear both read and write buffers.
      * Note: The current position is preserved.
      */
@@ -132,20 +122,31 @@ public class TMemoryBufferTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read up to size bytes, advancing position accordingly.
-     * Returns an empty buffer when no bytes remain.
-     * @param size maximum number of bytes to read
-     * @return a buffer with the bytes read; empty if nothing available
+     * @brief Read up to len bytes from the read buffer into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      */
-    public func read(size: Int32): Data {
-        ensureReadBytesAvailable(Int64(size))
-        let amountToRead = min(bytesRemainingInBuffer, size)
-        if (amountToRead > 0) {
-            let ret = readBuffer[Int64(position)..Int64(position + amountToRead)]
-            _position += Int32(ret.size)
-            return ret
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
         }
-        Data()
+        ensureReadBytesAvailable(len)
+
+        let amountToRead = if (Int64(bytesRemainingInBuffer) < len) {
+            Int64(bytesRemainingInBuffer)
+        } else {
+            len
+        }
+        if (amountToRead > 0) {
+            let dataToRead = readBuffer[Int64(position)..Int64(position) + amountToRead]
+            let dataArray = dataToRead.toArray()
+            dataArray.copyTo(buffer, offset, 0, Int64(amountToRead))
+            _position += Int32(amountToRead)
+            return Int64(amountToRead)
+        }
+        0
     }
 
     /**
@@ -153,7 +154,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      * No-op if data is empty.
      * @param data bytes to append
      */
-    public func write(data: Data): Unit {
+    public override func write(data: Data): Unit {
         if (data.size == 0) {
             return
         }

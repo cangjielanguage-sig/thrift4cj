@@ -499,7 +499,7 @@ class TJSONProtocolTest {
     func testEOFOnReadStringTriggersReaderReadEOF(): Unit {
         // Use mocked transport that returns empty data from readAll(1)
         let fake = mock<TTransport>()
-        @On(fake.readAll(Matchers.eq(1_i32))).returns(Data())
+        @On(fake.readAll(Matchers.any(), Matchers.any(), Matchers.any())).returns(0)
         let proto = TJSONProtocol(fake)
         let ex = @ExpectThrows[TProtocolException]({ proto.readString() })
         @Assert(ex.getOrThrow().message.contains("EOF"))
@@ -509,7 +509,7 @@ class TJSONProtocolTest {
     func testEOFOnReadInt32TriggersReaderPeekEOF(): Unit {
         // Use mocked transport that returns empty data from readAll(1)
         let fake = mock<TTransport>()
-        @On(fake.readAll(Matchers.eq(1_i32))).returns(Data())
+        @On(fake.readAll(Matchers.any(), Matchers.any(), Matchers.any())).returns(0)
         let proto = TJSONProtocol(fake)
         let ex = @ExpectThrows[TProtocolException]({ proto.readInt32() })
         @Assert(ex.getOrThrow().message.contains("EOF"))

@@ -76,30 +76,43 @@ public class TByteArrayTransport <: TEndpointTransport {
     }
 
     /**
-     * @brief Read data from the transport
-     * @param size The number of bytes to read
-     * @return The data read from the transport
-     * @throws TTransportException if there is not enough data available
+     * @brief Read data from the transport into the provided buffer
+     * @param buffer Buffer to read data into
+     * @param offset Position in the buffer to start writing
+     * @param len Number of bytes to try to read
+     * @return Actual number of bytes read
      */
-    public func read(size: Int32): Data {
-        ensureReadBytesAvailable(Int64(size))
+    public override func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
+        if (len <= 0) {
+            return 0
+        }
+        ensureReadBytesAvailable(len)
 
         if (readPosition >= writePosition) {
-            return Data(0, repeat: 0_u8)
+            return 0
         }
 
-        let endPos = min(readPosition + size, writePosition)
-        let data = buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
-        countConsumedMessageBytes(data.size)
+        let endPos = if (readPosition + Int32(len) < writePosition) {
+            readPosition + Int32(len)
+        } else {
+            writePosition
+        }
+        let dataToRead = this.buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
+
+        // Copy the data to the destination buffer
+        let dataArray = dataToRead.toArray()
+        dataArray.copyTo(buffer, 0, offset, dataArray.size)
+
+        countConsumedMessageBytes(dataArray.size)
         readPosition = endPos
-        data
+        dataArray.size
     }
 
     /**
      * @brief Write data to the transport
      * @param data The data to write to the transport
      */
-    public func write(data: Data): Unit {
+    public override func write(data: Data): Unit {
         let size = data.size
         if (size == 0) {
             return
@@ -172,6 +185,13 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public func reset(): Unit {
         readPosition = 0
+    }
+
+    /**
+     * @brief Reset the write position to the beginning
+     */
+    public func resetWritePosition(): Unit {
+        writePosition = 0
     }
 
     /**

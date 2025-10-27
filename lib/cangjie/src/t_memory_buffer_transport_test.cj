@@ -26,8 +26,9 @@ class TMemoryBufferTransportTest {
         @Assert(0_i32, t.bytesRemainingInBuffer)
 
         // empty read returns empty Data
-        let r0 = t.read(10_i32)
-        @Assert(0, r0.size)
+        let r0 = Array(10, repeat: 0_u8)
+        let bytesRead = t.read(r0, 0, 10)
+        @Expect(0_i64, bytesRead)
         @Assert(0_i32, t.position)
     }
 
@@ -38,46 +39,25 @@ class TMemoryBufferTransportTest {
 
         @Assert(5_i32, t.bytesRemainingInBuffer)
 
-        let r1 = t.read(2_i32)
-        @Expect([1_u8, 2_u8].toData(), r1)
+        let r1 = Array(2, repeat: 0_u8)
+        var bytesRead = t.read(r1, 0, 2)
+        @Expect(2_i64, bytesRead)
+        @Expect([1_u8, 2_u8].toData(), Data(r1.slice(0, bytesRead)))
         @Assert(2_i32, t.position)
         @Assert(3_i32, t.bytesRemainingInBuffer)
 
-        let r2 = t.read(10_i32)
-        @Expect([3_u8, 4_u8, 5_u8].toData(), r2)
+        let r2 = Array(10, repeat: 0_u8)
+        bytesRead = t.read(r2, 0, 10)
+        @Expect(3_i64, bytesRead)
+        @Expect([3_u8, 4_u8, 5_u8].toData(), Data(r2.slice(0, bytesRead)))
         @Assert(5_i32, t.position)
         @Assert(0_i32, t.bytesRemainingInBuffer)
 
         // further reads yield empty
-        let r3 = t.read(1_i32)
-        @Assert(0, r3.size)
+        let r3 = Array(1, repeat: 0_u8)
+        bytesRead = t.read(r3, 0, 1)
+        @Expect(0_i64, bytesRead)
         @Assert(5_i32, t.position)
-    }
-
-    @TestCase
-    func consumeBufferSkipsBytes(): Unit {
-        let buf = [9_u8, 8_u8, 7_u8].toData()
-        let t = TMemoryBufferTransport(buf)
-
-        t.consumeBuffer(1_i32)
-        @Assert(1_i32, t.position)
-        @Assert(2_i32, t.bytesRemainingInBuffer)
-
-        let r = t.read(2_i32)
-        @Expect([8_u8, 7_u8].toData(), r)
-        @Assert(3_i32, t.position)
-        @Assert(0_i32, t.bytesRemainingInBuffer)
-    }
-
-    @TestCase
-    func consumeBufferDoesNotOverrun(): Unit {
-        let t = TMemoryBufferTransport([1_u8, 2_u8].toData())
-        // request to consume more than available should clamp to remaining (2)
-        t.consumeBuffer(5_i32)
-        @Assert(2_i32, t.position)
-        @Assert(0_i32, t.bytesRemainingInBuffer)
-        let r = t.read(1_i32)
-        @Assert(0, r.size)
     }
 
     @TestCase
@@ -125,7 +105,8 @@ class TMemoryBufferTransportTest {
     @TestCase
     func resetReplacesBuffersKeepsPosition(): Unit {
         let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
-        _ = t.read(2_i32) // position -> 2
+        let r = Array(2, repeat: 0_u8)
+        var bytesRead = t.read(r, 0, 2)
         @Assert(2_i32, t.position)
 
         t.reset(readBuffer: [7_u8, 8_u8].toData(), writeBuffer: [9_u8].toData())
@@ -137,20 +118,25 @@ class TMemoryBufferTransportTest {
         @Assert(2_i32, t.position)
 
         // bytesRemaining may be negative; read should return empty
-        let r = t.read(1_i32)
-        @Assert(0, r.size)
+        bytesRead = t.read(r, 0, 1)
+        @Expect(0_i64, bytesRead)
     }
 
     @TestCase
     func bytesRemainingClampedAfterResetSmaller(): Unit {
         let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
-        _ = t.read(3_i32) // position -> 3
+        let r = Array(3, repeat: 0_u8)
+        var bytesRead = t.read(r, 0, 3)
+        @Expect(3_i64, bytesRead)
+        @Expect([1_u8, 2_u8, 3_u8].toData(), Data(r.slice(0, bytesRead)))
+        @Assert(3_i32, t.position)
 
         // now shrink read buffer so remain would be negative without clamp
         t.reset(readBuffer: [9_u8].toData())
         @Assert(0_i32, t.bytesRemainingInBuffer)
-        let r = t.read(1_i32)
-        @Assert(0, r.size)
+        let r2 = Array(1, repeat: 0_u8)
+        bytesRead = t.read(r2, 0, 1)
+        @Expect(0_i64, bytesRead)
     }
 
     @TestCase
@@ -197,7 +183,8 @@ class TMemoryBufferTransportTest {
 
         // Test that reading beyond max size throws exception
         let exception = @ExpectThrows[TTransportException]({ 
-            transport.read(Int32(maxSize + 1)) 
+            let read = Array(maxSize + 1, repeat: 0_u8)
+            transport.read(read, 0, maxSize + 1)
         })
         @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
     }

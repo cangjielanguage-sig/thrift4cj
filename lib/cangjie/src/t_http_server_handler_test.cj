@@ -309,14 +309,15 @@ class THttpServerHandlerTest {
 private class EchoProcessor <: TProcessor {
     public func process(input: TProtocol, output: TProtocol): Unit { //cjlint-ignore !G.ITF.04 // The type of parameters is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         // Read all available bytes from the underlying transport and write back
-        let inTr = input.getTransport() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
-        let outTr = output.getTransport() //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+        let inTr = input.getTransport()  //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+        let outTr = output.getTransport()  //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
+        let chunk = Array(4096, repeat: 0_u8)
         while (true) {
-            let chunk = inTr.read(4096)
-            if (chunk.size == 0) {
+            let bytesRead = inTr.read(chunk, 0, 4096)
+            if (bytesRead == 0) {
                 break
             }
-            outTr.write(chunk)
+            outTr.write(Data(chunk.slice(0, bytesRead)))
         }
     }
 }

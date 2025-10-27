@@ -35,8 +35,10 @@ class TFileTransportTest {
             tr.write(data)
             // rewind and read back
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            let read = tr.read(5)
-            @Expect(data, read)
+            let read = Array(5, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, 5)
+            @Expect(5_i64, bytesRead)
+            @Expect(data, Data(read.slice(0, bytesRead)))
         }
     }
 
@@ -47,7 +49,7 @@ class TFileTransportTest {
             tr.write("abc".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             @ExpectThrows[TTransportException]({
-                tr.readAll(4)
+                tr.readAll(Array(4, repeat: 0_u8), 0, 4)
             })
         }
     }
@@ -56,8 +58,9 @@ class TFileTransportTest {
     func readOnEmptyReturnsEmpty(): Unit {
         try (tmp = File.createTemp(getTempDirectory())) {
             let tr = TFileTransport(tmp)
-            let read = tr.read(1)
-            @Assert(0, read.size)
+            let read = Array(1, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, 1)
+            @Assert(0_i64, bytesRead)
         }
     }
 
@@ -128,8 +131,9 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            let read = tr.read(0)
-            @Assert(0, read.size)
+            let read = Array(0, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, 0)
+            @Expect(0_i64, bytesRead)
         }
     }
 
@@ -139,8 +143,9 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            let read = tr.read(-1)
-            @Assert(0, read.size)
+            let read = Array(10, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, -1)
+            @Expect(0_i64, bytesRead)
         }
     }
 
@@ -173,8 +178,9 @@ class TFileTransportTest {
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             // Close the file to cause read exception
             tmp.close()
-            let read = tr.read(5)
-            @Assert(0, read.size)
+            let read = Array(5, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, 5)
+            @Assert(0_i64, bytesRead)
         }
     }
 
@@ -208,9 +214,10 @@ class TFileTransportTest {
             let tr = TFileTransport(tmp)
             tr.write("hello".toData())
             _ = tmp.seek(SeekPosition.Begin(0_i64))
-            let read = tr.read(3)
-            @Assert(3, read.size)
-            @Expect("hel".toData(), read)
+            let read = Array(3, repeat: 0_u8)
+            let bytesRead = tr.read(read, 0, 3)
+            @Expect(3_i64, bytesRead)
+            @Expect("hel".toData(), Data(read.slice(0, bytesRead)))
         }
     }
 
@@ -232,7 +239,8 @@ class TFileTransportTest {
             // Test that reading beyond max size throws exception
             _ = tmp.seek(SeekPosition.Begin(0_i64))
             let exception = @ExpectThrows[TTransportException]({ 
-                transport.read(Int32(maxSize + 1)) 
+                let read = Array((maxSize + 1), repeat: 0_u8)
+                transport.read(read, 0, (maxSize + 1)) 
             })
             @Assert(exception.getOrThrow().getType(), TTransportException.MESSAGE_SIZE_LIMIT)
         }
