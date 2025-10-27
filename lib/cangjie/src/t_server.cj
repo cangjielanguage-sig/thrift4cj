@@ -75,6 +75,11 @@ public class ServerArgs {
     public var outputProtocol: (TTransport) -> TProtocol
 
     /**
+     * @brief Max parallel requests
+     */
+    public var maxParallelRequests: Int64 = 512
+
+    /**
      * @brief Creates a new ServerArgs with the specified server transport.
      * Sets default values that throw errors if not configured properly.
      * @param transport The server transport to use for accepting connections
@@ -166,6 +171,16 @@ public class ServerArgs {
      */
     public func setOutputProtocol(protocolFunc: (TTransport) -> TProtocol): ServerArgs {
         outputProtocol = protocolFunc
+        this
+    }
+
+    /**
+     * @brief Set the number of max parallel requests
+     * @param maxParallelRequests Number of max parallel requests
+     * @return This ServerArgs instance for method chaining
+     */
+    public func setMaxParallelRequests(maxParallelRequests: Int64): ServerArgs {
+        this.maxParallelRequests = maxParallelRequests
         this
     }
 }

@@ -103,6 +103,7 @@ public class TSocket <: TStreamTransport {
      * @brief Close the transport by closing the underlying socket.
      */
     public func close(): Unit {
+        super.close()
         socket.close()
     }
 }
