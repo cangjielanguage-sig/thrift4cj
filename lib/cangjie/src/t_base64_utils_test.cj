@@ -269,7 +269,7 @@ class TBase64UtilsTest {
     @TestCase
     public func testEncodeDecodeEdgeCases(): Unit {
         // Test various edge cases
-        let testCases: Array<(Array<UInt8>, Int32)> = [
+        let testCases: Array<(Array<UInt8>, Int64)> = [
             ([0u8], 1), // Single zero
             ([0xFFu8], 1), // Single max value
             ([0u8, 0u8], 2), // Two zeros
@@ -291,11 +291,11 @@ class TBase64UtilsTest {
             TBase64Utils.encode(original, 0, len, encoded, 0)
 
             // Decode
-            TBase64Utils.decode(encoded, 0, Int32(encodedSize), decoded, 0)
+            TBase64Utils.decode(encoded, 0, encodedSize, decoded, 0)
 
             // Verify round trip
             for (i in 0..len) {
-                @Assert(original[Int64(i)], decoded[Int64(i)])
+                @Assert(original[i], decoded[i])
             }
         }
     }

@@ -381,7 +381,7 @@ public open class TWrappedProtocol <: TProtocol {
      * @param dataType The data type to check
      * @return Minimum serialized size in bytes
      */
-    public func getMinSerializedSize(dataType: TType): Int32 {
+    public func getMinSerializedSize(dataType: TType): Int64 {
         concreteProtocol.getMinSerializedSize(dataType)
     }
 }

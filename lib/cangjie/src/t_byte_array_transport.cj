@@ -8,8 +8,8 @@ package thrift4cj
  */
 public class TByteArrayTransport <: TEndpointTransport {
     private var buffer: Data
-    private var writePosition: Int32
-    private var readPosition: Int32
+    private var writePosition: Int64
+    private var readPosition: Int64
 
     /**
      * @brief Default constructor - creates an empty transport.
@@ -26,7 +26,7 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public init(data: Data) {
         buffer = data
-        writePosition = Int32(data.size)
+        writePosition = data.size
         readPosition = 0
     }
 
@@ -71,7 +71,7 @@ public class TByteArrayTransport <: TEndpointTransport {
     public init(config: TConfiguration, data: Data) {
         super(config: config)
         buffer = data
-        writePosition = Int32(data.size)
+        writePosition = data.size
         readPosition = 0
     }
 
@@ -92,12 +92,12 @@ public class TByteArrayTransport <: TEndpointTransport {
             return 0
         }
 
-        let endPos = if (readPosition + Int32(len) < writePosition) {
-            readPosition + Int32(len)
+        let endPos = if (readPosition + len < writePosition) {
+            readPosition + len
         } else {
             writePosition
         }
-        let dataToRead = this.buffer.slice(Int64(readPosition), Int64(endPos - readPosition))
+        let dataToRead = this.buffer.slice(readPosition, endPos - readPosition)
 
         // Copy the data to the destination buffer
         let dataArray = dataToRead.toArray()
@@ -118,20 +118,20 @@ public class TByteArrayTransport <: TEndpointTransport {
             return
         }
 
-        let requiredSize = Int64(writePosition) + size
+        let requiredSize = writePosition + size
 
         if (requiredSize <= buffer.size) {
-            data.copyTo(buffer, 0, Int64(writePosition), size)
-            writePosition = Int32(requiredSize)
+            data.copyTo(buffer, 0, writePosition, size)
+            writePosition = requiredSize
         } else {
             let newSize = computeNewSize(requiredSize)
             let newBuffer: Data = Data(newSize, repeat: 0_u8)
             if (writePosition > 0) {
-                buffer.copyTo(newBuffer, 0, 0, Int64(writePosition))
+                buffer.copyTo(newBuffer, 0, 0, writePosition)
             }
-            data.copyTo(newBuffer, 0, Int64(writePosition), size)
+            data.copyTo(newBuffer, 0, writePosition, size)
             buffer = newBuffer
-            writePosition = Int32(requiredSize)
+            writePosition = requiredSize
         }
     }
 
@@ -169,14 +169,14 @@ public class TByteArrayTransport <: TEndpointTransport {
      * @return A slice of the buffer containing only the written data
      */
     public func getBuffer(): Data {
-        buffer.slice(0, Int64(writePosition))
+        buffer.slice(0, writePosition)
     }
 
     /**
      * @brief Get the current read position
      * @return The current read position in the buffer
      */
-    public func getReadPosition(): Int32 {
+    public func getReadPosition(): Int64 {
         readPosition
     }
 
@@ -209,7 +209,7 @@ public class TByteArrayTransport <: TEndpointTransport {
      */
     public func setBuffer(data: Data): Unit {
         buffer = data
-        writePosition = Int32(data.size)
+        writePosition = data.size
         readPosition = 0
     }
 
@@ -217,7 +217,7 @@ public class TByteArrayTransport <: TEndpointTransport {
      * @brief Get the size of the buffer
      * @return The number of bytes written to the buffer
      */
-    public func getSize(): Int32 {
+    public func getSize(): Int64 {
         writePosition
     }
 
@@ -233,7 +233,7 @@ public class TByteArrayTransport <: TEndpointTransport {
      * @brief Get remaining data size
      * @return The number of bytes remaining to be read
      */
-    public func getRemainingSize(): Int32 {
+    public func getRemainingSize(): Int64 {
         max(0, writePosition - readPosition)
     }
 }

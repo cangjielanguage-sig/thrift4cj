@@ -65,7 +65,7 @@ public class TBinaryProtocol <: TProtocol {
                 throw TProtocolException(TProtocolException.BAD_VERSION,
                     "Missing version in readMessageBegin, old client?")
             }
-            let name = this.readStringBody(Int32(size))
+            let name = this.readStringBody(Int64(size))
             let messageType = this.readMessageType()
             let seqid = this.readInt32()
             return (name, messageType, seqid)
@@ -327,7 +327,7 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException on malformed data or bad version
      */
     public func readBinary(): Data {
-        let size = readInt32()
+        let size = Int64(readInt32())
         // Centralized checks (negative and availability)
         checkStringReadLength(size)
         if (size == 0) {
@@ -335,9 +335,9 @@ public class TBinaryProtocol <: TProtocol {
         }
 
         // Read the binary data
-        let data = Data(Int64(size), repeat: 0u8)
+        let data = Data(size, repeat: 0u8)
         let bytesRead = this.transport.read(data.getStorage())
-        if (bytesRead < Int64(size)) {
+        if (bytesRead < size) {
             throw TProtocolException(TProtocolException.UNKNOWN, "Unexpected end of input")
         }
 
@@ -436,17 +436,17 @@ public class TBinaryProtocol <: TProtocol {
      * @throws TProtocolException if size is negative or unexpected end of input occurs
      */
     public func readString(): String {
-        let length = this.readInt32()
+        let length = Int64(this.readInt32())
         readStringBody(length)
     }
 
-    private func readStringBody(size: Int32): String {
+    private func readStringBody(size: Int64): String {
         checkStringReadLength(size)
 
         if (size == 0) {
             return String.empty
         }
-        let bytes = Array<Byte>(Int64(size), repeat: 0u8)
+        let bytes = Array<Byte>(size, repeat: 0u8)
         transport.readAll(bytes)
 
         // Convert bytes to string (assuming UTF-8 encoding)
@@ -616,7 +616,7 @@ public class TBinaryProtocol <: TProtocol {
      * @param dataType The Thrift data type
      * @return The minimum number of bytes required to serialize this type
      */
-    public func getMinSerializedSize(dataType: TType): Int32 {
+    public func getMinSerializedSize(dataType: TType): Int64 {
         match (dataType.toByte()) {
             case 0 => 0 // TType.STOP
             case 1 => 0 // TType.VOID
@@ -641,10 +641,10 @@ public class TBinaryProtocol <: TProtocol {
      * @param size The length of the string to read.
      * @throws TProtocolException if the string read length is invalid.
      */
-    private func checkStringReadLength(size: Int32): Unit {
+    private func checkStringReadLength(size: Int64): Unit {
         if (size < 0) {
             throw TProtocolException(TProtocolException.NEGATIVE_SIZE, "Negative length: ${size}")
         }
-        transport.ensureReadBytesAvailable(Int64(size))
+        transport.ensureReadBytesAvailable(size)
     }
 }

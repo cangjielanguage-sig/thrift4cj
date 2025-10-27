@@ -8,14 +8,14 @@ package thrift4cj
  * for high-performance Thrift applications.
  */
 public class TFastFramedTransport <: TTransport {
-    public static let DEFAULT_BUF_CAPACITY: Int32 = 1024
+    public static let DEFAULT_BUF_CAPACITY: Int64 = 1024
 
     private let transport: TTransport
     private var writeBuffer: TByteArrayTransport
     private var readBuffer: TByteArrayTransport
     private var readArray: Data
-    private let initialBufferCapacity: Int32
-    private let maxLength: Int32
+    private let initialBufferCapacity: Int64
+    private let maxLength: Int64
     private let config: TConfiguration
     private let headerBuffer: Array<Byte> = Array(4, repeat: 0_u8)
 
@@ -25,7 +25,7 @@ public class TFastFramedTransport <: TTransport {
      * @param underlying Transport that real reads and writes will go through to
      */
     public init(underlying: TTransport) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
-        this(underlying, DEFAULT_BUF_CAPACITY, Int32(TConfiguration.DEFAULT_MAX_FRAME_SIZE))
+        this(underlying, DEFAULT_BUF_CAPACITY, TConfiguration.DEFAULT_MAX_FRAME_SIZE)
     }
 
     /**
@@ -35,8 +35,8 @@ public class TFastFramedTransport <: TTransport {
      * @param initialBufferCapacity The initial size of the read and write buffers. In practice, it's
      * not critical to set this unless you know in advance that your messages are going to be very large
      */
-    public init(underlying: TTransport, initialBufferCapacity: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
-        this(underlying, initialBufferCapacity, Int32(TConfiguration.DEFAULT_MAX_FRAME_SIZE))
+    public init(underlying: TTransport, initialBufferCapacity: Int64) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+        this(underlying, initialBufferCapacity, TConfiguration.DEFAULT_MAX_FRAME_SIZE)
     }
 
     /**
@@ -47,19 +47,19 @@ public class TFastFramedTransport <: TTransport {
      * @param maxLength The max frame size you are willing to read. You can use this parameter to
      * limit how much memory can be allocated
      */
-    public init(underlying: TTransport, initialBufferCapacity: Int32, maxLength: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
+    public init(underlying: TTransport, initialBufferCapacity: Int64, maxLength: Int64) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = underlying
         this.maxLength = maxLength
         this.initialBufferCapacity = initialBufferCapacity
 
         // Create configuration with max frame size
-        this.config = TConfiguration.custom().setMaxFrameSize(Int64(maxLength)).build()
+        this.config = TConfiguration.custom().setMaxFrameSize(maxLength).build()
 
         // Initialize read and write buffers
-        this.readArray = Data(Int64(initialBufferCapacity), repeat: 0_u8)
+        this.readArray = Data(initialBufferCapacity, repeat: 0_u8)
         this.readBuffer = TByteArrayTransport(config, readArray)
         this.readBuffer.resetWritePosition()
-        this.writeBuffer = TByteArrayTransport(config, Int64(initialBufferCapacity))
+        this.writeBuffer = TByteArrayTransport(config, initialBufferCapacity)
     }
 
     /**
@@ -139,11 +139,11 @@ public class TFastFramedTransport <: TTransport {
                 "Frame size (${size}) larger than max length (${maxLength})!"
             )
         }
-        if (Int64(size) > readArray.size) {
-            readArray = Data(Int64(size), repeat: 0_u8)
+        if (size > readArray.size) {
+            readArray = Data(size, repeat: 0_u8)
         }
-        transport.readAll(readArray.getStorage(), 0, Int64(size))
-        readBuffer.setBuffer(readArray.slice(0, Int64(size)))
+        transport.readAll(readArray.getStorage(), 0, size)
+        readBuffer.setBuffer(readArray.slice(0, size))
     }
 
     /**
@@ -169,7 +169,7 @@ public class TFastFramedTransport <: TTransport {
      */
     public override func flush(): Unit {
         let data = writeBuffer.getBuffer()
-        let payloadLength = Int32(data.size)
+        let payloadLength = data.size
 
         // Encode frame size in the first 4 bytes
         TFramedTransport.encodeFrameSize(payloadLength, headerBuffer)
@@ -192,7 +192,7 @@ public class TFastFramedTransport <: TTransport {
      * @brief Get the current read position
      * @return The read position in the buffer
      */
-    public func getBufferPosition(): Int32 {
+    public func getBufferPosition(): Int64 {
         readBuffer.getReadPosition()
     }
 
@@ -200,7 +200,7 @@ public class TFastFramedTransport <: TTransport {
      * @brief Get the number of bytes remaining in the read buffer
      * @return Bytes remaining in buffer
      */
-    public func getBytesRemainingInBuffer(): Int32 {
+    public func getBytesRemainingInBuffer(): Int64 {
         readBuffer.getRemainingSize()
     }
 }

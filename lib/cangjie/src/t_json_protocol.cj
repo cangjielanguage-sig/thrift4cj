@@ -327,10 +327,10 @@ public class TJSONProtocol <: TProtocol {
     public func writeMessageBegin(name: String, messageType: TMessageType, sequenceID: Int32): Unit {
         resetContext()
         writeJsonArrayStart()
-        writeJsonInteger(Int64(VERSION))
+        writeJsonInteger(VERSION)
         writeJsonString(name)
-        writeJsonInteger(Int64(messageType.toInt32()))
-        writeJsonInteger(Int64(sequenceID))
+        writeJsonInteger(messageType.toInt32())
+        writeJsonInteger(sequenceID)
     }
 
     /**
@@ -361,7 +361,7 @@ public class TJSONProtocol <: TProtocol {
      * @param field Field information to write
      */
     public func writeFieldBegin(field: TField): Unit {
-        writeJsonInteger(Int64(field.id))
+        writeJsonInteger(field.id)
         writeJsonObjectStart()
         writeJsonString(typeToTypeName(field.fieldType))
     }
@@ -388,7 +388,7 @@ public class TJSONProtocol <: TProtocol {
         writeJsonArrayStart()
         writeJsonString(typeToTypeName(keyType))
         writeJsonString(typeToTypeName(valueType))
-        writeJsonInteger(Int64(size))
+        writeJsonInteger(size)
         writeJsonObjectStart()
     }
 
@@ -408,7 +408,7 @@ public class TJSONProtocol <: TProtocol {
     public func writeSetBegin(elementType: TType, size: Int32): Unit {
         writeJsonArrayStart()
         writeJsonString(typeToTypeName(elementType))
-        writeJsonInteger(Int64(size))
+        writeJsonInteger(size)
     }
 
     /**
@@ -426,7 +426,7 @@ public class TJSONProtocol <: TProtocol {
     public func writeListBegin(elementType: TType, size: Int32): Unit {
         writeJsonArrayStart()
         writeJsonString(typeToTypeName(elementType))
-        writeJsonInteger(Int64(size))
+        writeJsonInteger(size)
     }
 
     /**
@@ -461,7 +461,7 @@ public class TJSONProtocol <: TProtocol {
      * @param value Byte value to write
      */
     public func writeByte(value: Byte): Unit {
-        writeJsonInteger(Int64(Int32(value)))
+        writeJsonInteger(value)
     }
 
     /**
@@ -469,7 +469,7 @@ public class TJSONProtocol <: TProtocol {
      * @param value 16-bit integer value to write
      */
     public func writeInt16(value: Int16): Unit {
-        writeJsonInteger(Int64(value))
+        writeJsonInteger(value)
     }
 
     /**
@@ -477,7 +477,7 @@ public class TJSONProtocol <: TProtocol {
      * @param value 32-bit integer value to write
      */
     public func writeInt32(value: Int32): Unit {
-        writeJsonInteger(Int64(value))
+        writeJsonInteger(value)
     }
 
     /**
@@ -575,7 +575,7 @@ public class TJSONProtocol <: TProtocol {
         writeJSONQuote()
         let bytes = value.toArray()
         var i: Int64 = 0
-        let n: Int64 = Int64(bytes.size)
+        let n: Int64 = bytes.size
         while (i < n) {
             let b = bytes[i]
             // quote
@@ -707,6 +707,42 @@ public class TJSONProtocol <: TProtocol {
         }
     }
 
+    private func writeJsonInteger(num: Int32): Unit {
+        currentContext.writeConditionalDelimiter()
+        let needQuote = currentContext.escapeNumbers()
+        if (needQuote) {
+            writeJSONQuote()
+        }
+        transport.write(num.toString().toData())
+        if (needQuote) {
+            writeJSONQuote()
+        }
+    }
+
+    private func writeJsonInteger(num: Int16): Unit {
+        currentContext.writeConditionalDelimiter()
+        let needQuote = currentContext.escapeNumbers()
+        if (needQuote) {
+            writeJSONQuote()
+        }
+        transport.write(num.toString().toData())
+        if (needQuote) {
+            writeJSONQuote()
+        }
+    }
+
+    private func writeJsonInteger(num: UInt8): Unit {
+        currentContext.writeConditionalDelimiter()
+        let needQuote = currentContext.escapeNumbers()
+        if (needQuote) {
+            writeJSONQuote()
+        }
+        transport.write(num.toString().toData())
+        if (needQuote) {
+            writeJSONQuote()
+        }
+    }
+
     private func readJsonInteger(): Int64 {
         currentContext.readConditionalDelimiter()
         var quoted = false
@@ -754,12 +790,12 @@ public class TJSONProtocol <: TProtocol {
         writeJSONQuote()
 
         let input = data.toArray()
-        let inputLen = Int32(input.size)
+        let inputLen = input.size
         let outputLen = ((inputLen + 2) / 3) * 4 // Calculate output length
-        let output: Array<UInt8> = Array(Int64(outputLen), repeat: 0u8)
+        let output: Array<UInt8> = Array(outputLen, repeat: 0u8)
 
-        var inputOff = Int32(0)
-        var outputOff = Int32(0)
+        var inputOff = 0
+        var outputOff = 0
 
         // Encode 3-byte chunks
         while (inputOff + 3 <= inputLen) {
@@ -772,9 +808,9 @@ public class TJSONProtocol <: TProtocol {
         let remaining = inputLen - inputOff
         if (remaining > 0) {
             TBase64Utils.encode(input, inputOff, remaining, output, outputOff)
-            transport.write(Data(output.slice(0, Int64(outputOff + remaining + 1))))
+            transport.write(Data(output.slice(0, outputOff + remaining + 1)))
         } else {
-            transport.write(Data(output.slice(0, Int64(outputOff))))
+            transport.write(Data(output.slice(0, outputOff)))
         }
         writeJSONQuote()
     }
@@ -786,18 +822,18 @@ public class TJSONProtocol <: TProtocol {
     private func readJsonBase64(): Data {
         let data = readJsonStringAsData(false)
         let b = data.toArray()
-        var len = Int32(data.size)
-        var off = Int32(0)
-        var size = Int32(0)
+        var len = data.size
+        var off = 0
+        var size = 0
 
         // Ignore padding
         let bound = if (len >= 2) {
             len - 2
         } else {
-            0i32
+            0
         }
         var i = len - 1
-        while (i >= bound && b[Int64(i)] == 0x3Du8) { // '=' character
+        while (i >= bound && b[i] == 0x3Du8) { // '=' character
             len = len - 1
             i = i - 1
         }
@@ -819,9 +855,9 @@ public class TJSONProtocol <: TProtocol {
         }
 
         // Copy the result to a new array
-        let result: Array<UInt8> = Array(Int64(size), repeat: 0u8)
+        let result: Array<UInt8> = Array(size, repeat: 0u8)
         for (i in 0..size) {
-            result[Int64(i)] = b[Int64(i)]
+            result[i] = b[i]
         }
 
         Data(result)
@@ -1043,7 +1079,7 @@ public class TJSONProtocol <: TProtocol {
      * @param dataType The Thrift data type
      * @return Minimum number of bytes required for serialization
      */
-    public func getMinSerializedSize(dataType: TType): Int32 {
+    public func getMinSerializedSize(dataType: TType): Int64 {
         match (dataType) {
             case TType.STOP => 0
             case TType.VOID => 0

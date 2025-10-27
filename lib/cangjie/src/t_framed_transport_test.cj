@@ -447,25 +447,25 @@ class TFramedTransportTest {
     @TestCase
     func decodeFrameSizeZero(): Unit {
         let decoded = TFramedTransport.decodeFrameSize(bytes([0, 0, 0, 0]).getStorage())
-        @Assert(0_i32, decoded)
+        @Assert(0_i64, decoded)
     }
 
     @TestCase
     func decodeFrameSizeSmall(): Unit {
         let decoded = TFramedTransport.decodeFrameSize(bytes([0, 0, 0, 5]).getStorage())
-        @Assert(5_i32, decoded)
+        @Assert(5_i64, decoded)
     }
 
     @TestCase
     func decodeFrameSizeLarge(): Unit {
         let decoded = TFramedTransport.decodeFrameSize(bytes([0x12, 0x34, 0x56, 0x78]).getStorage())
-        @Assert(0x12345678_i32, decoded)
+        @Assert(0x12345678_i64, decoded)
     }
 
     @TestCase
     func decodeFrameSizeMaxInt32(): Unit {
         let decoded = TFramedTransport.decodeFrameSize(bytes([0x7F, 0xFF, 0xFF, 0xFF]).getStorage())
-        @Assert(0x7FFFFFFF_i32, decoded)
+        @Assert(0x7FFFFFFF_i64, decoded)
     }
 
     @TestCase

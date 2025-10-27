@@ -7,7 +7,7 @@ package thrift4cj
  * TEndpointTransport to provide message size tracking and configuration support.
  */
 public class TMemoryBufferTransport <: TEndpointTransport {
-    private var _position: Int32 = 0
+    private var _position: Int64 = 0
     private var _readBuffer: Data = Data()
     private var _writeBuffer: Data = Data()
 
@@ -17,7 +17,7 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      * @brief Current read position (index) within the read buffer
      * @return Current position, in bytes from the start of readBuffer
      */
-    public prop position: Int32 {
+    public prop position: Int64 {
         get() {
             _position
         }
@@ -50,11 +50,11 @@ public class TMemoryBufferTransport <: TEndpointTransport {
      * Never negative; values less than zero are clamped to 0.
      * @return Number of bytes available to read
      */
-    public prop bytesRemainingInBuffer: Int32 {
+    public prop bytesRemainingInBuffer: Int64 {
         get() {
-            let remain = Int32(readBuffer.size) - _position
+            let remain = readBuffer.size - _position
             if (remain < 0) {
-                0_i32
+                0
             } else {
                 remain
             }
@@ -134,17 +134,17 @@ public class TMemoryBufferTransport <: TEndpointTransport {
         }
         ensureReadBytesAvailable(len)
 
-        let amountToRead = if (Int64(bytesRemainingInBuffer) < len) {
-            Int64(bytesRemainingInBuffer)
+        let amountToRead = if (bytesRemainingInBuffer < len) {
+            bytesRemainingInBuffer
         } else {
             len
         }
         if (amountToRead > 0) {
-            let dataToRead = readBuffer[Int64(position)..Int64(position) + amountToRead]
+            let dataToRead = readBuffer[position..position + amountToRead]
             let dataArray = dataToRead.toArray()
-            dataArray.copyTo(buffer, offset, 0, Int64(amountToRead))
-            _position += Int32(amountToRead)
-            return Int64(amountToRead)
+            dataArray.copyTo(buffer, offset, 0, amountToRead)
+            _position += amountToRead
+            return amountToRead
         }
         0
     }
