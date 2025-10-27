@@ -22,14 +22,14 @@ class TMemoryBufferTransportTest {
     @TestCase
     func initialStateAndBasicRead(): Unit {
         let t = TMemoryBufferTransport(Data(), flushHandler: None)
-        @Assert(0_i32, t.position)
-        @Assert(0_i32, t.bytesRemainingInBuffer)
+        @Assert(0, t.position)
+        @Assert(0, t.bytesRemainingInBuffer)
 
         // empty read returns empty Data
         let r0 = Array(10, repeat: 0_u8)
         let bytesRead = t.read(r0, 0, 10)
         @Expect(0_i64, bytesRead)
-        @Assert(0_i32, t.position)
+        @Assert(0, t.position)
     }
 
     @TestCase
@@ -37,27 +37,27 @@ class TMemoryBufferTransportTest {
         let buf = [1_u8, 2_u8, 3_u8, 4_u8, 5_u8].toData()
         let t = TMemoryBufferTransport(buf)
 
-        @Assert(5_i32, t.bytesRemainingInBuffer)
+        @Assert(5, t.bytesRemainingInBuffer)
 
         let r1 = Array(2, repeat: 0_u8)
         var bytesRead = t.read(r1, 0, 2)
         @Expect(2_i64, bytesRead)
         @Expect([1_u8, 2_u8].toData(), Data(r1.slice(0, bytesRead)))
-        @Assert(2_i32, t.position)
-        @Assert(3_i32, t.bytesRemainingInBuffer)
+        @Assert(2, t.position)
+        @Assert(3, t.bytesRemainingInBuffer)
 
         let r2 = Array(10, repeat: 0_u8)
         bytesRead = t.read(r2, 0, 10)
         @Expect(3_i64, bytesRead)
         @Expect([3_u8, 4_u8, 5_u8].toData(), Data(r2.slice(0, bytesRead)))
-        @Assert(5_i32, t.position)
-        @Assert(0_i32, t.bytesRemainingInBuffer)
+        @Assert(5, t.position)
+        @Assert(0, t.bytesRemainingInBuffer)
 
         // further reads yield empty
         let r3 = Array(1, repeat: 0_u8)
         bytesRead = t.read(r3, 0, 1)
         @Expect(0_i64, bytesRead)
-        @Assert(5_i32, t.position)
+        @Assert(5, t.position)
     }
 
     @TestCase
@@ -99,7 +99,7 @@ class TMemoryBufferTransportTest {
         @Assert(0, t.readBuffer.size)
         @Assert(0, t.writeBuffer.size)
         // position remains unchanged (0 here)
-        @Assert(0_i32, t.position)
+        @Assert(0, t.position)
     }
 
     @TestCase
@@ -107,7 +107,7 @@ class TMemoryBufferTransportTest {
         let t = TMemoryBufferTransport([1_u8, 2_u8, 3_u8].toData())
         let r = Array(2, repeat: 0_u8)
         var bytesRead = t.read(r, 0, 2)
-        @Assert(2_i32, t.position)
+        @Assert(2, t.position)
 
         t.reset(readBuffer: [7_u8, 8_u8].toData(), writeBuffer: [9_u8].toData())
         @Assert(1, t.writeBuffer.size)
@@ -115,7 +115,7 @@ class TMemoryBufferTransportTest {
         @Assert(2, t.readBuffer.size)
         @Expect([7_u8, 8_u8].toData(), t.readBuffer)
         // position unchanged
-        @Assert(2_i32, t.position)
+        @Assert(2, t.position)
 
         // bytesRemaining may be negative; read should return empty
         bytesRead = t.read(r, 0, 1)
@@ -129,11 +129,11 @@ class TMemoryBufferTransportTest {
         var bytesRead = t.read(r, 0, 3)
         @Expect(3_i64, bytesRead)
         @Expect([1_u8, 2_u8, 3_u8].toData(), Data(r.slice(0, bytesRead)))
-        @Assert(3_i32, t.position)
+        @Assert(3, t.position)
 
         // now shrink read buffer so remain would be negative without clamp
         t.reset(readBuffer: [9_u8].toData())
-        @Assert(0_i32, t.bytesRemainingInBuffer)
+        @Assert(0, t.bytesRemainingInBuffer)
         let r2 = Array(1, repeat: 0_u8)
         bytesRead = t.read(r2, 0, 1)
         @Expect(0_i64, bytesRead)

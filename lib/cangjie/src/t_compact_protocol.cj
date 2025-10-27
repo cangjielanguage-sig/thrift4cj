@@ -94,7 +94,7 @@ public class TCompactProtocol <: TProtocol {
      * @param dataType The Thrift data type
      * @return The minimum number of bytes required to serialize this type in compact format
      */
-    public func getMinSerializedSize(dataType: TType): Int32 {
+    public func getMinSerializedSize(dataType: TType): Int64 {
         match (dataType.toByte()) {
             case 0 => 0 // TType.STOP
             case 1 => 0 // TType.VOID
@@ -809,7 +809,7 @@ public class TCompactProtocol <: TProtocol {
      * @param _ The byte value (unused parameter)
      * @return Always returns 0 for byte values
      */
-    public func getMinSerializedSize(_: Byte): Int32 {
+    public func getMinSerializedSize(_: Byte): Int64 {
         0
     }
 

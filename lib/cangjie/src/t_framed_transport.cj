@@ -12,18 +12,18 @@ public class TFramedTransport <: TTransport {
     /**
      * @brief 4-byte big-endian frame header length, in bytes
      */
-    public static let HEADER_SIZE: Int32 = 4
+    public static let HEADER_SIZE: Int64 = 4
 
     /**
      * @brief Default maximum allowed frame size, in bytes
      */
-    public static let DEFAULT_MAX_FRAME_SIZE: Int32 = 16384000
+    public static let DEFAULT_MAX_FRAME_SIZE: Int64 = 16384000
 
     private let transport: TTransport
     private var writeBuffer: TByteArrayTransport = TByteArrayTransport()
-    private var maxFrameSize: Int32
-    private var remainingBytesInFrame: Int32 = 0
-    private var headerBuffer: Array<Byte> = Array(Int64(HEADER_SIZE), repeat: 0_u8)
+    private var maxFrameSize: Int64
+    private var remainingBytesInFrame: Int64 = 0
+    private var headerBuffer: Array<Byte> = Array(HEADER_SIZE, repeat: 0_u8)
 
     /**
      * @brief Create a framed transport over an existing transport with a custom size limit.
@@ -32,7 +32,7 @@ public class TFramedTransport <: TTransport {
      */
     public init(transport!: TTransport, maxSize!: Int32) { //cjlint-ignore !G.ITF.04 // The type of parameter is interface, please avoid directly using interface as type parameter, and Try to constrain the generic type by interface as type parameter.
         this.transport = transport
-        maxFrameSize = maxSize
+        maxFrameSize = Int64(maxSize)
     }
 
     /**
@@ -50,7 +50,7 @@ public class TFramedTransport <: TTransport {
      */
     private func readHeader(): Unit {
         let header = transport.readAll(headerBuffer)
-        if (header < Int64(HEADER_SIZE)) {
+        if (header < HEADER_SIZE) {
             close()
             throw TTransportException(TTransportException.CORRUPTED_DATA, "Read a frame header with less than 4 bytes!")
         }
@@ -80,8 +80,8 @@ public class TFramedTransport <: TTransport {
             readHeader()
         }
 
-        let toRead = if (Int64(remainingBytesInFrame) < len) {
-            Int64(remainingBytesInFrame)
+        let toRead = if (remainingBytesInFrame < len) {
+            remainingBytesInFrame
         } else {
             len
         }
@@ -93,7 +93,7 @@ public class TFramedTransport <: TTransport {
                 "Read a frame payload with non equal than the expected size (${toRead})!"
             )
         }
-        remainingBytesInFrame -= Int32(n)
+        remainingBytesInFrame -= n
         n
     }
 
@@ -155,7 +155,7 @@ public class TFramedTransport <: TTransport {
      * @param size Payload size in bytes; only the low 32 bits are encoded
      * @return A 4-byte buffer containing the big-endian representation
      */
-    public static func encodeFrameSize(size: Int32, buffer: Array<Byte>): Unit {
+    public static func encodeFrameSize(size: Int64, buffer: Array<Byte>): Unit {
         buffer[0] = UInt8(0xff & (size >> 24))
         buffer[1] = UInt8(0xff & (size >> 16))
         buffer[2] = UInt8(0xff & (size >> 8))
@@ -167,12 +167,7 @@ public class TFramedTransport <: TTransport {
      * @param data A buffer of exactly 4 bytes representing the frame header
      * @return Decoded payload size in bytes (non-negative)
      */
-    public static func decodeFrameSize(data: Array<Byte>): Int32 {
-        var s: Int32 = 0
-        s = (Int32(data[0] & 0xff) << 24)
-        s |= (Int32(data[1] & 0xff) << 16)
-        s |= (Int32(data[2] & 0xff) << 8)
-        s |= (Int32(data[3] & 0xff))
-        s
+    public static func decodeFrameSize(data: Array<Byte>): Int64 {
+       Int64((Int32(data[0] & 0xff) << 24) | (Int32(data[1] & 0xff) << 16) | (Int32(data[2] & 0xff) << 8) | (Int32(data[3] & 0xff)))
     }
 }

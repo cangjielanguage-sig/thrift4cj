@@ -56,8 +56,8 @@ public open class TStreamTransport <: TEndpointTransport {
         }
         if (let Some(input) <- inputStream) {
             let n = input.read(buffer.slice(offset, len))
-            countConsumedMessageBytes(Int64(n))
-            return Int64(n)
+            countConsumedMessageBytes(n)
+            return n
         }
         throw TTransportException(TTransportException.NOT_OPEN, "Input stream not available")
     }

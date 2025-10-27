@@ -283,7 +283,7 @@ class TByteArrayTransportTest {
         // Test that we can write data up to max size
         let largeData: Data = Data(maxSize) {i => UInt8(i % 256)}
         transport.write(largeData)
-        @Assert(transport.getSize(), Int32(maxSize))
+        @Assert(transport.getSize(), maxSize)
 
         // Test that reading beyond max size throws exception
         let exception = @ExpectThrows[TTransportException]({ 

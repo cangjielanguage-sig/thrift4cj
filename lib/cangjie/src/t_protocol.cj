@@ -301,7 +301,7 @@ public interface TProtocol {
      */
     func ensureReadBytesAvailable(keyType: TType, valueType: TType, count: Int64): Unit {
         let elemSize = getMinSerializedSize(keyType) + getMinSerializedSize(valueType)
-        let size = Int64(elemSize) * count
+        let size = elemSize * count
         getTransport().ensureReadBytesAvailable(size)
     }
 
@@ -311,7 +311,7 @@ public interface TProtocol {
      * @param count The number of elements
      */
     func ensureReadBytesAvailable(elementType: TType, count: Int64): Unit {
-        let size = Int64(getMinSerializedSize(elementType)) * count
+        let size = getMinSerializedSize(elementType) * count
         getTransport().ensureReadBytesAvailable(size)
     }
 
@@ -320,7 +320,7 @@ public interface TProtocol {
      * @param dataType The type to return the minimum amount of bytes needed to serialize it.
      * @return min serialized size
      */
-    func getMinSerializedSize(dataType: TType): Int32
+    func getMinSerializedSize(dataType: TType): Int64
 
     /**
      * @brief Write a boolean field
