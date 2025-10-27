@@ -96,7 +96,12 @@ public class TSocket <: TStreamTransport {
      * @throws Exception If the connection fails
      */
     public func open(): Unit {
-        socket.connect()
+        let connectTimeout: ?Duration = if (timeout > 0) {
+            Duration.millisecond * Int64(timeout)
+        } else {
+            None
+        }
+        socket.connect(timeout: connectTimeout)
     }
 
     /**
