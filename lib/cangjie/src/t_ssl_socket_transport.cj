@@ -134,7 +134,7 @@ public class TSSLSocketTransport <: TEndpointTransport {
         ensureReadBytesAvailable(len)
 
         var remaining = len
-        var currentOffset = offset
+        var currentOffset = offset //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         while (remaining > 0) {
             let n = _tls.read(buffer.slice(currentOffset, remaining))
             if (n <= 0) {

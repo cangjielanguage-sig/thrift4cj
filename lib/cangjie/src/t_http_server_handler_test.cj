@@ -311,7 +311,7 @@ private class EchoProcessor <: TProcessor {
         // Read all available bytes from the underlying transport and write back
         let inTr = input.getTransport()  //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         let outTr = output.getTransport()  //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
-        let chunk = Array(4096, repeat: 0_u8)
+        let chunk = Array(4096, repeat: 0_u8) //cjlint-ignore !G.VAR.02 // Prefer variable to follow the principle of minimizing scope.
         while (true) {
             let bytesRead = inTr.read(chunk, 0, 4096)
             if (bytesRead == 0) {
