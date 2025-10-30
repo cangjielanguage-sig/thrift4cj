@@ -1,6 +1,7 @@
 package thrift4cj
 
 import std.core.Collection
+import std.collection.ArrayList
 import std.core.Iterator
 import std.convert.Parsable
 
@@ -638,7 +639,7 @@ public class TJSONProtocol <: TProtocol {
         }
         readJsonSyntaxChar(QUOTE[0])
 
-        var out: Data = Data()
+        let symbolsList = ArrayList<UInt8>(4096)
         var pendingHigh: Int32 = -1
 
         while (true) {
@@ -648,7 +649,7 @@ public class TJSONProtocol <: TProtocol {
             }
 
             if (ch != BACKSLASH[0]) {
-                out = out.concat([ch])
+                symbolsList.add(ch)
                 continue
             }
 
@@ -656,7 +657,7 @@ public class TJSONProtocol <: TProtocol {
             let e = reader.read()
             if (e != CHAR_U[0]) {
                 let mapped = mapSimpleEscape(e)
-                out = out.concat([mapped])
+                symbolsList.add(mapped)
                 continue
             }
 
@@ -681,17 +682,17 @@ public class TJSONProtocol <: TProtocol {
                     throw TProtocolException(TProtocolException.INVALID_DATA, "Unexpected low surrogate")
                 }
                 let cp = 0x10000 + ((pendingHigh - 0xD800) << 10) + (u - 0xDC00)
-                out = out.concat(encodeCodePointToUtf8(Int32(cp)))
+                symbolsList.add(all: encodeCodePointToUtf8(Int32(cp)))
                 pendingHigh = -1
             } else {
-                out = out.concat(encodeCodePointToUtf8(u))
+                symbolsList.add(all: encodeCodePointToUtf8(u))
             }
         }
 
         if (pendingHigh != -1) {
             throw TProtocolException(TProtocolException.INVALID_DATA, "Expected low surrogate")
         }
-        return out
+        return Data(symbolsList)
     }
     // cjlint-ignore -end !G.FUN.01
 
@@ -921,16 +922,16 @@ public class TJSONProtocol <: TProtocol {
     }
 
     private func readJsonNumericChars(): String {
-        var s = String.empty
+        let charList = ArrayList<UInt8>(20)
         while (true) {
             let pk = tryPeek()
             if (!isJsonNumeric(pk)) {
                 break
             }
             _ = reader.read()
-            s += String.fromUtf8([pk])
+            charList.add(pk)
         }
-        s
+        String.fromUtf8(charList.toArray())
     }
 
     private func tryPeek(): Byte {
@@ -1051,27 +1052,25 @@ public class TJSONProtocol <: TProtocol {
         })
     }
 
-    private func encodeCodePointToUtf8(cp: Int32): Data {
-        var out: Data = Data()
-        if (cp <= 0x7F) {
-            out = out.concat([UInt8(cp)])
+    private func encodeCodePointToUtf8(cp: Int32): ArrayList<UInt8> {
+        return if (cp <= 0x7F) {
+            ArrayList.of([UInt8(cp)])
         } else if (cp <= 0x7FF) {
             let b0 = UInt8(0xC0 | ((cp >> 6) & 0x1F))
             let b1 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1])
+            ArrayList.of([b0, b1])
         } else if (cp <= 0xFFFF) {
             let b0 = UInt8(0xE0 | ((cp >> 12) & 0x0F))
             let b1 = UInt8(0x80 | ((cp >> 6) & 0x3F))
             let b2 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1, b2])
+            ArrayList.of([b0, b1, b2])
         } else {
             let b0 = UInt8(0xF0 | ((cp >> 18) & 0x07))
             let b1 = UInt8(0x80 | ((cp >> 12) & 0x3F))
             let b2 = UInt8(0x80 | ((cp >> 6) & 0x3F))
             let b3 = UInt8(0x80 | (cp & 0x3F))
-            out = out.concat([b0, b1, b2, b3])
+            ArrayList.of([b0, b1, b2, b3])
         }
-        out
     }
 
     /**
