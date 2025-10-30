@@ -319,7 +319,9 @@ class SummaryReporter(TestReporter):
             self._print_bar()
 
     def _http_server_command(self, port):
-        return 'python -m http.server %d' % port
+        # return 'python -m http.server %d' % port
+        # Use current Python executable for cross-platform correctness
+        return '%s -m http.server %d' % (sys.executable, port)
 
     def _print_footer(self):
         fail_count = len(self._expected_failure) + len(self._unexpected_failure)

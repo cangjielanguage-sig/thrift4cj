@@ -18,10 +18,16 @@
 #
 
 import copy
+import os
 
 
 def domain_socket_path(port):
-    return '/tmp/ThriftTest.thrift.%d' % port
+    # return '/tmp/ThriftTest.thrift.%d' % port
+    # On Windows there is no UNIX domain socket path; use a named pipe path instead
+    if os.name == 'nt':
+        return r'\\.\\pipe\\ThriftTest.thrift.%d' % port
+    else:
+        return '/tmp/ThriftTest.thrift.%d' % port
 
 
 def merge_dict(base, update):

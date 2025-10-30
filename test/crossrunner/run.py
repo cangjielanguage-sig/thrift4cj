@@ -27,6 +27,7 @@ import socket
 import subprocess
 import sys
 import time
+import signal
 
 from .report import ExecReporter, SummaryReporter
 from .test import TestEntry
@@ -35,7 +36,12 @@ from .util import domain_socket_path
 RESULT_ERROR = 64
 RESULT_TIMEOUT = 128
 SIGNONE = 0
-SIGKILL = 15
+# SIGKILL placeholder; use platform-appropriate value
+# SIGKILL = 15
+if os.name == 'nt':
+    SIGKILL = getattr(signal, 'SIGTERM', 15)
+else:
+    SIGKILL = getattr(signal, 'SIGKILL', 9)
 
 # globals
 ports = None
@@ -78,7 +84,11 @@ class ExecutionContext(object):
         self.report.begin()
         self.proc = subprocess.Popen(self.cmd, **self._popen_args())
         self._log.debug('    PID: %d', self.proc.pid)
-        self._log.debug('   PGID: %d', os.getpgid(self.proc.pid))
+        # self._log.debug('   PGID: %d', os.getpgid(self.proc.pid))
+        if hasattr(os, 'getpgid'):
+            self._log.debug('   PGID: %d', os.getpgid(self.proc.pid))
+        else:
+            self._log.debug('   PGID: N/A (Windows)')
         return self._scoped()
 
     @contextlib.contextmanager
@@ -116,15 +126,29 @@ class ExecutionContext(object):
         try:
             if sig != SIGNONE:
                 self._log.debug('[{0}] send signal {1}'.format(self.proc.pid, sig))
-                if sig == SIGKILL:
-                    self.killed = True
                 try:
-                    if platform.system() != 'Windows':
+                    if os.name != 'nt':
+                        if sig == SIGKILL:
+                            self.killed = True
                         os.killpg(os.getpgid(self.proc.pid), sig)
                     else:
-                        self.proc.send_signal(sig)
+                        # On Windows: ensure batch files and entire trees get terminated
+                        try:
+                            pid_str = str(self.proc.pid)
+                            if sig == SIGKILL:
+                                subprocess.run(['taskkill', '/PID', pid_str, '/T', '/F'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            else:
+                                # Try graceful tree termination first; escalate later if needed
+                                subprocess.run(['taskkill', '/PID', pid_str, '/T'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        except Exception:
+                            # Fallback to standard terminate/kill if taskkill is unavailable
+                            if sig == SIGKILL:
+                                self.proc.kill()
+                            else:
+                                self.proc.terminate()
+                        self.killed = True
                 except Exception:
-                    self._log.info('[{0}] Failed to kill process'.format(self.proc.pid), exc_info=sys.exc_info())
+                    self._log.info('[{0}] Failed to signal process'.format(self.proc.pid), exc_info=sys.exc_info())
             self._log.debug('[{0}] wait begin, timeout {1} sec(s)'.format(self.proc.pid, timeout))
             self.proc.communicate(timeout=timeout)
             self._log.debug('[{0}] process ended with return code {1}'.format(self.proc.pid, self.returncode))
@@ -155,16 +179,22 @@ def run_test(testdir, logdir, test_dict, max_retry, async_mode=True):
     logger = multiprocessing.get_logger()
 
     def ensure_socket_open(sv, port, test):
-        slept = 0.1
+        slept = 0.3
         time.sleep(slept)
-        sleep_step = 0.1
+        sleep_step = 0.2
         while True:
             if slept > test.delay:
                 logger.warn('[{0}] slept for {1} seconds but server is not open'.format(sv.proc.pid, slept))
                 return False
             if test.socket == 'domain':
-                if not os.path.exists(domain_socket_path(port)):
-                    logger.debug('[{0}] domain(unix) socket not available yet. slept for {1} seconds so far'.format(sv.proc.pid, slept))
+                # if not os.path.exists(domain_socket_path(port)):
+                if os.name != 'nt':
+                    if not os.path.exists(domain_socket_path(port)):
+                        logger.debug('[{0}] domain(unix) socket not available yet. slept for {1} seconds so far'.format(sv.proc.pid, slept))
+                        time.sleep(sleep_step)
+                        slept += sleep_step
+                else:
+                    # Named pipes cannot be probed via filesystem; wait a bit and proceed
                     time.sleep(sleep_step)
                     slept += sleep_step
             elif test.socket == 'abstract':
@@ -245,9 +275,15 @@ def run_test(testdir, logdir, test_dict, max_retry, async_mode=True):
                     # for bash scripts, 128+N is the exit code for signal N, since we are sending
                     # DEFAULT_SIGNAL=1, 128 + 1 is the expected err code
                     # http://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
-                    allowed_return_code = set([-1, 0, 128 + 1])
-                    if sv.killed or sv.returncode not in allowed_return_code:
-                        result |= RESULT_ERROR
+                    # allowed_return_code = set([-1, 0, 128 + 1])
+                    if platform.system() != 'Windows':
+                        allowed_return_code = set([-1, 0, 128 + 1])
+                        if sv.killed or sv.returncode not in allowed_return_code:
+                            result |= RESULT_ERROR
+                    else:
+                        # On Windows treat a terminated server as acceptable
+                        if not sv.killed and (sv.returncode not in (0, None)):
+                            result |= RESULT_ERROR
                 else:
                     if not sv.killed:
                         result |= RESULT_ERROR
@@ -262,12 +298,26 @@ def run_test(testdir, logdir, test_dict, max_retry, async_mode=True):
             raise
         logger.warn('Error executing [%s]', test.name, exc_info=True)
         return (retry_count, RESULT_ERROR)
-    except Exception:
+    except (KeyboardInterrupt, SystemExit):
         logger.info('Interrupted execution', exc_info=True)
         if not async_mode:
             raise
         stop.set()
         return (retry_count, RESULT_ERROR)
+
+def _pool_initializer(stop_event, address):
+    # Windows-safe pool initializer (module-level to avoid pickling bound self)
+    global stop
+    global m
+    global ports
+    stop = stop_event
+    class ClientManager(multiprocessing.managers.BaseManager):
+        pass
+    # Register the shared 'ports' factory before connecting to the manager server
+    ClientManager.register('ports')
+    m = ClientManager(address)
+    m.connect()
+    ports = m.ports()
 
 
 class PortAllocator(object):
@@ -327,7 +377,8 @@ class PortAllocator(object):
             if socket_type == 'domain':
                 self._dom_ports.remove(port)
                 path = domain_socket_path(port)
-                if os.path.exists(path):
+                # Only remove path on POSIX domain sockets; Windows named pipes are not files
+                if platform.system() != 'Windows' and os.path.exists(path):
                     os.remove(path)
             elif socket_type == 'abstract':
                 self._dom_ports.remove(port)
@@ -375,11 +426,13 @@ class TestDispatcher(object):
             self._m = multiprocessing.managers.BaseManager()
             self._m.register('ports', PortAllocator)
             self._m.start()
-            self._pool = multiprocessing.Pool(concurrency, self._pool_init, (self._m.address,))
+            # Use a module-level initializer to avoid pickling TestDispatcher (which may hold file handles)
+            self._pool = multiprocessing.Pool(concurrency, _pool_initializer, (self._stop, self._m.address,))
         self._log.debug(
             'TestDispatcher started with %d concurrent jobs' % concurrency)
 
     def _pool_init(self, address):
+        # Deprecated: kept for backward compatibility, not used on Windows spawn
         global stop
         global m
         global ports

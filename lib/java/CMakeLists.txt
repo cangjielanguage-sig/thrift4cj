@@ -24,7 +24,7 @@ if(ANDROID)
         OUTPUT ${THRIFT_AAR}
         COMMAND ${GRADLE_EXECUTABLE}
             -p "${CMAKE_CURRENT_SOURCE_DIR}/android"
-            "-PbuildDir=${CMAKE_CURRENT_BINARY_DIR}/android/build" assemble
+            "-PbuildDir=${CMAKE_CURRENT_SOURCE_DIR}/android/build" assemble
     )
     add_custom_target(thrift_aar ALL DEPENDS ${THRIFT_AAR})
 
@@ -50,18 +50,19 @@ else()
 
     file(GLOB_RECURSE THRIFTJAVA_SOURCES LIST_DIRECTORIES false
         "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
-    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/build/libs/libthrift.jar"
+    
+add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/build/libs/libthrift-${thrift_VERSION}.jar"
         COMMENT "Building Java library using Gradle"
         COMMAND ${GRADLE_EXECUTABLE} ${GRADLE_OPTS} assemble
             --console=plain --no-daemon
             -Prelease=${PRELEASE}
             -Pthrift.version=${thrift_VERSION}
-            "-Pbuild.dir=${CMAKE_CURRENT_BINARY_DIR}/build"
+            "-Pbuild.dir=${CMAKE_CURRENT_SOURCE_DIR}/build"
         DEPENDS ${THRIFTJAVA_SOURCES}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
     add_custom_target(ThriftJava ALL
-        DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/build/libs/libthrift.jar")
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/build/libs/libthrift-${thrift_VERSION}.jar")
 
     # Enable publishing from CMake if the publishing information is provided
     add_custom_target(MavenPublish
@@ -71,7 +72,7 @@ else()
             --console=plain --no-daemon
             -Prelease=${PRELEASE}
             -Pthrift.version=${thrift_VERSION}
-            "-Pbuild.dir=${CMAKE_CURRENT_BINARY_DIR}/build"
+            "-Pbuild.dir=${CMAKE_CURRENT_SOURCE_DIR}/build"
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
@@ -93,7 +94,7 @@ else()
                 --console=plain --no-daemon
                 -Prelease=${PRELEASE}
                 -Pthrift.version=${thrift_VERSION}
-                "-Pbuild.dir=${CMAKE_CURRENT_BINARY_DIR}/build"
+                "-Pbuild.dir=${CMAKE_CURRENT_SOURCE_DIR}/build"
                 "-Pthrift.compiler=${THRIFT_COMPILER}"
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif()

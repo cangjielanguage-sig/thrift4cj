@@ -109,6 +109,7 @@ endif()
 
 if(BUILD_JAVA)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/lib/java)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/test/java)
 endif()
 
 if(BUILD_JAVASCRIPT)
@@ -132,6 +133,7 @@ endif()
 
 if(BUILD_CANGJIE)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/lib/cangjie)
+	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/test/cangjie)
     if(NOT WITH_OPENSSL)
             message(WARNING "OpenSSL not found or disabled: SSL/TLS-related Cangjie tests would fail !")
     endif()
@@ -142,5 +144,22 @@ endif()
 
 # Create the uninstall target
 add_custom_target(uninstall "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/build/cmake/uninstall.cmake")
+
+set(_CROSSTEST_OPTS)
+
+if(WIN32)
+  set(_CROSSTEST_OPTS --config tests-win.json --jobs 8 --server cangjie,java --client cangjie,java)
+else()
+  set(_CROSSTEST_OPTS --config tests.json --server cangjie,java --client cangjie,java)
+endif()
+
+add_custom_target(crosstests
+    COMMAND ${PYTHON_EXECUTABLE} test.py ${_CROSSTEST_OPTS}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/test
+)
+add_dependencies(crosstests ThriftCangjiePrecross ThriftJavaPrecross)
+
+add_custom_target(benchmarks)
+add_dependencies(benchmarks ThriftJavaBenchmark ThriftCangjieBenchmark)
 
 PRINT_CONFIG_SUMMARY()

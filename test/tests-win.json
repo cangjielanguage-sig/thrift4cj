@@ -1,0 +1,133 @@
+[
+  {
+    "name": "cangjie",
+    "join_args": false,
+    "server": {
+      "delay": 30,
+      "command": [
+        "target\\release\\bin\\main.exe",
+        "-type",
+		"server"
+      ],
+      "protocols": [
+        "binary:multi",
+        "compact:multic",
+        "json:multij"
+      ]
+    },
+    "client": {
+      "timeout": 30,
+      "command": [
+        "target\\release\\bin\\main.exe",
+        "-type",
+		"client"
+      ],
+      "transports": [
+        "http"
+      ],
+      "protocols": [
+        "multi:binary",
+        "multic:compact",
+        "multij:json"
+      ]
+    },
+    "transports": [
+      "buffered",
+      "framed",
+      "framed:fastframed"
+    ],
+    "sockets": [
+      "ip",
+      "ip-ssl"
+    ],
+    "protocols": [
+      "binary",
+      "compact",
+      "json",
+      "multi",
+      "multic",
+      "multij"
+    ],
+    "workdir": "./cangjie"
+  },
+  {
+    "name": "go",
+    "server": {
+      "command": [
+        "testserver.exe",
+        "--certPath=../../keys"
+      ]
+    },
+    "client": {
+      "timeout": 30,
+      "command": [
+        "testclient.exe"
+      ]
+    },
+    "transports": [
+      "buffered",
+      "framed",
+      "http",
+      "zlib"
+    ],
+    "sockets": [
+      "ip",
+      "ip-ssl"
+    ],
+    "protocols": [
+      "binary",
+      "compact",
+      "json",
+      "header"
+    ],
+    "workdir": "go/bin"
+  },
+  {
+    "name": "java",
+    "join_args": false,
+    "server": {
+      "delay": 25,
+      "command": [
+        "build/runserver.bat"
+      ],
+      "protocols": [
+        "binary:multi",
+        "compact:multic",
+        "json:multij"
+      ]
+    },
+    "client": {
+      "timeout": 30,
+      "command": [
+        "build/runclient.bat"
+      ],
+      "transports": [
+        "http"
+      ],
+      "protocols": [
+        "multi:binary",
+        "multic:compact",
+        "multij:json"
+      ]
+    },
+    "transports": [
+      "buffered",
+      "framed",
+      "framed:fastframed",
+      "zlib"
+    ],
+    "sockets": [
+      "ip",
+      "ip-ssl"
+    ],
+    "protocols": [
+      "binary",
+      "compact",
+      "json",
+      "multi",
+      "multic",
+      "multij"
+    ],
+    "workdir": "../lib/java"
+  }
+]

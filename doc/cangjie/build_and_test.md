@@ -61,7 +61,7 @@ The JDK and Gradle are required to run the Java benchmarks. The project was deve
 The project was tested with Gradle 8.5. Download and install latest gradle from
 
 - [services.gradle.org/ distributions](https://services.gradle.org/distributions/)
-    - [gradle-8.5-bin.zip](https://services.gradle.org/distributions/gradle-8.5-bin.zip)
+  - [gradle-8.5-bin.zip](https://services.gradle.org/distributions/gradle-8.5-bin.zip)
 
 ### OpenSSL
 
@@ -99,9 +99,10 @@ Golang, Rust are required to run run additional cross tests against Cangjie libr
 Microsoft Visual Studio is a recommended tool to build the compiler on Windows. Download and install Visual Studio 2022 Community Edition:
 
 - https://visualstudio.microsoft.com/vs/
-    - Choose "Community 2022" from dropdown list
+  - Choose "Community 2022" from dropdown list
 
 During setup choose "Desktop development with C++" and select following features:
+
 - ![Visual Studio Installation Details](images/visual-studio-installation-details.png)
 
 ### OpenSSL
@@ -109,31 +110,31 @@ During setup choose "Desktop development with C++" and select following features
 Use OpenSSL for Windows. Download and install Win64 OpenSSL v3.5.3:
 
 - [Win32/Win64 OpenSSL](https://slproweb.com/products/Win32OpenSSL.html)
-    - [Win64OpenSSL-3_5_3.msi](https://slproweb.com/download/Win64OpenSSL-3_5_3.msi)
+  - [Win64OpenSSL-3_5_3.msi](https://slproweb.com/download/Win64OpenSSL-3_5_3.msi)
 
 ### Bison
 
 Use Flex and Bison for Microsoft Windows. Download and install the latest release 2.5.25:
 
 - [WinFlexBison - Flex and Bison for Microsoft Windows](https://github.com/lexxmark/winflexbison/releases)
-    - [win_flex_bison-2.5.25.zip](https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip)
-        - Unzip the archive to the local directory and add this path to the PATH enviroment variable.
+  - [win_flex_bison-2.5.25.zip](https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip)
+    - Unzip the archive to the local directory and add this path to the PATH enviroment variable.
 
 ### CMake
 
 Use CMake for Windows. Download and install the latest release 4.1.1:
 
 - [CMake](https://cmake.org/download/)
-    - [cmake-4.1.1-windows-x86_64.msi](https://github.com/Kitware/CMake/releases/download/v4.1.1/cmake-4.1.1-windows-x86_64.msi)
-        - Check option "Add CMake to system PATH" during the installation process.
+  - [cmake-4.1.1-windows-x86_64.msi](https://github.com/Kitware/CMake/releases/download/v4.1.1/cmake-4.1.1-windows-x86_64.msi)
+    - Check option "Add CMake to system PATH" during the installation process.
 
 ### Git for Windows
 
 Git for Windows. Download and install the latest version 2.51.0:
 
 - [Git for Windows](https://git-scm.com/downloads/win)
-    - [Git-2.51.0-64-bit.exe](https://github.com/git-for-windows/git/releases/download/v2.51.0.windows.1/Git-2.51.0-64-bit.exe)
-        - Install Git Bash
+  - [Git-2.51.0-64-bit.exe](https://github.com/git-for-windows/git/releases/download/v2.51.0.windows.1/Git-2.51.0-64-bit.exe)
+    - Install Git Bash (NOTE: add installation directoty to PATH env variable!)
 
 ## Getting Started
 
@@ -262,6 +263,16 @@ $ cjpm test --no-color --show-all-output --no-progress
 
 This command runs all unit tests and displays the total number of tests.
 
+### Run Cross Tests (via CMD.exe)
+
+- Open cmd.exe
+- Change directory to the top of the repository
+- Execute `cangjie-run-crosstests-via-cmake.cmd`
+
+```GitBash
+cangjie-run-crosstests-via-cmake.cmd
+```
+
 ## Test Coverage
 
 To generate test coverage reports, follow the steps below.
@@ -337,6 +348,16 @@ $ ./gradlew clean run
 ```
 
 The output will contain a table with information about the average serialization time, allowing you to compare performance between Cangjie and Java implementations.
+
+### Run Benchmarks in Windows (both Cangjie and Java)
+
+- Open cmd.exe
+- Change directory to the top of the repository
+- Execute `cangjie-run-benchmarks-via-cmake.cmd`
+
+```GitBash
+cangjie-run-benchmarks-via-cmake.cmd
+```
 
 ## Running Tutorial
 

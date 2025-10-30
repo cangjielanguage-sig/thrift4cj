@@ -47,13 +47,11 @@ ROOT_DIR = os.path.dirname(os.path.realpath(os.path.dirname(__file__)))
 TEST_DIR_RELATIVE = 'test'
 TEST_DIR = os.path.join(ROOT_DIR, TEST_DIR_RELATIVE)
 FEATURE_DIR_RELATIVE = os.path.join(TEST_DIR_RELATIVE, 'features')
-CONFIG_FILE = 'tests.json'
 
-
-def run_cross_tests(server_match, client_match, jobs, skip_known_failures, only_known_failures, retry_count, regex):
+def run_cross_tests(server_match, client_match, jobs, skip_known_failures, only_known_failures, retry_count, regex, options_config):
     logger = multiprocessing.get_logger()
     logger.debug('Collecting tests')
-    with open(os.path.join(TEST_DIR, CONFIG_FILE), 'r') as fp:
+    with open(os.path.join(TEST_DIR, options_config), 'r') as fp:
         j = json.load(fp)
     tests = crossrunner.collect_cross_tests(j, server_match, client_match, regex)
     if not tests:
@@ -83,13 +81,13 @@ def run_cross_tests(server_match, client_match, jobs, skip_known_failures, only_
         return False
 
 
-def run_feature_tests(server_match, feature_match, jobs, skip_known_failures, only_known_failures, retry_count, regex):
+def run_feature_tests(server_match, feature_match, jobs, skip_known_failures, only_known_failures, retry_count, regex, options_config):
     basedir = os.path.join(ROOT_DIR, FEATURE_DIR_RELATIVE)
     logger = multiprocessing.get_logger()
     logger.debug('Collecting tests')
-    with open(os.path.join(TEST_DIR, CONFIG_FILE), 'r') as fp:
+    with open(os.path.join(TEST_DIR, options_config), 'r') as fp:
         j = json.load(fp)
-    with open(os.path.join(basedir, CONFIG_FILE), 'r') as fp:
+    with open(os.path.join(basedir, options_config), 'r') as fp:
         j2 = json.load(fp)
     tests = crossrunner.collect_feature_tests(j, j2, server_match, feature_match, regex)
     if not tests:
@@ -133,6 +131,8 @@ def main(argv):
                         help='list of servers to test')
     parser.add_argument('--client', default='', nargs='*',
                         help='list of clients to test')
+    parser.add_argument('--config', default='tests.json',
+                        help="path to test configuration file (default: 'tests.json')")
     parser.add_argument('-F', '--features', nargs='*', default=None,
                         help='run server feature tests instead of cross language tests')
     parser.add_argument('-R', '--regex', help='test name pattern to run')
@@ -178,11 +178,11 @@ def main(argv):
         features = options.features or ['.*']
         res = run_feature_tests(server_match, features, options.jobs,
                                 options.skip_known_failures, options.only_known_failures,
-                                options.retry_count, options.regex)
+                                options.retry_count, options.regex, options.config)
     else:
         res = run_cross_tests(server_match, client_match, options.jobs,
                               options.skip_known_failures, options.only_known_failures,
-                              options.retry_count, options.regex)
+                              options.retry_count, options.regex, options.config)
     return 0 if res else 1
 
 
