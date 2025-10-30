@@ -1,11 +1,13 @@
 package thrift_benchmark_cangjie
 
+import std.runtime.gc
 import thrift_benchmark_cangjie.jobs.*
 
 // Benchmarks can be executed in two different ways:
 //
-// 1. cjpm run
+// 1.1 "cjpm run" without arguments (then the field "platform" in the JSON report will be "unknown_platform" value)
 //    - Executes the "main" function and prints total execution time and average iteration time.
+// 1.2 cjpm run --run-args="--platform _some_platform_name_", where _some_platform_name_ is "Linux_x64" or "Darwing" or "Win_x64" or "Linux_ARM"
 //
 // 2. cjpm bench
 //    - Executes tests from this project and prints a detailed table with:
@@ -14,50 +16,88 @@ import thrift_benchmark_cangjie.jobs.*
 //      - Coefficient of variation of the median
 //      - Mean latency
 //
-main(): Unit {
-    println("====================")
-    BenchmarkRunner.printResult("Write to JSON Protocol", BenchmarkRunner.run(JsonProtocolBenchmarkJob(), 1000, 2000))
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to binary Protocol", BenchmarkRunner.run(BinaryProtocolBenchmarkJob(), 1000, 2000))
+main(args: Array<String>): Unit {
+    let config = Config.createInstance(args)
+    let consolePrinter = BenchmarkDisplayResultConsolePrinter()
+    let jsonSaver = BenchmarkDisplayResultJsonFileOutput("../_benchmark_reports", config)
 
-    println("====================")
-    BenchmarkRunner.printResult("Byte Write to Binary Protocol",
-        BenchmarkRunner.run(BinaryProtocolByteWriteBenchmarkJob(), 1000, 2000))
+    let protocolTypesForTest = [ProtocolType.BINARY_PROTOCOL, ProtocolType.COMPACT_PROTOCOL, ProtocolType.JSON_PROTOCOL]
+    let transportTypesForTest = [TransportType.PAGED_BYTE_ARRAY_TRANSPORT, TransportType.BYTE_ARRAY_TRANSPORT,
+        TransportType.NULL_TRANSPORT]
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (full)",
-        BenchmarkRunner.run(CompactProtocolBenchmarkJob(), 1000, 5000))
+    // Write/Read benchmarking for all protocol + all transports
+    for (protocolType in protocolTypesForTest) {
+        for (transportType in transportTypesForTest) {
+            let transport = createTransport(transportType, config)
+            jsonSaver.handle(
+                consolePrinter.handle(
+                    runBenchmarkJob(
+                        ProtocolWriteReadBenchmarkJob(createProtocol(protocolType, transport),
+                            createProtocol(protocolType, transport), config), config)))
+        }
+    }
+    gc()
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol: writeStruct",
-        BenchmarkRunner.run(CompactProtocolBenchmark1Job(), 1000, 5000))
+    // Single byte write for all protocol + all transports
+    for (protocolType in protocolTypesForTest) {
+        for (transportType in transportTypesForTest) {
+            let transport = createTransport(transportType, config)
+            jsonSaver.handle(
+                consolePrinter.handle(
+                    runBenchmarkJob(ProtocolWriteByteBenchmarkJob(createProtocol(protocolType, transport), config),
+                        config)))
+        }
+    }
+    gc()
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol: writeInt64",
-        BenchmarkRunner.run(CompactProtocolBenchmark2Job(), 1000, 5000))
+    // Empty structure write for all protocol + all transports
+    for (protocolType in protocolTypesForTest) {
+        for (transportType in transportTypesForTest) {
+            let transport = createTransport(transportType, config)
+            jsonSaver.handle(
+                consolePrinter.handle(
+                    runBenchmarkJob(ProtocolWriteEmptyStructBenchmarkJob(createProtocol(protocolType, transport), config),
+                        config)))
+        }
+    }
+    gc()
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol: writeString",
-        BenchmarkRunner.run(CompactProtocolBenchmark3Job(), 1000, 5000))
+    // Int64 value write for all protocol + all transports
+    for (protocolType in protocolTypesForTest) {
+        for (transportType in transportTypesForTest) {
+            let transport = createTransport(transportType, config)
+            jsonSaver.handle(
+                consolePrinter.handle(
+                    runBenchmarkJob(ProtocolWriteInt64BenchmarkJob(createProtocol(protocolType, transport), config),
+                        config)))
+        }
+    }
+    gc()
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (4): Int64 conversion (light)",
-        BenchmarkRunner.run(CompactProtocolBenchmark4Job(), 1000, 5000))
+    // String value write for all protocol + all transports
+    for (protocolType in protocolTypesForTest) {
+        for (transportType in transportTypesForTest) {
+            let transport = createTransport(transportType, config)
+            jsonSaver.handle(
+                consolePrinter.handle(
+                    runBenchmarkJob(ProtocolWriteStringBenchmarkJob(createProtocol(protocolType, transport), config),
+                        config)))
+        }
+    }
+    gc()
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (5): Int64 conversion (full)",
-        BenchmarkRunner.run(CompactProtocolBenchmark5Job(), 1000, 5000))
+    // Some arbitary micro-benchmarks
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (6): fill Array",
-        BenchmarkRunner.run(CompactProtocolBenchmark6Job(), 1000, 5000))
+    jsonSaver.handle(consolePrinter.handle(runBenchmarkJob(CompactProtocolInt64ToZigZagBenchmarkJob(config), config)))
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (7): fill ArrayList",
-        BenchmarkRunner.run(CompactProtocolBenchmark7Job(), 1000, 5000))
+    jsonSaver.handle(consolePrinter.handle(runBenchmarkJob(EncodeInt64ToCompactFormBenchmarkJob(), config)))
 
-    println("====================")
-    BenchmarkRunner.printResult("Write to Compact Protocol (8): i64ToZigZag",
-        BenchmarkRunner.run(CompactProtocolBenchmark8Job(), 1000, 5000))
+    jsonSaver.handle(consolePrinter.handle(runBenchmarkJob(EncodeInt64ToCompactFormInArrayBenchmarkJob(), config)))
+
+    jsonSaver.handle(consolePrinter.handle(runBenchmarkJob(FillArrayBenchmarkJob(config), config)))
+
+    jsonSaver.handle(consolePrinter.handle(runBenchmarkJob(FillArrayListBenchmarkJob(config), config)))
+
+    jsonSaver.saveToFile()
 }

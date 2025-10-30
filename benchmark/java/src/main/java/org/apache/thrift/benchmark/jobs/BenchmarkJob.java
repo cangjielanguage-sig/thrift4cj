@@ -7,5 +7,15 @@ public interface BenchmarkJob {
      * in the init() constructor of the class that implement this interface.
      */
     void runIteration();
+
+    String getBenchmarkName();
+
+    default String getProtocolName() {
+        return "";
+    }
+
+    default String getTransportName() {
+        return "";
+    }
 }
 
