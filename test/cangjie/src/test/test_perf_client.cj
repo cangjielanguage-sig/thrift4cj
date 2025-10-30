@@ -8,11 +8,13 @@ import std.env.exit
 import std.time.MonoTime
 import std.net.TcpSocket
 import std.math.abs
+import std.math.sqrt
 import std.fs.Path
 import std.fs.File
 import std.fs.exists
 import std.collection.map
 import std.collection.forEach
+import std.sort.sort
 import thrift4cj.TTransport
 import thrift4cj.TByteArrayTransport
 import thrift4cj.Data
@@ -87,6 +89,7 @@ public class TestPerfClient {
         var timeMax: Int64 = 0
         var timeTot: Int64 = 0
         var returnCode: Int32 = 0
+        let times = ArrayList<Int64>()
 
         if (multithreading) {
             let futures = 0..numTests |>
@@ -109,6 +112,7 @@ public class TestPerfClient {
                     timeMax = tot
                 }
                 timeTot += tot
+                times.add(tot)
             }
         } else {
             for (test in 0..numTests) {
@@ -125,12 +129,60 @@ public class TestPerfClient {
                     timeMax = tot
                 }
                 timeTot += tot
+                times.add(tot)
             }
         }
         let timeAvg: Int64 = timeTot / Int64(numTests)
+
+        // Calculate median
+        sort(times)
+        let median: Int64 = if (times.size % 2 == 0) {
+            (times[times.size / 2 - 1] + times[times.size / 2]) / 2
+        } else {
+            times[times.size / 2]
+        }
+
+        // Calculate standard deviation
+        let avgFloat = Float64(timeAvg)
+        let variance = if (numTests > 1) {
+            var varianceSum: Float64 = 0.0
+            for (t in times) {
+                let diff = Float64(t) - avgFloat
+                varianceSum += diff * diff
+            }
+            varianceSum / Float64(times.size - 1)
+        } else {
+            0.0
+        }
+        let stdDev: Float64 = sqrt(variance)
+
+        // Calculate Relative Error (Coefficient of Variation)
+        let relativeError: Float64 = if (avgFloat > 0.0) {
+            (stdDev / avgFloat) * 100.0
+        } else {
+            0.0
+        }
+
+        // Calculate Relative Standard Error
+        let n = Float64(times.size)
+        let stdError: Float64 = if (n > 0.0) {
+            stdDev / sqrt(n)
+        } else {
+            0.0
+        }
+        let relativeStdError: Float64 = if (avgFloat > 0.0 && n > 0.0) {
+            (stdError / avgFloat) * 100.0
+        } else {
+            0.0
+        }
+
         println("Min time: " + (timeMin / 1000).toString() + "us")
         println("Max time: " + (timeMax / 1000).toString() + "us")
         println("Avg time: " + (timeAvg / 1000).toString() + "us")
+        println("Median: " + (median / 1000).toString() + "us")
+        println("Stddev: " + (stdDev / 1000.0).toString() + "us")
+        println("Err: \u{00b1}" + (stdError / 1000.0).toString()+ "us")
+        println("Err%: \u{00b1}" + relativeStdError.toString() + "%")
         println("Total time: " + (timeTot / 1000).toString() + "us")
 
         exit(Int64(returnCode))

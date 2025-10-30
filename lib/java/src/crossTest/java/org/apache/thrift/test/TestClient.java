@@ -22,6 +22,7 @@ package org.apache.thrift.test;
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -214,6 +215,7 @@ public class TestClient {
     long timeMin = 0;
     long timeMax = 0;
     long timeTot = 0;
+    List<Long> times = new ArrayList<Long>();
 
     int returnCode = 0;
     for (int test = 0; test < numTests; ++test) {
@@ -790,6 +792,7 @@ public class TestClient {
           timeMax = tot;
         }
         timeTot += tot;
+        times.add(tot);
 
       } catch (Exception x) {
         System.out.printf("*** FAILURE ***\n");
@@ -802,9 +805,41 @@ public class TestClient {
 
     long timeAvg = timeTot / numTests;
 
+    // Calculate median
+    Collections.sort(times);
+    long timeMedian;
+    int size = times.size();
+    if (size % 2 == 0) {
+      timeMedian = (times.get(size / 2 - 1) + times.get(size / 2)) / 2;
+    } else {
+      timeMedian = times.get(size / 2);
+    }
+
+    // Calculate standard deviation
+    double variance = 0.0;
+    if (numTests > 1) {
+        for (long time : times) {
+            double diff = time - timeAvg;
+            variance += diff * diff;
+        }
+        variance /= (numTests - 1);
+    }
+    double timeStdDev = Math.sqrt(variance);
+
+    // Calculate Relative Standard Error (RSE)
+    double standardError = timeStdDev / Math.sqrt(numTests);
+    double relativeStandardError = 0.0;
+    if (timeAvg != 0) {
+      relativeStandardError = (standardError / timeAvg) * 100.0;
+    }
+
     System.out.println("Min time: " + timeMin / 1000 + "us");
     System.out.println("Max time: " + timeMax / 1000 + "us");
     System.out.println("Avg time: " + timeAvg / 1000 + "us");
+    System.out.println("Median: " + timeMedian / 1000 + "us");
+    System.out.println("Stddev: " + (long)(timeStdDev / 1000) + "us");
+    System.out.println("Err: \u00b1" + String.format("%.5f", standardError / 1000.0) + "us");
+    System.out.println("Err%: \u00b1" + String.format("%.5f", relativeStandardError) + "%");
     System.out.println("Total time: " + timeTot / 1000 + "us");
 
     try {
