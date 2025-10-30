@@ -55,8 +55,8 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         let out = Array(0, repeat: 0_u8)
-        let bytesRead = tr.readAll(out, 0, 0)
-        @Assert(0_i64, bytesRead)
+        let bytesRead3 = tr.readAll(out, 0, 0)
+        @Assert(0_i64, bytesRead3)
     }
 
     @TestCase
@@ -74,9 +74,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(6, repeat: 0_u8)
-        let bytesRead = tr.read(buffer, 2, 2)
+        let bytesRead2 = tr.read(buffer, 2, 2)
 
-        @Assert(2_i64, bytesRead)
+        @Assert(2_i64, bytesRead2)
         @Assert(0_u8, buffer[0]) // offset area should be unchanged
         @Assert(0_u8, buffer[1]) // offset area should be unchanged
         @Assert(1_u8, buffer[2]) // data starts at offset
@@ -91,9 +91,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.read(buffer, 0, 0)
+        let zeroBytesRead = tr.read(buffer, 0, 0)
 
-        @Assert(0_i64, bytesRead)
+        @Assert(0_i64, zeroBytesRead)
     }
 
     @TestCase
@@ -118,9 +118,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.read(buffer)
+        let threeBytesRead = tr.read(buffer)
 
-        @Assert(3_i64, bytesRead)
+        @Assert(3_i64, threeBytesRead)
         @Assert(1_u8, buffer[0])
         @Assert(2_u8, buffer[1])
         @Assert(3_u8, buffer[2])
@@ -137,9 +137,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src, plan: plan)
 
         var buffer: Array<Byte> = Array(6, repeat: 0_u8)
-        let bytesRead = tr.readAll(buffer, 0, 6)
+        let sixBytesRead = tr.readAll(buffer, 0, 6)
 
-        @Assert(6_i64, bytesRead)
+        @Assert(6_i64, sixBytesRead)
         @Assert(97_u8, buffer[0])
         @Assert(98_u8, buffer[1])
         @Assert(99_u8, buffer[2])
@@ -154,9 +154,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(6, repeat: 0_u8)
-        let bytesRead = tr.readAll(buffer, 2, 2)
+        let twoBytesRead = tr.readAll(buffer, 2, 2)
 
-        @Assert(2_i64, bytesRead)
+        @Assert(2_i64, twoBytesRead)
         @Assert(0_u8, buffer[0]) // offset area should be unchanged
         @Assert(0_u8, buffer[1]) // offset area should be unchanged
         @Assert(1_u8, buffer[2]) // data starts at offset
@@ -171,9 +171,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.readAll(buffer, 0, 0)
+        let zeroBytes = tr.readAll(buffer, 0, 0)
 
-        @Assert(0_i64, bytesRead)
+        @Assert(0_i64, zeroBytes)
     }
 
     @TestCase
@@ -193,9 +193,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.readAll(buffer)
+        let threeBytes = tr.readAll(buffer)
 
-        @Assert(3_i64, bytesRead)
+        @Assert(3_i64, threeBytes)
         @Assert(1_u8, buffer[0])
         @Assert(2_u8, buffer[1])
         @Assert(3_u8, buffer[2])
@@ -257,9 +257,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.read(buffer, 0, -1)
+        let emptyRead = tr.read(buffer, 0, -1)
 
-        @Assert(0_i64, bytesRead)
+        @Assert(0_i64, emptyRead)
     }
 
     @TestCase
@@ -268,9 +268,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(3, repeat: 0_u8)
-        let bytesRead = tr.readAll(buffer, 0, -1)
+        let noBytes = tr.readAll(buffer, 0, -1)
 
-        @Assert(0_i64, bytesRead)
+        @Assert(0_i64, noBytes)
     }
 
     @TestCase
@@ -279,9 +279,9 @@ public class TTransportTest {
         let tr = StubTransport(source: src)
 
         var buffer: Array<Byte> = Array(5, repeat: 0_u8)
-        let bytesRead = tr.read(buffer, 0, 5)
+        let twoBytes = tr.read(buffer, 0, 5)
 
-        @Assert(2_i64, bytesRead) // Only 2 bytes available
+        @Assert(2_i64, twoBytes) // Only 2 bytes available
         @Assert(1_u8, buffer[0])
         @Assert(2_u8, buffer[1])
         @Assert(0_u8, buffer[2]) // Rest unchanged

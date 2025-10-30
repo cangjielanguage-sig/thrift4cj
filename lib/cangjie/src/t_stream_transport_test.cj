@@ -29,19 +29,19 @@ class TStreamTransportTest {
         let t = TStreamTransport(inputStream: inp)
 
         let r1 = Array(3, repeat: 0_u8)
-        var bytesRead = t.read(r1, 0, 3)
+        let bytesRead = t.read(r1, 0, 3)
         @Expect(3_i64, bytesRead)
         @Assert(3, r1.size)
         @Expect("abc".toData(), Data(r1.slice(0, bytesRead)))
 
         let r2 = Array(10, repeat: 0_u8)
-        bytesRead = t.read(r2, 0, 10)
-        @Expect(3_i64, bytesRead)
-        @Expect("def".toData(), Data(r2.slice(0, bytesRead)))
+        let bytesRead2 = t.read(r2, 0, 10)
+        @Expect(3_i64, bytesRead2)
+        @Expect("def".toData(), Data(r2.slice(0, bytesRead2)))
 
         let r3 = Array(1, repeat: 0_u8)
-        bytesRead = t.read(r3, 0, 1)
-        @Expect(0_i64, bytesRead)
+        let bytesRead3 = t.read(r3, 0, 1)
+        @Expect(0_i64, bytesRead3)
     }
 
     @TestCase
@@ -97,8 +97,8 @@ class TStreamTransportTest {
         // Covers early return in read(size <= 0)
         let t = TStreamTransport()
         let r = Array(0, repeat: 0_u8)
-        let bytesRead = t.read(r, 0, 0)
-        @Expect(0_i64, bytesRead)
+        let zeroBytesRead = t.read(r, 0, 0)
+        @Expect(0_i64, zeroBytesRead)
     }
 
     @TestCase
