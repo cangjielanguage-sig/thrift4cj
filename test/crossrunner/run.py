@@ -295,7 +295,8 @@ class PortAllocator(object):
         return port if ok else self._get_tcp_port()
 
     def _get_domain_port(self):
-        port = random.randint(1024, 65536)
+        # IANA-recommended ephemeral port range
+        port = random.randint(49152, 65536)
         self._lock.acquire()
         try:
             ok = port not in self._dom_ports
