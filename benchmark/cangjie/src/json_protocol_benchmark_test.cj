@@ -23,7 +23,6 @@ import thrift4cj.TByteArrayTransport
 import thrift4cj.TPagedByteArrayTransport
 import thrift_benchmark_cangjie.jobs.BenchmarkJob
 import thrift_benchmark_cangjie.jobs.ProtocolWriteReadBenchmarkJob
-import thrift_benchmark_cangjie.jobs.Config
 
 @Configure[
     warmup: 5,
@@ -40,18 +39,20 @@ class JsonProtocolBenchmarkTest {
 
     public init() {
         let config = Config.createInstance([])
-        var transport = createTransport(TransportType.BYTE_ARRAY_TRANSPORT, config)
-        jobWithByteArrayTransport = ProtocolWriteReadBenchmarkJob(createProtocol(ProtocolType.JSON_PROTOCOL, transport),
-            createProtocol(ProtocolType.JSON_PROTOCOL, transport), config)
+        var transport = createTransport(TransportType.ByteArray, config)
+        jobWithByteArrayTransport = ProtocolWriteReadBenchmarkJob(createProtocol(ProtocolType.Json, transport),
+            createProtocol(ProtocolType.Json, transport), config.numberOfBatches, config.numberOfRecordsToWrite,
+            config.numberOfRecordsToRead, config.printDetails)
 
-        transport = createTransport(TransportType.PAGED_BYTE_ARRAY_TRANSPORT, config)
-        jobWithPagedByteArrayTransport = ProtocolWriteReadBenchmarkJob(
-            createProtocol(ProtocolType.JSON_PROTOCOL, transport), createProtocol(ProtocolType.JSON_PROTOCOL, transport),
-            config)
+        transport = createTransport(TransportType.PagedByteArray, config)
+        jobWithPagedByteArrayTransport = ProtocolWriteReadBenchmarkJob(createProtocol(ProtocolType.Json, transport),
+            createProtocol(ProtocolType.Json, transport), config.numberOfBatches, config.numberOfRecordsToWrite,
+            config.numberOfRecordsToRead, config.printDetails)
 
-        transport = createTransport(TransportType.NULL_TRANSPORT, config)
-        jobWithNullTransport = ProtocolWriteReadBenchmarkJob(createProtocol(ProtocolType.JSON_PROTOCOL, transport),
-            createProtocol(ProtocolType.JSON_PROTOCOL, transport), config)
+        transport = createTransport(TransportType.Nullable, config)
+        jobWithNullTransport = ProtocolWriteReadBenchmarkJob(createProtocol(ProtocolType.Json, transport),
+            createProtocol(ProtocolType.Json, transport), config.numberOfBatches, config.numberOfRecordsToWrite,
+            config.numberOfRecordsToRead, config.printDetails)
     }
 
     @Bench

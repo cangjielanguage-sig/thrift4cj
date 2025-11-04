@@ -5,9 +5,9 @@ import thrift4cj.TProtocol
 public class ProtocolWriteEmptyStructBenchmarkJob <: ProtocolBasedBenchmarkJob {
     let numberOfBatches: Int64
 
-    public init(protocol: TProtocol, config: Config) {
+    public init(protocol: TProtocol, numberOfBatches: Int64) {
         super(protocol)
-        numberOfBatches = config.numberOfBatches
+        this.numberOfBatches = numberOfBatches
     }
 
     public func runIteration(): Unit {

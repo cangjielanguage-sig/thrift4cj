@@ -6,9 +6,9 @@ public class ProtocolWriteStringBenchmarkJob <: ProtocolBasedBenchmarkJob {
     let numberOfBatches: Int64
     let strValue: String = "1234567890"
 
-    public init(protocol: TProtocol, config: Config) {
+    public init(protocol: TProtocol, numberOfBatches: Int64) {
         super(protocol)
-        numberOfBatches = config.numberOfBatches
+        this.numberOfBatches = numberOfBatches
     }
 
     public func runIteration(): Unit {

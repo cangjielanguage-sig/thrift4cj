@@ -8,7 +8,7 @@ public class EncodeInt64ToCompactFormBenchmarkJob <: BenchmarkJob {
     private var intermediateCalculatedResult: UInt8 = 0
 
     public func runIteration(): Unit {
-        var v = value
+        var v = value // cjlint-ignore !G.VAR.02 - Prefer variable to follow the principle of minimizing scope
 
         while (true) {
             if ((v & INVERTED_7F) == 0) {

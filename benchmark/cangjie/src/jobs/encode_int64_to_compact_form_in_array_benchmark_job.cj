@@ -10,8 +10,8 @@ public class EncodeInt64ToCompactFormInArrayBenchmarkJob <: BenchmarkJob {
     let value = 2000000020_u64
 
     public override func runIteration(): Unit {
-        var v = value
-        var idx: Int64 = 0
+        var v = value // cjlint-ignore !G.VAR.02 - Prefer variable to follow the principle of minimizing scope
+        var idx: Int64 = 0 // cjlint-ignore !G.VAR.02 - Prefer variable to follow the principle of minimizing scope
 
         while (true) {
             if ((v & INVERTED_7F) == 0) {

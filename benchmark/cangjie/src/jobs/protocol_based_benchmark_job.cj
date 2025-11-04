@@ -7,6 +7,7 @@ import thrift4cj.TCompactProtocol
 import thrift4cj.TTransport
 import thrift4cj.TByteArrayTransport
 import thrift4cj.TPagedByteArrayTransport
+import std.reflect.TypeInfo
 
 public abstract class ProtocolBasedBenchmarkJob <: BenchmarkJob {
     let writeProtocol: TProtocol
@@ -16,26 +17,12 @@ public abstract class ProtocolBasedBenchmarkJob <: BenchmarkJob {
     }
 
     public override func getProtocolName(): String {
-        if (writeProtocol is TBinaryProtocol) {
-            "TBinaryProtocol"
-        } else if (writeProtocol is TJSONProtocol) {
-            "TJSONProtocol"
-        } else if (writeProtocol is TCompactProtocol) {
-            "TCompactProtocol"
-        } else {
-            throw IllegalArgumentException("Unknown TProtocol class")
-        }
+        let typeInfo = TypeInfo.of(writeProtocol)
+        return typeInfo.name
     }
 
     public override func getTransportName(): String {
-        if (writeProtocol.getTransport() is NullTransport) {
-            "NullTransport (for tests only)"
-        } else if (writeProtocol.getTransport() is TPagedByteArrayTransport) {
-            "TPagedByteArrayTransport"
-        } else if (writeProtocol.getTransport() is TByteArrayTransport) {
-            "TByteArrayTransport"
-        } else {
-            throw IllegalArgumentException("Unknown TTransport class")
-        }
+        let typeInfo = TypeInfo.of(writeProtocol.getTransport())
+        return typeInfo.name
     }
 }

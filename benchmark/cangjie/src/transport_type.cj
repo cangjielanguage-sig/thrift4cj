@@ -1,32 +1,32 @@
 package thrift_benchmark_cangjie
 
 public enum TransportType <: ToString {
-    PAGED_BYTE_ARRAY_TRANSPORT
-    | BYTE_ARRAY_TRANSPORT
-    | NULL_TRANSPORT
+    PagedByteArray
+    | ByteArray
+    | Nullable
 
     public func toInt(): Int64 {
         match (this) {
-            case PAGED_BYTE_ARRAY_TRANSPORT => 0
-            case BYTE_ARRAY_TRANSPORT => 1
-            case NULL_TRANSPORT => 2
+            case PagedByteArray => 0
+            case ByteArray => 1
+            case Nullable => 2
         }
     }
 
     public static func fromInt(intValue: Int64): TransportType {
         match (intValue) {
-            case 0 => PAGED_BYTE_ARRAY_TRANSPORT
-            case 1 => BYTE_ARRAY_TRANSPORT
-            case 2 => NULL_TRANSPORT
-            case _ => throw IllegalArgumentException("Invalid value for TransportType: ${intValue}")
+            case 0 => PagedByteArray
+            case 1 => ByteArray
+            case 2 => Nullable
+            case _ => throw IllegalArgumentException("Invalid value for TransportType: ${intValue}") // cjlint-ignore !G.ERR.01 - The exception types that may be thrown should be described in the API comments
         }
     }
 
     public func toString(): String {
         match (this) {
-            case PAGED_BYTE_ARRAY_TRANSPORT => "PagedByteArrayTransport"
-            case BYTE_ARRAY_TRANSPORT => "ByteArrayTransport"
-            case NULL_TRANSPORT => "NullTransport (for tests only!)"
+            case PagedByteArray => "PagedByteArray"
+            case ByteArray => "ByteArray"
+            case Nullable => "Nullable"
         }
     }
 }

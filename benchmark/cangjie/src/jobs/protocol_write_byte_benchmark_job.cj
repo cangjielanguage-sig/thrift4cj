@@ -5,9 +5,9 @@ import thrift4cj.TProtocol
 public class ProtocolWriteByteBenchmarkJob <: ProtocolBasedBenchmarkJob {
     let bytesArrayToWrite: Array<UInt8>
 
-    public init(protocol: TProtocol, config: Config) {
+    public init(protocol: TProtocol, numberOfBatches: Int64) {
         super(protocol)
-        bytesArrayToWrite = Array<UInt8>(config.numberOfBatches, {i => UInt8(i)})
+        bytesArrayToWrite = Array<UInt8>(numberOfBatches, {i => UInt8(i)})
     }
 
     public func runIteration(): Unit {

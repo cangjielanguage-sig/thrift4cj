@@ -1,6 +1,8 @@
-package thrift_benchmark_cangjie.jobs
+package thrift_benchmark_cangjie
 
-import std.argopt.*
+import std.argopt.parseArguments
+import std.argopt.ArgumentSpec
+import std.argopt.ArgumentMode
 
 public class Config {
     private static var singletonOpt: ?Config = Option<Config>.None
@@ -26,8 +28,20 @@ public class Config {
     public static func getInstance(): Config {
         return match (singletonOpt) {
             case Option<Config>.Some(singleton) => singleton
-            case Option<Config>.None => throw IllegalStateException(
+            case Option<Config>.None => throw IllegalStateException( // cjlint-ignore !G.ERR.01 - The exception types that may be thrown should be described in the API comments
                 "createInstance must be called once prior calling getInstance()")
+        }
+    }
+
+    public prop protocolTypes: Array<ProtocolType> {
+        get() {
+            [ProtocolType.Binary, ProtocolType.Compact, ProtocolType.Json]
+        }
+    }
+
+    public prop transportTypes: Array<TransportType> {
+        get() {
+            [TransportType.PagedByteArray, TransportType.ByteArray, TransportType.Nullable]
         }
     }
 
@@ -39,13 +53,13 @@ public class Config {
 
     public prop numberOfWarmupIterations: Int64 {
         get() {
-            3000
+            5000
         }
     }
 
     public prop numberOfIterations: Int64 {
         get() {
-            6000
+            15000
         }
     }
 

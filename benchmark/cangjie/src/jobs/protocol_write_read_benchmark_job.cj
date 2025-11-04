@@ -1,5 +1,6 @@
 package thrift_benchmark_cangjie.jobs
 
+import std.reflect.TypeInfo
 import thrift4cj.TProtocol
 import thrift4cj.TBinaryProtocol
 import thrift4cj.TJSONProtocol
@@ -18,20 +19,22 @@ public class ProtocolWriteReadBenchmarkJob <: ProtocolBasedBenchmarkJob {
 
     let record = Thrift_GeoLocation(39.9042, 116.4074, "Beijing", Thrift_CountryCode.CN)
 
-    public init(writeProtocol: TProtocol, readProtocol: TProtocol, config: Config) {
+    public init(writeProtocol: TProtocol, readProtocol: TProtocol, numberOfBatches: Int64,
+        numberOfRecordsToWrite: Int64, numberOfRecordsToRead: Int64, printDetails: Bool) {
         super(writeProtocol)
-        isNullTransport = writeProtocol.getTransport() is NullTransport
 
-        if (!isNullTransport && config.numberOfRecordsToRead > config.numberOfRecordsToWrite) {
-            throw Exception(
+        let typeInfo = TypeInfo.of(writeProtocol.getTransport())
+        isNullTransport = typeInfo.name.contains("NullTransport") // writeProtocol.getTransport() is NullTransport
+        if (!isNullTransport && numberOfRecordsToRead > numberOfRecordsToWrite) {
+            throw Exception( // cjlint-ignore !G.ERR.01 - The exception types that may be thrown should be described in the API comments
                 "Number of records to read must be less or equal of records to write (except for the NullTransport)")
         }
 
         this.readProtocol = readProtocol
-        this.numberOfBatches = config.numberOfBatches
-        this.numberOfRecordsToWrite = config.numberOfRecordsToWrite
-        this.numberOfRecordsToRead = config.numberOfRecordsToRead
-        this.printDetails = config.printDetails
+        this.numberOfBatches = numberOfBatches
+        this.numberOfRecordsToWrite = numberOfRecordsToWrite
+        this.numberOfRecordsToRead = numberOfRecordsToRead
+        this.printDetails = printDetails
 
         if (isNullTransport) {
             // generate test data and store it inside NullableTransport

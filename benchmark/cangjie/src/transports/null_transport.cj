@@ -1,4 +1,4 @@
-package thrift_benchmark_cangjie.jobs
+package thrift_benchmark_cangjie.transports
 
 import thrift4cj.TConfiguration
 import thrift4cj.TEndpointTransport
@@ -11,14 +11,14 @@ public class NullTransport <: TEndpointTransport {
     private var accumulateWrittenData = true
     private let printDetails: Bool
 
-    public init(benchmarkConfig: Config) {
+    public init(printDetails: Bool) {
         super()
-        printDetails = benchmarkConfig.printDetails
+        this.printDetails = printDetails
     }
 
-    public init(tconfiguration: TConfiguration, benchmarkConfig: Config) {
+    public init(tconfiguration: TConfiguration, printDetails: Bool) {
         super(config: tconfiguration)
-        printDetails = benchmarkConfig.printDetails
+        this.printDetails = printDetails
     }
 
     public func read(buffer: Array<Byte>, offset: Int64, len: Int64): Int64 {
@@ -27,7 +27,7 @@ public class NullTransport <: TEndpointTransport {
             return 0
         }
         let bytesToRead = len
-        let data = serializedData.slice(readPos, bytesToRead)
+        let data = serializedData.slice(readPos, bytesToRead) // cjlint-ignore !G.VAR.02 - Prefer variable to follow the principle of minimizing scope
         for (i in 0..bytesToRead) {
             buffer[offset + i] = data[i]
         }

@@ -7,8 +7,8 @@ public class CompactProtocolInt64ToZigZagBenchmarkJob <: BenchmarkJob {
     private let value = 2000000020_i64
     private var result: UInt64 = 0
 
-    public init(config: Config) {
-        numberOfBatches = config.numberOfBatches
+    public init(numberOfBatches: Int64) {
+        this.numberOfBatches = numberOfBatches
     }
 
     public func runIteration(): Unit {
