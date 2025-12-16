@@ -24,7 +24,9 @@ run_command "$project_name" "cjpm"  "build -i --lint"
 
 # Run benchmarks
 run_command "$project_name" "cjpm" "run"
-run_command "$project_name" "cjpm" "bench"
+
+report_path="$(pwd)/reports"
+run_command "$project_name" "cjpm" "bench --jobs 16 --no-color --report-format csv_raw --report-path ${report_path}"
 
 print_status "$project_name: generate, build and run Cangjie benchmarks succeeded"
 
