@@ -9,27 +9,25 @@ class BenchmarkRunner {
         let firstIterationDuration = measure(benchmarkJob.runIteration)
 
         // Warmup iterations are used to avoid cold start effects.
-        let warmupDuration = measure(
-            {
-                => for (i in 1..numberOfWarmupIterations) {
-                    if (Config.getInstance().printDetails) {
-                        println("Executing warmup iteration ${i} of ${numberOfWarmupIterations}")
-                    }
-
-                    benchmarkJob.runIteration()
+        let warmupDuration = measure({
+            => for (i in 1..numberOfWarmupIterations) {
+                if (Config.getInstance().printDetails) {
+                    println("Executing warmup iteration ${i} of ${numberOfWarmupIterations}")
                 }
-            })
 
-        let benchmarkDuration = measure(
-            {
-                => for (i in 1..numberOfIterations) {
-                    if (Config.getInstance().printDetails) {
-                        println("Executing iteration ${i} of ${numberOfIterations}")
-                    }
+                benchmarkJob.runIteration()
+            }
+        })
 
-                    benchmarkJob.runIteration()
+        let benchmarkDuration = measure({
+            => for (i in 1..numberOfIterations) {
+                if (Config.getInstance().printDetails) {
+                    println("Executing iteration ${i} of ${numberOfIterations}")
                 }
-            })
+
+                benchmarkJob.runIteration()
+            }
+        })
 
         return BenchmarkResult(numberOfIterations, firstIterationDuration, warmupDuration, benchmarkDuration)
     }
