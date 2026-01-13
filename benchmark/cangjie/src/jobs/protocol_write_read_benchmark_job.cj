@@ -35,8 +35,6 @@ public class ProtocolWriteReadBenchmarkJob <: ProtocolBasedBenchmarkJob {
 
         if (isNullTransport) {
             // generate test data and store it inside NullableTransport
-            writeProtocol.getTransport().flush()
-
             for (recordIndex in 0..numberOfRecordsToRead) {
                 record.write(writeProtocol)
             }
@@ -73,6 +71,7 @@ public class ProtocolWriteReadBenchmarkJob <: ProtocolBasedBenchmarkJob {
                 Thrift_GeoLocation.read(readProtocol)
             }
         }
+        readProtocol.getTransport().flush()
     }
 
     public override func getBenchmarkName(): String {

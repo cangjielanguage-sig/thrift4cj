@@ -3,7 +3,7 @@
   description = "Thrift Benchmark for Cangjie"
   output-type = "executable"
   version = "0.23.0"
-  cjc-version = "1.0.0"
+  cjc-version = "1.4.0"
   compile-option = "-O2 -Woff all -Woff deprecated --diagnostic-format=noColor"
   override-compile-option = ""
   src-dir = "src"

@@ -17,7 +17,7 @@ run_command "$project_name" "thrift" "--gen java --out ./src/main/java benchmark
 run_command "$project_name" "./gradlew" "clean"
 
 # Run benchmarks
-run_command "$project_name" "./gradlew" "run"
+# run_command "$project_name" "./gradlew" "run"
 run_command "$project_name" "./gradlew" "jmh"
 
 print_status "$project_name: generate, build and run Java benchmarks succeeded"

@@ -16,6 +16,7 @@ import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
+import org.openjdk.jmh.infra.Blackhole;
 import org.openjdk.jmh.profile.GCProfiler;
 import org.openjdk.jmh.runner.Runner;
 import org.openjdk.jmh.runner.RunnerException;
@@ -61,24 +62,27 @@ public class JmhBenchmark {
     @Warmup(iterations = 1, time = 1)
     @Measurement(iterations = 3, time = 2)
     @Benchmark
-    public void binaryProtocolWithNullTransport(BenchmarkState state) {
+    public void binaryProtocolWithNullTransport(BenchmarkState state, Blackhole bh) {
         state.binaryProtocolNullTransport.runIteration();
+        bh.consume(state);
     }
 
     @Fork(2)
     @Warmup(iterations = 1, time = 1)
     @Measurement(iterations = 3, time = 2)
     @Benchmark
-    public void compactProtocolWithNullTransport(BenchmarkState state) {
+    public void compactProtocolWithNullTransport(BenchmarkState state, Blackhole bh) {
         state.compactProtocolNullTransport.runIteration();
+        bh.consume(state);
     }
 
     @Fork(2)
     @Warmup(iterations = 1, time = 1)
     @Measurement(iterations = 3, time = 2)
     @Benchmark
-    public void jsonProtocolWithNullTransport(BenchmarkState state) {
+    public void jsonProtocolWithNullTransport(BenchmarkState state, Blackhole bh) {
         state.jsonProtocolNullTransport.runIteration();
+        bh.consume(state);
     }
 
     public static void main(String[] args) throws RunnerException {
@@ -89,9 +93,11 @@ public class JmhBenchmark {
 
         Options opt = new OptionsBuilder()
                 .include(JmhBenchmark.class.getSimpleName())
+                .shouldDoGC(true)
                 .addProfiler(GCProfiler.class)
                 .resultFormat(ResultFormatType.JSON)
                 .result("build/reports/jmh/jmh.json")
+                .jvmArgs("-Xms4g", "-Xmx4g", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=1000")
                 .build();
 
         new Runner(opt).run();

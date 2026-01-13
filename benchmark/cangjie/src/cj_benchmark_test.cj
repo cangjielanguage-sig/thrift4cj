@@ -23,11 +23,10 @@ import thrift_benchmark_cangjie.jobs.ProtocolWriteReadBenchmarkJob
 import thrift_benchmark_cangjie.jobs.NullTransport
 
 @Configure[
-    warmup: 5,
-    minDuration: Duration.second,
+    warmup: Duration.second * 1,
+    minDuration: Duration.second * 4,
     minBatches: 5,
-    batchSize: 1,
-    explicitGC: ExplicitGcType.Disabled
+    explicitGC: ExplicitGcType.Heavy
 ]
 @Test
 class CjBenchmarkTest {

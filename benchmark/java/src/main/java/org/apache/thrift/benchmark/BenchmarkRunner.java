@@ -60,7 +60,7 @@ public class BenchmarkRunner {
                             return new AutoExpandingBufferReadTransport(new TConfiguration(), config.numberOfPagesToPreAllocate() * config.pageSize());
                         }
                     }
-                    case NullTransport: return new NullTransport(new TConfiguration());
+                    case NullTransport: return new NullTransport(new TConfiguration(), config.pageSize());
                     default: throw new IllegalArgumentException("Invalid value for TransportType: " + this.name());
                 }
             } catch (TTransportException e) {

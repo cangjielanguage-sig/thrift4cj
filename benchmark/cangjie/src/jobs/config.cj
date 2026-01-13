@@ -63,19 +63,19 @@ public class Config {
 
     public prop numberOfBatches: Int64 {
         get() {
-            10
+            1
         }
     }
 
     public prop numberOfRecordsToWrite: Int64 {
         get() {
-            3
+            1
         }
     }
 
     public prop numberOfRecordsToRead: Int64 {
         get() {
-            3
+            1
         }
     }
 

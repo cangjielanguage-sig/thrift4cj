@@ -63,7 +63,6 @@ public class ProtocolWriteReadBenchmarkJob extends ProtocolBasedBenchmarkJob {
             if (writeTransport != readTransport) {
                 throw new IllegalArgumentException("writeTransport and readTransport MUST be the same instance when NullTransport is used");
             }
-            preGenerateDataForNullTransport();
             writeTransportReader = null;
         } else {
             // We unable to use generic "TTransport" interface methods, we stuck to "AutoExpandingBufferWriteTransport" and
@@ -71,18 +70,6 @@ public class ProtocolWriteReadBenchmarkJob extends ProtocolBasedBenchmarkJob {
             // which are NOT part of "TTransport" interface: AutoExpandingBufferWriteTransport.getLength() and
             // AutoExpandingBufferReadTransport.fill(...)
             writeTransportReader = new WriteTransportReader((AutoExpandingBufferWriteTransport) writeTransport);
-        }
-    }
-
-    public void preGenerateDataForNullTransport() {
-        try {
-            for (int recordIndex = 0; recordIndex < numberOfRecordsToRead; recordIndex++) {
-                record.write(writeProtocol);
-            }
-            // after calling "NullableTransport.close()", the "write(...)" method would not perform any performance-heavy actions
-            writeProtocol.getTransport().close();
-        } catch (Throwable t) {
-            throw new RuntimeException(t);
         }
     }
 
@@ -125,6 +112,7 @@ public class ProtocolWriteReadBenchmarkJob extends ProtocolBasedBenchmarkJob {
                 throw new RuntimeException(t);
             }
         }
+        ((NullTransport)readProtocol.getTransport()).reset();
     }
 
     public String getBenchmarkName() {
