@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+export cjHeapSize=4gb
+
 set -eu
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WORK_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
@@ -23,10 +25,10 @@ run_command "$project_name" "cjfmt" "-d src"
 run_command "$project_name" "cjpm"  "build -i --lint"
 
 # Run benchmarks
-run_command "$project_name" "cjpm" "run"
+# run_command "$project_name" "cjpm" "run"
 
 report_path="$(pwd)/reports"
-run_command "$project_name" "cjpm" "bench --jobs 16 --no-color --report-format csv_raw --report-path ${report_path}"
+run_command "$project_name" "cjpm" "bench --no-color --report-format csv_raw --report-path ${report_path}"
 
 print_status "$project_name: generate, build and run Cangjie benchmarks succeeded"
 

@@ -6,17 +6,19 @@ import org.apache.thrift.transport.TTransportException;
 
 public class NullTransport extends TEndpointTransport {
 
-    private byte[] serializedData = new byte[0];
+    private byte[] serializedData;
     private int readPos = 0;
+    private int writePos = 0;
     private boolean accumulateWrittenData = true;
 
-    public NullTransport(TConfiguration config) throws TTransportException {
+    public NullTransport(TConfiguration config, int bufferSize) throws TTransportException {
         super(config);
+        this.serializedData  = new byte[bufferSize];
     }
 
     public void reset() {
-        serializedData = new byte[0];
         readPos = 0;
+        writePos = 0;
         accumulateWrittenData = true;
     }
 
@@ -49,10 +51,8 @@ public class NullTransport extends TEndpointTransport {
     @Override
     public void write(byte[] buf, int off, int len) {
         if (accumulateWrittenData) {
-            byte[] accumulatedData = new byte[serializedData.length + len];
-            System.arraycopy(serializedData, 0, accumulatedData, 0, serializedData.length);
-            System.arraycopy(buf, off, accumulatedData, serializedData.length, len);
-            serializedData = accumulatedData;
+            System.arraycopy(buf, off, serializedData, writePos, len);
+            writePos += len;
         }
     }
 

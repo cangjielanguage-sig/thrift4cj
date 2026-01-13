@@ -37,15 +37,15 @@ public class Config {
     }
 
     public int numberOfBatches() {
-        return 10;
+        return 1;
     }
 
     public int numberOfRecordsToWrite() {
-        return 3;
+        return 1;
     }
 
     public int numberOfRecordsToRead() {
-        return 3;
+        return 1;
     }
 
     public String platformName() {
