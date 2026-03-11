@@ -49,16 +49,16 @@ This is the original [Apache Thrift](https://thrift.apache.org/) framework exten
   - HTTP
   - Memory Buffer
   - Framed
+  - Fast Framed (optimized, reduced allocation overhead)
+  - Paged Byte Array (page-based memory pool for high-throughput serialization)
   - File
 - Server Implementations:
   - Simple server architecture
   - Threaded server architecture
 - SSL/TLS Security
 - Performance Benchmarks:
-  - Comprehensive benchmarking suite
-  - Protocol performance comparison
-  - Transport performance comparison
-  - Java vs Cangjie implementation comparison
+  - End-to-end performance tests via cross tests runner
+  - Java vs Cangjie implementation comparison across Binary, Compact, and JSON protocols
 - Cross-Platform Compatibility:
   - Linux (x86_64, aarch64)
   - macOS (aarch64)
@@ -77,10 +77,10 @@ The thrift4cj implementation has been successfully tested for cross-language com
 
 ## Dependencies
 
-Version 1.0.0 of the thrift4cj library was built and tested with:
+Version 1.0.4 of the thrift4cj library was built and tested with:
 
-- Cangjie standard library 1.0.1
-- Cangjie STDX library version 1.0.1.1
+- Cangjie standard library 1.0.4
+- Cangjie STDX library version 1.0.4.1
 
 The Cangjie implementation leverages both the standard library `std.*` and the extended library `stdx.*` components to provide comprehensive RPC functionality.
 
@@ -108,9 +108,6 @@ The Cangjie implementation leverages both the standard library `std.*` and the e
 The Apache Thrift project is organized into several key directories that reflect its modular design and multi-language nature. At the top level, it contains core components such as the compiler, libraries for each supported language, the cross-language test framework, and a set of tutorial projects. This structure allows developers to navigate the source tree efficiently, contribute to specific language implementations, or modify the core serialization and transport logic independently.
 
 ```
-├── benchmark/                     # Serialization Benchmarks
-│   ├── cangjie/                   # - Cangjie
-│   └── java/                      # - Java
 ├── compiler/                      # Compiler for Thrift IDL (implemented in C++)
 │   └── cpp/src/thrift/generate/   # - Code Generators
 │       ├── cangjie/               #   - Cangjie
@@ -173,7 +170,7 @@ The thrift4cj implementation includes comprehensive testing infrastructure.
 #### Unit Tests
 
 The Cangjie library includes extensive unit tests for all components:
-- [lib/cangjie/src/](https://gitcode.com/Cangjie-TPC/thrift4cj/tree/master/lib/cangjie/src/) - 930 test files covering protocols, transports, servers, and data types, test coverage is 92.4%
+- [lib/cangjie/src/](https://gitcode.com/Cangjie-TPC/thrift4cj/tree/master/lib/cangjie/src/) - 930+ test files covering protocols, transports, servers, and data types, test coverage is 92.4%
 
 #### Generation Tests  
 
@@ -189,22 +186,11 @@ The testing suite ensures reliable cross-language communication and validates th
 
 ### Benchmarks
 
-The thrift4cj project is designed with performance in mind. It provides comprehensive benchmark suites for measuring and comparing serialization performance across different protocols and implementations.
+The thrift4cj project provides end-to-end performance tests for comparing the Cangjie and Java Thrift implementations. The tests are based on the modified cross tests runner that exercises the full RPC pipeline — client request, network transport, server processing, serialization/deserialization, and response — for Binary, Compact, and JSON protocols.
 
-The project includes two benchmark implementations:
+End-to-end performance tests can be executed via `make cross-perf` from the root of the repository.
 
-- [benchmark/cangjie/](https://gitcode.com/Cangjie-TPC/thrift4cj/tree/master/benchmark/cangjie/) - Cangjie benchmark suite for measuring protocol performance
-- [benchmark/java/](https://gitcode.com/Cangjie-TPC/thrift4cj/tree/master/benchmark/java/) - Java benchmark suite for performance comparison
-
-Both Cangjie and Java benchmarks includes tests for
-
-- Performance testing of binary serialization
-- Performance testing of compact binary serialization  
-- Performance testing of JSON serialization
-
-The benchmarks can be executed using either `cjpm run` for simple execution time measurements or `cjpm bench` for detailed statistical analysis including median latency, confidence intervals, and coefficient of variation.
-
-For detailed information about running benchmarks and interpreting results, see:
+For detailed information about benchmark results, see:
 
 - [Benchmarks README](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/master/benchmark/README.md)
 

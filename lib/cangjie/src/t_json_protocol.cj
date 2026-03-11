@@ -92,6 +92,9 @@ public class TJSONProtocol <: TProtocol {
 
     private var currentContext: TJSONBaseContext
 
+    private let symbolsList = ArrayList<UInt8>(4096)
+    private var output: Array<UInt8> = Array(10, repeat: 0u8)
+
     /**
      * @brief Create JSON protocol with transport
      * @param transport The underlying transport for reading and writing JSON data
@@ -345,8 +348,7 @@ public class TJSONProtocol <: TProtocol {
      * @brief Begin writing a struct
      * @param name Struct name (ignored by JSON protocol)
      */
-    public func writeStructBegin(name: String): Unit {
-        _ = name
+    public func writeStructBegin(_: String): Unit {
         writeJsonObjectStart()
     }
 
@@ -639,7 +641,7 @@ public class TJSONProtocol <: TProtocol {
         }
         readJsonSyntaxChar(QUOTE[0])
 
-        let symbolsList = ArrayList<UInt8>(4096)
+        symbolsList.clear()
         var pendingHigh: Int32 = -1
 
         while (true) {
@@ -793,8 +795,9 @@ public class TJSONProtocol <: TProtocol {
         let input = data.toArray()
         let inputLen = input.size
         let outputLen = ((inputLen + 2) / 3) * 4 // Calculate output length
-        let output: Array<UInt8> = Array(outputLen, repeat: 0u8)
-
+        if (outputLen > output.size) {
+            output = Array(outputLen, repeat: 0u8)
+        }
         var inputOff = 0
         var outputOff = 0
 

@@ -20,9 +20,7 @@
 - [Run Linter](#run-linter)
 - [Run RPC Runtime Library Tests](#run-rpc-runtime-library-tests)
 - [Test Coverage](#test-coverage)
-- [Running Benchmarks](#running-benchmarks)
-  - [Cangjie Benchmarks](#cangjie-benchmarks)
-  - [Java Benchmarks](#java-benchmarks)
+- [Running End-to-end Performance Tests](#running-end-to-end-performance-tests)
 - [Running Tutorial](#running-tutorial)
 - [Troubleshooting](#troubleshooting)
 
@@ -32,9 +30,9 @@
 
 The thrift4cj project uses
 
-- The native Cangjie package manager (cjpm) for building, testing, and running the Cangjie benchmark project
+- The native Cangjie package manager (cjpm) for building, testing, and running the Cangjie projects
 - C++ compiler and build tools for thrift compiler
-- JDK and Gradle for building, testing, and running the Java benchmark projects
+- JDK and Gradle for building and running Java cross tests
 - OpenSSL for running tests and cross tests
 
 **Note:** The process of installing and configuring the Cangjie SDK, the Cangjie STDX library and JDK is outside the scope of this document. Please refer to the official documentation for the detailed installation instructions.
@@ -44,16 +42,16 @@ The following software must be installed prior to building and testing the proje
 ### Cangjie SDK
 
 The Cangjie homepage provides links to installation packages for your target platform.
-This project was created with Cangjie SDK 1.0.0.
+This project was created with Cangjie SDK 1.0.4.
 
 - [Cangjie homepage](https://gitcode.com/Cangjie)
-- [Cangjie SDK 1.0.1](https://cangjie-lang.cn/download/1.0.1)
+- [Cangjie SDK 1.0.4](https://cangjie-lang.cn/download/1.0.4)
 
 ### Cangjie STDX Library
 
-The project uses the Cangjie STDX library for TLS, HTTP client operations and logging. The project was developed and tested with the Cangjie STDX library version 1.0.1.1.
+The project uses the Cangjie STDX library for TLS, HTTP client operations and logging. The project was developed and tested with the Cangjie STDX library version 1.0.4.1.
 
-- [Cangjie STDX 1.0.1.1](https://gitcode.com/Cangjie/cangjie-stdx-bin/releases/v1.0.1.1)
+- [Cangjie STDX 1.0.4.1](https://gitcode.com/Cangjie/cangjie-stdx-bin/releases/v1.0.4.1)
 
 ### JDK
 
@@ -211,7 +209,7 @@ $ make cross-perf
 
 ## Build And Run Tests on Windows
 
-## Via Git Bash
+### Via Git Bash
 
 - Open Explorer window from the root of the repository
 - Use right mouse click to open the context menu
@@ -222,7 +220,7 @@ $ make cross-perf
 ./cangjie-build-test-via-cmake.sh
 ```
 
-## Via CMD
+### Via CMD
 
 - Open cmd.exe
 - Change directory to the top of the repository
@@ -286,57 +284,17 @@ $ cjcov --html-details --exclude=*_test.cj --output=reports
 
 View the coverage report by changing to the `reports` directory and opening the `index.html` file in your web browser.
 
-## Running Benchmarks
+## Running End-to-end Performance Tests
 
-**Note:** You can refer to a separate [README.md](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/master/benchmarks/README.md) documentation page about running benchmarks.
+**Note:** For detailed benchmark results and analysis, refer to the [Benchmarks README](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/master/benchmark/README.md).
 
-### Cangjie Benchmarks
-
-From the root of the repository change to the Cangjie benchmarks project:
+End-to-end performance tests exercise the full RPC pipeline (client, transport, server, serialization/deserialization) for Binary, Compact, and JSON protocols. From the root of the repository run:
 
 ```bash
-$ cd benchmark/cangjie
+$ make cross-perf
 ```
 
-Generate required source files
-
-```bash
-$ ../../compiler/cpp/thrift --gen cangjie --out ./src benchmark.thrift
-$ cjfmt -d src
-```
-
-Run the benchmarks:
-
-```bash
-$ cjpm run
-$ cjpm bench
-```
-
-The output will contain a table with information about the average serialization time for different test scenarios.
-
-### Java Benchmarks
-
-**Prerequisites:** Ensure JDK 11 or 17 is installed and configured.
-
-From the root of the repository change to the Java benchmarks project:
-
-```bash
-$ cd benchmark/java
-```
-
-Generate required source files
-
-```bash
-$ ../../compiler/cpp/thrift --gen java --out ./src benchmark.thrift
-```
-
-Run the Gradle benchmark:
-
-```bash
-$ ./gradlew clean run
-```
-
-The output will contain a table with information about the average serialization time, allowing you to compare performance between Cangjie and Java implementations.
+The results will be available in the log files in the `test/log` directory.
 
 ## Running Tutorial
 
@@ -372,6 +330,6 @@ If you encounter any issues during the build or test process:
 1. Ensure all prerequisites are properly installed and configured.
 2. Verify that the required Cangjie SDK environment variables are correctly configured using the `envsetup` script.
 3. Check that you are using the correct versions as specified in the prerequisites.
-4. For Java benchmark issues, verify your JDK installation and the `JAVA_HOME` environment variable.
+4. For Java cross test issues, verify your JDK installation and the `JAVA_HOME` environment variable.
 
 For additional help, please refer to the project's issue tracker or documentation.
