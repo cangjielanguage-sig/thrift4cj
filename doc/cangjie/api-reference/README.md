@@ -82,6 +82,9 @@ In-memory transport with independent read and write buffers. This transport prov
 ## [TMessageType](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/main/doc/cangjie/api-reference/t_message_type.md)
 Enumeration of Thrift message types. Defines the types of messages that can be sent in Thrift RPC communication. Each message type has a corresponding integer and byte representation used in the Thrift protocol.
 
+## [TPagedByteArrayTransport](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/main/doc/cangjie/api-reference/t_paged_byte_array_transport.md)
+Page-based in-memory transport with pre-allocated memory pools. Provides efficient buffering by managing memory in fixed-size pages, avoiding per-request allocations. Designed for high-throughput serialization workloads where repeated allocation pressure would otherwise degrade performance.
+
 ## [TMultiplexedProcessor](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/main/doc/cangjie/api-reference/t_multiplexed_processor.md)
 TMultiplexedProcessor allows a single server to provide multiple services. Dispatches to a service-specific processor based on the `Service:Function` name embedded in the message name for CALL and ONEWAY messages. This enables a single Thrift server to handle multiple services by routing requests based on the service name prefix in the message name.
 

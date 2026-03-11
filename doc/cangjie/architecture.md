@@ -118,7 +118,8 @@ lib/cangjie/src/
 │   ├── t_memory_buffer_transport.cj   # In-memory buffer
 │   ├── t_file_transport.cj            # File-based transport
 │   ├── t_framed_transport.cj          # Framed message wrapper
-│   └── t_fast_framed_transport.cj     # Optimized framed transport
+│   ├── t_fast_framed_transport.cj     # Optimized framed transport
+│   └── t_paged_byte_array_transport.cj # Page-based in-memory transport
 │
 ├── Service Layer
 │   ├── t_processor.cj                 # Processor base interface
@@ -246,6 +247,22 @@ The RPC library (`lib/cangjie`) is the runtime component that provides all funct
 - Large message support
 - Asynchronous processing
 
+### 6. Fast Framed Transport (`TFastFramedTransport`)
+
+**Description**: Optimized framed transport with reduced allocation overhead. Introduced as a performance optimization to improve throughput in high-load scenarios.
+
+**Features**:
+- Reduced intermediate allocations compared to `TFramedTransport`
+- Drop-in replacement for framed transport on performance-sensitive paths
+
+### 7. Paged Byte Array Transport (`TPagedByteArrayTransport`)
+
+**Description**: Custom in-memory transport with pre-allocated page-based memory management. Introduced as a performance optimization to reduce allocation pressure during high-throughput serialization.
+
+**Features**:
+- Page-based memory pool avoiding per-request allocations
+- Optimized for high-throughput serialization/deserialization workloads
+
 ## Service Layer
 
 ### Client (`TServiceClient`)
@@ -322,31 +339,20 @@ cjpm test --cross-language
 
 ## Performance
 
-### Benchmarks
-
-The project includes comprehensive benchmarks for performance measurement:
+The project provides end-to-end performance tests based on the modified cross tests runner. The tests exercise the full RPC pipeline — client request, network transport, server processing, serialization/deserialization, and response — for Binary, Compact, and JSON protocols.
 
 ```bash
-# Simple timing measurements
-cjpm run
-
-# Detailed statistical analysis
-cjpm bench
+make cross-perf
 ```
 
-### Supported Metrics
-
-- Serialization/deserialization time
-- Throughput
-- Memory usage
-- Comparison with Java implementation
+For detailed benchmark results and analysis, see [Benchmarks README](https://gitcode.com/Cangjie-TPC/thrift4cj/blob/master/benchmark/README.md).
 
 ## Conclusion
 
 thrift4cj provides a complete Apache Thrift implementation for the Cangjie language with support for:
 
 - **Multiple Protocols**: Binary, Compact, JSON, Multiplexed
-- **Diverse Transports**: Socket, HTTP, SSL, Memory, Framed
+- **Diverse Transports**: Socket, HTTP, SSL, Memory, Framed, Fast Framed, Paged Byte Array
 - **Code Generation**: Automatic client and server generation
 - **Cross-Language Compatibility**: Works with Java, Go, Kotlin, Rust
 - **High Performance**: Optimized protocols and transports
